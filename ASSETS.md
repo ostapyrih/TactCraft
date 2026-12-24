@@ -90,7 +90,13 @@
 - [ ] `textures/entity/villager/profession/programmer.png`: шар одягу селянина, 64×64, розкладка як у ванільних професій: окуляри, светр або сорочка з ручкою в кишені
 - [ ] `textures/entity/zombie_villager/profession/programmer.png`: те саме для зомбі-селянина, пошарпане
 - [ ] `software_counter`: блок «прилавок із софтом», М+Т: стійка з дискетами в коробках і касою. Без чужих логотипів
-- [ ] Іконки дискет 16×16 за зразком `floppy_360k_freedos`, відрізняються кольором і знаком на етикетці: `floppy_360k_pbx` (слухавка), `floppy_360k_bbs` (дошка оголошень), `floppy_360k_comm` (модем), `floppy_360k_dev` (фігурні дужки), `floppy_360k_office` (аркуш), `floppy_360k_operator` (вишка)
+- [ ] Іконки дискет 16×16 за зразком `floppy_360k_freedos`: колір етикетки показує фірму, знак показує програму:
+  - MidSoft, синій: `floppy_360k_office` (аркуш); наявна `floppy_360k_freedos` лишається
+  - Borshland, бордовий: `floppy_360k_dev` (фігурні дужки)
+  - Dzvin Systems, жовтий: `floppy_360k_pbx` (слухавка)
+  - Hayloft, зелений: `floppy_360k_comm` (модем), `floppy_360k_bbs` (дошка оголошень)
+  - Sota Telecom, помаранчевий: `floppy_360k_operator` (вишка)
+- [ ] Логотипи п'яти фірм 16×16, `textures/gui/firm/`: `midsoft`, `borshland` (миска борщу), `dzvin` (дзвін), `hayloft` (сіно), `sota` (стільник). Прості, не схожі на справжні марки
 
 ## Епохи комп'ютерів
 
