@@ -17,12 +17,15 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.RadioModemBlock;
+import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
 
 /** Draws what the model of the case lacks: the second floppy drive and floppies that stick out. */
 final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     /** How far an ejected floppy sticks out, in pixels. */
     private static final double OUT = -3.4;
+    private static final int CABLE = 0xFF9A9482;
 
     @Override
     public void render(PcCaseBlockEntity computer, float partialTick, PoseStack pose, MultiBufferSource buffers,
@@ -59,14 +62,19 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         Level level = computer.getLevel();
         BlockPos pos = computer.getBlockPos();
         for (int i = 0; i < SerialPorts.MAX; i++) {
-            SerialPorts.End end = computer.serial().cable(i);
+            SerialPeer.End end = computer.serial().cable(i);
             if (end == null || end.pos().compareTo(pos) < 0 && level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
                 continue;
             }
             if (level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
                 Vec3 other = Vec3.atLowerCornerOf(end.pos().subtract(pos));
                 CableRenderer.hang(level, pos, pose, buffers, socket(level, pos, i), back(level, pos),
-                        other.add(socket(level, end.pos(), end.port())), back(level, end.pos()), 0.03, 0xFF9A9482);
+                        other.add(socket(level, end.pos(), end.port())), back(level, end.pos()), 0.03, CABLE);
+            } else if (level.getBlockState(end.pos()).getBlock() instanceof RadioModemBlock) {
+                Direction front = back(level, end.pos()).getOpposite();
+                Vec3 socket = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(0.5, 2 / 16.0, 0.5)
+                        .add(CableRenderer.step(front, 6 / 16.0)).add(CableRenderer.step(front.getClockWise(), 3 / 16.0));
+                CableRenderer.hang(level, pos, pose, buffers, socket(level, pos, i), back(level, pos), socket, front, 0.03, CABLE);
             }
         }
     }

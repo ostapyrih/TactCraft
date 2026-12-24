@@ -13,13 +13,10 @@ import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.computer.HardwareCheck;
 
 /**
- * The COM ports at the back of a case and the null modem cables in them. Both computers remember a cable, and it
- * holds only while they agree. What one sends during a tick reaches the other before its next tick.
+ * The COM ports at the back of a case and the cables in them. Both ends remember a cable, and it holds only while
+ * they agree. What one sends during a tick reaches the other before its next tick.
  */
-public final class SerialPorts {
-    /** The other end of a cable. */
-    public record End(BlockPos pos, int port) { }
-
+public final class SerialPorts implements SerialPeer {
     public static final int MAX = 4;
     private static final int CHECK_INTERVAL = 20;
     private static final int UNKNOWN = -1;
@@ -38,9 +35,13 @@ public final class SerialPorts {
     /** One COM port for each card, in the usual order. */
     private int count() { return HardwareCheck.serialPorts(owner.parts()).size(); }
 
-    public boolean exist() { return count() > 0; }
+    @Override
+    public BlockPos position() { return owner.getBlockPos(); }
 
-    /** The first port without a cable, or -1. */
+    @Override
+    public boolean hasPorts() { return count() > 0; }
+
+    @Override
     public int free() {
         for (int i = 0; i < count(); i++) {
             if (cables[i] == null) {
@@ -50,22 +51,13 @@ public final class SerialPorts {
         return -1;
     }
 
-    /** The other end of the cable in a port, or null. */
+    @Override
     public End cable(int port) { return cables[port]; }
 
-    private SerialPorts other(int port) {
-        End end = cables[port];
-        return end != null && owner.getLevel().isLoaded(end.pos)
-                && owner.getLevel().getBlockEntity(end.pos) instanceof PcCaseBlockEntity computer ? computer.serial() : null;
-    }
+    private SerialPeer other(int port) { return SerialPeer.at(owner.getLevel(), cables[port]); }
 
-    /** Connects two free ports. */
-    public static void connect(SerialPorts a, int portA, SerialPorts b, int portB) {
-        a.set(portA, new End(b.owner.getBlockPos(), portB));
-        b.set(portB, new End(a.owner.getBlockPos(), portA));
-    }
-
-    private void set(int port, End end) {
+    @Override
+    public void set(int port, End end) {
         cables[port] = end;
         owner.cablesChanged();
     }
@@ -82,9 +74,9 @@ public final class SerialPorts {
     }
 
     private void disconnect(int port) {
-        SerialPorts other = other(port);
+        SerialPeer other = other(port);
         if (other != null) {
-            other.set(cables[port].port, null);
+            other.set(cables[port].port(), null);
         }
         set(port, null);
     }
@@ -112,9 +104,9 @@ public final class SerialPorts {
             if (i >= count) {
                 disconnect(i);
                 Cables.drop(owner.getLevel(), owner.getBlockPos(), tactcraft.mod.Registry.SERIAL_CABLE);
-            } else if (owner.getLevel().isLoaded(end.pos)) {
-                SerialPorts other = other(i);
-                if (other == null || !new End(owner.getBlockPos(), i).equals(other.cables[end.port])) {
+            } else if (owner.getLevel().isLoaded(end.pos())) {
+                SerialPeer other = other(i);
+                if (other == null || !new End(owner.getBlockPos(), i).equals(other.cable(end.port()))) {
                     set(i, null);
                 }
             }
@@ -143,21 +135,29 @@ public final class SerialPorts {
                     linesOut[port] = event.value();
                 }
             }
-            SerialPorts other = other(port);
+            SerialPeer other = other(port);
             if (other != null) {
-                other.receive(cables[port].port, sent.events().stream().map(SerialEvent::crossed).toList());
+                other.receive(cables[port].port(), sent.events());
             }
         }
         for (int i = 0; i < count(); i++) {
-            SerialPorts other = other(i);
-            int lines = other == null ? 0 : SerialEvent.lines(0, other.linesOut[cables[i].port]).crossed().value();
+            SerialPeer other = other(i);
+            int lines = other == null ? 0 : other.linesFrom(cables[i].port());
             if (lines != linesIn[i]) {
-                receive(i, List.of(SerialEvent.lines(0, lines)));
+                deliver(i, List.of(SerialEvent.lines(0, lines)));
             }
         }
     }
 
-    private void receive(int port, List<SerialEvent> events) {
+    @Override
+    public int linesFrom(int port) { return SerialEvent.lines(0, linesOut[port]).crossed().value(); }
+
+    @Override
+    public void receive(int port, List<SerialEvent> events) {
+        deliver(port, events.stream().map(SerialEvent::crossed).toList());
+    }
+
+    private void deliver(int port, List<SerialEvent> events) {
         RunningComputer computer = owner.running();
         if (computer == null || port >= count()) {
             return;
@@ -179,8 +179,8 @@ public final class SerialPorts {
             if (cables[i] != null) {
                 CompoundTag cable = new CompoundTag();
                 cable.putByte("port", (byte) i);
-                cable.put("to", NbtUtils.writeBlockPos(cables[i].pos));
-                cable.putByte("to_port", (byte) cables[i].port);
+                cable.put("to", NbtUtils.writeBlockPos(cables[i].pos()));
+                cable.putByte("to_port", (byte) cables[i].port());
                 list.add(cable);
             }
         }

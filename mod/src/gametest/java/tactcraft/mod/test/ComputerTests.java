@@ -1,5 +1,11 @@
 package tactcraft.mod.test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -10,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -22,6 +29,7 @@ import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
+import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.computer.Battery;
 import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
@@ -360,6 +368,137 @@ public final class ComputerTests {
                     leave(test, player);
                 })
                 .thenSucceed();
+    }
+
+    /** Everything together: modems, masts, antennas, and XFER copying a program over the air. */
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void filesTravelByRadio(GameTestHelper test) {
+        ServerPlayer player = enter(test);
+        BlockPos[] at = {test.absolutePos(POS), test.absolutePos(POS).above(2)};
+        PcCaseBlockEntity[] pc = new PcCaseBlockEntity[2];
+        RadioModemBlockEntity[] modem = new RadioModemBlockEntity[2];
+        for (int i = 0; i < 2; i++) {
+            pc[i] = i == 0 ? build(test) : TestComputer.build(test.getLevel(), at[1], Direction.NORTH, false);
+            TestComputer.put(pc[i], 10, Registry.CARD_SERIAL);
+            BlockPos box = at[i].west(), antenna = at[i].west(2);
+            test.getLevel().setBlockAndUpdate(box, Registry.RADIO_MODEM.get().defaultBlockState());
+            test.getLevel().setBlockAndUpdate(antenna, Registry.ANTENNA_WHIP.get().defaultBlockState());
+            modem[i] = (RadioModemBlockEntity) test.getLevel().getBlockEntity(box);
+            if (TestPower.exists()) {
+                TestPower.unplug(test.getLevel(), at[i], Direction.NORTH, 1);
+                TestPower.plugIn(test.getLevel(), at[i], Direction.NORTH, 1, box);
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SERIAL_CABLE.toStack());
+            click(player, box, Direction.UP, 0.2);
+            click(player, at[i], Direction.SOUTH, 0.2);
+            test.assertTrue(player.getMainHandItem().isEmpty() && modem[i].cable(0) != null, "no serial cable");
+            player.setItemInHand(InteractionHand.MAIN_HAND, Registry.COAX_CABLE.toStack());
+            click(player, antenna, Direction.UP, 0.2);
+            click(player, box, Direction.UP, 0.2);
+            test.assertTrue(player.getMainHandItem().isEmpty() && antenna.equals(modem[i].antennaPos()), "no antenna");
+            pc[i].insertFloppy(player, i == 0 ? Registry.FLOPPY_FREEDOS.toStack() : writableSystemFloppy(test), -1);
+        }
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(pc[0].mains().isPresent() && pc[1].mains().isPresent()
+                        && modem[0].mains().isPresent() && modem[1].mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    pc[0].togglePower(player);
+                    pc[1].togglePower(player);
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pc[0], "Press any key");
+                    see(test, pc[1], "Press any key");
+                })
+                .thenExecute(() -> {
+                    type(pc[0], 0x1D, 0x2E, 0xAE, 0x9D);  // Ctrl+C
+                    type(pc[1], 0x1D, 0x2E, 0xAE, 0x9D);
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pc[0], "Terminate batch");
+                    see(test, pc[1], "Terminate batch");
+                })
+                .thenExecute(() -> {
+                    type(pc[0], "y");
+                    type(pc[1], "y");
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pc[0], "A:\\>");
+                    see(test, pc[1], "A:\\>");
+                })
+                .thenExecute(() -> {
+                    type(pc[0], "xfer send ");  // the keyboard buffer holds fifteen keys
+                    type(pc[1], "xfer get\r");
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pc[0], "xfer send");
+                    see(test, pc[1], "Ready to receive");
+                })
+                .thenExecute(() -> type(pc[0], "term.com\r"))
+                .thenWaitUntil(() -> see(test, pc[1], "TERM.COM exists. Overwrite"))
+                .thenExecute(() -> type(pc[1], "y"))
+                .thenWaitUntil(() -> {
+                    see(test, pc[0], "Done.");
+                    see(test, pc[1], "Done.");
+                })
+                .thenExecute(() -> {
+                    test.assertFalse(modem[0].settings().monitor(), "settings");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
+                    click(player, at[0].west(), Direction.UP, 0.2);
+                    click(player, at[0].west(), Direction.UP, 0.2);
+                    test.assertTrue(player.getInventory().contains(Registry.COAX_CABLE.toStack())
+                            && player.getInventory().contains(Registry.SERIAL_CABLE.toStack()), "cables should be back");
+                    test.assertTrue(pc[0].serial().cable(0) == null && modem[0].antennaPos() == null, "still connected");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    /** An ordinary floppy with a copy of the installer on it. */
+    private static ItemStack writableSystemFloppy(GameTestHelper test) {
+        ItemStack floppy = Registry.FLOPPY_BLANK.toStack();
+        UUID id = UUID.randomUUID();
+        floppy.set(Registry.DISK_ID.get(), id);
+        Path disks = test.getLevel().getServer().getWorldPath(LevelResource.ROOT).resolve("tactcraft/disks");
+        try (InputStream image = TactCraft.class.getResourceAsStream("/tactcraft/freedos/fdsetup.img")) {
+            Files.copy(image, disks.resolve(id + ".img"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return floppy;
+    }
+
+    /** Sections, the antenna and its cable all find the top by themselves. */
+    @GameTest(template = "empty")
+    public static void mastsGrowFromBelow(GameTestHelper test) {
+        ServerPlayer player = enter(test);
+        BlockPos foot = test.absolutePos(new BlockPos(3, 1, 3));
+        test.getLevel().setBlockAndUpdate(foot, Registry.MAST_SECTION.get().defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registry.MAST_SECTION.get(), 2));
+        click(player, foot, Direction.WEST, 0.5);
+        click(player, foot, Direction.WEST, 0.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registry.ANTENNA_YAGI.get()));
+        click(player, foot, Direction.WEST, 0.5);
+        test.assertTrue(player.getMainHandItem().isEmpty()
+                && test.getLevel().getBlockState(foot.above(3)).is(Registry.ANTENNA_YAGI.get()), "no antenna on top");
+        test.assertTrue(test.getLevel().getBlockState(foot).toString().contains("base")
+                && test.getLevel().getBlockState(foot.above()).toString().contains("section")
+                && test.getLevel().getBlockState(foot.above(2)).toString().contains("top"), "wrong parts");
+        test.getLevel().setBlockAndUpdate(foot.west(), Registry.RADIO_MODEM.get().defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.COAX_CABLE.toStack());
+        click(player, foot, Direction.WEST, 0.5);
+        click(player, foot.west(), Direction.UP, 0.2);
+        test.assertTrue(foot.above(3).equals(
+                ((RadioModemBlockEntity) test.getLevel().getBlockEntity(foot.west())).antennaPos()), "not connected");
+        leave(test, player);
+        test.succeed();
+    }
+
+    private static final String KEYS = "\0\0331234567890-=\b\tqwertyuiop[]\r\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
+
+    private static void type(PcCaseBlockEntity computer, String text) {
+        for (char c : text.toCharArray()) {
+            type(computer, KEYS.indexOf(c), KEYS.indexOf(c) | 0x80);
+        }
     }
 
     private static void type(PcCaseBlockEntity computer, int... codes) {

@@ -24,12 +24,16 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import tactcraft.emulator.VideoCard;
+import tactcraft.mod.block.AntennaBlock;
 import tactcraft.mod.block.KeyboardBlock;
 import tactcraft.mod.block.KeyboardBlockEntity;
+import tactcraft.mod.block.MastBlock;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.RadioModemBlock;
+import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
@@ -66,6 +70,13 @@ public final class Registry {
     public static final DeferredBlock<KeyboardBlock> KEYBOARD_XT = block("keyboard_xt",
             () -> new KeyboardBlock(plastic()));
 
+    public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
+    public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
+            block("antenna_whip", () -> new AntennaBlock(metal(), false));
+    public static final DeferredBlock<AntennaBlock> ANTENNA_YAGI =
+            block("antenna_yagi", () -> new AntennaBlock(metal(), true));
+    public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
+
     // Watts are typical for parts of 1983. Two floppy drives just fit a 63 W supply; a hard disk needs 130 W.
     // What a part really takes depends on its work: see CaseInventory.load.
     public static final DeferredItem<PartItem> MOTHERBOARD_XT = part("motherboard_xt", Connector.BOARD_XT, PowerUse.constant(15));
@@ -91,8 +102,10 @@ public final class Registry {
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem(true));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
-    /** A null modem cable: its lines are crossed, so it connects two computers. */
+    /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
+    /** From a radio set to its antenna. */
+    public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
     public static final DeferredItem<Item> SCREWDRIVER =
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 
@@ -104,6 +117,9 @@ public final class Registry {
 
     public static final Supplier<BlockEntityType<KeyboardBlockEntity>> KEYBOARD_ENTITY = BLOCK_ENTITIES.register(
             "keyboard", () -> BlockEntityType.Builder.of(KeyboardBlockEntity::new, KEYBOARD_XT.get()).build(null));
+
+    public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(
+            "radio_modem", () -> BlockEntityType.Builder.of(RadioModemBlockEntity::new, RADIO_MODEM.get()).build(null));
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
@@ -145,6 +161,10 @@ public final class Registry {
 
     private static BlockBehaviour.Properties plastic() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.METAL).noOcclusion();
+    }
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion();
     }
 
     private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> factory) {

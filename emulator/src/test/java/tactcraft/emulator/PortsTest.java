@@ -10,6 +10,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Random;
+import java.util.function.UnaryOperator;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -224,6 +227,64 @@ class PortsTest {
         a.type("echo over the wire>com1\r");
         a.run(20);
         assertEquals("over the wire\r\n", text(a.machine.takeSerial(IoPort.COM1)));
+    }
+
+    /** Copies a real file from the installer floppy to the disk in the other computer, over a line that makes errors. */
+    @Test
+    void xferCopiesAFileOverABadLine() throws IOException {
+        Console a = computer(IoPort.COM1), b = computer(IoPort.COM1);
+        prompt(a);
+        prompt(b);
+        MemoryDisk target = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), false);
+        b.machine.insertFloppy(0, target);
+        b.run(60);
+        byte[] original = file(target.image(), "XCOPY   EXE");
+        assertEquals(22685, original.length);
+        b.type("del xcopy.exe\r");
+        b.run(60);
+        assertNull(file(target.image(), "XCOPY   EXE"));
+        b.type("xfer get\r");
+        b.await("Ready to receive", 10);
+        a.type("xfer send a:\\xcopy.exe\r");
+        Random random = new Random(1);
+        UnaryOperator<SerialEvent> noise = e -> e.kind() == SerialEvent.Kind.DATA && random.nextInt(3000) == 0
+                    ? SerialEvent.data(e.offset(), e.value() ^ 4, e.divisor(), e.format()) : e;
+        int ticks;
+        for (ticks = 0; ticks < 20 * 300 && !(a.screen().contains("Done.") && b.screen().contains("Done.")); ticks++) {
+            exchange(a, b, noise);
+        }
+        assertTrue(a.screen().contains("Done.") && b.screen().contains("Done."), a.screen() + b.screen());
+        assertTrue(ticks < 20 * 90, "took " + ticks / 20 + " s");
+        b.run(60);
+        assertArrayEquals(original, file(target.image(), "XCOPY   EXE"));
+    }
+
+    /** Reads a file in the root directory of a 360 KB floppy, or returns null. */
+    private static byte[] file(byte[] image, String name) {
+        final int fat = 512, root = 5 * 512, data = 12 * 512, cluster = 1024;
+        for (int entry = root; entry < data; entry += 32) {
+            if (new String(image, entry, 11, StandardCharsets.ISO_8859_1).equals(name)) {
+                int size = (image[entry + 28] & 0xFF) | (image[entry + 29] & 0xFF) << 8 | (image[entry + 30] & 0xFF) << 16;
+                int next = (image[entry + 26] & 0xFF) | (image[entry + 27] & 0xFF) << 8;
+                byte[] content = new byte[size];
+                for (int done = 0; done < size; done += cluster) {
+                    System.arraycopy(image, data + (next - 2) * cluster, content, done, Math.min(cluster, size - done));
+                    int pair = (image[fat + next * 3 / 2] & 0xFF) | (image[fat + next * 3 / 2 + 1] & 0xFF) << 8;
+                    next = (next & 1) == 0 ? pair & 0xFFF : pair >> 4;
+                }
+                return content;
+            }
+        }
+        return null;
+    }
+
+    private static void exchange(Console a, Console b, UnaryOperator<SerialEvent> line) {
+        a.run(1);
+        b.run(1);
+        var fromA = a.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).map(line).toList();
+        var fromB = b.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).map(line).toList();
+        a.machine.receiveSerial(IoPort.COM1, fromB);
+        b.machine.receiveSerial(IoPort.COM1, fromA);
     }
 
     private static String text(List<SerialEvent> events) {

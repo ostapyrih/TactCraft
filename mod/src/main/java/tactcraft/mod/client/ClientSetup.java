@@ -20,6 +20,7 @@ public final class ClientSetup {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new MonitorRenderer());
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new CableRenderer<>());
+            event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioModemRenderer());
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener((RegisterGuiLayersEvent event) ->

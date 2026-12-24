@@ -9,6 +9,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_RUNNING;
     public static final ModConfigSpec.IntValue XT_SPEED;
     public static final ModConfigSpec.BooleanValue OVERHEATING;
+    public static final ModConfigSpec.DoubleValue RADIO_SCALE;
+    public static final ModConfigSpec.DoubleValue RADIO_FADING;
     static final ModConfigSpec SPEC;
 
     static {
@@ -21,6 +23,10 @@ public final class Config {
                 .defineInRange("xtSpeed", Machine.XT_SPEED, 50_000, 10_000_000);
         OVERHEATING = b.comment("Whether a computer that is too hot makes errors and stops.")
                 .define("overheating", true);
+        RADIO_SCALE = b.comment("How many metres a block counts for radio waves. More makes every range shorter in blocks.")
+                .worldRestart().defineInRange("radioMetresPerBlock", 10.0, 1, 1000);
+        RADIO_FADING = b.comment("Extra loss of radio waves along the ground, dB per 1000 blocks. 0 is pure physics.")
+                .worldRestart().defineInRange("radioFadingPer1000Blocks", 10.0, 0, 1000);
         SPEC = b.build();
     }
 

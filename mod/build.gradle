@@ -9,6 +9,7 @@ base { archivesName = "tactcraft-${minecraft_version}" }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 
 evaluationDependsOn(':emulator')
+evaluationDependsOn(':radio')
 
 // In-game tests. They run with the development launches only and never reach the jar.
 sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
@@ -20,6 +21,7 @@ neoForge {
         tactcraft {
             sourceSet sourceSets.main
             sourceSet project(':emulator').sourceSets.main
+            sourceSet project(':radio').sourceSets.main
             sourceSet sourceSets.gametest
         }
     }
@@ -45,7 +47,9 @@ neoForge {
 
 dependencies {
     compileOnly project(':emulator')
+    compileOnly project(':radio')
     gametestCompileOnly project(':emulator')
+    gametestCompileOnly project(':radio')
     // Electricity is optional. The mod compiles against the API alone and only tactcraft.mod.power uses it.
     compileOnly files('libs/voltcraft-api-1.1.0.jar')
     def voltcraft = files('libs/voltcraft-neoforge-1.21.1-0.3.jar')
@@ -63,4 +67,4 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') { expand version: version, neoforge_version: neoforge_version }
 }
 
-jar { from project(':emulator').sourceSets.main.output }
+jar { from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output }

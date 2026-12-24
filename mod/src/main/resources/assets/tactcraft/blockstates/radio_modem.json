@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lamps=off": {
+      "model": "tactcraft:block/radio_modem"
+    },
+    "facing=north,lamps=on": {
+      "model": "tactcraft:block/radio_modem_on"
+    },
+    "facing=north,lamps=rx": {
+      "model": "tactcraft:block/radio_modem_rx"
+    },
+    "facing=north,lamps=tx": {
+      "model": "tactcraft:block/radio_modem_tx"
+    },
+    "facing=east,lamps=off": {
+      "model": "tactcraft:block/radio_modem",
+      "y": 90
+    },
+    "facing=east,lamps=on": {
+      "model": "tactcraft:block/radio_modem_on",
+      "y": 90
+    },
+    "facing=east,lamps=rx": {
+      "model": "tactcraft:block/radio_modem_rx",
+      "y": 90
+    },
+    "facing=east,lamps=tx": {
+      "model": "tactcraft:block/radio_modem_tx",
+      "y": 90
+    },
+    "facing=south,lamps=off": {
+      "model": "tactcraft:block/radio_modem",
+      "y": 180
+    },
+    "facing=south,lamps=on": {
+      "model": "tactcraft:block/radio_modem_on",
+      "y": 180
+    },
+    "facing=south,lamps=rx": {
+      "model": "tactcraft:block/radio_modem_rx",
+      "y": 180
+    },
+    "facing=south,lamps=tx": {
+      "model": "tactcraft:block/radio_modem_tx",
+      "y": 180
+    },
+    "facing=west,lamps=off": {
+      "model": "tactcraft:block/radio_modem",
+      "y": 270
+    },
+    "facing=west,lamps=on": {
+      "model": "tactcraft:block/radio_modem_on",
+      "y": 270
+    },
+    "facing=west,lamps=rx": {
+      "model": "tactcraft:block/radio_modem_rx",
+      "y": 270
+    },
+    "facing=west,lamps=tx": {
+      "model": "tactcraft:block/radio_modem_tx",
+      "y": 270
+    }
+  }
+}

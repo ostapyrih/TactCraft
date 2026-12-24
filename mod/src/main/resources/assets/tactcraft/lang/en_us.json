@@ -114,8 +114,19 @@
   "gui.tactcraft.drive_a": "Drive A:",
   "gui.tactcraft.drive_b": "Drive B:",
   "item.tactcraft.card_serial": "Serial card (COM)",
-  "item.tactcraft.serial_cable": "Serial cable (null modem)",
+  "item.tactcraft.serial_cable": "COM Cable",
   "message.tactcraft.no_serial_port": "No serial card, so there is no COM port",
-  "message.tactcraft.cable_to_other": "Now click the other computer",
-  "message.tactcraft.serial_connected": "Connected: COM%s to COM%s"
+  "message.tactcraft.cable_to_other": "Now click the other computer or a modem",
+  "message.tactcraft.serial_connected": "Connected: COM%s to COM%s",
+  "block.tactcraft.radio_modem": "Radio Modem (TNC)",
+  "block.tactcraft.antenna_whip": "Whip Antenna",
+  "block.tactcraft.antenna_yagi": "Beam Antenna",
+  "block.tactcraft.mast_section": "Mast Section",
+  "item.tactcraft.coax_cable": "Antenna Cable",
+  "message.tactcraft.cable_to_antenna": "Now click the antenna or its mast",
+  "message.tactcraft.cable_to_radio": "Now click the radio modem",
+  "message.tactcraft.modem_connected": "Radio modem connected to COM%s",
+  "message.tactcraft.modem_off": "The radio modem has no power",
+  "message.tactcraft.modem_status": "%s MHz, %s bit/s, call sign %s",
+  "message.tactcraft.modem_no_antenna": "%s MHz, %s bit/s, call sign %s. No antenna!"
 }

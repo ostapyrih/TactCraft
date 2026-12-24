@@ -3,6 +3,10 @@
     "tactcraft:pc_case_xt",
     "tactcraft:monitor_mono",
     "tactcraft:monitor_color",
-    "tactcraft:keyboard_xt"
+    "tactcraft:keyboard_xt",
+    "tactcraft:radio_modem",
+    "tactcraft:antenna_whip",
+    "tactcraft:antenna_yagi",
+    "tactcraft:mast_section"
   ]
 }

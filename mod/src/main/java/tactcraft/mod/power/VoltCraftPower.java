@@ -40,6 +40,7 @@ final class VoltCraftPower implements MainsPower {
         bus.addListener((RegisterCapabilitiesEvent event) -> {
             registerDevice(event, Registry.PC_CASE_ENTITY.get());
             registerDevice(event, Registry.MONITOR_ENTITY.get());
+            registerDevice(event, Registry.RADIO_MODEM_ENTITY.get());
         });
         // Before VoltCraft, which takes the plug of whatever block was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);

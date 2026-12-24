@@ -73,7 +73,7 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
         return LevelRenderer.getLightColor(level, origin.offset(BlockPos.containing(at)));
     }
 
-    private static void draw(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
+    static void draw(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
                              Vec3 bulge, double sag, double radius, int color) {
         VertexConsumer out = buffers.getBuffer(TYPE);
         double lowest = Math.min(from.y, to.y) - 0.12;  // a cable between two cases lies on the floor

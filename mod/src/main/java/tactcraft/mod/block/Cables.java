@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.radio.Airwaves;
 
 /** What players do with the cables between a computer and its devices. Everything here runs on the server. */
 public final class Cables {
@@ -101,30 +102,69 @@ public final class Cables {
         Block.popResource(level, pos, cable.toStack());
     }
 
-    // ---- Serial cable: from computer to computer ----
+    // ---- Serial cable: from a computer to another one or to a modem ----
 
     /** Fifteen metres in reality. */
     private static final int SERIAL_LENGTH = 12;
 
-    static void useSerialCable(Player player, ItemStack cable, PcCaseBlockEntity computer) {
-        SerialPorts ports = computer.serial();
-        if (!ports.exist()) {
+    static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked) {
+        SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
+        if (!peer.hasPorts()) {
             say(player, "no_serial_port");
-        } else if (ports.free() < 0) {
+        } else if (peer.free() < 0) {
             say(player, "port_taken");
-        } else if (!(held(player) instanceof PcCaseBlockEntity first) || first == computer || first.serial().free() < 0) {
-            hold(player, computer.getBlockPos());
-            click(player.level(), computer.getBlockPos(), 1);
-            say(player, "cable_to_other");
-        } else if (!first.getBlockPos().closerThan(computer.getBlockPos(), SERIAL_LENGTH + 0.5)) {
+        } else if (first == null || first == peer || first.free() < 0
+                || first instanceof RadioModemBlockEntity && peer instanceof RadioModemBlockEntity) {
+            hold(player, clicked.getBlockPos());
+            click(player.level(), clicked.getBlockPos(), 1);
+            say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
+        } else if (!first.position().closerThan(peer.position(), SERIAL_LENGTH + 0.5)) {
             say(player, "cable_short");
         } else {
-            int from = first.serial().free(), to = ports.free();
-            SerialPorts.connect(first.serial(), from, ports, to);
+            int from = first.free(), to = peer.free();
+            SerialPeer.connect(first, from, peer, to);
             HELD.remove(player);
             cable.consume(1, player);
-            click(player.level(), computer.getBlockPos(), 1.2F);
-            player.displayClientMessage(Component.translatable("message.tactcraft.serial_connected", from + 1, to + 1), true);
+            click(player.level(), clicked.getBlockPos(), 1.2F);
+            boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
+            player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", from + 1, to + 1)
+                    : Component.translatable("message.tactcraft.modem_connected", (peer instanceof SerialPorts ? to : from) + 1), true);
+        }
+    }
+
+    // ---- Coaxial cable: from a radio to its antenna ----
+
+    /** A click with the cable on a radio modem or an antenna. */
+    static void useCoax(Player player, ItemStack cable, BlockPos clicked) {
+        Level level = player.level();
+        GlobalPos held = HELD.get(player);
+        BlockPos first = held != null && held.dimension() == level.dimension() && level.isLoaded(held.pos()) ? held.pos() : null;
+        boolean toAntenna = level.getBlockState(clicked).getBlock() instanceof AntennaBlock;
+        BlockPos antenna = toAntenna ? clicked : first, radio = toAntenna ? first : clicked;
+        if (antenna == null || radio == null || !(level.getBlockState(antenna).getBlock() instanceof AntennaBlock)
+                || !(level.getBlockEntity(radio) instanceof RadioModemBlockEntity modem)) {
+            hold(player, clicked);
+            click(level, clicked, 1);
+            say(player, toAntenna ? "cable_to_radio" : "cable_to_antenna");
+        } else if (modem.antennaPos() != null || Airwaves.isTaken(level, antenna)) {
+            say(player, "port_taken");
+        } else if (!radio.closerThan(antenna, RadioModemBlockEntity.COAX_LENGTH + 0.5)) {
+            say(player, "cable_short");
+        } else {
+            modem.connectAntenna(antenna.immutable());
+            HELD.remove(player);
+            cable.consume(1, player);
+            click(level, clicked, 1.2F);
+            say(player, "connected");
+        }
+    }
+
+    /** A screwdriver on a radio modem takes off its cables, one by one. */
+    static void unscrew(Player player, RadioModemBlockEntity modem) {
+        DeferredItem<Item> cable = modem.pullCable();
+        if (cable != null) {
+            click(player.level(), modem.getBlockPos(), 0.8F);
+            player.getInventory().placeItemBackInInventory(cable.toStack());
         }
     }
 

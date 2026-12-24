@@ -114,8 +114,19 @@
   "gui.tactcraft.drive_a": "Дисковод A:",
   "gui.tactcraft.drive_b": "Дисковод B:",
   "item.tactcraft.card_serial": "Карта COM-порту",
-  "item.tactcraft.serial_cable": "Кабель COM (нуль-модем)",
+  "item.tactcraft.serial_cable": "Кабель COM",
   "message.tactcraft.no_serial_port": "Немає карти COM, тож кабель нікуди вставити",
-  "message.tactcraft.cable_to_other": "Тепер клацни інший комп'ютер",
-  "message.tactcraft.serial_connected": "Під'єднано: COM%s до COM%s"
+  "message.tactcraft.cable_to_other": "Тепер клацни інший комп'ютер або модем",
+  "message.tactcraft.serial_connected": "Під'єднано: COM%s до COM%s",
+  "block.tactcraft.radio_modem": "Радіомодем (TNC)",
+  "block.tactcraft.antenna_whip": "Штирова антена",
+  "block.tactcraft.antenna_yagi": "Напрямлена антена",
+  "block.tactcraft.mast_section": "Секція щогли",
+  "item.tactcraft.coax_cable": "Антенний кабель",
+  "message.tactcraft.cable_to_antenna": "Тепер клацни антену або її щоглу",
+  "message.tactcraft.cable_to_radio": "Тепер клацни радіомодем",
+  "message.tactcraft.modem_connected": "Радіомодем під'єднано до COM%s",
+  "message.tactcraft.modem_off": "Радіомодем без живлення",
+  "message.tactcraft.modem_status": "%s МГц, %s біт/с, позивний %s",
+  "message.tactcraft.modem_no_antenna": "%s МГц, %s біт/с, позивний %s. Немає антени!"
 }

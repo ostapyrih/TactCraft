@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "CCC",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:dyes/black"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "tactcraft:coax_cable",
+    "count": 2
+  }
+}

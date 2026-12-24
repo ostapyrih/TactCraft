@@ -23,7 +23,7 @@ import org.lwjgl.glfw.GLFW;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlockEntity;
-import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.client.ClientAccess;
 
 /** Plays through the first minutes with a computer and takes screenshots. Start with gradle :mod:runDemo. */
@@ -110,6 +110,9 @@ public final class ClientDemo {
             case 18 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                     .teleportTo(level, 1.6, -58.6, 3.4, 180, 40)));
             case 19 -> when(true, 20, () -> shoot("back"));
+            case 20 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                    .teleportTo(level, -1.5, -58, 9, 160, 15)));
+            case 21 -> when(true, 20, () -> shoot("radio"));
             default -> mc.stop();
         }
     }
@@ -148,7 +151,21 @@ public final class ClientDemo {
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
         TestComputer.put(mono, 10, Registry.CARD_SERIAL);
         TestComputer.put(colour, 10, Registry.CARD_SERIAL);
-        SerialPorts.connect(mono.serial(), 0, colour.serial(), 0);
+        SerialPeer.connect(mono.serial(), 0, colour.serial(), 0);
+        BlockPos modem = MONO.west(3).south(1), mast = modem.south(2).west(2);
+        level.setBlockAndUpdate(modem, Registry.RADIO_MODEM.get().defaultBlockState());
+        for (int i = 0; i < 5; i++) {
+            level.setBlockAndUpdate(mast.above(i), Registry.MAST_SECTION.get().defaultBlockState());
+        }
+        for (int i = 0; i < 5; i++) {  // now that all stand, each looks up and down
+            var state = level.getBlockState(mast.above(i));
+            level.setBlockAndUpdate(mast.above(i), net.minecraft.world.level.block.Block.updateFromNeighbourShapes(state, level, mast.above(i)));
+        }
+        level.setBlockAndUpdate(mast.above(5), Registry.ANTENNA_YAGI.get().defaultBlockState());
+        TestComputer.put(mono, 11, Registry.CARD_SERIAL);
+        var radio = (tactcraft.mod.block.RadioModemBlockEntity) level.getBlockEntity(modem);
+        SerialPeer.connect(mono.serial(), 1, radio, 0);
+        radio.connectAntenna(mast.above(5));
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         player.teleportTo(level, 2, -60, -2.8, 0, 22);
     }

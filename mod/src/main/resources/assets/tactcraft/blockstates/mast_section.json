@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=base": {
+      "model": "tactcraft:block/mast_base"
+    },
+    "part=section": {
+      "model": "tactcraft:block/mast_section"
+    },
+    "part=top": {
+      "model": "tactcraft:block/mast_top"
+    }
+  }
+}

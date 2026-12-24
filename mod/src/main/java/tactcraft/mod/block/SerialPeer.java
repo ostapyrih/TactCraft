@@ -1,0 +1,47 @@
+package tactcraft.mod.block;
+
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import tactcraft.emulator.SerialEvent;
+
+/** Something with serial ports: a computer, or a device that one can be connected to. */
+public interface SerialPeer {
+    /** The other end of a cable. */
+    record End(BlockPos pos, int port) { }
+
+    BlockPos position();
+
+    boolean hasPorts();
+
+    /** The first port without a cable, or -1. */
+    int free();
+
+    /** The other end of the cable in a port, or null. */
+    End cable(int port);
+
+    /** Puts one end of a cable into a port, or pulls it out with null. */
+    void set(int port, End end);
+
+    /** Takes what the other end has sent, as it left there. */
+    void receive(int port, List<SerialEvent> events);
+
+    /** The lines that the other end sees, as in the modem status register. */
+    int linesFrom(int port);
+
+    /** The serial ports of a block, or null. */
+    static SerialPeer of(BlockEntity entity) {
+        return entity instanceof PcCaseBlockEntity computer ? computer.serial() : entity instanceof SerialPeer peer ? peer : null;
+    }
+
+    static SerialPeer at(Level level, End end) {
+        return end != null && level.isLoaded(end.pos) ? of(level.getBlockEntity(end.pos)) : null;
+    }
+
+    /** Connects two free ports. */
+    static void connect(SerialPeer a, int portA, SerialPeer b, int portB) {
+        a.set(portA, new End(b.position(), portB));
+        b.set(portB, new End(a.position(), portA));
+    }
+}
