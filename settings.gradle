@@ -1,3 +1,4 @@
 rootProject.name = 'TactCraft'
 include 'emulator'
+include 'radio'
 include 'mod'

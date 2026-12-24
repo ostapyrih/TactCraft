@@ -1,0 +1,48 @@
+package tactcraft.radio;
+
+import java.util.function.Consumer;
+
+/** A receiver listening on one frequency. */
+public final class Receiver {
+    final Site site;
+    final Mode mode;
+    final double noiseFigureDb;
+    final Consumer<Packet> onPacket;
+    Antenna antenna;
+    double mhz;
+    int slot = Transmission.ALL_SLOTS;
+
+    Receiver(Site site, Antenna antenna, Mode mode, double mhz, double noiseFigureDb, Consumer<Packet> onPacket) {
+        this.site = site;
+        this.antenna = antenna;
+        this.mode = mode;
+        this.mhz = mhz;
+        this.noiseFigureDb = noiseFigureDb;
+        this.onPacket = onPacket;
+    }
+
+    public Site site() { return site; }
+
+    public double mhz() { return mhz; }
+
+    public void tune(double mhz) { this.mhz = mhz; }
+
+    /** Listens only to one GSM time slot. */
+    public void selectSlot(int slot) { this.slot = slot; }
+
+    public void setAntenna(Antenna antenna) { this.antenna = antenna; }
+
+    /** Near enough to the frequency to understand it, and in the same language. */
+    boolean understands(Transmission t) {
+        return t.mode == mode && Math.abs(t.mhz - mhz) * 1e6 <= mode.bandwidth() / 4 && sharesSlot(t);
+    }
+
+    boolean sharesSlot(Transmission t) {
+        return slot == t.slot || slot == Transmission.ALL_SLOTS || t.slot == Transmission.ALL_SLOTS;
+    }
+
+    /** A packet that arrived intact. */
+    public record Packet(Transmission transmission, double signalDbm) {
+        public Object content() { return transmission.content; }
+    }
+}

@@ -19,12 +19,14 @@
 Потрібна Java 21.
 
 ```
-./gradlew test                      # тести емулятора
+./gradlew test                      # тести емулятора й ефіру
 ./gradlew :mod:runGameTestServer    # тести в грі
 ./gradlew :mod:runClient            # запустити гру з модом
 ./gradlew :mod:build                # jar у mod/build/libs; спершу збери дискету FreeDOS
 ./gradlew :emulator:freedosFloppy   # зібрати дискету FreeDOS; без неї тест встановлення пропускається
 ./gradlew :emulator:benchmark       # швидкість процесора
+./gradlew :radio:benchmark          # навантаження від ефіру
+./gradlew :radio:waterfall          # картинка спектра в radio/build/waterfall.png
 emulator/tools/build_bios.sh        # перезібрати BIOS після змін, потрібен NASM
 ```
 

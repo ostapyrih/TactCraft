@@ -1,0 +1,27 @@
+plugins { id 'java-library' }
+
+repositories { mavenCentral() }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+test { useJUnitPlatform() }
+
+tasks.register('benchmark', JavaExec) {
+    description = 'Measures how long one game tick takes with hundreds of busy transmitters.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'tactcraft.radio.Benchmark'
+}
+
+tasks.register('waterfall', JavaExec) {
+    description = 'Draws what a spectrum analyser sees in a simulated world.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'tactcraft.radio.Waterfall'
+    args layout.buildDirectory.file('waterfall.png').get().asFile.path
+}
