@@ -116,7 +116,9 @@ public final class ClientDemo {
     private static void build(ServerLevel level) {
         ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
         level.setDayTime(6000);
-        TestComputer.build(level, MONO, Direction.NORTH, false);
+        PcCaseBlockEntity mono = TestComputer.build(level, MONO, Direction.NORTH, false);
+        TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.FAN, Registry.CASE_FAN);
+        TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.UPS, Registry.UPS);
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
         player.teleportTo(level, 2, -60, -2.8, 0, 22);

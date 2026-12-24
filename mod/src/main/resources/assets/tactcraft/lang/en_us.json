@@ -58,5 +58,15 @@
   "subtitles.tactcraft.key": "Key clicks",
   "subtitles.tactcraft.floppy_insert": "Floppy inserted",
   "subtitles.tactcraft.floppy_eject": "Floppy ejected",
-  "subtitles.tactcraft.computer": "Computer hums"
+  "subtitles.tactcraft.computer": "Computer hums",
+  "item.tactcraft.case_fan": "Case Fan",
+  "item.tactcraft.ups": "Internal UPS",
+  "connector.tactcraft.fan": "case fan",
+  "connector.tactcraft.ups": "UPS bay",
+  "fault.tactcraft.overheated": "Won't start: too hot, let it cool down",
+  "tooltip.tactcraft.charge": "Battery: %s%%",
+  "gui.tactcraft.status": "%s °C  %s W",
+  "gui.tactcraft.battery": "UPS %s%%",
+  "subtitles.tactcraft.ups_beep": "UPS beeps",
+  "subtitles.tactcraft.power_fail": "Computer loses power"
 }

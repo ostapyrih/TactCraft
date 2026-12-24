@@ -15,6 +15,8 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.computer.Battery;
+import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.HardwareCheck;
 
@@ -186,6 +188,90 @@ public final class ComputerTests {
                 })
                 .thenWaitUntil(() -> see(test, computer, "640 KB OK"))
                 .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void batteryKeepsItRunningUntilEmpty(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        if (!TestPower.exists()) {
+            test.succeed();
+            return;
+        }
+        computer.parts().setStackInSlot(CaseInventory.UPS, Registry.UPS.toStack());
+        switchOn(test, computer)
+                .thenWaitUntil(() -> see(test, computer, "No operating system"))
+                .thenExecute(() -> volts(test, 0))
+                .thenWaitUntil(() -> test.assertFalse(computer.mains().isPresent(), "the outlet is still live"))
+                .thenExecuteAfter(100, () -> {
+                    test.assertTrue(computer.isOn() && computer.frame() != null, "the battery should carry it");
+                    double used = Battery.CAPACITY - Battery.charge(computer.parts().getStackInSlot(CaseInventory.UPS));
+                    // About 110 W for five seconds through an inverter that wastes a fifth.
+                    test.assertTrue(used > 0.12 && used < 0.30, "used " + used + " Wh");
+                    computer.parts().getStackInSlot(CaseInventory.UPS).set(Registry.UPS_CHARGE.get(), 0.05);
+                })
+                .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "runs on an empty battery"))
+                .thenExecute(() -> {
+                    test.assertTrue(computer.batteryPercent() == 0, "should be empty");
+                    volts(test, 230);
+                })
+                .thenWaitUntil(() -> test.assertTrue(computer.batteryPercent() > 0, "should charge"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void stopsWhenTooHotAndStartsWhenCool(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        switchOn(test, computer)
+                .thenExecuteAfter(30, () -> {
+                    test.assertTrue(computer.isOn() && computer.heat().celsius() < 40, computer.heat().celsius() + " C");
+                    computer.heat().set(CaseHeat.LIMIT + 5);
+                })
+                .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "should stop"))
+                .thenExecute(() -> {
+                    computer.togglePower(player);
+                    test.assertFalse(computer.isOn(), "still too hot");
+                    computer.heat().set(30);
+                    computer.togglePower(player);
+                    test.assertTrue(computer.isOn(), "cool enough");
+                })
+                .thenSucceed();
+    }
+
+    private static double settled(double watts, double ambient, boolean fan, int openSides) {
+        CaseHeat heat = new CaseHeat();
+        for (int second = 0; second < 7200; second++) {
+            heat.step(1, watts, ambient, true, fan, openSides);
+        }
+        return heat.celsius();
+    }
+
+    @GameTest(template = "empty")
+    public static void heatDependsOnPlaceAndFans(GameTestHelper test) {
+        double plains = CaseHeat.ambient(0.8, false, 0), desert = CaseHeat.ambient(2, false, 0);
+        test.assertTrue(settled(85, plains, false, 4) < 35, "fine in a room");
+        test.assertTrue(settled(85, desert, false, 4) < CaseHeat.UNSTABLE, "just fine in a desert");
+        test.assertTrue(settled(85, CaseHeat.ambient(2, false, 2), false, 4) > CaseHeat.UNSTABLE, "three in a desert");
+        test.assertTrue(settled(85, CaseHeat.ambient(2, false, 2), true, 4) < CaseHeat.UNSTABLE, "unless they have fans");
+        test.assertTrue(settled(85, plains, false, 0) > CaseHeat.LIMIT, "walled in");
+        test.assertTrue(settled(85, CaseHeat.ambient(2, true, 0), true, 4) > CaseHeat.LIMIT, "the Nether");
+        test.succeed();
+    }
+
+    /** Version 0.1 had no places for the fan and the UPS. */
+    @GameTest(template = "empty")
+    public static void readsInventoriesOfOldWorlds(GameTestHelper test) {
+        CaseInventory parts = build(test).parts();
+        var registries = test.getLevel().registryAccess();
+        var tag = parts.serializeNBT(registries);
+        tag.putInt("Size", 18);
+        CaseInventory loaded = new CaseInventory();
+        loaded.deserializeNBT(registries, tag);
+        test.assertTrue(loaded.getSlots() == CaseInventory.SIZE, loaded.getSlots() + " slots");
+        test.assertTrue(loaded.getStackInSlot(14).is(Registry.HARD_DRIVE_20MB.get()), "the hard disk moved");
+        test.assertTrue(loaded.isItemValid(CaseInventory.UPS, Registry.UPS.toStack()), "a UPS should fit");
+        test.assertFalse(loaded.isItemValid(CaseInventory.FAN, Registry.UPS.toStack()), "but not in the place of the fan");
+        test.succeed();
     }
 
     /** The power fails while the chunk is unloaded: it must boot anew, not wake with its old memory. */

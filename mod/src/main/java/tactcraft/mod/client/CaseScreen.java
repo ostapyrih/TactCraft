@@ -7,11 +7,12 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseMenu;
 
 /** The open case. Drawn without a texture until gui_pc_assembly exists. */
 final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
-    private static final int TEXT = 0xFF404040;
+    private static final int TEXT = 0xFF404040, HOT = 0xFFB02020;
 
     CaseScreen(CaseMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -46,6 +47,13 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         super.renderLabels(g, mouseX, mouseY);
         g.drawString(font, Component.translatable(menu.isOn() ? "gui.tactcraft.on" : "gui.tactcraft.off"), 74, 101, TEXT, false);
+        Component status = Component.translatable("gui.tactcraft.status", menu.celsius(), menu.watts());
+        if (menu.batteryPercent() >= 0) {
+            Component battery = Component.translatable("gui.tactcraft.battery", menu.batteryPercent());
+            g.drawString(font, battery, imageWidth - 8 - font.width(battery), 15, TEXT, false);
+        }
+        int color = menu.celsius() >= CaseHeat.UNSTABLE ? HOT : TEXT;
+        g.drawString(font, status, imageWidth - 8 - font.width(status), inventoryLabelY, color, false);
     }
 
     @Override

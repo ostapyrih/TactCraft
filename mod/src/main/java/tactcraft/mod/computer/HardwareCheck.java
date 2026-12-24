@@ -8,7 +8,7 @@ import tactcraft.mod.Registry;
 public final class HardwareCheck {
     /** Why a computer does not start. Some faults leave enough alive to beep. */
     public enum Fault {
-        NO_PSU(false), NO_POWER(false), OVERLOAD(false), NO_BOARD(false), NO_CPU(false), NO_BIOS(false),
+        NO_PSU(false), NO_POWER(false), OVERLOAD(false), OVERHEATED(false), NO_BOARD(false), NO_CPU(false), NO_BIOS(false),
         NO_RAM(true), NO_VIDEO(true), TWO_VIDEO(true);
 
         private final boolean beeps;

@@ -58,5 +58,15 @@
   "subtitles.tactcraft.key": "Клацає клавіша",
   "subtitles.tactcraft.floppy_insert": "Дискету вставлено",
   "subtitles.tactcraft.floppy_eject": "Дискету вийнято",
-  "subtitles.tactcraft.computer": "Гуде комп'ютер"
+  "subtitles.tactcraft.computer": "Гуде комп'ютер",
+  "item.tactcraft.case_fan": "Вентилятор корпуса",
+  "item.tactcraft.ups": "Вбудований ДБЖ",
+  "connector.tactcraft.fan": "вентилятор корпуса",
+  "connector.tactcraft.ups": "місце для ДБЖ",
+  "fault.tactcraft.overheated": "Не вмикається: перегрівся, дай охолонути",
+  "tooltip.tactcraft.charge": "Заряд: %s%%",
+  "gui.tactcraft.status": "%s °C  %s Вт",
+  "gui.tactcraft.battery": "ДБЖ %s%%",
+  "subtitles.tactcraft.ups_beep": "ДБЖ пищить",
+  "subtitles.tactcraft.power_fail": "Комп'ютер втрачає живлення"
 }

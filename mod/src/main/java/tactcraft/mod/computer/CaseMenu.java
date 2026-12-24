@@ -1,6 +1,5 @@
 package tactcraft.mod.computer;
 
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import tactcraft.mod.Registry;
+import tactcraft.mod.block.PcCaseBlockEntity;
 
 /** The open case. Parts can be changed only while the computer is off; floppies at any time. */
 public final class CaseMenu extends AbstractContainerMenu {
@@ -23,10 +23,15 @@ public final class CaseMenu extends AbstractContainerMenu {
             {80, 28}, {98, 28}, {116, 28}, {134, 28},
             {8, 60}, {26, 60}, {44, 60}, {62, 60}, {80, 60},
             {106, 60}, {124, 60}, {152, 60}, {152, 28},
-            {106, 80}, {124, 80}};
+            {106, 80}, {124, 80},
+            {152, 80}, {80, 80}};
 
     private final DataSlot on = DataSlot.standalone();
-    private final BooleanSupplier isOn;
+    private final DataSlot celsius = DataSlot.standalone();
+    private final DataSlot watts = DataSlot.standalone();
+    private final DataSlot battery = DataSlot.standalone();
+    /** Null on the client. */
+    private final PcCaseBlockEntity computer;
     private final Consumer<Player> togglePower;
     private final ContainerLevelAccess access;
 
@@ -35,10 +40,10 @@ public final class CaseMenu extends AbstractContainerMenu {
         this(window, inventory, new CaseInventory(), null, player -> { }, ContainerLevelAccess.NULL);
     }
 
-    public CaseMenu(int window, Inventory inventory, CaseInventory parts, BooleanSupplier isOn,
+    public CaseMenu(int window, Inventory inventory, CaseInventory parts, PcCaseBlockEntity computer,
                     Consumer<Player> togglePower, ContainerLevelAccess access) {
         super(Registry.CASE_MENU.get(), window);
-        this.isOn = isOn;
+        this.computer = computer;
         this.togglePower = togglePower;
         this.access = access;
         for (int i = 0; i < CaseInventory.SIZE; i++) {
@@ -53,13 +58,26 @@ public final class CaseMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, column, 8 + column * 18, 190));
         }
         addDataSlot(on);
+        addDataSlot(celsius);
+        addDataSlot(watts);
+        addDataSlot(battery);
     }
 
     public boolean isOn() { return on.get() != 0; }
 
+    public int celsius() { return celsius.get(); }
+
+    public int watts() { return watts.get(); }
+
+    /** Charge of the UPS in percent, or -1 without one. */
+    public int batteryPercent() { return battery.get(); }
+
     @Override
     public void broadcastChanges() {
-        on.set(isOn.getAsBoolean() ? 1 : 0);
+        on.set(computer.isOn() ? 1 : 0);
+        celsius.set((int) Math.round(computer.heat().celsius()));
+        watts.set((int) Math.round(computer.watts()));
+        battery.set(computer.batteryPercent());
         super.broadcastChanges();
     }
 
@@ -109,13 +127,13 @@ public final class CaseMenu extends AbstractContainerMenu {
         }
 
         private boolean isLocked() {
-            boolean running = isOn == null ? isOn() : isOn.getAsBoolean();
+            boolean running = computer == null ? isOn() : computer.isOn();
             return running && !CaseInventory.isFloppy(getSlotIndex());
         }
 
         public String translationKey() {
             return CaseInventory.isFloppy(getSlotIndex()) ? "connector.tactcraft.floppy"
-                    : CaseInventory.SLOTS.get(getSlotIndex()).translationKey();
+                    : CaseInventory.connector(getSlotIndex()).translationKey();
         }
 
         @Override

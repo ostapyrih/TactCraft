@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -30,8 +32,11 @@ import tactcraft.emulator.Disk;
 import tactcraft.emulator.HeadMove;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.ScreenFrame;
+import tactcraft.mod.Config;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.computer.Battery;
+import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.ComputerManager;
@@ -54,6 +59,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     /** A hard disk takes five seconds to reach its speed. */
     private static final int SPIN_UP_TICKS = 100;
     private static final int MONITOR_CHECK_INTERVAL = 20;
+    private static final int SECOND = 20;
+    /** The UPS warns every ten seconds, and every second when it is nearly empty. */
+    private static final int UPS_BEEP_INTERVAL = 200, UPS_LAST_BEEP_INTERVAL = 20, UPS_LOW_PERCENT = 20;
     private static final double HEARING_DISTANCE = 24;
 
     private final CaseInventory parts = new CaseInventory() {
@@ -68,7 +76,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private UUID id = UUID.randomUUID();
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
-    private final MainsPower mains = MainsPower.of(this, this::watts);
+    private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0));
+    private final CaseHeat heat = new CaseHeat();
+    private int ticksOnBattery;
     private int ticksWithoutPower;
     /** Since the switch was pressed. A computer that wakes up has been on for long. */
     private int ticksOn = SPIN_UP_TICKS;
@@ -101,8 +111,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         if (!on) {
             return 0;
         }
-        Activity activity = computer == null ? Activity.IDLE : computer.output().activity();
-        double watts = parts.load(activity, driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
+        double watts = parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
         ScreenFrame frame = frame();
         for (BlockPos pos : monitors) {
             if (level.getBlockState(pos).getBlock() instanceof MonitorBlock monitor) {
@@ -123,7 +132,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             switchOff();
             return;
         }
-        var fault = HardwareCheck.check(parts, mains.isPresent());
+        var fault = HardwareCheck.check(parts, hasPower());
+        if (fault.isEmpty() && Config.OVERHEATING.get() && heat.celsius() > CaseHeat.RESTART) {
+            fault = java.util.Optional.of(HardwareCheck.Fault.OVERHEATED);
+        }
         mains.reset();
         if (fault.isPresent()) {
             if (fault.get().beeps()) {
@@ -154,7 +166,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void ejectFloppy(Player player) {
-        for (int slot = CaseInventory.SIZE - 1; slot >= CaseInventory.FIRST_FLOPPY; slot--) {
+        for (int slot = CaseInventory.FAN - 1; slot >= CaseInventory.FIRST_FLOPPY; slot--) {
             ItemStack floppy = parts.getStackInSlot(slot);
             if (!floppy.isEmpty()) {
                 parts.setStackInSlot(slot, ItemStack.EMPTY);
@@ -179,12 +191,16 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     // ---- Life of the machine ----
 
     void serverTick() {
-        if (on && !mains.isPresent()) {
+        useBattery();
+        if (level.getGameTime() % SECOND == 0) {
+            warmUp();
+        }
+        if (on && !hasPower()) {
             powerFailed();
         } else {
             ticksWithoutPower = 0;
         }
-        if (on && computer == null && mains.isPresent()) {
+        if (on && computer == null && hasPower()) {
             start();
         }
         if (on && level.getGameTime() % MONITOR_CHECK_INTERVAL == 0) {
@@ -208,9 +224,80 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     private void findMonitors() { monitors = Connections.monitors(level, worldPosition); }
 
+    // ---- Battery and heat ----
+
+    private ItemStack ups() { return parts.getStackInSlot(CaseInventory.UPS); }
+
+    private boolean isCharging() { return !ups().isEmpty() && Battery.charge(ups()) < Battery.CAPACITY; }
+
+    private boolean hasPower() { return mains.isPresent() || !ups().isEmpty() && Battery.charge(ups()) > 0; }
+
+    /** Charge of the UPS in percent, or -1 without one. */
+    public int batteryPercent() { return ups().isEmpty() ? -1 : Battery.percent(ups()); }
+
+    public CaseHeat heat() { return heat; }
+
+    private void useBattery() {
+        ItemStack ups = ups();
+        boolean fullSecond = level.getGameTime() % SECOND == 0;
+        if (mains.isPresent() || !on || ups.isEmpty()) {
+            ticksOnBattery = 0;
+            if (mains.isPresent() && isCharging() && fullSecond) {
+                Battery.charge(ups, 1);
+                setChanged();
+            }
+            return;
+        }
+        if (Battery.charge(ups) > 0) {
+            if (fullSecond) {
+                Battery.drain(ups, watts(), 1);
+                setChanged();
+            }
+            int interval = Battery.percent(ups) <= UPS_LOW_PERCENT ? UPS_LAST_BEEP_INTERVAL : UPS_BEEP_INTERVAL;
+            // The first second is silent: after loading a chunk the mains take a moment to return.
+            if (++ticksOnBattery >= SECOND && (ticksOnBattery - SECOND) % interval == 0) {
+                play(Registry.SOUND_UPS_BEEP, worldPosition, 0.5F);
+            }
+        }
+    }
+
+    /** One second of heating or cooling, and what heat does to a running machine. */
+    private void warmUp() {
+        double ambient = CaseHeat.ambient(level.getBiome(worldPosition).value().getBaseTemperature(),
+                level.dimensionType().ultraWarm(), ComputerManager.get().countActiveNear(this));
+        double inside = on ? parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY : 0;
+        heat.step(1, inside, ambient, on, parts.has(Connector.FAN), openSides());
+        if (computer == null || !Config.OVERHEATING.get() || heat.celsius() < CaseHeat.UNSTABLE) {
+            return;
+        }
+        ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.4,
+                worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.01);
+        if (heat.celsius() >= CaseHeat.LIMIT) {
+            play(Registry.SOUND_POWER_FAIL, worldPosition, 0.5F);
+            switchOff();
+        } else if (level.random.nextDouble() < heat.faultChance()) {
+            computer.submit(machine -> machine.corruptMemory(java.util.concurrent.ThreadLocalRandom.current()));
+        }
+    }
+
+    /** Sides where air can pass. Wires, keyboards and monitors leave room; walls do not. */
+    private int openSides() {
+        int open = 0;
+        for (Direction side : Direction.values()) {
+            BlockPos pos = worldPosition.relative(side);
+            if (side != Direction.DOWN && !(level.getBlockState(pos).isSolidRender(level, pos))) {
+                open++;
+            }
+        }
+        return open;
+    }
+
+    private Activity activity() { return computer == null ? Activity.IDLE : computer.output().activity(); }
+
     /** Memory is lost, disks are not. */
     private void powerFailed() {
         if (computer != null) {
+            play(Registry.SOUND_POWER_FAIL, worldPosition, 0.5F);
             switchOff();
         } else if (++ticksWithoutPower > WAKE_PATIENCE && ComputerManager.get().isReady(id)) {
             ComputerManager.get().forget(id);
@@ -295,7 +382,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private void updateState() {
         BlockState state = getBlockState();
         boolean disk = false;
-        for (int i = CaseInventory.FIRST_FLOPPY; i < CaseInventory.SIZE; i++) {
+        for (int i = CaseInventory.FIRST_FLOPPY; i < CaseInventory.FAN; i++) {
             disk |= !parts.getStackInSlot(i).isEmpty();
         }
         BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, disk);
@@ -402,7 +489,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int window, Inventory inventory, Player player) {
-        return new CaseMenu(window, inventory, parts, () -> on, this::togglePower,
+        return new CaseMenu(window, inventory, parts, this, this::togglePower,
                 ContainerLevelAccess.create(level, worldPosition));
     }
 
@@ -414,6 +501,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putByteArray("cmos", cmos);
         tag.putBoolean("on", on);
         mains.save(tag);
+        if (!Double.isNaN(heat.celsius())) {
+            tag.putDouble("celsius", heat.celsius());
+        }
     }
 
     @Override
@@ -426,5 +516,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         cmos = java.util.Arrays.copyOf(tag.getByteArray("cmos"), CMOS_SIZE);
         on = tag.getBoolean("on");
         mains.load(tag);
+        if (tag.contains("celsius")) {
+            heat.set(tag.getDouble("celsius"));
+        }
     }
 }

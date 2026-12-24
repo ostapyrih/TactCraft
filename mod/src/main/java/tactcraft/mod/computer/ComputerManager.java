@@ -92,6 +92,18 @@ public final class ComputerManager {
 
     public boolean isFull() { return active.size() >= Config.MAX_RUNNING.get(); }
 
+    /** Other running computers close enough to breathe the same warm air. */
+    public int countActiveNear(PcCaseBlockEntity computer) {
+        int count = 0;
+        for (PcCaseBlockEntity other : active) {
+            if (other != computer && other.getLevel() == computer.getLevel()
+                    && other.getBlockPos().closerThan(computer.getBlockPos(), 2.5)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Whether the files of this computer are free, so that it can be started. */
     public boolean isReady(UUID id) {
         CompletableFuture<Void> pending = closing.get(id);

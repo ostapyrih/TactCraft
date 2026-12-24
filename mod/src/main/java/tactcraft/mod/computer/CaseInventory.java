@@ -2,6 +2,8 @@ package tactcraft.mod.computer;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import tactcraft.emulator.Activity;
@@ -17,14 +19,28 @@ public class CaseInventory extends ItemStackHandler {
     /** First slot that holds a floppy; the drive for it is at {@link #FIRST_DRIVE} plus the same index. */
     public static final int FIRST_FLOPPY = SLOTS.size();
     public static final int FIRST_DRIVE = SLOTS.indexOf(Connector.BAY_FLOPPY_525);
-    public static final int SIZE = FIRST_FLOPPY + DRIVES;
+    /** Added after the first release, hence behind the floppies: old worlds keep their slots. */
+    public static final int FAN = FIRST_FLOPPY + DRIVES, UPS = FAN + 1;
+    public static final int SIZE = UPS + 1;
     private static final int LAST_ON_BOARD = SLOTS.lastIndexOf(Connector.ISA_8);
 
     public CaseInventory() {
         super(SIZE);
     }
 
-    public static boolean isFloppy(int slot) { return slot >= FIRST_FLOPPY; }
+    public static boolean isFloppy(int slot) { return slot >= FIRST_FLOPPY && slot < FAN; }
+
+    /** What fits into a slot that is not for floppies. */
+    public static Connector connector(int slot) {
+        return slot == FAN ? Connector.FAN : slot == UPS ? Connector.UPS : SLOTS.get(slot);
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+        CompoundTag parts = tag.copy();
+        parts.remove("Size");  // an old one would shrink this inventory
+        super.deserializeNBT(registries, parts);
+    }
 
     private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD; }
 
@@ -36,7 +52,7 @@ public class CaseInventory extends ItemStackHandler {
         if (isFloppy(slot)) {
             return stack.getItem() instanceof FloppyItem && !getStackInSlot(slot - FIRST_FLOPPY + FIRST_DRIVE).isEmpty();
         }
-        return stack.getItem() instanceof PartItem part && part.connector() == SLOTS.get(slot)
+        return stack.getItem() instanceof PartItem part && part.connector() == connector(slot)
                 && (!isOnBoard(slot) || !getStackInSlot(0).isEmpty());
     }
 
@@ -53,7 +69,7 @@ public class CaseInventory extends ItemStackHandler {
 
     /** The most all parts together can take from the power supply, W. */
     public double peakLoad() {
-        return IntStream.range(0, FIRST_FLOPPY).mapToObj(this::part).filter(java.util.Objects::nonNull)
+        return IntStream.range(0, SIZE).mapToObj(this::part).filter(java.util.Objects::nonNull)
                 .mapToDouble(part -> part.use().peak()).sum();
     }
 
@@ -65,7 +81,7 @@ public class CaseInventory extends ItemStackHandler {
      */
     public double load(Activity activity, int[] driveNumbers, boolean spinningUp) {
         double watts = 0;
-        for (int slot = 0; slot < FIRST_FLOPPY; slot++) {
+        for (int slot = 0; slot < SIZE; slot++) {
             PartItem part = part(slot);
             if (part == null) {
                 continue;
@@ -90,7 +106,7 @@ public class CaseInventory extends ItemStackHandler {
     }
 
     public boolean has(Connector connector) {
-        return IntStream.range(0, FIRST_FLOPPY).anyMatch(i -> SLOTS.get(i) == connector && part(i) != null);
+        return IntStream.range(0, SIZE).mapToObj(this::part).anyMatch(part -> part != null && part.connector() == connector);
     }
 
     private PartItem part(int slot) { return getStackInSlot(slot).getItem() instanceof PartItem part ? part : null; }

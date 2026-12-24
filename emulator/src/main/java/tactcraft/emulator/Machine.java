@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
@@ -49,6 +50,7 @@ public final class Machine {
     }
 
     private final int speed;
+    private final int ramSize;
     private final List<Disk> hardDisks;
     private final Memory mem = new Memory();
     private final Pic8259 pic = new Pic8259();
@@ -72,7 +74,8 @@ public final class Machine {
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
         hardDisks = config.hardDisks();
-        mem.mapRam(0, config.ramKib() * 1024);
+        ramSize = config.ramKib() * 1024;
+        mem.mapRam(0, ramSize);
         video = new VideoAdapter(config.video());
         mem.mapRam(video.card.memory, video.card.memorySize);
         mem.load(0xF0000, loadBios());
@@ -121,6 +124,18 @@ public final class Machine {
         headMoves = disks.takeMoves().stream().map(move -> new HeadMove(move.hardDisk(), move.drive(), move.cylinders(),
                 (int) Math.max(0, (move.time() - start) * 1000 / Pit8253.FREQUENCY))).toList();
         return executed;
+    }
+
+    /** Breaks a few bits of memory, as heat does. Most hit nothing important; one may show on the screen. */
+    public void corruptMemory(RandomGenerator random) {
+        for (int i = 0; i < 8; i++) {
+            flipBit(random.nextInt(ramSize), random);
+        }
+        flipBit(video.card.memory + random.nextInt(ScreenFrame.ROWS * 160), random);
+    }
+
+    private void flipBit(int address, RandomGenerator random) {
+        mem.write8(address, mem.read8(address) ^ 1 << random.nextInt(8));
     }
 
     /** What the last tick was like. */

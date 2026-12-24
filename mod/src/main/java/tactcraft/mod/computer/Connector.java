@@ -9,7 +9,9 @@ public enum Connector {
     ISA_8,
     BAY_FLOPPY_525,
     BAY_MFM,
-    PSU_XT;
+    PSU_XT,
+    FAN,
+    UPS;
 
     public String translationKey() {
         return "connector.tactcraft." + name().toLowerCase(java.util.Locale.ROOT);

@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import com.mojang.serialization.Codec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.bus.api.IEventBus;
@@ -50,6 +52,10 @@ public final class Registry {
     public static final Supplier<DataComponentType<UUID>> DISK_ID = COMPONENTS.registerComponentType("disk_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
+    /** What is left in the battery of a UPS, Wh. */
+    public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
+            b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+
     public static final DeferredBlock<PcCaseBlock> PC_CASE_XT = block("pc_case_xt",
             () -> new PcCaseBlock(plastic().dynamicShape()));
     public static final DeferredBlock<MonitorBlock> MONITOR_MONO =
@@ -74,6 +80,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> HARD_DRIVE_20MB = part("hard_drive_mfm_20mb", Connector.BAY_MFM, new PowerUse(12, 15, 30));
     public static final DeferredItem<PartItem> PSU_XT_63W = supply("psu_xt_63w", 63);
     public static final DeferredItem<PartItem> PSU_XT_130W = supply("psu_xt_130w", 130);
+    public static final DeferredItem<PartItem> CASE_FAN = part("case_fan", Connector.FAN, PowerUse.constant(2));
+    public static final DeferredItem<PartItem> UPS = part("ups", Connector.UPS, PowerUse.constant(0));
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK =
             ITEMS.register("floppy_360k_blank", () -> new FloppyItem(false));
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
@@ -104,6 +112,8 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_KEY = sound("key");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_FLOPPY_INSERT = sound("floppy_insert");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_FLOPPY_EJECT = sound("floppy_eject");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_UPS_BEEP = sound("ups_beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_POWER_FAIL = sound("power_fail");
     /** Everything a running computer does; the client mixes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_COMPUTER = sound("computer");
 
