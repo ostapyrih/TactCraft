@@ -169,6 +169,10 @@ emulator/tools/build_dos.sh         # rebuild the DOS programs, needs NASM and m
 To release a version, change `mod_version` in `gradle.properties` and describe it in `docs/releases/<version>.md`. After a push
 to `main` GitHub Actions runs the tests and publishes the release.
 
+## License
+
+TactCraft is released under the [MIT License](LICENSE). The parts below keep their own licenses.
+
 ## Third-party parts
 
 - The setup floppy contains programs of [FreeDOS](https://www.freedos.org/) 1.4, unchanged. It is free software, mostly under the GNU GPL; see [the note about its sources](mod/src/main/resources/tactcraft/freedos/README.txt).
