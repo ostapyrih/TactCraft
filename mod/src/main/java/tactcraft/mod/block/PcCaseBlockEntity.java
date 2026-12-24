@@ -94,6 +94,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
+    private final SerialPorts serial = new SerialPorts(this);
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
     private final int[] driveNumbers = new int[CaseInventory.DRIVES];
@@ -233,6 +234,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
                 }
             }
         }
+        serial.check();
         useBattery();
         if (level.getGameTime() % SECOND == 0) {
             warmUp();
@@ -253,6 +255,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
                 switchOff();
             } else {
                 observe(computer.output());
+                serial.exchange(computer);
             }
         }
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
@@ -278,6 +281,16 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         devices.put(device.port(), device.getBlockPos());
         return true;
+    }
+
+    public SerialPorts serial() { return serial; }
+
+    /** The machine, or null when it is not running. */
+    RunningComputer running() { return computer; }
+
+    void cablesChanged() {
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private MonitorBlockEntity monitor() {
@@ -386,6 +399,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         try {
             computer = manager.start(this, parts, cmos.clone());
+            serial.started(computer);
             setChanged();
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The computer at {} cannot start", worldPosition, e);
@@ -436,6 +450,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal()});
+        serial.save(tag);
         return tag;
     }
 
@@ -454,6 +469,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         if (computer != null) {
             ComputerManager.get().stop(this, computer, driveCount, asleep);
             computer = null;
+            serial.stopped();
             keysDown.clear();
         }
     }
@@ -490,6 +506,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         stop(false);
         on = false;
         sendSound();
+        for (int count = serial.disconnectAll(); count > 0; count--) {
+            Cables.drop(level, worldPosition, Registry.SERIAL_CABLE);
+        }
         for (int slot = 0; slot < CaseInventory.SIZE; slot++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     parts.getStackInSlot(slot));
@@ -595,6 +614,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putByteArray("cmos", cmos);
         tag.putBoolean("on", on);
         mains.save(tag);
+        serial.save(tag);
         if (!Double.isNaN(heat.celsius())) {
             tag.putDouble("celsius", heat.celsius());
         }
@@ -603,6 +623,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        serial.load(tag);
         if (tag.contains("front")) {  // sent to a client, which knows nothing else
             int[] front = tag.getIntArray("front");
             for (int i = 0; i < CaseInventory.DRIVES; i++) {

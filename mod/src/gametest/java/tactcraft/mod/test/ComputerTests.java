@@ -304,6 +304,70 @@ public final class ComputerTests {
                 .thenSucceed();
     }
 
+    /** Two computers, a cable and TERM from the installer floppy. */
+    @GameTest(template = "empty", timeoutTicks = 20_000)
+    public static void computersTalkOverASerialCable(GameTestHelper test) {
+        PcCaseBlockEntity a = build(test);
+        BlockPos posA = test.absolutePos(POS), posB = posA.above(2);
+        PcCaseBlockEntity b = TestComputer.build(test.getLevel(), posB, Direction.NORTH, false);
+        ServerPlayer player = enter(test);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SERIAL_CABLE.toStack());
+        click(player, posA, Direction.WEST, 0.2);
+        click(player, posB, Direction.WEST, 0.2);
+        test.assertFalse(player.getMainHandItem().isEmpty(), "there is no port without a card");
+        TestComputer.put(a, CaseInventory.MORE_CARDS + 2, Registry.CARD_SERIAL);
+        TestComputer.put(b, 10, Registry.CARD_SERIAL);
+        click(player, posA, Direction.WEST, 0.2);
+        click(player, posB, Direction.WEST, 0.2);
+        test.assertTrue(player.getMainHandItem().isEmpty() && posB.equals(a.serial().cable(0).pos()), "not connected");
+        a.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
+        b.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(a.mains().isPresent() && b.mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    a.togglePower(player);
+                    b.togglePower(player);
+                })
+                .thenWaitUntil(() -> {
+                    see(test, a, "Press any key");
+                    see(test, b, "Press any key");
+                })
+                .thenExecute(() -> {
+                    for (PcCaseBlockEntity computer : new PcCaseBlockEntity[] {a, b}) {
+                        type(computer, 0x1D, 0x2E, 0xAE, 0x9D);  // Ctrl+C
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    see(test, a, "Terminate batch");
+                    see(test, b, "Terminate batch");
+                })
+                .thenExecute(() -> {
+                    for (PcCaseBlockEntity computer : new PcCaseBlockEntity[] {a, b}) {
+                        type(computer, 0x15, 0x95, 0x14, 0x94, 0x12, 0x92, 0x13, 0x93, 0x32, 0xB2, 0x1C, 0x9C);  // y term
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    see(test, a, "connected to COM1");
+                    see(test, b, "connected to COM1");
+                })
+                .thenExecute(() -> type(a, 0x23, 0xA3, 0x17, 0x97))  // hi
+                .thenWaitUntil(() -> see(test, b, "hi  "))
+                .thenExecute(() -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
+                    click(player, posB, Direction.SOUTH, 0.2);
+                    test.assertTrue(a.serial().cable(0) == null && b.serial().cable(0) == null, "still connected");
+                    test.assertTrue(player.getInventory().contains(Registry.SERIAL_CABLE.toStack()), "no cable");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    private static void type(PcCaseBlockEntity computer, int... codes) {
+        for (int code : codes) {
+            computer.key(code);
+        }
+    }
+
     /** As in 1983: the 63 W supply runs two floppy drives, but not a hard disk. */
     @GameTest(template = "empty")
     public static void refusesToOverloadThePowerSupply(GameTestHelper test) {

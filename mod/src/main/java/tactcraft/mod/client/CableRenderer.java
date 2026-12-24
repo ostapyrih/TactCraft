@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -23,7 +24,7 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
     private static final RenderType TYPE =
             RenderType.entitySolid(ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png"));
     private static final int SEGMENTS = 12;
-    private static final int VIDEO_COLOR = 0xFF55524A, KEYBOARD_COLOR = 0xFF8C8468;
+    private static final int VIDEO_COLOR = 0xFF55524A, KEYBOARD_COLOR = 0xFF8C8468, PLUG_COLOR = 0xFF2E2C28;
     private static final double PIXEL = 1 / 16.0;
 
     @Override
@@ -38,7 +39,6 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
         Direction caseBack = device.getLevel().getBlockState(pcCase).getValue(HorizontalDirectionalBlock.FACING).getOpposite();
         boolean video = device.port() == PeripheralBlockEntity.Port.VIDEO;
         Vec3 from, to;
-        double sag;
         if (video) {
             double drop = state.getValue(MonitorBlock.ON_CASE) ? MonitorBlock.DROP : 0;
             from = new Vec3(0.5, (5 - drop) * PIXEL, 0.5).add(step(back, 7 * PIXEL));
@@ -48,31 +48,46 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
             Vec3 way = from.subtract(other);
             to = other.add(step(Direction.getNearest(way.x, 0, way.z), 7.4 * PIXEL)).add(0, 1.2 * PIXEL, 0);
         }
-        int color = video ? VIDEO_COLOR : KEYBOARD_COLOR;
-        VertexConsumer out = buffers.getBuffer(TYPE);
-        Vec3 bulge = Vec3.ZERO;
         if (video) {
-            // Leaves both plugs to the rear, as stiff cables do.
-            bulge = step(back, 0.16).add(step(caseBack, 0.16));
-            sag = Math.min(0.25, 0.08 * from.distanceTo(to));
+            hang(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, to, caseBack, 0.028, VIDEO_COLOR);
         } else {
-            sag = 0;  // lies on the table
+            draw(device.getLevel(), device.getBlockPos(), pose, buffers, from, to, Vec3.ZERO, 0, 0.018, KEYBOARD_COLOR);
         }
+    }
+
+    /** A cable between two plugs. It leaves both to the rear and sags. Positions are relative to the origin. */
+    static void hang(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Direction fromBack,
+                     Vec3 to, Direction toBack, double radius, int color) {
+        Vec3 bulge = step(fromBack, 0.16).add(step(toBack, 0.16));
+        draw(level, origin, pose, buffers, from, to, bulge, Math.min(0.25, 0.08 * from.distanceTo(to)), radius, color);
+        plug(level, origin, pose, buffers, from, fromBack);
+        plug(level, origin, pose, buffers, to, toBack);
+    }
+
+    private static void plug(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back) {
+        tube(pose.last(), buffers.getBuffer(TYPE), at.subtract(step(back, 0.02)), at.add(step(back, 0.07)), 0.06, PLUG_COLOR,
+                light(level, origin, at.add(step(back, 0.1))));
+    }
+
+    private static int light(Level level, BlockPos origin, Vec3 at) {
+        return LevelRenderer.getLightColor(level, origin.offset(BlockPos.containing(at)));
+    }
+
+    private static void draw(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
+                             Vec3 bulge, double sag, double radius, int color) {
+        VertexConsumer out = buffers.getBuffer(TYPE);
+        double lowest = Math.min(from.y, to.y) - 0.12;  // a cable between two cases lies on the floor
         Vec3 last = from;
         for (int i = 1; i <= SEGMENTS; i++) {
             double t = (double) i / SEGMENTS, arc = 4 * t * (1 - t);
             Vec3 next = from.lerp(to, t).add(bulge.scale(arc)).subtract(0, sag * arc, 0);
-            int here = LevelRenderer.getLightColor(device.getLevel(), device.getBlockPos().offset(BlockPos.containing(next)));
-            tube(pose.last(), out, last, next, video ? 0.028 : 0.018, color, Math.max(here, 0));
+            next = new Vec3(next.x, Math.max(next.y, lowest), next.z);
+            tube(pose.last(), out, last, next, radius, color, light(level, origin, next));
             last = next;
-        }
-        if (video) {
-            tube(pose.last(), out, from.subtract(step(back, 0.02)), from.add(step(back, 0.07)), 0.06, 0xFF2E2C28, light);
-            tube(pose.last(), out, to.subtract(step(caseBack, 0.02)), to.add(step(caseBack, 0.07)), 0.06, 0xFF2E2C28, light);
         }
     }
 
-    private static Vec3 step(Direction direction, double length) {
+    static Vec3 step(Direction direction, double length) {
         return Vec3.atLowerCornerOf(direction.getNormal()).scale(length);
     }
 

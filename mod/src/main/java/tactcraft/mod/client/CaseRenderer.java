@@ -7,11 +7,17 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.CaseFront.Drive;
+import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.SerialPorts;
 
 /** Draws what the model of the case lacks: the second floppy drive and floppies that stick out. */
 final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
@@ -21,6 +27,7 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     @Override
     public void render(PcCaseBlockEntity computer, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        cables(computer, pose, buffers);
         Drive a = computer.drive(0), b = computer.drive(1);
         if (a != Drive.EJECTED && b == Drive.MISSING) {
             return;
@@ -46,6 +53,37 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         }
         pose.popPose();
     }
+
+    /** Each cable is drawn once, by the end that comes first. */
+    private static void cables(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
+        Level level = computer.getLevel();
+        BlockPos pos = computer.getBlockPos();
+        for (int i = 0; i < SerialPorts.MAX; i++) {
+            SerialPorts.End end = computer.serial().cable(i);
+            if (end == null || end.pos().compareTo(pos) < 0 && level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
+                continue;
+            }
+            if (level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
+                Vec3 other = Vec3.atLowerCornerOf(end.pos().subtract(pos));
+                CableRenderer.hang(level, pos, pose, buffers, socket(level, pos, i), back(level, pos),
+                        other.add(socket(level, end.pos(), end.port())), back(level, end.pos()), 0.03, 0xFF9A9482);
+            }
+        }
+    }
+
+    private static Direction back(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+    }
+
+    /** Where a COM port is at the back of a case, relative to its block. */
+    private static Vec3 socket(Level level, BlockPos pos, int port) {
+        Direction back = back(level, pos);
+        return new Vec3(0.5, 2.5 / 16, 0.5).add(CableRenderer.step(back, 7 / 16.0))
+                .add(CableRenderer.step(back.getClockWise(), (1 - 2.4 * port) / 16));
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(PcCaseBlockEntity computer) { return new AABB(computer.getBlockPos()).inflate(13); }
 
     private static void floppy(PoseStack pose, MultiBufferSource buffers, double x1, double x2, double y1, double y2, int light) {
         box(pose, buffers, "xt_disk", x1, y1, OUT, x2, y2, 0.3, light);

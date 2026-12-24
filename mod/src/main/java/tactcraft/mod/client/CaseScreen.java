@@ -61,21 +61,21 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos, topPos, 0);
         panel(g, 0, 0, imageWidth, imageHeight, SHELL, LIGHT, SHADE);
-        panel(g, 7, 18, 181, 126, METAL, METAL_DARK, LIGHT);
+        panel(g, 7, 18, 181, 128, METAL, METAL_DARK, LIGHT);
         boolean board = !menu.parts().getStackInSlot(0).isEmpty();
-        panel(g, 10, 21, 112, 119, board ? BOARD : METAL_DARK, board ? BOARD_LINE : METAL_DARK, 0xFF1E2A20);
+        panel(g, 10, 21, 112, 126, board ? BOARD : METAL_DARK, board ? BOARD_LINE : METAL_DARK, 0xFF1E2A20);
         if (board) {
-            for (int y : new int[] {52, 84, 115}) {
+            for (int y : new int[] {68, 97}) {
                 g.fill(13, y, 109, y + 1, BOARD_LINE);
             }
         }
         panel(g, 117, 21, 179, 52, METAL_DARK, METAL, 0xFF2E302F);
         panel(g, 117, 54, 179, 119, METAL_DARK, METAL, 0xFF2E302F);
         label(g, "gui.tactcraft.cards", 14, 23);
-        label(g, "gui.tactcraft.cpu", 14, 55);
-        label(g, "gui.tactcraft.bios", 50, 55);
-        label(g, "gui.tactcraft.board", 80, 55);
-        label(g, "gui.tactcraft.memory", 14, 87);
+        label(g, "gui.tactcraft.cpu", 14, 70);
+        label(g, "gui.tactcraft.bios", 50, 70);
+        label(g, "gui.tactcraft.board", 80, 70);
+        label(g, "gui.tactcraft.memory", 14, 98);
         label(g, "gui.tactcraft.supply", 121, 23);
         label(g, "gui.tactcraft.drives", 121, 55);
         label(g, "gui.tactcraft.floppies", 121, 87);

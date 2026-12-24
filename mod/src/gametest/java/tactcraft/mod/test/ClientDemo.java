@@ -23,6 +23,7 @@ import org.lwjgl.glfw.GLFW;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.client.ClientAccess;
 
 /** Plays through the first minutes with a computer and takes screenshots. Start with gradle :mod:runDemo. */
@@ -107,7 +108,7 @@ public final class ClientDemo {
             case 16 -> when(true, 20, () -> server(level -> computer(level, COLOUR).parts().eject(0)));
             case 17 -> when(true, 5, () -> shoot("ejected"));
             case 18 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
-                    .teleportTo(level, 1.2, -60, 4, 200, 25)));
+                    .teleportTo(level, 1.6, -58.6, 3.4, 180, 40)));
             case 19 -> when(true, 20, () -> shoot("back"));
             default -> mc.stop();
         }
@@ -145,6 +146,9 @@ public final class ClientDemo {
         TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.FAN, Registry.CASE_FAN);
         TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.UPS, Registry.UPS);
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
+        TestComputer.put(mono, 10, Registry.CARD_SERIAL);
+        TestComputer.put(colour, 10, Registry.CARD_SERIAL);
+        SerialPorts.connect(mono.serial(), 0, colour.serial(), 0);
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         player.teleportTo(level, 2, -60, -2.8, 0, 22);
     }

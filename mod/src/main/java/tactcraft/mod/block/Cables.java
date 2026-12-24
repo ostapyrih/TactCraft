@@ -8,10 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
 
@@ -95,8 +97,45 @@ public final class Cables {
         }
     }
 
-    static void drop(Level level, BlockPos pos) {
-        Block.popResource(level, pos, Registry.VIDEO_CABLE.toStack());
+    static void drop(Level level, BlockPos pos, DeferredItem<Item> cable) {
+        Block.popResource(level, pos, cable.toStack());
+    }
+
+    // ---- Serial cable: from computer to computer ----
+
+    /** Fifteen metres in reality. */
+    private static final int SERIAL_LENGTH = 12;
+
+    static void useSerialCable(Player player, ItemStack cable, PcCaseBlockEntity computer) {
+        SerialPorts ports = computer.serial();
+        if (!ports.exist()) {
+            say(player, "no_serial_port");
+        } else if (ports.free() < 0) {
+            say(player, "port_taken");
+        } else if (!(held(player) instanceof PcCaseBlockEntity first) || first == computer || first.serial().free() < 0) {
+            hold(player, computer.getBlockPos());
+            click(player.level(), computer.getBlockPos(), 1);
+            say(player, "cable_to_other");
+        } else if (!first.getBlockPos().closerThan(computer.getBlockPos(), SERIAL_LENGTH + 0.5)) {
+            say(player, "cable_short");
+        } else {
+            int from = first.serial().free(), to = ports.free();
+            SerialPorts.connect(first.serial(), from, ports, to);
+            HELD.remove(player);
+            cable.consume(1, player);
+            click(player.level(), computer.getBlockPos(), 1.2F);
+            player.displayClientMessage(Component.translatable("message.tactcraft.serial_connected", from + 1, to + 1), true);
+        }
+    }
+
+    /** A screwdriver at the back of the case. Returns false when there is nothing to take off. */
+    static boolean unscrew(Player player, PcCaseBlockEntity computer) {
+        if (!computer.serial().disconnectLast()) {
+            return false;
+        }
+        click(player.level(), computer.getBlockPos(), 0.8F);
+        player.getInventory().placeItemBackInInventory(Registry.SERIAL_CABLE.toStack());
+        return true;
     }
 
     // ---- Keyboard: its cord cannot be taken off ----

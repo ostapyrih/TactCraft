@@ -112,5 +112,10 @@
   "gui.tactcraft.eject": "Eject the floppy",
   "gui.tactcraft.take_floppy": "Take the floppy",
   "gui.tactcraft.drive_a": "Drive A:",
-  "gui.tactcraft.drive_b": "Drive B:"
+  "gui.tactcraft.drive_b": "Drive B:",
+  "item.tactcraft.card_serial": "Serial card (COM)",
+  "item.tactcraft.serial_cable": "Serial cable (null modem)",
+  "message.tactcraft.no_serial_port": "No serial card, so there is no COM port",
+  "message.tactcraft.cable_to_other": "Now click the other computer",
+  "message.tactcraft.serial_connected": "Connected: COM%s to COM%s"
 }

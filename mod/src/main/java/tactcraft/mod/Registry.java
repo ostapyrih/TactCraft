@@ -75,6 +75,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> RAM_256K = part("ram_256k", Connector.RAM_DIP, PowerUse.between(2, 3));
     public static final DeferredItem<PartItem> CARD_MDA = part("card_mda", Connector.ISA_8, PowerUse.constant(6));
     public static final DeferredItem<PartItem> CARD_CGA = part("card_cga", Connector.ISA_8, PowerUse.constant(6));
+    /** One RS-232 port, DB-25 at the back. */
+    public static final DeferredItem<PartItem> CARD_SERIAL = part("card_serial", Connector.ISA_8, PowerUse.constant(4));
     public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, PowerUse.constant(9));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, PowerUse.between(3, 12));
@@ -89,6 +91,8 @@ public final class Registry {
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem(true));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
+    /** A null modem cable: its lines are crossed, so it connects two computers. */
+    public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
     public static final DeferredItem<Item> SCREWDRIVER =
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CXC"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:nuggets/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "X": {
+      "tag": "c:dyes/gray"
+    }
+  },
+  "result": {
+    "id": "tactcraft:serial_cable",
+    "count": 1
+  }
+}

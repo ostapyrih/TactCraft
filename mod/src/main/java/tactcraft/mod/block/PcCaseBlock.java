@@ -89,12 +89,18 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             // As if the monitor had been clicked.
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
         }
-        if (!screwdriver && !cable && !(stack.getItem() instanceof FloppyItem)) {
+        boolean serial = stack.is(Registry.SERIAL_CABLE.get());
+        if (!screwdriver && !cable && !serial && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
             if (screwdriver) {
-                player.openMenu(computer, pos);
+                boolean back = hit.getDirection() == state.getValue(FACING).getOpposite();
+                if (!back || !Cables.unscrew(player, computer)) {
+                    player.openMenu(computer, pos);
+                }
+            } else if (serial) {
+                Cables.useSerialCable(player, stack, computer);
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer);
             } else {

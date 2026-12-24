@@ -1,6 +1,8 @@
 package tactcraft.mod.computer;
 
+import java.util.List;
 import java.util.Optional;
+import tactcraft.emulator.IoPort;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Registry;
 
@@ -59,6 +61,12 @@ public final class HardwareCheck {
 
     public static VideoCard video(CaseInventory parts) {
         return parts.count(Registry.CARD_MDA.get()) > 0 ? VideoCard.MDA : VideoCard.CGA;
+    }
+
+    /** The COM ports that the fitted cards make. Their jumpers are set in the usual order. */
+    public static List<IoPort> serialPorts(CaseInventory parts) {
+        return List.of(IoPort.COM1, IoPort.COM2, IoPort.COM3, IoPort.COM4)
+                .subList(0, Math.min(4, parts.count(Registry.CARD_SERIAL.get())));
     }
 
     public static boolean hasVideoCard(CaseInventory parts) {

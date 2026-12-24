@@ -112,5 +112,10 @@
   "gui.tactcraft.eject": "Витягнути дискету",
   "gui.tactcraft.take_floppy": "Взяти дискету",
   "gui.tactcraft.drive_a": "Дисковод A:",
-  "gui.tactcraft.drive_b": "Дисковод B:"
+  "gui.tactcraft.drive_b": "Дисковод B:",
+  "item.tactcraft.card_serial": "Карта COM-порту",
+  "item.tactcraft.serial_cable": "Кабель COM (нуль-модем)",
+  "message.tactcraft.no_serial_port": "Немає карти COM, тож кабель нікуди вставити",
+  "message.tactcraft.cable_to_other": "Тепер клацни інший комп'ютер",
+  "message.tactcraft.serial_connected": "Під'єднано: COM%s до COM%s"
 }

@@ -34,7 +34,7 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
     public int cableLength() { return 4; }
 
     @Override
-    void onCableLoose() { Cables.drop(level, worldPosition); }
+    void onCableLoose() { Cables.drop(level, worldPosition, Registry.VIDEO_CABLE); }
 
     private double demand() { return wanted ? wattsWhenOn() : 0; }
 

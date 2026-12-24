@@ -19,12 +19,13 @@ public final class CaseMenu extends AbstractContainerMenu {
     public static final int INVENTORY_Y = 140;
     /** Position of each slot of {@link CaseInventory} in the window: the case seen from above, its back at the top. */
     private static final int[][] POSITIONS = {
-            {90, 64}, {14, 64}, {52, 64},
-            {14, 96}, {33, 96}, {52, 96}, {71, 96},
-            {14, 32}, {33, 32}, {52, 32}, {71, 32}, {90, 32},
+            {90, 79}, {14, 79}, {52, 79},
+            {14, 107}, {33, 107}, {52, 107}, {71, 107},
+            {14, 32}, {33, 32}, {52, 32}, {71, 32}, {14, 50},
             {121, 64}, {140, 64}, {159, 64}, {121, 32},
             {121, 96}, {140, 96},
-            {159, 32}, {140, 32}};
+            {159, 32}, {140, 32},
+            {33, 50}, {52, 50}, {71, 50}};
 
     private final DataSlot on = DataSlot.standalone();
     private final DataSlot celsius = DataSlot.standalone();

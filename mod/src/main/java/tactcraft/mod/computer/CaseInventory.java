@@ -21,7 +21,8 @@ public class CaseInventory extends ItemStackHandler {
     public static final int FIRST_DRIVE = SLOTS.indexOf(Connector.BAY_FLOPPY_525);
     /** Added after the first release, hence behind the floppies: old worlds keep their slots. */
     public static final int FAN = FIRST_FLOPPY + DRIVES, UPS = FAN + 1;
-    public static final int SIZE = UPS + 1;
+    /** Three more card slots, since 0.4: an XT has eight. */
+    public static final int MORE_CARDS = UPS + 1, SIZE = MORE_CARDS + 3;
     private static final int LAST_ON_BOARD = SLOTS.lastIndexOf(Connector.ISA_8);
 
     /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
@@ -75,7 +76,8 @@ public class CaseInventory extends ItemStackHandler {
 
     /** What fits into a slot that is not for floppies. */
     public static Connector connector(int slot) {
-        return slot == FAN ? Connector.FAN : slot == UPS ? Connector.UPS : SLOTS.get(slot);
+        return slot == FAN ? Connector.FAN : slot == UPS ? Connector.UPS
+                : slot >= MORE_CARDS ? Connector.ISA_8 : SLOTS.get(slot);
     }
 
     @Override
@@ -88,7 +90,7 @@ public class CaseInventory extends ItemStackHandler {
         }
     }
 
-    private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD; }
+    private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD || slot >= MORE_CARDS; }
 
     @Override
     public int getSlotLimit(int slot) { return 1; }
@@ -105,7 +107,7 @@ public class CaseInventory extends ItemStackHandler {
     /** Whether nothing else is attached to the part in this slot. */
     public boolean canRemove(int slot) {
         if (slot == 0) {
-            return IntStream.rangeClosed(1, LAST_ON_BOARD).allMatch(i -> getStackInSlot(i).isEmpty());
+            return IntStream.range(0, SIZE).filter(CaseInventory::isOnBoard).allMatch(i -> getStackInSlot(i).isEmpty());
         }
         if (slot >= FIRST_DRIVE && slot < FIRST_DRIVE + DRIVES) {
             return getStackInSlot(slot - FIRST_DRIVE + FIRST_FLOPPY).isEmpty();
