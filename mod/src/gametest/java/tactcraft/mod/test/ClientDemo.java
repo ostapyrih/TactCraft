@@ -123,8 +123,13 @@ public final class ClientDemo {
             case 21 -> when(true, 20, () -> shoot("radio"));
             case 22 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                     .teleportTo(level, 5.6, -60, 0.2, 75, 35)));
-            case 23 -> when(true, 20, () -> shoot("side"));
+            case 23 -> when(true, 20, () -> {
+                shoot("side");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                        .teleportTo(level, -1.0, -60, 3.4, 125, 38));
+            });
             case 24 -> when(true, 20, () -> {
+                shoot("modem");
                 mc.options.fov().set(30);
                 mc.options.hideGui = false;
                 server(level -> level.getServer().getPlayerList().getPlayers().getFirst()

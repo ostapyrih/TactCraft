@@ -34,7 +34,7 @@ public final class RadioModemBlockEntity extends SerialDeviceBlockEntity {
     private int ticksSinceLoad;
 
     public RadioModemBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.RADIO_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(3, 2, 13));
+        super(Registry.RADIO_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(3, 2, 13, MainsPower.Plug.FLAT));
     }
 
     @Override

@@ -47,7 +47,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 💾 | XT computer, BIOS, FreeDOS | ✅ done |
 | ⚡ | Mains power from VoltCraft, heat, cooling, UPS | ✅ done |
 | 📡 | Radio spectrum, COM ports, radio modems, antennas on masts, file transfer | ✅ done |
-| 📞 | Telephone exchange and telephones | ✅ done, not in a release yet |
+| 📞 | Telephone exchange and telephones | ✅ done |
 | ☎️ | Telephone modem and BBS, payphone, printer on LPT | next |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
@@ -69,7 +69,7 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 
 Optional mods:
 
-- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. It has to be a version with sockets and plugs (API 1.1 or newer).
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.6 is recommended; it needs at least one with sockets and plugs (API 1.1).
 - **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
@@ -132,7 +132,7 @@ A 48 V battery in the exchange keeps it alive when the mains fail. Telephones ne
 
 ### Power
 
-With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. When the power fails, memory is lost and disks stay.
+With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the radio modem a flat one; both fit the common socket. When the power fails, memory is lost and disks stay.
 
 The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
 follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.

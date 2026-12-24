@@ -17,7 +17,12 @@ public interface MainsPower {
     }
 
     /** Where the cord enters: middle of the socket, in pixels of the model that faces north. */
-    record Inlet(double x, double y, double z) { }
+    record Inlet(double x, double y, double z, Plug plug) {
+        public Inlet(double x, double y, double z) { this(x, y, z, Plug.EARTHED); }
+    }
+
+    /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. */
+    enum Plug { FLAT, EARTHED }
 
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();

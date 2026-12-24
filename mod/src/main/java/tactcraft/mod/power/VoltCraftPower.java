@@ -3,6 +3,8 @@ package tactcraft.mod.power;
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
+import com.ostapyrih.voltcraft.api.device.PlugType;
+import java.util.Arrays;
 import java.util.function.DoubleSupplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,15 +23,30 @@ final class VoltCraftPower implements MainsPower {
     /** Since 0.5 a device can tell where its cord enters. */
     private static final boolean CORDS = has("cordAt", double.class, double.class, double.class);
 
+    /** Since 0.6 plugs have types. Before that all had the same one. */
+    private static final boolean PLUG_TYPES = Arrays.stream(InputSpec.class.getMethods())
+            .anyMatch(method -> method.getName().equals("plug") && method.getParameterCount() == 1);
+
     private final ElectricalDevice device;
 
     /** Every device has a cord with a plug. VoltCraft draws the cord and remembers the socket. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet) {
-        InputSpec spec = InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS).plug();
+        InputSpec spec = InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS);
+        spec = PLUG_TYPES ? Types.plug(spec, inlet.plug()) : spec.plug();
         if (CORDS) {
             spec = spec.cordAt(inlet.x(), inlet.y(), inlet.z());
         }
         device = VoltcraftApi.device(owner).input(spec).build();
+    }
+
+    /** Apart, so that older versions, which lack the class, never look for it. */
+    private static final class Types {
+        static InputSpec plug(InputSpec spec, Plug plug) {
+            return spec.plug(switch (plug) {
+                case FLAT -> PlugType.EURO;
+                case EARTHED -> PlugType.SCHUKO;
+            });
+        }
     }
 
     static boolean isSupported() { return has("plug"); }
