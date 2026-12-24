@@ -63,6 +63,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("phones")) {
                     server(ClientDemo::buildPhones);
                     step = 99;
+                } else if (SHOW.equals("walkies")) {
+                    server(ClientDemo::buildWalkies);
+                    step = 199;
                 } else {
                     server(ClientDemo::build);
                 }
@@ -181,6 +184,21 @@ public final class ClientDemo {
             case 103 -> when(true, 10, () -> {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
+            });
+            case 200 -> when(true, 30, () -> { });
+            case 201 -> when(true, 10, () -> {
+                shoot("walkies");
+                ClientAccess.openWalkie(false);
+            });
+            case 202 -> when(true, 10, () -> {
+                shoot("walkie_settings");
+                mc.setScreen(null);
+                mc.options.keyUse.setDown(true);
+            });
+            case 203 -> when(true, 20, () -> shoot("walkie_talking"));
+            case 204 -> when(true, 1, () -> {
+                mc.options.keyUse.setDown(false);
+                mc.stop();
             });
             case 104 -> when(true, 10, () -> look(PHONE, tactcraft.mod.telephone.PhoneKeys.middle(tactcraft.mod.telephone.PhoneBlock.Kind.ROTARY, Direction.NORTH, '7')));
             case 105 -> when(true, 5, () -> {
@@ -359,6 +377,22 @@ public final class ClientDemo {
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(big), 9, (WirePoint) level.getBlockEntity(other), 0);
         Lines.connect(Wire.SINGLE, thin, thinPort, (WirePoint) level.getBlockEntity(small), 0);
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(small), 1, (WirePoint) level.getBlockEntity(phone), 0);
+    }
+
+    private static void buildWalkies(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        level.setDayTime(6000);
+        var sets = java.util.List.of(Registry.WALKIE_CB, Registry.WALKIE_VHF, Registry.WALKIE_UHF);
+        for (int i = 0; i < 3; i++) {
+            BlockPos pos = new BlockPos(1 - i, -59, 2);
+            level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(pos, Registry.CHARGER.get().defaultBlockState());
+            ((tactcraft.mod.walkie.ChargerBlockEntity) level.getBlockEntity(pos)).swap(sets.get(i).toStack());
+        }
+        var stack = Registry.WALKIE_VHF.toStack();
+        stack.set(Registry.WALKIE.get(), new tactcraft.mod.walkie.WalkieSettings(true, 60, 7, 0));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        player.teleportTo(level, 0.5, -60, -0.4, 0, 28);
     }
 
     private static void when(boolean ready, int pause, Runnable action) {

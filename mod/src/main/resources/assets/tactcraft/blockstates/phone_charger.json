@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/phone_charger"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/phone_charger",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/phone_charger",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/phone_charger",
+      "y": 270
+    }
+  }
+}

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import tactcraft.mod.network.HandsetPayload;
 import tactcraft.mod.network.ModemSoundPayload;
+import tactcraft.mod.network.RadioPayload;
 import tactcraft.mod.network.ScreenPayload;
 import tactcraft.mod.network.SoundPayload;
 
@@ -30,6 +31,14 @@ public final class ClientAccess {
 
     public static void receiveHandset(HandsetPayload payload) {
         HandsetSound.receive(payload);
+    }
+
+    public static void receiveRadio(RadioPayload payload) {
+        WalkieSound.receive(payload);
+    }
+
+    public static void openWalkie(boolean offHand) {
+        Minecraft.getInstance().setScreen(new WalkieScreen(offHand));
     }
 
     public static void receiveModemSound(ModemSoundPayload payload) {

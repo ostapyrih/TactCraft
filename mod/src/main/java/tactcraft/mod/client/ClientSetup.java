@@ -2,6 +2,7 @@ package tactcraft.mod.client;
 
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -26,12 +27,15 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.EXCHANGE_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.WIRE_POINT_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new WireRenderer<>());
+            event.registerBlockEntityRenderer(Registry.CHARGER_ENTITY.get(), ChargerRenderer::new);
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener(PartModels::register);
+        bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(WalkieHud::registerModels));
         bus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.CROSSHAIR, TactCraft.id("case_front"), CaseHighlight::name);
             event.registerAbove(VanillaGuiLayers.CROSSHAIR, TactCraft.id("telephone"), PhoneHighlight::name);
+            event.registerAbove(VanillaGuiLayers.HOTBAR, TactCraft.id("walkie"), WalkieHud::draw);
         });
         NeoForge.EVENT_BUS.addListener(CaseHighlight::outline);
         NeoForge.EVENT_BUS.addListener(PhoneHighlight::outline);
@@ -41,11 +45,15 @@ public final class ClientSetup {
                 RemoteScreens.clear();
                 RemoteSounds.clear();
                 ModemSound.clear();
+                WalkieSound.clear();
                 HandsetSound.receive(HandsetPayload.DOWN);
             }
         });
         bus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) resources -> RemoteSounds.reload()));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> RemoteSounds.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            RemoteSounds.tick();
+            WalkieSound.tick();
+        });
     }
 }

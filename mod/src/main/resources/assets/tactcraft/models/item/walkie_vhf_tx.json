@@ -1,1 +1,12 @@
-{"parent":"tactcraft:block/walkie_vhf_tx"}
+{
+  "parent": "tactcraft:block/walkie_vhf_tx",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/walkie_vhf_tx"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/walkie_vhf_icon"
+    }
+  }
+}

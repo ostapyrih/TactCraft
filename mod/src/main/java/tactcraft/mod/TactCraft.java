@@ -15,6 +15,7 @@ import tactcraft.mod.network.Network;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.Airwaves;
 import tactcraft.mod.software.Programmer;
+import tactcraft.mod.walkie.Walkies;
 
 @Mod(TactCraft.ID)
 public final class TactCraft {
@@ -27,6 +28,7 @@ public final class TactCraft {
         MainsPower.register(bus);
         ComputerManager.register();
         Airwaves.register();
+        Walkies.register();
         Programmer.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);

@@ -68,6 +68,7 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.EXCHANGE_ENTITY.get());
             registerDevice(event, Registry.PHONE_MODEM_ENTITY.get());
             registerDevice(event, Registry.PRINTER_ENTITY.get());
+            registerDevice(event, Registry.CHARGER_ENTITY.get());
         });
         // Before VoltCraft, which takes the plug of whatever block was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);

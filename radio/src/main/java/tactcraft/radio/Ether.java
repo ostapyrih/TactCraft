@@ -258,6 +258,11 @@ public final class Ether {
         return Decibels.fromMilliwatts(total);
     }
 
+    /** What {@link #level} shows on an empty channel. */
+    public double emptyLevel(Receiver receiver) {
+        return Decibels.fromMilliwatts(noise(receiver.mhz, receiver.mode.bandwidth(), receiver.noiseFigureDb));
+    }
+
     /** One line of a spectrum analyser: the power in each of the equal steps between two frequencies, dBm. */
     public float[] spectrum(Site site, Antenna antenna, double fromMhz, double toMhz, int steps, double noiseFigureDb) {
         double step = (toMhz - fromMhz) / steps;

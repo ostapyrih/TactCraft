@@ -94,6 +94,14 @@
       "tactcraft:phone_rotary_pulse_2"
     ]
   },
+  "walkie": {
+    "sounds": [
+      {
+        "name": "tactcraft:phone_hook_up",
+        "stream": true
+      }
+    ]
+  },
   "handset": {
     "sounds": [
       {

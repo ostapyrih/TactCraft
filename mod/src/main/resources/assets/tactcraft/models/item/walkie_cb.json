@@ -1,1 +1,20 @@
-{"parent":"tactcraft:block/walkie_cb"}
+{
+  "parent": "tactcraft:block/walkie_cb",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/walkie_cb"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/walkie_cb_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tactcraft:transmitting": 1
+      },
+      "model": "tactcraft:item/walkie_cb_tx"
+    }
+  ]
+}

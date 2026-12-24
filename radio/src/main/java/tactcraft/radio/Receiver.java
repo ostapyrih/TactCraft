@@ -23,6 +23,8 @@ public final class Receiver {
 
     public Site site() { return site; }
 
+    public Mode mode() { return mode; }
+
     public double mhz() { return mhz; }
 
     public void tune(double mhz) { this.mhz = mhz; }

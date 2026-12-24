@@ -55,7 +55,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🪵 | Telephone poles and boxes, joined exchanges | ✅ done |
 | 📝 | Programming kit and Office floppies | ✅ done |
 | 🪟 | Vikna, a graphical shell for DOS | ✅ done |
-| 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
+| 📻 | Walkie-talkies for CB, VHF and UHF with voice | ✅ done |
+| 📶 | Repeaters, base stations, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
 | 🔧 | 8051 microcontrollers | planned |
@@ -76,7 +77,7 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 Optional mods:
 
 - **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.6 is recommended; it needs at least one with sockets and plugs (API 1.1).
-- **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone. Without it telephones ring and connect, but nobody hears anything.
+- **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and the walkie-talkies. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
 
@@ -157,6 +158,19 @@ A lifted telephone keeps its exchange and the computer there running when nobody
 The modem obeys the usual Hayes commands, so other DOS terminal programs that use a COM port at 9600 baud should work as well. They are listed in [`modem.txt`](emulator/src/main/dos/modem.txt), and the sources of [COMM](emulator/src/main/dos/comm.asm) and [BBS](emulator/src/main/dos/bbs.asm) are on their floppies.
 
 ### Power
+
+**Walkie-talkies.** Voices need [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) on the server and for each player.
+
+1. Sneak and use the radio to open its settings, switch it on with the lamps and choose a channel. Everybody who wants to talk needs the same kind of radio and the same channel.
+2. Hold the use key to talk and let go to listen. If your voice chat is set to push to talk, hold its key, too.
+3. The signal fades with distance, hills and walls, and two who talk at once on one channel disturb each other. Squelch 0 lets you hear the noise of a weak signal.
+4. An empty battery fills up in a charger in about 15 minutes. You also hear a radio that is switched on elsewhere in your inventory.
+
+| Radio | Band | Channels |
+|---|---|---|
+| CB | 27 MHz, AM | 40 |
+| VHF | 144 to 146 MHz, FM, shared with radio modems | 81 |
+| UHF | 430 to 440 MHz, FM | 401 |
 
 **Printer.** Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
 

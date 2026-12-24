@@ -55,6 +55,11 @@ import tactcraft.mod.software.CraftableSoftware;
 import tactcraft.mod.software.Firm;
 import tactcraft.mod.telephone.ExchangeBatteryItem;
 import tactcraft.mod.telephone.ExchangeBlock;
+import tactcraft.mod.walkie.Band;
+import tactcraft.mod.walkie.ChargerBlock;
+import tactcraft.mod.walkie.ChargerBlockEntity;
+import tactcraft.mod.walkie.WalkieItem;
+import tactcraft.mod.walkie.WalkieSettings;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.PhoneBlock;
 import tactcraft.mod.telephone.PhoneBlockEntity;
@@ -90,6 +95,10 @@ public final class Registry {
     public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
             b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
+    /** How a walkie-talkie is set. */
+    public static final Supplier<DataComponentType<WalkieSettings>> WALKIE = COMPONENTS.registerComponentType("walkie",
+            b -> b.persistent(WalkieSettings.CODEC).networkSynchronized(WalkieSettings.STREAM_CODEC));
+
     /** What a printout says, sheet by sheet. */
     public static final Supplier<DataComponentType<List<String>>> PRINTED_PAGES = COMPONENTS.registerComponentType("printed_pages",
             b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
@@ -124,6 +133,8 @@ public final class Registry {
             block("phone_distribution_box", () -> new WirePointBlock(metal(), WirePointBlock.Kind.DISTRIBUTION));
     public static final DeferredBlock<PhoneBlock> PAYPHONE = block("payphone", () -> new PhoneBlock(metal(), PhoneBlock.Kind.PAY));
     public static final DeferredBlock<PrinterBlock> PRINTER = block("printer_dot_matrix", () -> new PrinterBlock(plastic()));
+    /** The cradle for radios, and later for telephones. */
+    public static final DeferredBlock<ChargerBlock> CHARGER = block("phone_charger", () -> new ChargerBlock(plastic()));
 
     /** The job site of programmers. */
     public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
@@ -169,6 +180,9 @@ public final class Registry {
     /** The graphical shell. It opens programs from the other floppies and has none of its own. */
     public static final DeferredItem<FloppyItem> FLOPPY_VIKNA =
             ITEMS.register("floppy_360k_vikna", () -> new FloppyItem("software/vikna", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> new WalkieItem(Band.CB));
+    public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> new WalkieItem(Band.VHF));
+    public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> new WalkieItem(Band.UHF));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
@@ -213,6 +227,9 @@ public final class Registry {
     public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER_ENTITY = BLOCK_ENTITIES.register(
             "printer", () -> BlockEntityType.Builder.of(PrinterBlockEntity::new, PRINTER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER_ENTITY = BLOCK_ENTITIES.register(
+            "phone_charger", () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, CHARGER.get()).build(null));
+
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
 
@@ -245,6 +262,8 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_FEED = sound("printer_feed");
     /** The speaker of a telephone modem; the client makes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM = sound("modem");
+    /** The loudspeaker of a walkie-talkie; the client makes it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_WALKIE = sound("walkie");
     /** What the handset at one's ear plays; the client makes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_HANDSET = sound("handset");
     /** Everything a running computer does; the client mixes it. */

@@ -1,1 +1,20 @@
-{"parent":"tactcraft:block/walkie_uhf"}
+{
+  "parent": "tactcraft:block/walkie_uhf",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/walkie_uhf"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/walkie_uhf_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tactcraft:transmitting": 1
+      },
+      "model": "tactcraft:item/walkie_uhf_tx"
+    }
+  ]
+}
