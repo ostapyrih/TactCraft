@@ -68,6 +68,11 @@ public final class ClientDemo {
                     step = 199;
                 } else if (SHOW.equals("icons")) {
                     step = 399;
+                } else if (SHOW.equals("logo")) {
+                    mc.options.hideGui = true;
+                    mc.options.fov().set(30);
+                    server(ClientDemo::buildLogo);
+                    step = 499;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -190,6 +195,34 @@ public final class ClientDemo {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
+            case 500 -> when(true, 60, () -> server(level -> computer(level, MONO)
+                    .togglePower(level.getServer().getPlayerList().getPlayers().getFirst())));
+            case 501 -> when(true, 500, () -> server(level -> stand(level, -1.35, -0.1, -3.6, -27, 13)));
+            case 502 -> when(true, 30, () -> {
+                shoot("logo_day");
+                server(level -> stand(level, 0.5, -0.45, -4.0, 0, 7));
+            });
+            case 503 -> when(true, 30, () -> {
+                shoot("logo_front");
+                server(level -> {
+                    for (int x = -4; x <= 7; x++) {
+                        for (int y = 0; y < 5; y++) {
+                            level.setBlockAndUpdate(MONO.offset(x, y, 2), (y == 1 || y == 2 ? net.minecraft.world.level.block.Blocks.BOOKSHELF
+                                    : net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS).defaultBlockState());
+                        }
+                    }
+                    stand(level, -1.35, -0.1, -3.6, -27, 13);
+                });
+            });
+            case 504 -> when(true, 60, () -> {
+                shoot("logo_room");
+                server(level -> {
+                    level.setDayTime(18000);
+                    level.setBlockAndUpdate(MONO.offset(-3, 1, -2), net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState());
+                });
+            });
+            case 505 -> when(true, 60, () -> shoot("logo_night"));
+            case 506 -> when(true, 1, mc::stop);
             case 400 -> when(true, 10, () -> icons(0xFF000000));
             case 401 -> when(true, 10, () -> {
                 shoot("icons_black");
@@ -325,6 +358,33 @@ public final class ClientDemo {
         if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
         }
+    }
+
+    /** Draws a large prompt on a green screen: a boot sector, so that the computer itself shows it. */
+    private static final String PROMPT = "fc31c08ed8b401b90020cd10b800b08ec031ffb9d007b82007f3abbe507cbf4201bd0500adb7045789c2b30d50b82007d1e27303b8db0fb90600f3abfecb75ed585f81c7a000fecf75dd4d75d7f4ebfd0060001800060018f061";
+
+    /** One computer on a wooden floor, for the icon of the mod. */
+    private static void buildLogo(ServerLevel level) {
+        level.setDayTime(6000);
+        for (int x = -4; x <= 6; x++) {
+            for (int z = -3; z <= 2; z++) {
+                level.setBlockAndUpdate(MONO.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+            }
+        }
+        PcCaseBlockEntity pc = TestComputer.build(level, MONO, Direction.NORTH, false);
+        var floppy = Registry.FLOPPY_BLANK.toStack();
+        tactcraft.mod.computer.DiskStore.identify(floppy);
+        byte[] image = java.util.Arrays.copyOf(java.util.HexFormat.of().parseHex(PROMPT), 360 * 1024);
+        image[510] = 0x55;
+        image[511] = (byte) 0xAA;
+        try {
+            var folder = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("tactcraft/disks");
+            java.nio.file.Files.createDirectories(folder);
+            java.nio.file.Files.write(folder.resolve(floppy.get(Registry.DISK_ID.get()) + ".img"), image);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        pc.insertFloppy(level.getServer().getPlayerList().getPlayers().getFirst(), floppy, -1);
     }
 
     /** A computer, an exchange next to it, and two telephones on a table in front. */
