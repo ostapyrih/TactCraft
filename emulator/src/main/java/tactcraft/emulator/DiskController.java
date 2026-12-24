@@ -1,0 +1,176 @@
+package tactcraft.emulator;
+
+import java.io.IOException;
+
+/**
+ * TactCraft's own disk controller, used only by TactBIOS. Programs reach disks through INT 13h;
+ * those that drive the NEC 765 or a hard disk controller directly will not find one.
+ *
+ * <p>Ports, relative to {@link #BASE}: 0 drive, 1 status, 2 command, 3 sector count,
+ * 4-6 first sector, 7 drive type, 8-A memory address, C-D cylinders, E heads, F sectors per track.
+ * Status is an INT 13h error code, or 0xFF while busy. IRQ 6 marks the end of a transfer.
+ */
+final class DiskController {
+    static final int BASE = 0x2C0;
+    static final int IRQ = 6;
+    private static final int BUSY = 0xFF;
+    private static final int OK = 0, BAD_COMMAND = 1, WRITE_PROTECTED = 3, SECTOR_NOT_FOUND = 4, CHANGED = 6,
+            CONTROLLER_FAILURE = 0x20, NOT_READY = 0x80;
+    private static final int HARD_DISK_TYPE = 0x80;
+
+    /** One drive and what the mechanism is doing. */
+    static final class Drive {
+        final FloppyType type;  // null for a hard disk
+        Disk disk;
+        boolean changed;
+        private int cylinder;
+        private int nextSector = -1;
+
+        Drive(FloppyType type, Disk disk) {
+            this.type = type;
+            this.disk = disk;
+        }
+
+        /** The medium, or null when there is none or this drive cannot read it. */
+        private Disk readable() {
+            if (disk == null || type == null) {
+                return disk;
+            }
+            FloppyType format = FloppyType.of(disk.geometry());
+            return format != null && type.reads(format) ? disk : null;
+        }
+
+        /** Seconds needed to reach the first sector and transfer all of them. */
+        private double access(int first, int count) {
+            DiskGeometry g = disk.geometry();
+            int target = first / (g.heads() * g.sectors());
+            int distance = Math.abs(target - cylinder);
+            boolean floppy = type != null;
+            double revolution = floppy ? 1 / 5.0 : 1 / 60.0;
+            double seconds = 0;
+            if (distance > 0) {
+                seconds += floppy ? 0.015 + 0.006 * distance : 0.003 + 0.0002 * distance;
+            }
+            if (first != nextSector) {
+                seconds += revolution / 2;
+            }
+            int interleave = floppy ? 1 : 3;
+            seconds += count * revolution * interleave / g.sectors();
+            cylinder = (first + count - 1) / (g.heads() * g.sectors());
+            nextSector = first + count;
+            return seconds;
+        }
+    }
+
+    private final Memory mem;
+    private final Drive[] floppies;
+    private final Drive[] hardDisks;
+    private final byte[] buffer = new byte[DiskGeometry.SECTOR_SIZE];
+    private final int[] registers = new int[16];
+    private int result;
+    private long finished = Long.MAX_VALUE;
+
+    DiskController(Memory mem, Drive[] floppies, Drive[] hardDisks) {
+        this.mem = mem;
+        this.floppies = floppies;
+        this.hardDisks = hardDisks;
+    }
+
+    /** Time at which the running transfer ends. */
+    long finished() { return finished; }
+
+    void finish() { finished = Long.MAX_VALUE; }
+
+    boolean isBusy() { return finished != Long.MAX_VALUE; }
+
+    int read(int port) {
+        return port == 1 ? (isBusy() ? BUSY : result) : registers[port];
+    }
+
+    void write(int port, int value, long now) {
+        if (port != 2) {
+            registers[port] = value;
+            return;
+        }
+        if (isBusy()) {
+            return;
+        }
+        Drive drive = selected();
+        if (value == 3) {
+            describe(drive);
+            result = OK;
+        } else if (value == 6) {
+            result = drive != null && drive.changed ? CHANGED : OK;
+            if (drive != null) {
+                drive.changed = false;
+            }
+        } else {
+            result = transfer(drive, value, now);
+        }
+    }
+
+    private Drive selected() {
+        int number = registers[0];
+        Drive[] set = number < 0x80 ? floppies : hardDisks;
+        int index = number & 0x7F;
+        return index < set.length ? set[index] : null;
+    }
+
+    private void describe(Drive drive) {
+        Disk disk = drive == null ? null : drive.readable();
+        DiskGeometry g = disk == null ? new DiskGeometry(0, 0, 0) : disk.geometry();
+        registers[7] = drive == null ? 0 : drive.type == null ? HARD_DISK_TYPE : drive.type.code;
+        registers[12] = g.cylinders() & 0xFF;
+        registers[13] = g.cylinders() >> 8;
+        registers[14] = g.heads();
+        registers[15] = g.sectors();
+    }
+
+    private int transfer(Drive drive, int command, long now) {
+        Disk disk = drive == null ? null : drive.readable();
+        if (disk == null) {
+            return NOT_READY;
+        }
+        if (command != 1 && command != 2 && command != 4 && command != 5) {
+            return BAD_COMMAND;
+        }
+        int first = registers[4] | registers[5] << 8 | registers[6] << 16;
+        int count = registers[3];
+        if (first + count > disk.geometry().totalSectors()) {
+            return SECTOR_NOT_FOUND;
+        }
+        if ((command == 2 || command == 5) && disk.isReadOnly()) {
+            return WRITE_PROTECTED;
+        }
+        int address = registers[8] | registers[9] << 8 | registers[10] << 16;
+        try {
+            for (int i = 0; i < count; i++, address += buffer.length) {
+                switch (command) {
+                    case 1 -> {
+                        disk.read(first + i, buffer);
+                        for (int b = 0; b < buffer.length; b++) {
+                            mem.write8(address + b, buffer[b]);
+                        }
+                    }
+                    case 2 -> {
+                        for (int b = 0; b < buffer.length; b++) {
+                            buffer[b] = (byte) mem.read8(address + b);
+                        }
+                        disk.write(first + i, buffer);
+                    }
+                    case 5 -> {
+                        java.util.Arrays.fill(buffer, (byte) 0xF6);
+                        disk.write(first + i, buffer);
+                    }
+                    default -> { }
+                }
+            }
+        } catch (IOException e) {
+            return CONTROLLER_FAILURE;
+        }
+        if (count > 0) {
+            finished = now + (long) (drive.access(first, count) * Pit8253.FREQUENCY);
+        }
+        return OK;
+    }
+}

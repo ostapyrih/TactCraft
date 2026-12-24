@@ -150,7 +150,7 @@
 | `phone_gsm_candybar` | Nokia 1011 |
 | `phone_gsm_brick` | Motorola International 3200 |
 
-Також `pager` (Т), `sim_card` (великого формату, як банківська картка), `phone_battery`, `phone_charger` (М+Т), `gui_phone`.
+Також `palmtop_dos` (М+Т, кишеньковий DOS-комп'ютер, референс HP 95LX: закритий, відкритий, екран рівною поверхнею), `phone_data_cable` (Т), `pager` (Т), `sim_card` (великого формату, як банківська картка), `phone_battery`, `phone_charger` (М+Т), `gui_phone`.
 
 Звуки: `phone_ring_1`, `phone_ring_2`, `phone_key`, `phone_dial_tone`, `phone_busy`, `phone_sms`, `phone_no_network`.
 

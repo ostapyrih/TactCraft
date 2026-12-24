@@ -1,0 +1,5 @@
+@echo off
+set PATH=C:\FREEDOS
+set TEMP=C:\
+prompt $P$G
+ver

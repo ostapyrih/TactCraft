@@ -90,6 +90,12 @@ public final class Cpu8086 {
     /** Level of the INTR pin; the interrupt controller lowers it once acknowledged. */
     public void setInterruptLine(boolean high) { interruptLine = high; }
 
+    /** Instructions executed so far in the current {@link #run} call. Devices use it to tell the time. */
+    public int executedInRun() { return executed; }
+
+    /** Makes {@link #run} return after the current instruction. For devices, during a port access. */
+    public void stop() { budget = executed; }
+
     public void raiseNmi() { nmi = true; }
 
     public int getFlags() {
@@ -146,7 +152,9 @@ public final class Cpu8086 {
                 interrupt(1);
             }
         }
-        return executed;
+        int result = executed;
+        executed = 0;
+        return result;
     }
 
     private boolean interruptPending() {

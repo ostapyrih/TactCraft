@@ -1,0 +1,8 @@
+@echo off
+C:
+set PATH=C:\FREEDOS
+echo.
+echo FreeDOS is installed. Take out the floppy now.
+echo Press any key to restart from the hard disk.
+pause >NUL
+C:\FREEDOS\FDAPM.COM warmboot
