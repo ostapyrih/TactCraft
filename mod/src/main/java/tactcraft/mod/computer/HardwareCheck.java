@@ -69,6 +69,16 @@ public final class HardwareCheck {
                 .subList(0, Math.min(4, parts.count(Registry.CARD_SERIAL.get())));
     }
 
+    /** Addresses of printer cards, in the order of their numbers. */
+    public static final List<IoPort> PARALLEL = List.of(IoPort.LPT_FIRST, IoPort.LPT_SECOND);
+
+    /** All ports that the machine gets. */
+    public static List<IoPort> ports(CaseInventory parts) {
+        List<IoPort> ports = new java.util.ArrayList<>(serialPorts(parts));
+        ports.addAll(PARALLEL.subList(0, Math.min(PARALLEL.size(), parts.count(Registry.CARD_PARALLEL.get()))));
+        return ports;
+    }
+
     public static boolean hasVideoCard(CaseInventory parts) {
         return parts.count(Registry.CARD_MDA.get()) + parts.count(Registry.CARD_CGA.get()) > 0;
     }

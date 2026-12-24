@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,off_hook=false": {
+      "model": "tactcraft:block/phone_wall"
+    },
+    "facing=north,off_hook=true": {
+      "model": "tactcraft:block/phone_wall_offhook"
+    },
+    "facing=east,off_hook=false": {
+      "model": "tactcraft:block/phone_wall",
+      "y": 90
+    },
+    "facing=east,off_hook=true": {
+      "model": "tactcraft:block/phone_wall_offhook",
+      "y": 90
+    },
+    "facing=south,off_hook=false": {
+      "model": "tactcraft:block/phone_wall",
+      "y": 180
+    },
+    "facing=south,off_hook=true": {
+      "model": "tactcraft:block/phone_wall_offhook",
+      "y": 180
+    },
+    "facing=west,off_hook=false": {
+      "model": "tactcraft:block/phone_wall",
+      "y": 270
+    },
+    "facing=west,off_hook=true": {
+      "model": "tactcraft:block/phone_wall_offhook",
+      "y": 270
+    }
+  }
+}

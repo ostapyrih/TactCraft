@@ -99,6 +99,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private final CaseBack.Card[] cards = new CaseBack.Card[CaseBack.CARDS];
 
     private final SerialPorts serial = new SerialPorts(this);
+    private final ParallelPorts parallel = new ParallelPorts(this);
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
     private final int[] driveNumbers = new int[CaseInventory.DRIVES];
@@ -240,6 +241,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             }
         }
         serial.check();
+        parallel.check();
         useBattery();
         if (level.getGameTime() % SECOND == 0) {
             warmUp();
@@ -261,6 +263,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             } else {
                 observe(computer.output());
                 serial.exchange(computer);
+                parallel.exchange(computer);
             }
         }
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
@@ -289,6 +292,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public SerialPorts serial() { return serial; }
+
+    public ParallelPorts parallel() { return parallel; }
 
     /** The machine, or null when it is not running. */
     RunningComputer running() { return computer; }
@@ -405,6 +410,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         try {
             computer = manager.start(this, parts, cmos.clone());
             serial.started(computer);
+            parallel.started();
             setChanged();
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The computer at {} cannot start", worldPosition, e);
@@ -457,6 +463,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal()});
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
+        parallel.save(tag);
         return tag;
     }
 
@@ -533,6 +540,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         stop(false);
         on = false;
         sendSound();
+        for (int count = parallel.disconnectAll(); count > 0; count--) {
+            Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
+        }
         for (int count = serial.disconnectAll(); count > 0; count--) {
             Cables.drop(level, worldPosition, Registry.SERIAL_CABLE);
         }
@@ -642,6 +652,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putBoolean("on", on);
         mains.save(tag);
         serial.save(tag);
+        parallel.save(tag);
         if (!Double.isNaN(heat.celsius())) {
             tag.putDouble("celsius", heat.celsius());
         }
@@ -651,6 +662,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         serial.load(tag);
+        parallel.load(tag);
         if (tag.contains("front")) {  // sent to a client, which knows nothing else
             int[] front = tag.getIntArray("front");
             for (int i = 0; i < CaseInventory.DRIVES; i++) {

@@ -179,13 +179,13 @@ public final class ClientDemo {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
-            case 104 -> when(true, 10, () -> look(PHONE, tactcraft.mod.telephone.PhoneKeys.middle(true, Direction.NORTH, '7')));
+            case 104 -> when(true, 10, () -> look(PHONE, tactcraft.mod.telephone.PhoneKeys.middle(tactcraft.mod.telephone.PhoneBlock.Kind.ROTARY, Direction.NORTH, '7')));
             case 105 -> when(true, 5, () -> {
                 shoot("dial");
                 look(PHONE.west(), new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
-            case 106 -> when(true, 10, () -> look(PHONE.west(), tactcraft.mod.telephone.PhoneKeys.middle(false, Direction.NORTH, '1')));
+            case 106 -> when(true, 10, () -> look(PHONE.west(), tactcraft.mod.telephone.PhoneKeys.middle(tactcraft.mod.telephone.PhoneBlock.Kind.DESK, Direction.NORTH, '1')));
             case 107 -> when(true, 5, () -> {
                 shoot("buttons");
                 use(mc);
@@ -201,7 +201,31 @@ public final class ClientDemo {
                 mc.options.fov().set(30);
                 server(level -> stand(level, 0.9, 0.2, 2.2, 197, 47));
             });
-            case 110 -> when(true, 20, () -> shoot("phone_modem_back"));
+            case 110 -> when(true, 20, () -> {
+                shoot("phone_modem_back");
+                mc.options.fov().set(60);
+                server(level -> {
+                    buildPrinter(level);
+                    stand(level, -6.2, 0.4, -8.4, 0, 28);
+                });
+            });
+            case 111 -> when(true, 20, () -> {
+                shoot("printer");
+                server(level -> stand(level, -7.9, 0.3, -3.4, 219, 38));
+            });
+            case 112 -> when(true, 20, () -> {
+                shoot("printer_back");
+                server(level -> stand(level, -9.2, 0.1, -8.2, 0, 5));
+            });
+            case 113 -> when(true, 20, () -> {
+                shoot("payphone");
+                StringBuilder page = new StringBuilder("TactCraft report\n\n");
+                for (int i = 1; i <= 60; i++) {
+                    page.append("Line ").append(i).append("  The quick brown fox jumps over the lazy dog 0123456789\n");
+                }
+                ClientAccess.openPrintout(java.util.List.of(page.toString(), "Second sheet"));
+            });
+            case 114 -> when(true, 5, () -> shoot("printout"));
             default -> mc.stop();
         }
     }
@@ -251,6 +275,28 @@ public final class ClientDemo {
             level.setBlockAndUpdate(phone.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
             level.setBlockAndUpdate(phone, (i == 0 ? Registry.PHONE_ROTARY : Registry.PHONE_DESK).get().defaultBlockState());
             tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineDevice) level.getBlockEntity(phone), exchange, i * 5);
+        }
+    }
+
+    /** A computer with a printer, then a payphone and a wall telephone on a wall. */
+    private static void buildPrinter(ServerLevel level) {
+        BlockPos at = MONO.offset(-6, 0, -6), box = at.west();
+        PcCaseBlockEntity pc = TestComputer.build(level, at, Direction.NORTH, false);
+        TestComputer.put(pc, 11, Registry.CARD_PARALLEL);
+        level.setBlockAndUpdate(box, Registry.PRINTER.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        var printer = (tactcraft.mod.printer.PrinterBlockEntity) level.getBlockEntity(box);
+        tactcraft.mod.block.Cables.useParallelCable(player, Registry.PARALLEL_CABLE.toStack(), pc, -1);
+        tactcraft.mod.block.Cables.useParallelCable(player, Registry.PARALLEL_CABLE.toStack(), printer, -1);
+        level.setBlockAndUpdate(box, level.getBlockState(box).cycle(
+                (net.minecraft.world.level.block.state.properties.BooleanProperty) level.getBlockState(box).getBlock().getStateDefinition().getProperty("paper")));
+        var exchange = (tactcraft.mod.telephone.ExchangeBlockEntity) level.getBlockEntity(MONO.west());
+        for (int i = 0; i < 2; i++) {
+            BlockPos phone = MONO.offset(-10 - i, 1, -5);
+            level.setBlockAndUpdate(phone.south(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(phone, (i == 0 ? Registry.PAYPHONE : Registry.PHONE_WALL).get().defaultBlockState());
+            tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineDevice) level.getBlockEntity(phone), exchange, 10 + i);
         }
     }
 

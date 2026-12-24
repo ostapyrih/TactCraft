@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WQG",
+    "CCN"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "W": {
+      "tag": "c:dyes/white"
+    }
+  },
+  "result": {
+    "id": "tactcraft:card_parallel",
+    "count": 1
+  }
+}

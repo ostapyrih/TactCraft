@@ -90,7 +90,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
         }
         boolean serial = stack.is(Registry.SERIAL_CABLE.get());
-        if (!screwdriver && !cable && !serial && !(stack.getItem() instanceof FloppyItem)) {
+        boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
+        if (!screwdriver && !cable && !serial && !parallel && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -101,6 +102,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 }
             } else if (serial) {
                 Cables.useSerialCable(player, stack, computer, port);
+            } else if (parallel) {
+                Cables.useParallelCable(player, stack, computer, port);
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer, port);
             } else {

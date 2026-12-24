@@ -49,7 +49,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📡 | Radio spectrum, COM ports, radio modems, antennas on masts, file transfer | ✅ done |
 | 📞 | Telephone exchange and telephones | ✅ done |
 | ☎️ | Telephone modem, COMM and BBS | ✅ done |
-| 🖨️ | Payphone, printer on LPT | next |
+| 🖨️ | Payphone, wall telephone, printer on LPT | ✅ done |
+| 🪵 | Telephone poles and junction boxes, joined exchanges | next |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
@@ -127,6 +128,8 @@ Frequency and speed have to match on both sides. A directional antenna points wh
 
 `HELP` in `PBX` lists its commands: numbers, forwarding, barred lines. It keeps a log of calls too. The PBX floppy is protected, so to save numbers and the log, copy `PBX.COM` to the hard disk or to a blank floppy with DOS on it.
 
+The **wall telephone** hangs on the wall behind it. The **payphone** wants gold nuggets: lift the handset, click with a nugget, then dial. A coin pays for 120 seconds from the moment somebody answers, and unused coins come back. Being called costs nothing. Whoever placed the payphone empties its box with a screwdriver.
+
 A 48 V battery in the exchange keeps it alive when the mains fail. Telephones need no power of their own. The screwdriver takes the cables and the battery out.
 
 **Write your own exchange.** The exchange talks in plain text lines such as `OFFHOOK 3` and `CONNECT 3 7`. The protocol is in [`exchange.txt`](emulator/src/main/dos/exchange.txt) and the source of PBX in [`pbx.asm`](emulator/src/main/dos/pbx.asm); both are also on the floppy.
@@ -142,6 +145,8 @@ A 48 V battery in the exchange keeps it alive when the mains fail. Telephones ne
 The modem obeys the usual Hayes commands, so other DOS terminal programs that use a COM port at 9600 baud should work as well. They are listed in [`modem.txt`](emulator/src/main/dos/modem.txt), and the sources of [COMM](emulator/src/main/dos/comm.asm) and [BBS](emulator/src/main/dos/bbs.asm) are on their floppies.
 
 ### Power
+
+**Printer.** Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
 
 With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the modems flat ones; both fit the common socket. When the power fails, memory is lost and disks stay.
 

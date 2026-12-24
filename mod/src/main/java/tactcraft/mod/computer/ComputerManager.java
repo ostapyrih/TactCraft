@@ -140,7 +140,7 @@ public final class ComputerManager {
             }
             Machine.Config config = new Machine.Config(Config.XT_SPEED.get(), HardwareCheck.ramKib(parts),
                     HardwareCheck.video(parts), drives, hardDisks,
-                    HardwareCheck.serialPorts(parts), cmos, LocalDateTime::now);
+                    HardwareCheck.ports(parts), cmos, LocalDateTime::now);
             Machine machine = wake(owner.computerId(), config, floppies);
             active.add(owner);
             return new RunningComputer(machine, cmos, workers);

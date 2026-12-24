@@ -26,7 +26,7 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DIN5, BNC, RJ11;
+        DE9, DB25, DIN5, BNC, RJ11, CENTRONICS;
 
         private final ModelResourceLocation model = model("plug_" + name().toLowerCase(Locale.ROOT));
     }
@@ -38,10 +38,11 @@ final class PartModels {
     }
 
     private static final ModelResourceLocation BLANK = model("bracket_blank"), MDA = model("bracket_mda"), CGA = model("bracket_cga"),
-            SERIAL = model("bracket_serial"), FLOPPY = model("bracket_floppy"), MFM = model("bracket_mfm");
+            SERIAL = model("bracket_serial"), FLOPPY = model("bracket_floppy"), MFM = model("bracket_mfm"),
+            PARALLEL = model("bracket_parallel");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM).forEach(event::register);
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM, PARALLEL).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -55,6 +56,7 @@ final class PartModels {
             case SERIAL -> SERIAL;
             case FLOPPY -> FLOPPY;
             case DISK -> MFM;
+            case PARALLEL -> PARALLEL;
         };
     }
 
@@ -62,6 +64,17 @@ final class PartModels {
         Minecraft mc = Minecraft.getInstance();
         mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null,
                 mc.getModelManager().getModel(id), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.solid());
+    }
+
+    /** Draws a plug in a socket that faces the floor. */
+    static void plugFromBelow(Plug plug, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(-back.toYRot()));
+        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.translate(-0.5, -0.5, -0.5);
+        draw(plug.model, pose, buffers, LevelRenderer.getLightColor(level, origin));
+        pose.popPose();
     }
 
     /**

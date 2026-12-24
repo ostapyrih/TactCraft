@@ -117,5 +117,22 @@
         "attenuation_distance": 12
       }
     ]
+  },
+  "printer_head": {
+    "subtitle": "subtitles.tactcraft.printer",
+    "sounds": [
+      "tactcraft:printer_head_loop"
+    ]
+  },
+  "printer_return": {
+    "sounds": [
+      "tactcraft:printer_return"
+    ]
+  },
+  "printer_feed": {
+    "sounds": [
+      "tactcraft:printer_feed_1",
+      "tactcraft:printer_feed_2"
+    ]
   }
 }

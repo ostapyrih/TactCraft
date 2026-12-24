@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,paper=false": {
+      "model": "tactcraft:block/printer_dot_matrix"
+    },
+    "facing=north,paper=true": {
+      "model": "tactcraft:block/printer_dot_matrix_paper"
+    },
+    "facing=east,paper=false": {
+      "model": "tactcraft:block/printer_dot_matrix",
+      "y": 90
+    },
+    "facing=east,paper=true": {
+      "model": "tactcraft:block/printer_dot_matrix_paper",
+      "y": 90
+    },
+    "facing=south,paper=false": {
+      "model": "tactcraft:block/printer_dot_matrix",
+      "y": 180
+    },
+    "facing=south,paper=true": {
+      "model": "tactcraft:block/printer_dot_matrix_paper",
+      "y": 180
+    },
+    "facing=west,paper=false": {
+      "model": "tactcraft:block/printer_dot_matrix",
+      "y": 270
+    },
+    "facing=west,paper=true": {
+      "model": "tactcraft:block/printer_dot_matrix_paper",
+      "y": 270
+    }
+  }
+}

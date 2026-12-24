@@ -19,6 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
@@ -59,7 +60,7 @@ public final class PhoneTests {
         PhoneBlock block = (PhoneBlock) phone.getBlockState().getBlock();
         for (char key : number.toCharArray()) {
             clickAt(player, phone.getBlockPos(), Direction.UP,
-                    PhoneKeys.middle(block.isRotary(), phone.getBlockState().getValue(PhoneBlock.FACING), key));
+                    PhoneKeys.middle(block.kind(), phone.getBlockState().getValue(PhoneBlock.FACING), key));
         }
     }
 
@@ -152,6 +153,88 @@ public final class PhoneTests {
                     leave(test, bohdan);
                 })
                 .thenWaitUntil(() -> test.assertBlockProperty(ComputerTests.POS.above(3), PhoneBlock.OFF_HOOK, false))
+                .thenSucceed();
+    }
+
+    private static PhoneBlockEntity place(ServerPlayer player, BlockPos pos, DeferredBlock<PhoneBlock> phone, Direction facing) {
+        player.level().setBlockAndUpdate(pos, phone.get().defaultBlockState().setValue(PhoneBlock.FACING, facing));
+        return (PhoneBlockEntity) player.level().getBlockEntity(pos);
+    }
+
+    private static void press(ServerPlayer player, PhoneBlockEntity phone, PhoneBlock.Kind kind, String number) {
+        Direction facing = phone.getBlockState().getValue(PhoneBlock.FACING);
+        for (char key : number.toCharArray()) {
+            clickAt(player, phone.getBlockPos(), facing, PhoneKeys.middle(kind, facing, key));
+        }
+    }
+
+    /** From a payphone to a wall telephone: no coin, no call; what is not used comes back. */
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void payphoneTakesCoins(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS);
+        ServerPlayer anna = enter(test), bohdan = enter(test);
+        PcCaseBlockEntity pc = computer(anna, at, Registry.FLOPPY_PBX);
+        ExchangeBlockEntity exchange = exchange(anna, at.west());
+        if (TestPower.exists()) {
+            TestPower.unplug(level, at, Direction.NORTH, 1);
+            TestPower.plugIn(level, at, Direction.NORTH, 1, exchange.getBlockPos());
+        }
+        hold(anna, Registry.SERIAL_CABLE);
+        click(anna, exchange.getBlockPos(), Direction.SOUTH, 0.2);
+        click(anna, at, Direction.SOUTH, 0.2);
+        PhoneBlockEntity pay = place(anna, at.west().above(2), Registry.PAYPHONE, Direction.EAST);
+        PhoneBlockEntity wall = place(anna, at.above(3), Registry.PHONE_WALL, Direction.SOUTH);
+        wire(anna, pay, exchange, 0);
+        wire(bohdan, wall, exchange, 1);
+
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(pc.mains().isPresent() && exchange.isOn(), "no power"))
+                .thenExecute(() -> pc.togglePower(anna))
+                .thenWaitUntil(() -> see(test, pc, "Press any key"))
+                .thenExecute(() -> type(pc, 0x01, 0x81))
+                .thenWaitUntil(() -> see(test, pc, "A:\\>"))
+                .thenExecute(() -> startSecondDrive(pc, "pbx"))
+                .thenWaitUntil(() -> see(test, pc, "The exchange is ready"))
+                .thenExecute(() -> click(anna, pay.getBlockPos(), Direction.NORTH, 0.1))
+                .thenWaitUntil(() -> test.assertTrue(pay.tone() == Tone.DIAL, "no dial tone"))
+                .thenExecute(() -> press(anna, pay, PhoneBlock.Kind.PAY, "102"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    test.assertTrue(pay.tone() == Tone.DIAL, "it should want a coin");
+                    anna.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PhoneBlockEntity.COIN, 3));
+                    click(anna, pay.getBlockPos(), Direction.NORTH, 0.1);
+                    click(anna, pay.getBlockPos(), Direction.NORTH, 0.1);
+                    test.assertTrue(anna.getMainHandItem().getCount() == 1, "it should take two coins");
+                    press(anna, pay, PhoneBlock.Kind.PAY, "102");
+                })
+                .thenWaitUntil(() -> test.assertTrue(pay.tone() == Tone.RINGING, "it should ring"))
+                .thenExecute(() -> {
+                    test.assertTrue(pay.coinsEarned() == 0, "nobody has answered yet");
+                    click(bohdan, wall.getBlockPos(), Direction.WEST, 0.1);
+                })
+                .thenWaitUntil(() -> test.assertTrue(anna.getUUID().equals(Conversations.listener(bohdan.getUUID())), "they should talk"))
+                .thenExecute(() -> {
+                    test.assertTrue(pay.coinsEarned() == 1, "the first coin pays");
+                    emptyHand(anna);
+                    click(anna, pay.getBlockPos(), Direction.NORTH, 0.1);
+                    test.assertTrue(anna.getInventory().countItem(PhoneBlockEntity.COIN) == 1, "the second comes back");
+                    anna.getInventory().clearContent();
+                    hold(anna, Registry.SCREWDRIVER);
+                    click(anna, pay.getBlockPos(), Direction.NORTH, 0.1);
+                    test.assertTrue(anna.getInventory().countItem(PhoneBlockEntity.COIN) == 1 && pay.exchangePos() != null, "the box");
+                })
+                .thenWaitUntil(() -> test.assertTrue(wall.tone() == Tone.BUSY, "Bohdan should notice"))
+                .thenExecute(() -> click(bohdan, wall.getBlockPos(), Direction.WEST, 0.1))
+                .thenIdle(30)
+                .thenExecute(() -> click(bohdan, wall.getBlockPos(), Direction.WEST, 0.1))
+                .thenWaitUntil(() -> test.assertTrue(wall.tone() == Tone.DIAL, "no dial tone for Bohdan"))
+                .thenExecute(() -> press(bohdan, wall, PhoneBlock.Kind.WALL, "101"))
+                .thenWaitUntil(() -> test.assertTrue(wall.tone() == Tone.RINGING, "the keys on the wall"))
+                .thenExecute(() -> {
+                    leave(test, anna);
+                    leave(test, bohdan);
+                })
                 .thenSucceed();
     }
 

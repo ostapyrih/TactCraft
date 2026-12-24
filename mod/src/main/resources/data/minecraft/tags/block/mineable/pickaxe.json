@@ -11,6 +11,9 @@
     "tactcraft:mast_section",
     "tactcraft:phone_exchange",
     "tactcraft:phone_rotary",
-    "tactcraft:phone_desk"
+    "tactcraft:phone_desk",
+    "tactcraft:payphone",
+    "tactcraft:printer_dot_matrix",
+    "tactcraft:phone_wall"
   ]
 }

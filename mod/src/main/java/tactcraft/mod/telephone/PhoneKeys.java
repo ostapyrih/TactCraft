@@ -18,7 +18,7 @@ public final class PhoneKeys {
 
     private record Key(char name, AABB box) { }
 
-    private static final List<Key> HOLES = new ArrayList<>(), BUTTONS = new ArrayList<>();
+    private static final List<Key> HOLES = new ArrayList<>(), BUTTONS = new ArrayList<>(), PAY = new ArrayList<>(), WALL = new ArrayList<>();
 
     static {
         // Model x grows to the left of whoever dials and z away from them.
@@ -29,23 +29,39 @@ public final class PhoneKeys {
         for (int i = 0; i < 12; i++) {
             double x = 9.1 - 1.75 * (i % 3), z = 9.75 - 1.3 * (i / 3);
             BUTTONS.add(new Key("123456789*0#".charAt(i), new AABB(x - 0.75, 4.3, z - 0.6, x + 0.75, 4.9, z + 0.6)));
+            double wx = 7.95 - 1.3 * (i % 3), wy = 9.5 - 1.4 * (i / 3);
+            WALL.add(new Key("123456789*0#".charAt(i), new AABB(wx - 0.6, wy - 0.65, 12.6, wx + 0.6, wy + 0.65, 13)));
+            double px = 10.375 - 1.7 * (i % 3), py = 10.05 - 1.5 * (i / 3);
+            PAY.add(new Key("123456789*0#".charAt(i), new AABB(px - 0.75, py - 0.7, 7.3, px + 0.75, py + 0.7, 7.8)));
         }
     }
 
     private PhoneKeys() { }
 
+    private static List<Key> keys(PhoneBlock.Kind kind) {
+        return switch (kind) {
+            case ROTARY -> HOLES;
+            case DESK -> BUTTONS;
+            case PAY -> PAY;
+            case WALL -> WALL;
+        };
+    }
+
     private static Key find(BlockGetter level, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PhoneBlock phone) || !state.getValue(PhoneBlock.OFF_HOOK) || hit.getDirection() != Direction.UP) {
+        if (!(state.getBlock() instanceof PhoneBlock phone) || !state.getValue(PhoneBlock.OFF_HOOK) 
+                || hit.getDirection() != (phone.kind().isUpright() ? state.getValue(HorizontalDirectionalBlock.FACING) : Direction.UP)) {
             return null;
         }
         Direction right = state.getValue(HorizontalDirectionalBlock.FACING).getClockWise(), back = right.getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * right.getStepX() + at.z * right.getStepZ());
         double z = 8 + 16 * (at.x * back.getStepX() + at.z * back.getStepZ());
-        for (Key key : phone.isRotary() ? HOLES : BUTTONS) {
-            if (x >= key.box.minX && x <= key.box.maxX && z >= key.box.minZ && z <= key.box.maxZ) {
+        boolean upright = phone.kind().isUpright();
+        for (Key key : keys(phone.kind())) {
+            boolean along = upright ? 16 * at.y >= key.box.minY && 16 * at.y <= key.box.maxY : z >= key.box.minZ && z <= key.box.maxZ;
+            if (x >= key.box.minX && x <= key.box.maxX && along) {
                 return key;
             }
         }
@@ -65,8 +81,8 @@ public final class PhoneKeys {
     }
 
     /** Where to point for a key, in blocks from the corner of the telephone. */
-    public static Vec3 middle(boolean rotary, Direction facing, char name) {
-        for (Key key : rotary ? HOLES : BUTTONS) {
+    public static Vec3 middle(PhoneBlock.Kind kind, Direction facing, char name) {
+        for (Key key : keys(kind)) {
             if (key.name == name) {
                 Vec3 at = key.box.getCenter().subtract(8, 0, 8).scale(1 / 16.0);
                 Direction right = facing.getClockWise(), back = facing.getOpposite();

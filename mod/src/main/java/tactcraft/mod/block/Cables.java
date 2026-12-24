@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.radio.Airwaves;
 
 /** What players do with the cables between a computer and its devices. Everything here runs on the server. */
@@ -63,12 +64,12 @@ public final class Cables {
     }
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
-    private static boolean isWrongPort(BlockEntity clicked, int port, boolean video) {
+    private static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
         if (port == CaseBack.KEYBOARD) {
             return true;
         }
         CaseBack.Card card = port >= 0 && clicked instanceof PcCaseBlockEntity computer ? computer.card(port) : CaseBack.Card.NONE;
-        return card.port() > 0 && card.isVideo() != video;
+        return card.port() > 0 && !java.util.List.of(fits).contains(card);
     }
 
     /** Returns what is in the way, or null when the cable is in. */
@@ -93,7 +94,7 @@ public final class Cables {
      * @param port the part of the back of a case that was clicked, or -1
      */
     static void useVideoCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
-        if (isWrongPort(clicked, port, true)) {
+        if (isWrongPort(clicked, port, CaseBack.Card.MDA, CaseBack.Card.CGA)) {
             say(player, "wrong_port");
             return;
         }
@@ -150,7 +151,7 @@ public final class Cables {
     public static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
         int from = first == null ? -1 : choose(first, HELD.get(player).port), to = choose(peer, port);
-        if (isWrongPort(clicked, port, false)) {
+        if (isWrongPort(clicked, port, CaseBack.Card.SERIAL)) {
             say(player, "wrong_port");
         } else if (!peer.hasPorts()) {
             say(player, "no_serial_port");
@@ -171,6 +172,45 @@ public final class Cables {
             boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
             player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", first.number(from), peer.number(to))
                     : Component.translatable("message.tactcraft.device_connected", Math.max(first.number(from), peer.number(to))), true);
+        }
+    }
+
+    // ---- Parallel cable: from a computer to a printer ----
+
+    private static final int PARALLEL_LENGTH = 4;
+
+    /** @param port the part of the back of a case that was clicked, or -1 */
+    public static void useParallelCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
+        if (isWrongPort(clicked, port, CaseBack.Card.PARALLEL)) {
+            say(player, "wrong_port");
+            return;
+        }
+        BlockEntity first = held(player);
+        PrinterBlockEntity printer = clicked instanceof PrinterBlockEntity p ? p : first instanceof PrinterBlockEntity p ? p : null;
+        PcCaseBlockEntity computer = clicked instanceof PcCaseBlockEntity c ? c : first instanceof PcCaseBlockEntity c ? c : null;
+        if (clicked instanceof PcCaseBlockEntity c && !c.parallel().hasPorts()) {
+            say(player, "no_parallel_port");
+            return;
+        }
+        int pointed = clicked == computer ? port : heldPort(player), at = -1;
+        if (computer != null) {
+            boolean exact = pointed >= 0 && computer.parallel().number(pointed) > 0;
+            at = !exact ? computer.parallel().free() : computer.parallel().cable(pointed) == null ? pointed : -1;
+        }
+        if (clicked instanceof PrinterBlockEntity p && p.computerPos() != null || clicked == computer && at < 0) {
+            say(player, "port_taken");
+        } else if (printer == null || computer == null || at < 0 || printer.computerPos() != null) {
+            hold(player, clicked.getBlockPos(), clicked == computer ? at : -1);
+            click(player.level(), clicked.getBlockPos(), 1);
+            say(player, clicked == computer ? "cable_to_printer" : "cable_to_computer");
+        } else if (!printer.getBlockPos().closerThan(computer.getBlockPos(), PARALLEL_LENGTH + 0.5)) {
+            say(player, "cable_short");
+        } else {
+            computer.parallel().connect(printer, at);
+            HELD.remove(player);
+            cable.consume(1, player);
+            click(player.level(), clicked.getBlockPos(), 1.2F);
+            player.displayClientMessage(Component.translatable("message.tactcraft.printer_connected", computer.parallel().number(at)), true);
         }
     }
 
@@ -218,6 +258,12 @@ public final class Cables {
         BlockPos monitor = port == computer.videoCard() ? computer.device(PeripheralBlockEntity.Port.VIDEO) : null;
         if (monitor != null) {
             unscrew(player, (MonitorBlockEntity) player.level().getBlockEntity(monitor));
+            return true;
+        }
+        if (computer.parallel().cable(port) != null) {
+            computer.parallel().disconnect(port);
+            click(player.level(), computer.getBlockPos(), 0.8F);
+            player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
             return true;
         }
         if (computer.serial().cable(port) == null) {

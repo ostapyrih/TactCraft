@@ -21,6 +21,7 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.telephone.ExchangeBlock;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.PhoneModemBlock;
@@ -71,6 +72,18 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     private static void cables(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
         Level level = computer.getLevel();
         BlockPos pos = computer.getBlockPos();
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            BlockPos printer = computer.parallel().cable(i);
+            if (printer != null && level.getBlockState(printer).getBlock() instanceof PrinterBlock) {
+                Vec3 socket = CaseBack.socket(facing(level, pos), i);
+                Direction back = back(level, pos), printerBack = back(level, printer);
+                Vec3 to = Vec3.atLowerCornerOf(printer.subtract(pos)).add(0.5, 2.2 / 16, 0.5)
+                        .add(CableRenderer.step(printerBack, 6.5 / 16)).add(CableRenderer.step(printerBack.getCounterClockWise(), 3 / 16.0));
+                PartModels.plug(Plug.DB25, level, pos, pose, buffers, socket, back, false);
+                CableRenderer.hang(level, pos, pose, buffers, socket, back, to, printerBack, 0.032, CABLE);
+                PartModels.plug(Plug.CENTRONICS, level, pos, pose, buffers, to, printerBack, true);
+            }
+        }
         for (int i = 0; i < SerialPorts.MAX; i++) {
             SerialPeer.End end = computer.serial().cable(i);
             if (end == null || end.pos().compareTo(pos) < 0 && level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {

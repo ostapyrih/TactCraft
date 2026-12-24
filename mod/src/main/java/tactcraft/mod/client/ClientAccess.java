@@ -15,6 +15,11 @@ public final class ClientAccess {
         Minecraft.getInstance().setScreen(new TerminalScreen(pcCase));
     }
 
+    /** @param pages characters are those of code page 437 */
+    public static void openPrintout(java.util.List<String> pages) {
+        Minecraft.getInstance().setScreen(new PrintoutScreen(pages));
+    }
+
     public static void receiveScreen(ScreenPayload payload) {
         RemoteScreens.receive(payload);
     }

@@ -2,6 +2,7 @@ package tactcraft.mod;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -47,6 +48,9 @@ import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.computer.PartItem;
 import tactcraft.mod.computer.PowerUse;
+import tactcraft.mod.printer.PrinterBlock;
+import tactcraft.mod.printer.PrinterBlockEntity;
+import tactcraft.mod.printer.PrintoutItem;
 import tactcraft.mod.software.CraftableSoftware;
 import tactcraft.mod.software.Firm;
 import tactcraft.mod.telephone.ExchangeBatteryItem;
@@ -83,6 +87,10 @@ public final class Registry {
     public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
             b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
+    /** What a printout says, sheet by sheet. */
+    public static final Supplier<DataComponentType<List<String>>> PRINTED_PAGES = COMPONENTS.registerComponentType("printed_pages",
+            b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
+
     public static final DeferredBlock<PcCaseBlock> PC_CASE_XT = block("pc_case_xt",
             () -> new PcCaseBlock(plastic().dynamicShape()));
     public static final DeferredBlock<MonitorBlock> MONITOR_MONO =
@@ -101,8 +109,11 @@ public final class Registry {
     public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
 
     public static final DeferredBlock<ExchangeBlock> PHONE_EXCHANGE = block("phone_exchange", () -> new ExchangeBlock(metal()));
-    public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), true));
-    public static final DeferredBlock<PhoneBlock> PHONE_DESK = block("phone_desk", () -> new PhoneBlock(plastic(), false));
+    public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.ROTARY));
+    public static final DeferredBlock<PhoneBlock> PHONE_DESK = block("phone_desk", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.DESK));
+    public static final DeferredBlock<PhoneBlock> PHONE_WALL = block("phone_wall", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.WALL));
+    public static final DeferredBlock<PhoneBlock> PAYPHONE = block("payphone", () -> new PhoneBlock(metal(), PhoneBlock.Kind.PAY));
+    public static final DeferredBlock<PrinterBlock> PRINTER = block("printer_dot_matrix", () -> new PrinterBlock(plastic()));
 
     /** The job site of programmers. */
     public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
@@ -120,6 +131,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> CARD_CGA = part("card_cga", Connector.ISA_8, PowerUse.constant(6));
     /** One RS-232 port, DB-25 at the back. */
     public static final DeferredItem<PartItem> CARD_SERIAL = part("card_serial", Connector.ISA_8, PowerUse.constant(4));
+    /** One printer port, DB-25 with holes at the back. */
+    public static final DeferredItem<PartItem> CARD_PARALLEL = part("card_parallel", Connector.ISA_8, PowerUse.constant(3));
     public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, PowerUse.constant(9));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, PowerUse.between(3, 12));
@@ -142,6 +155,10 @@ public final class Registry {
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
+    /** DB-25 to Centronics. */
+    public static final DeferredItem<Item> PARALLEL_CABLE = ITEMS.registerSimpleItem("parallel_cable");
+    public static final DeferredItem<Item> PRINTER_PAPER = ITEMS.registerSimpleItem("printer_paper");
+    public static final DeferredItem<PrintoutItem> PRINTOUT = ITEMS.register("printout", PrintoutItem::new);
     /** From a radio set to its antenna. */
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
     /** From a telephone to its exchange. */
@@ -167,7 +184,9 @@ public final class Registry {
     public static final Supplier<BlockEntityType<ExchangeBlockEntity>> EXCHANGE_ENTITY = BLOCK_ENTITIES.register(
             "phone_exchange", () -> BlockEntityType.Builder.of(ExchangeBlockEntity::new, PHONE_EXCHANGE.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneBlockEntity>> PHONE_ENTITY = BLOCK_ENTITIES.register(
-            "phone", () -> BlockEntityType.Builder.of(PhoneBlockEntity::new, PHONE_ROTARY.get(), PHONE_DESK.get()).build(null));
+            "phone", () -> BlockEntityType.Builder.of(PhoneBlockEntity::new, PHONE_ROTARY.get(), PHONE_DESK.get(), PHONE_WALL.get(), PAYPHONE.get()).build(null));
+    public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER_ENTITY = BLOCK_ENTITIES.register(
+            "printer", () -> BlockEntityType.Builder.of(PrinterBlockEntity::new, PRINTER.get()).build(null));
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
@@ -176,7 +195,8 @@ public final class Registry {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tactcraft"))
                 .icon(() -> MONITOR_MONO.asItem().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT)
+                        .forEach(item -> output.accept(item.get())))
                 .build());
     }
 
@@ -195,6 +215,9 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_DIAL = sound("phone_dial");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_PULSE = sound("phone_pulse");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM_RELAY = sound("modem_relay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_HEAD = sound("printer_head");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_RETURN = sound("printer_return");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_FEED = sound("printer_feed");
     /** The speaker of a telephone modem; the client makes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM = sound("modem");
     /** What the handset at one's ear plays; the client makes it. */

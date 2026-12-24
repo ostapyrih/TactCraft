@@ -14,8 +14,13 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
@@ -47,12 +52,114 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
     private int turnTicks;
     private boolean talking;
     private long hungUp;
+    /** Gold coins are the money of payphones. */
+    public static final Item COIN = Items.GOLD_NUGGET;
+    private static final int SECONDS_PER_COIN = 120, WARNING_TICKS = 200, MOST_COINS = 10;
+    private UUID owner;
+    /** Coins that wait for a call, and those that calls have used. */
+    private int coins, box;
+    private int paidTicks;
+    private boolean incoming;
 
     public PhoneBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.PHONE_ENTITY.get(), pos, state);
     }
 
-    private boolean isRotary() { return ((PhoneBlock) getBlockState().getBlock()).isRotary(); }
+    private PhoneBlock.Kind kind() { return ((PhoneBlock) getBlockState().getBlock()).kind(); }
+
+    // ---- Coins ----
+
+    void setOwner(Player player) {
+        owner = player.getUUID();
+        setChanged();
+    }
+
+    void insertCoin(Player player, ItemStack stack) {
+        if (!isHeldBy(player)) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_lift"), true);
+        } else if (coins >= MOST_COINS) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_full"), true);
+        } else {
+            coins++;
+            stack.consume(1, player);
+            play(SoundEvents.CHAIN_PLACE, 0.5F);
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_coins", coins, SECONDS_PER_COIN), true);
+            setChanged();
+        }
+    }
+
+    /** The owner takes the coins with a screwdriver. Others get nothing, not even the cable. Returns false when the box is empty. */
+    boolean openCoinBox(Player player) {
+        if (kind() != PhoneBlock.Kind.PAY) {
+            return false;
+        }
+        if (owner != null && !owner.equals(player.getUUID()) && !player.isCreative()) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_locked"), true);
+            return true;
+        }
+        if (box == 0) {
+            return false;
+        }
+        player.displayClientMessage(Component.translatable("message.tactcraft.payphone_box", box), true);
+        for (; box > 0; box -= Math.min(box, COIN.getDefaultMaxStackSize())) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(COIN, Math.min(box, COIN.getDefaultMaxStackSize())));
+        }
+        play(SoundEvents.CHAIN_BREAK, 0.6F);
+        setChanged();
+        return true;
+    }
+
+    /** The telephone is broken. */
+    void dropCoins() {
+        for (int left = box + coins; left > 0; left -= COIN.getDefaultMaxStackSize()) {
+            Block.popResource(level, worldPosition, new ItemStack(COIN, Math.min(left, COIN.getDefaultMaxStackSize())));
+        }
+        box = coins = 0;
+    }
+
+    /** Coins that no call has used come back when the handset is down. */
+    private void returnCoins(ServerPlayer player) {
+        if (coins > 0) {
+            ItemStack stack = new ItemStack(COIN, coins);
+            coins = 0;
+            if (player != null) {
+                player.getInventory().placeItemBackInInventory(stack);
+            } else if (!isRemoved()) {
+                Block.popResource(level, worldPosition, stack);
+            }
+            setChanged();
+        }
+        paidTicks = 0;
+    }
+
+    /** Whoever calls pays from the moment somebody answers. Whoever is called does not. */
+    private void charge(ServerPlayer player, boolean connected) {
+        if (kind() != PhoneBlock.Kind.PAY || incoming || !connected) {
+            return;
+        }
+        if (paidTicks == 0) {
+            if (coins == 0) {
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("message.tactcraft.payphone_time_up"), true);
+                }
+                hangUp();
+                return;
+            }
+            coins--;
+            box++;
+            paidTicks = SECONDS_PER_COIN * 20;
+            play(SoundEvents.CHAIN_HIT, 0.5F);
+            setChanged();
+        }
+        paidTicks--;
+        if (paidTicks == WARNING_TICKS && coins == 0 && player != null) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_soon"), true);
+            play(Registry.SOUND_BEEP.get(), 0.15F);
+        }
+    }
+
+    /** What is in the box, for the owner. */
+    public int coinsEarned() { return box; }
 
     /** Lifted again at once, the line still counts as put down for a moment, so that the exchange notices. */
     @Override
@@ -83,6 +190,8 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             other.hangUp();
         }
         HOLDING.put(player, this);
+        ExchangeBlockEntity exchange = line.exchange();
+        incoming = exchange != null && exchange.isRinging(line());
         user = player.getUUID();
         tone = Tone.OFF;
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PhoneBlock.OFF_HOOK, true));
@@ -107,6 +216,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
         waiting.clear();
         turnTicks = 0;
         talking = false;
+        returnCoins(player);
         if (!isRemoved() && getBlockState().getValue(PhoneBlock.OFF_HOOK)) {
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PhoneBlock.OFF_HOOK, false));
             play(Registry.SOUND_PHONE_HOOK_DOWN.get(), 0.4F);
@@ -119,7 +229,14 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
 
     /** @param key 0 to 9, * or # */
     public void press(char key) {
-        if (isRotary()) {
+        if (kind() == PhoneBlock.Kind.PAY && !incoming && coins == 0 && paidTicks == 0) {
+            ServerPlayer caller = player();
+            if (caller != null) {
+                caller.displayClientMessage(Component.translatable("message.tactcraft.payphone_insert"), true);
+            }
+            return;
+        }
+        if (kind() == PhoneBlock.Kind.ROTARY) {
             if (waiting.size() < MOST_WAITING) {
                 waiting.add(key);
             }
@@ -216,18 +333,29 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             player.displayClientMessage(Component.translatable("message.tactcraft.no_voice"), true);
         }
         talking = other != null;
+        charge(player, peer != null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         line.save(tag);
+        if (kind() == PhoneBlock.Kind.PAY) {
+            tag.putInt("coins", coins);
+            tag.putInt("box", box);
+            if (owner != null) {
+                tag.putUUID("owner", owner);
+            }
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         line.load(tag);
+        coins = tag.getInt("coins");
+        box = tag.getInt("box");
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
     }
 
     @Override

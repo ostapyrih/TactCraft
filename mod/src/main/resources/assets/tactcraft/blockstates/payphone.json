@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,off_hook=false": {
+      "model": "tactcraft:block/payphone"
+    },
+    "facing=north,off_hook=true": {
+      "model": "tactcraft:block/payphone_offhook"
+    },
+    "facing=east,off_hook=false": {
+      "model": "tactcraft:block/payphone",
+      "y": 90
+    },
+    "facing=east,off_hook=true": {
+      "model": "tactcraft:block/payphone_offhook",
+      "y": 90
+    },
+    "facing=south,off_hook=false": {
+      "model": "tactcraft:block/payphone",
+      "y": 180
+    },
+    "facing=south,off_hook=true": {
+      "model": "tactcraft:block/payphone_offhook",
+      "y": 180
+    },
+    "facing=west,off_hook=false": {
+      "model": "tactcraft:block/payphone",
+      "y": 270
+    },
+    "facing=west,off_hook=true": {
+      "model": "tactcraft:block/payphone_offhook",
+      "y": 270
+    }
+  }
+}

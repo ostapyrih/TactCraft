@@ -1,0 +1,1423 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "dark": "tactcraft:block/tc_dark",
+    "dark_key": "tactcraft:block/tc_dark_key",
+    "grey": "tactcraft:block/tc_grey",
+    "particle": "tactcraft:block/tc_dark"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "wall body",
+      "from": [
+        4,
+        2,
+        13
+      ],
+      "to": [
+        12,
+        14.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            12.5
+          ],
+          "texture": "#grey"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            12.5
+          ],
+          "texture": "#grey"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3,
+            12.5
+          ],
+          "texture": "#grey"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3,
+            12.5
+          ],
+          "texture": "#grey"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "texture": "#grey"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "texture": "#grey"
+        }
+      }
+    },
+    {
+      "name": "hook",
+      "from": [
+        9.6,
+        12.6,
+        12.4
+      ],
+      "to": [
+        11.2,
+        13.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "rest",
+      "from": [
+        9.6,
+        3.4,
+        12.4
+      ],
+      "to": [
+        11.2,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            0.6
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "RJ-11 frame",
+      "from": [
+        7.4,
+        1.9,
+        13.75
+      ],
+      "to": [
+        8.6,
+        2,
+        14.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            0.1
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            0.1
+          ],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            0.1
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.1,
+            0.1
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.1
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.1
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "wall key 0",
+      "from": [
+        7.45,
+        9.0,
+        12.7
+      ],
+      "to": [
+        8.45,
+        10.0,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 1",
+      "from": [
+        6.15,
+        9.0,
+        12.7
+      ],
+      "to": [
+        7.15,
+        10.0,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 2",
+      "from": [
+        4.85,
+        9.0,
+        12.7
+      ],
+      "to": [
+        5.85,
+        10.0,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 3",
+      "from": [
+        7.45,
+        7.6,
+        12.7
+      ],
+      "to": [
+        8.45,
+        8.6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 4",
+      "from": [
+        6.15,
+        7.6,
+        12.7
+      ],
+      "to": [
+        7.15,
+        8.6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 5",
+      "from": [
+        4.85,
+        7.6,
+        12.7
+      ],
+      "to": [
+        5.85,
+        8.6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 6",
+      "from": [
+        7.45,
+        6.2,
+        12.7
+      ],
+      "to": [
+        8.45,
+        7.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 7",
+      "from": [
+        6.15,
+        6.2,
+        12.7
+      ],
+      "to": [
+        7.15,
+        7.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 8",
+      "from": [
+        4.85,
+        6.2,
+        12.7
+      ],
+      "to": [
+        5.85,
+        7.2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 9",
+      "from": [
+        7.45,
+        4.8,
+        12.7
+      ],
+      "to": [
+        8.45,
+        5.8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 10",
+      "from": [
+        6.15,
+        4.8,
+        12.7
+      ],
+      "to": [
+        7.15,
+        5.8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall key 11",
+      "from": [
+        4.85,
+        4.8,
+        12.7
+      ],
+      "to": [
+        5.85,
+        5.8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.3,
+            1.0
+          ],
+          "texture": "#dark_key"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.3
+          ],
+          "texture": "#dark_key"
+        }
+      }
+    },
+    {
+      "name": "wall handset grip",
+      "from": [
+        9.8,
+        4.6,
+        11.6
+      ],
+      "to": [
+        11,
+        12,
+        12.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.4
+          ],
+          "texture": "#grey"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            7.4
+          ],
+          "texture": "#grey"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            7.4
+          ],
+          "texture": "#grey"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.8,
+            7.4
+          ],
+          "texture": "#grey"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            0.8
+          ],
+          "texture": "#grey"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            0.8
+          ],
+          "texture": "#grey"
+        }
+      }
+    },
+    {
+      "name": "wall earpiece",
+      "from": [
+        9.2,
+        11.4,
+        11.0
+      ],
+      "to": [
+        11.6,
+        13.7,
+        12.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            1.6
+          ],
+          "texture": "#grey"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            1.6
+          ],
+          "texture": "#grey"
+        }
+      }
+    },
+    {
+      "name": "wall mouthpiece",
+      "from": [
+        9.2,
+        2.8,
+        11.0
+      ],
+      "to": [
+        11.6,
+        5.1,
+        12.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            2.3
+          ],
+          "texture": "#grey"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            1.6
+          ],
+          "texture": "#grey"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.4,
+            1.6
+          ],
+          "texture": "#grey"
+        }
+      }
+    }
+  ]
+}
