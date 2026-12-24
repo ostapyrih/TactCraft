@@ -6,10 +6,19 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 ## Plugging in
 
 1. Place a VoltCraft socket within **3 blocks** and give it 230 V.
-2. <kbd>Shift</kbd> + use with an **empty hand** on the device: you hold its plug.
-3. Click the socket.
+2. Craft a **mains cord** of VoltCraft, one for each device.
+3. Click the device with the cord, then the socket, or the other way round.
 
-Every device has its own plug. **The monitor is plugged in apart** from the computer.
+| Cord of VoltCraft | Recipe | For |
+|---|---|---|
+| **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything |
+| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem and charger |
+
+**To pull a cord out,** press <kbd>Shift</kbd> + use with an empty hand on the device. You get the cord back.
+
+**The monitor is plugged in apart** from the computer and needs a cord of its own.
+
+Before VoltCraft 0.8 there were no cords to craft: <kbd>Shift</kbd> + use with an empty hand takes the plug, then click a socket.
 
 The mains feed computers, monitors, printers, radio modems, telephone modems, exchanges, chargers, base stations, repeaters, analysers and jammers. Telephones get theirs from the exchange.
 

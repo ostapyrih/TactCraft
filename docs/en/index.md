@@ -29,7 +29,7 @@ These mods are optional:
 
 | Mod | What it adds | Without it |
 |---|---|---|
-| [VoltCraft](https://github.com/ostapyrih/VoltCraft) 0.6 or newer | electricity, sockets and wires | everything runs without power |
+| [VoltCraft](https://github.com/ostapyrih/VoltCraft) 0.8 or newer | electricity, sockets and wires | everything runs without power |
 | [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) | voices in telephones and radios | telephones ring and connect, but nobody hears anything |
 
 > The mod is young, so back up your world before you update.
@@ -38,5 +38,5 @@ These mods are optional:
 ## The controls in three lines
 
 - **Use with an empty hand** switches, presses and takes floppies out. Point at a switch or a connector and it lights up.
-- **Shift + use with an empty hand** takes the mains plug. Then click a socket.
+- **The mains cord** of VoltCraft: click a device with it, then a socket. **Shift + use with an empty hand** pulls the cord out.
 - **The screwdriver** opens the case and takes cables off.

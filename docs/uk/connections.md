@@ -21,7 +21,7 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | Телефон, таксофон, телефонний модем | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 на проміжок | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 на проміжок | |
 | Друга станція | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 на проміжок | |
-| Вилка будь-чого | розетка VoltCraft | свій шнур | 3 | |
+| Комп'ютер, монітор і все інше від мережі | розетка VoltCraft | [мережевий шнур](power.html) | 3 | |
 
 ## Типові схеми
 
@@ -81,4 +81,5 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | Кабель від корпуса | викрутка по роз'єму ззаду |
 | Кабель від монітора | викрутка по монітору |
 | Кабелі модема, рації, станції, коробки | викрутка по пристрою, знімає по одному |
+| Мережевий шнур | Shift + порожня рука по пристрою |
 | Клавіатуру до іншого комп'ютера | Shift + порожня рука по клавіатурі, потім клацни корпус |

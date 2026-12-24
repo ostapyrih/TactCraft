@@ -78,7 +78,7 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 
 Optional mods:
 
-- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.6 or newer is recommended, and from 0.7.1 its instruments show how hot a computer is; it needs at least one with sockets and plugs (API 1.1).
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.8 or newer is recommended: there you craft the mains cords. Older ones with sockets and plugs (API 1.1) work too.
 - **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and all radios. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
@@ -90,7 +90,7 @@ The [wiki](https://ostapyrih.github.io/TactCraft/) has the same with pictures, a
 1. Place the case, and a monitor and a keyboard on it or next to it. The keyboard has its own cord and plugs itself into the nearest computer within 3 blocks.
 2. Open the case with a screwdriver and put in a motherboard, processor, BIOS, memory, video card and power supply. Floppies and a hard disk also need their controllers and drives. The MDA card works with the green monitor, CGA with the colour one.
 3. Craft a video cable, click the monitor with it and then the case. It reaches 4 blocks.
-4. With VoltCraft, plug the computer and the monitor into a socket, each with its own cord.
+4. With VoltCraft, join the computer and the monitor to a socket, each with a mains cord.
 5. Buy a FreeDOS floppy from a programmer: place a **software counter** (two blank floppies above four planks) in a village, and an unemployed villager takes the job. The wandering trader sometimes has the floppy too.
 6. Insert the floppy and press the power switch on the case.
 7. Click the monitor or the keyboard to type, and follow the setup.
@@ -105,7 +105,8 @@ Buttons, drives and connectors light up when you point at them.
 | Plug a cable into a certain connector | point at it at the back of the case |
 | Remove the video cable | screwdriver on the monitor or on the connector of the video card |
 | Move the keyboard to another computer | Shift + empty hand on the keyboard, then click the case |
-| Take the mains plug | Shift + empty hand on the device, then click a socket |
+| Plug into the mains | mains cord of VoltCraft: click the device, then a socket |
+| Pull the mains cord out | Shift + empty hand on the device |
 | Connect two computers | COM cable on one case, then on the other, up to 12 blocks; each needs a COM card |
 | Remove a COM cable | screwdriver on its connector at the back |
 | Open the case | screwdriver |
@@ -196,7 +197,7 @@ Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks,
 
 ### Power
 
-With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the modems flat ones; both fit the common socket. When the power fails, memory is lost and disks stay.
+With VoltCraft every device needs a mains cord to a socket up to 3 blocks away. Craft it, click the device with it, then the socket. Modems and chargers take the thin cord or the earthed one, everything else only the **earthed** one. Sneak and click with an empty hand to get the cord back. Before VoltCraft 0.8 devices came with their cords. When the power fails, memory is lost and disks stay.
 
 The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
 follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.

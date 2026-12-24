@@ -21,7 +21,7 @@ One rule for everything: **click the first device with the cable, then the secon
 | Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |
 | Second exchange | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 per span | |
-| Any mains plug | VoltCraft socket | its own cord | 3 | |
+| Computer, monitor and everything else on the mains | VoltCraft socket | [mains cord](power.html) | 3 | |
 
 ## Typical setups
 
@@ -81,4 +81,5 @@ The back shows the cards you put in. Point at a connector and the game tells you
 | A cable at the case | screwdriver on its connector at the back |
 | The cable of a monitor | screwdriver on the monitor |
 | Cables of a modem, radio, exchange or box | screwdriver on the device, one at a time |
+| Mains cord | Shift + empty hand on the device |
 | Keyboard to another computer | Shift + empty hand on the keyboard, then click the case |

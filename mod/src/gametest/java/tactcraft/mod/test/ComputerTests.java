@@ -230,12 +230,24 @@ public final class ComputerTests {
         click(player, pos, Direction.WEST, 0.6);  // the monitor reaches down into the block of the case
         test.assertTrue(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 1) == null, "the monitor is still plugged in");
         test.assertTrue(pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0)), "wrong plug");
+        player.getInventory().clearContent();
         click(player, pos, Direction.WEST, 0.2);
         test.assertTrue(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0) == null, "the computer is still plugged in");
         player.setShiftKeyDown(false);
+        BlockPos device = pos;
+        if (TestPower.hasCords()) {
+            test.assertTrue(ItemStack.isSameItem(player.getMainHandItem(), TestPower.cord(true)), "the cord should come back");
+            player.setItemInHand(InteractionHand.MAIN_HAND, TestPower.cord(false));
+            click(player, pos, Direction.WEST, 0.2);
+            click(player, socket, Direction.UP, 0.1);
+            test.assertFalse(player.getMainHandItem().isEmpty(), "a metal case needs an earthed cord");
+            player.setItemInHand(InteractionHand.MAIN_HAND, TestPower.cord(true));
+            click(player, pos, Direction.WEST, 0.6);
+            device = pos.above();
+        }
         click(player, socket, Direction.UP, 0.1);
-        test.assertTrue(pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0))
-                || pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 1)), "the plug should go in");
+        test.assertTrue(device.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0))
+                || device.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 1)), "the plug should go in");
         leave(test, player);
         test.succeed();
     }

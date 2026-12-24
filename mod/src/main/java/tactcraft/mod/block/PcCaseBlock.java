@@ -2,11 +2,13 @@ package tactcraft.mod.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -130,19 +132,35 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** The lower part of a monitor is inside this block, but sneaking there means the plug of the monitor. */
-    public static void sneakClick(PlayerInteractEvent.RightClickBlock event) {
+    /** The lower part of a monitor is inside this block, but a mains cord or an empty sneaking hand there means the monitor. */
+    public static void mainsClick(PlayerInteractEvent.RightClickBlock event) {
         BlockPos pos = event.getPos(), above = pos.above();
         Player player = event.getEntity();
-        if (player.isShiftKeyDown() && player.getItemInHand(event.getHand()).isEmpty()
-                && event.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock && hitsMonitor(pos, event.getHitVec())) {
-            var click = new PlayerInteractEvent.RightClickBlock(player, event.getHand(), above, event.getHitVec().withPosition(above));
+        if (!(event.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock) || !hitsMonitor(pos, event.getHitVec())) {
+            return;
+        }
+        ItemStack stack = player.getItemInHand(event.getHand());
+        BlockHitResult hit = event.getHitVec().withPosition(above);
+        if (isMainsCord(stack)) {
+            InteractionResult result = stack.onItemUseFirst(new UseOnContext(player, event.getHand(), hit));
+            if (result.consumesAction()) {
+                event.setCancellationResult(result);
+                event.setCanceled(true);
+            }
+        } else if (player.isShiftKeyDown() && stack.isEmpty()) {
+            var click = new PlayerInteractEvent.RightClickBlock(player, event.getHand(), above, hit);
             NeoForge.EVENT_BUS.post(click);
             if (click.isCanceled()) {
                 event.setCancellationResult(click.getCancellationResult());
                 event.setCanceled(true);
             }
         }
+    }
+
+    /** The API of VoltCraft does not name its cords. */
+    private static boolean isMainsCord(ItemStack stack) {
+        var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id.getNamespace().equals("voltcraft") && id.getPath().startsWith("cord_");
     }
 
     @Override

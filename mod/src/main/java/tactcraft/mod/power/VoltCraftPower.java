@@ -27,16 +27,20 @@ final class VoltCraftPower implements MainsPower {
     private static final boolean PLUG_TYPES = Arrays.stream(InputSpec.class.getMethods())
             .anyMatch(method -> method.getName().equals("plug") && method.getParameterCount() == 1);
 
+    /** Since 0.8 players craft the cords, and a device tells which ones fit. */
+    private static final boolean CRAFTED_CORDS = Arrays.stream(InputSpec.class.getMethods())
+            .anyMatch(method -> method.getName().equals("plug") && method.getParameterCount() == 2);
+
     /** Since 0.7.1 its instruments show how hot a device is. */
     private static final boolean TEMPERATURE = Arrays.stream(ElectricalDevice.Builder.class.getMethods())
             .anyMatch(method -> method.getName().equals("temperature"));
 
     private final ElectricalDevice device;
 
-    /** Every device has a cord with a plug. VoltCraft draws the cord and remembers the socket. */
+    /** Every device has an inlet for a cord. VoltCraft draws the cord and remembers the socket. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
         InputSpec spec = InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS);
-        spec = PLUG_TYPES ? Types.plug(spec, inlet.plug()) : spec.plug();
+        spec = CRAFTED_CORDS ? Types.cord(spec, inlet.plug()) : PLUG_TYPES ? Types.plug(spec, inlet.plug()) : spec.plug();
         if (CORDS) {
             spec = spec.cordAt(inlet.x(), inlet.y(), inlet.z());
         }
@@ -51,6 +55,11 @@ final class VoltCraftPower implements MainsPower {
                 case FLAT -> PlugType.EURO;
                 case EARTHED -> PlugType.SCHUKO;
             });
+        }
+
+        /** A small device does not mind a thick cord, but a metal case needs the earth. */
+        static InputSpec cord(InputSpec spec, Plug plug) {
+            return plug == Plug.FLAT ? spec.plug(PlugType.EURO, PlugType.SCHUKO) : spec.plug(PlugType.SCHUKO);
         }
     }
 
@@ -79,8 +88,8 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.JAMMER_ENTITY.get());
             registerDevice(event, Registry.ANALYZER_ENTITY.get());
         });
-        // Before VoltCraft, which takes the plug of whatever block was clicked.
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);
+        // Before VoltCraft, which looks only at the block that was clicked.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::mainsClick);
     }
 
     private static <T extends BlockEntity & Appliance> void registerDevice(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

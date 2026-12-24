@@ -1,13 +1,16 @@
 package tactcraft.mod.test;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.grid.ElectricalGrid;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
+import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
@@ -15,7 +18,10 @@ import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
@@ -57,6 +63,11 @@ final class TestPower {
     static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {
         Outlet.unplug(level, computer, facing, outlet);
     }
+
+    /** Whether players craft the cords, as since VoltCraft 0.8. */
+    static boolean hasCords() { return exists() && Outlet.hasCords(); }
+
+    static ItemStack cord(boolean earthed) { return Outlet.cord(earthed); }
 
     /** What is plugged in, or null. */
     static BlockPos plugged(Level level, BlockPos computer, Direction facing, int outlet) {
@@ -116,11 +127,28 @@ final class TestPower {
         }
 
         static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {
-            String problem = Plugs.plugIn((ServerLevel) level, socket(level, computer, facing), outlet, device);
+            String problem = plugIn((ServerLevel) level, socket(level, computer, facing), outlet, device);
             if (problem != null) {
                 throw new IllegalStateException("The plug does not go in: " + problem);
             }
         }
+
+        /** With the cord made for the device. Before VoltCraft 0.8 every device had its own. */
+        private static String plugIn(ServerLevel level, OutletHost socket, int outlet, BlockPos device) {
+            if (hasCords()) {
+                return Plugs.plugIn(level, socket, outlet, device, OutletBank.plugType(level, device));
+            }
+            try {
+                return (String) Plugs.class.getMethod("plugIn", ServerLevel.class, OutletHost.class, int.class, BlockPos.class)
+                        .invoke(null, level, socket, outlet, device);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        static boolean hasCords() { return BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("voltcraft:cord_schuko")); }
+
+        static ItemStack cord(boolean earthed) { return new ItemStack(CordItem.of(earthed ? PlugType.SCHUKO : PlugType.EURO)); }
 
         /** Clicking the plug pulls it out, but needs a player; a missing device has the same effect. */
         static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {

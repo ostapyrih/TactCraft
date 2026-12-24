@@ -12,14 +12,15 @@ Find your message or problem. The search at the top looks here too.
 | Beep! No video card | add {% include i.html id="card_mda" %} or {% include i.html id="card_cga" %} |
 | Beep! Two video cards conflict | leave one |
 | The parts need more than the power supply gives | use {% include i.html id="psu_xt_130w" %} |
-| No mains power | plug it in: Shift + use with an empty hand on the case, then click a socket |
+| No mains power | click the case with a [mains cord](power.html), then a socket. Check that the socket has 230 V |
 | Too hot | let it cool down and [see why](power.html#heat) |
 | Too many computers are running on this server | the [owner of the server](server.html) sets the limit |
 
 ## The screen is dark
 
 - **Not connected:** it needs a {% include i.html id="video_cable" %}.
-- **The monitor has no power:** it has a plug of its own, apart from the computer.
+- **The monitor has no power:** it needs a mains cord of its own, apart from the computer.
+- **The cord does not fit:** a computer and a monitor need the **earthed** cord and refuse the thin one.
 - **The monitor does not understand the video card:** green works only with MDA, colour only with CGA.
 
 ## Disks and floppies

@@ -40,7 +40,7 @@ Want colour? Take {% include i.html id="card_cga" %} and {% include i.html id="m
 
 1. Place the monitor on the case or next to it. Click the monitor with the **video cable**, then the case.
 2. Just place the keyboard within 3 blocks. It connects itself.
-3. With VoltCraft, plug in **both the computer and the monitor**: Shift + use with an empty hand on the device, then click a socket. It has to be within 3 blocks.
+3. With VoltCraft, plug in **both the computer and the monitor**. Craft an [earthed mains cord](power.html) for each, click the device with it, then a socket. The socket has to be within 3 blocks.
 
 ## 4. Buy FreeDOS
 

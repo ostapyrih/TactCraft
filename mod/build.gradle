@@ -71,11 +71,12 @@ dependencies {
         runtimeOnly 'maven.modrinth:simple-voice-chat:neoforge-1.21.1-2.6.28'
     }
     // Electricity is optional. The mod compiles against the API alone and only tactcraft.mod.power uses it.
-    compileOnly files('libs/voltcraft-api-1.4.0.jar')
-    def voltcraft = files('libs/voltcraft-neoforge-1.21.1-0.7.1.jar')
-    gametestCompileOnly voltcraft
+    // -Pvoltcraft=<jar> tries another version.
+    compileOnly files('libs/voltcraft-api-1.5.0.jar')
+    def voltcraft = 'libs/voltcraft-neoforge-1.21.1-0.8.1.jar'
+    gametestCompileOnly files(voltcraft)
     if (!project.hasProperty('withoutVoltcraft')) {
-        runtimeOnly voltcraft
+        runtimeOnly files(project.findProperty('voltcraft') ?: voltcraft)
     }
 }
 
