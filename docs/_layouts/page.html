@@ -1,0 +1,49 @@
+{%- assign words = site.data.words[page.lang] -%}
+{%- assign file = page.name | split: '.' | first -%}
+{%- assign flat = '' | split: '' -%}
+{%- for section in site.data.pages -%}{%- for p in section.pages -%}{%- assign flat = flat | push: p -%}{%- endfor -%}{%- endfor -%}
+{%- for p in flat -%}{%- if p.id == file -%}{%- assign entry = p -%}{%- assign at = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+<!DOCTYPE html>
+<html lang="{{ page.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ entry[page.lang] }} · {{ words.home }}</title>
+<meta name="description" content="{{ page.description | escape }}">
+<meta property="og:title" content="{{ entry[page.lang] }} · {{ words.home }}">
+<meta property="og:description" content="{{ page.description | escape }}">
+<meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/images/computers.png">
+<link rel="icon" href="{{ site.baseurl }}/images/items/pc_case_xt.png">
+<link rel="alternate" hreflang="{{ words.code }}" href="{{ site.url }}{{ site.baseurl }}/{{ words.code }}/{{ page.name | replace: '.md', '.html' }}">
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/wiki.css">
+<script src="{{ site.baseurl }}/assets/wiki.js" defer></script>
+</head>
+<body data-search="{{ site.baseurl }}/assets/search-{{ page.lang }}.json" data-nothing="{{ words.nothing }}">
+<header>
+<button id="menu" aria-label="{{ words.menu }}" aria-expanded="false">☰</button>
+<a class="brand" href="{{ site.baseurl }}/{{ page.lang }}/"><img src="{{ site.baseurl }}/images/items/pc_case_xt.png" alt="" width="32" height="32">TactCraft</a>
+<div class="search"><input id="search" type="search" placeholder="{{ words.search }}" aria-label="{{ words.search }}" autocomplete="off"><div id="found" hidden></div></div>
+<a class="lang" lang="{{ words.code }}" href="{{ site.baseurl }}/{{ words.code }}/{{ page.name | replace: '.md', '.html' | replace: 'index.html', '' }}">{{ words.other }}</a>
+</header>
+<nav id="nav">
+{%- for section in site.data.pages %}
+<h2>{{ section.title[page.lang] }}</h2>
+<ul>
+{%- for p in section.pages %}
+<li><a href="{{ site.baseurl }}/{{ page.lang }}/{% if p.id != 'index' %}{{ p.id }}.html{% endif %}"{% if p.id == file %} aria-current="page"{% endif %}>{{ p[page.lang] }}</a></li>
+{%- endfor %}
+</ul>
+{%- endfor %}
+<ul class="links"><li><a href="https://github.com/ostapyrih/TactCraft/releases/latest">{{ words.download }}</a></li><li><a href="https://github.com/ostapyrih/TactCraft">GitHub</a></li></ul>
+</nav>
+<main>
+<h1>{{ page.heading | default: entry[page.lang] }}</h1>
+{{ content }}
+<footer>
+{%- assign before = at | minus: 1 -%}{%- assign after = at | plus: 1 -%}
+{%- if at > 0 %}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if flat[before].id != 'index' %}{{ flat[before].id }}.html{% endif %}"><small>{{ words.previous }}</small>{{ flat[before][page.lang] }}</a>{% endif -%}
+{%- if flat[after] %}<a class="after" href="{{ site.baseurl }}/{{ page.lang }}/{{ flat[after].id }}.html"><small>{{ words.next }}</small>{{ flat[after][page.lang] }}</a>{% endif -%}
+</footer>
+</main>
+</body>
+</html>

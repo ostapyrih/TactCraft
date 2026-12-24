@@ -1,0 +1,1023 @@
+[
+ {
+  "id": "computer",
+  "en": "Computer",
+  "uk": "Комп'ютер",
+  "recipes": [
+   {
+    "id": "screwdriver",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "",
+     "",
+     "",
+     "red_dye",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "pc_case_xt",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "",
+     "iron_ingot",
+     "iron_ingot",
+     "stone_button",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "motherboard_xt",
+    "count": 1,
+    "grid": [
+     "green_dye",
+     "copper_ingot",
+     "green_dye",
+     "redstone",
+     "iron_ingot",
+     "redstone",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cpu_8086",
+    "count": 1,
+    "grid": [
+     "gold_nugget",
+     "quartz",
+     "gold_nugget",
+     "quartz",
+     "redstone",
+     "quartz",
+     "gold_nugget",
+     "quartz",
+     "gold_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "bios_chip",
+    "count": 1,
+    "grid": [
+     "gold_nugget",
+     "quartz",
+     "gold_nugget",
+     "gold_nugget",
+     "redstone",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_64k",
+    "count": 1,
+    "grid": [
+     "quartz",
+     "redstone",
+     "quartz",
+     "gold_nugget",
+     "gold_nugget",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_256k",
+    "count": 1,
+    "grid": [
+     "ram_64k",
+     "ram_64k",
+     "",
+     "ram_64k",
+     "ram_64k",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "psu_xt_63w",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "psu_xt_130w",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "psu_xt_63w",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_mda",
+    "count": 1,
+    "grid": [
+     "lime_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_cga",
+    "count": 1,
+    "grid": [
+     "blue_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_floppy_xt",
+    "count": 1,
+    "grid": [
+     "black_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_drive_360k",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "piston",
+     "redstone",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_mfm_xt",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "hard_drive_mfm_20mb",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "diamond",
+     "redstone",
+     "piston",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "case_fan",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "black_dye",
+     "iron_nugget",
+     "black_dye",
+     "redstone",
+     "black_dye",
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ups",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot",
+     "redstone",
+     "redstone_block",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "monitor_mono",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "monitor_color",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "iron_ingot",
+     "blue_dye",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "keyboard_xt",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "stone_button",
+     "stone_button",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
+  "id": "ports",
+  "en": "Ports, cables, printer",
+  "uk": "Порти, кабелі, принтер",
+  "recipes": [
+   {
+    "id": "video_cable",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "black_dye",
+     "copper_ingot",
+     "black_dye",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_serial",
+    "count": 1,
+    "grid": [
+     "gray_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "serial_cable",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "copper_ingot",
+     "gray_dye",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_parallel",
+    "count": 1,
+    "grid": [
+     "white_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "parallel_cable",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot",
+     "copper_ingot",
+     "white_dye",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "printer_dot_matrix",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "black_dye",
+     "iron_ingot",
+     "quartz",
+     "piston",
+     "quartz",
+     "white_dye",
+     "redstone",
+     "white_dye"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "printer_paper",
+    "count": 1,
+    "grid": [
+     "paper",
+     "paper",
+     "paper",
+     "paper",
+     "white_dye",
+     "paper",
+     "paper",
+     "paper",
+     "paper"
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
+  "id": "software",
+  "en": "Floppies",
+  "uk": "Дискети",
+  "recipes": [
+   {
+    "id": "floppy_360k_blank",
+    "count": 1,
+    "grid": [
+     "",
+     "dried_kelp",
+     "",
+     "paper",
+     "iron_nugget",
+     "paper",
+     "",
+     "dried_kelp",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "software_counter",
+    "count": 1,
+    "grid": [
+     "floppy_360k_blank",
+     "floppy_360k_blank",
+     "",
+     "oak_planks",
+     "oak_planks",
+     "",
+     "oak_planks",
+     "oak_planks",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_360k_freedos",
+    "count": 1,
+    "grid": [
+     "floppy_360k_blank",
+     "book",
+     "blue_dye",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": true,
+    "shapeless": true
+   }
+  ]
+ },
+ {
+  "id": "radio",
+  "en": "Radio",
+  "uk": "Радіо",
+  "recipes": [
+   {
+    "id": "radio_modem",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "green_dye",
+     "iron_ingot",
+     "quartz",
+     "redstone",
+     "quartz",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "coax_cable",
+    "count": 2,
+    "grid": [
+     "black_dye",
+     "black_dye",
+     "black_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "black_dye",
+     "black_dye",
+     "black_dye"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "mast_section",
+    "count": 4,
+    "grid": [
+     "iron_nugget",
+     "",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_ingot",
+     "iron_nugget",
+     "iron_nugget",
+     "",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "antenna_whip",
+    "count": 1,
+    "grid": [
+     "",
+     "iron_nugget",
+     "",
+     "",
+     "iron_nugget",
+     "",
+     "copper_ingot",
+     "iron_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "antenna_yagi",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "",
+     "iron_ingot",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "antenna_wire",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "iron_nugget",
+     "",
+     "iron_nugget",
+     "iron_nugget",
+     "",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "walkie_cb",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "quartz",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "walkie_vhf",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "iron_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "quartz",
+     "redstone"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "walkie_uhf",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "iron_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "diamond",
+     "redstone"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_charger",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "copper_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "radio_base_station",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "glass_pane",
+     "iron_ingot",
+     "quartz",
+     "redstone",
+     "quartz",
+     "copper_ingot",
+     "iron_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "repeater",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "diamond",
+     "redstone",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "spectrum_analyzer",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "glass_pane",
+     "iron_ingot",
+     "quartz",
+     "diamond",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "jammer",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "redstone",
+     "redstone_block",
+     "redstone",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
+  "id": "phones",
+  "en": "Telephones",
+  "uk": "Телефони",
+  "recipes": [
+   {
+    "id": "phone_exchange",
+    "count": 1,
+    "grid": [
+     "iron_block",
+     "redstone_block",
+     "iron_block",
+     "copper_block",
+     "comparator",
+     "copper_block",
+     "iron_block",
+     "redstone_block",
+     "iron_block"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "exchange_battery",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "iron_ingot",
+     "iron_ingot",
+     "sugar",
+     "iron_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_cable",
+    "count": 2,
+    "grid": [
+     "white_dye",
+     "copper_ingot",
+     "white_dye",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_rotary",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "iron_ingot",
+     "iron_nugget",
+     "quartz",
+     "copper_ingot",
+     "quartz",
+     "black_dye",
+     "black_dye",
+     "black_dye"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_desk",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "iron_ingot",
+     "stone_button",
+     "quartz",
+     "copper_ingot",
+     "quartz",
+     "white_dye",
+     "redstone",
+     "white_dye"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_wall",
+    "count": 1,
+    "grid": [
+     "phone_desk",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": true
+   },
+   {
+    "id": "payphone",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "gold_nugget",
+     "iron_ingot",
+     "quartz",
+     "copper_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_modem",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "note_block",
+     "iron_ingot",
+     "quartz",
+     "redstone",
+     "quartz",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_pole",
+    "count": 4,
+    "grid": [
+     "oak_log",
+     "",
+     "",
+     "oak_log",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_pole_top",
+    "count": 1,
+    "grid": [
+     "brick",
+     "iron_nugget",
+     "brick",
+     "stick",
+     "phone_pole",
+     "stick",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_junction_box",
+    "count": 2,
+    "grid": [
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_distribution_box",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_nugget",
+     "iron_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "iron_ingot",
+     "iron_nugget",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_cable_multi",
+    "count": 1,
+    "grid": [
+     "phone_cable",
+     "phone_cable",
+     "phone_cable",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "phone_cable",
+     "phone_cable",
+     "phone_cable"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "trunk_cable",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "phone_cable",
+     "iron_nugget",
+     "phone_cable",
+     "redstone",
+     "phone_cable",
+     "iron_nugget",
+     "phone_cable",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ }
+]

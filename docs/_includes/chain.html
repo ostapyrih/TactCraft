@@ -1,0 +1,17 @@
+{%- comment -%} c="device|cable:length|device": what is connected to what. The length is in blocks and may be left out. {%- endcomment -%}
+<div class="chain">
+{%- assign words = site.data.words[page.lang] -%}
+{%- assign links = include.c | split: '|' -%}
+{%- for link in links -%}
+{%- assign odd = forloop.index0 | modulo: 2 -%}
+{%- assign p = link | split: ':' -%}
+{%- assign end = p[0] -%}
+{%- if odd == 1 -%}
+<span class="cable">{% if p[0] != '' %}{% include i.html id=end %}{% endif %}{% if p[1] %}<small>{{ words.up_to }} {{ p[1] }} {{ words.blocks }}</small>{% endif %}</span>
+{%- else -%}
+{%- if p[0] == 'mains' -%}<span class="device"><b class="bolt">⚡</b>{{ words.mains }}</span>
+{%- else -%}<a class="device" href="{{ site.baseurl }}/{{ page.lang }}/recipes.html#{{ p[0] }}"><img src="{{ site.baseurl }}/images/items/{{ p[0] }}.png" alt="" width="48" height="48">{{ site.data.items[end][page.lang] }}</a>
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+</div>

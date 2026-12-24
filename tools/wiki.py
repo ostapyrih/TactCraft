@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Prepares the wiki in docs/ from the files of the mod: names and recipes, and pictures of items.
+
+    python3 tools/wiki.py            names and recipes; run it after changing either
+    python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons; needs Pillow
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MOD = ROOT / 'mod/src/main/resources'
+DOCS = ROOT / 'docs'
+DEMO = ROOT / 'mod/run/demo'
+
+# What stands for a tag in a recipe: icon, English, Ukrainian.
+OTHERS = {
+    'iron_ingot': ('Iron ingot', 'Залізний злиток'), 'iron_nugget': ('Iron nugget', 'Залізний самородок'),
+    'copper_ingot': ('Copper ingot', 'Мідний злиток'), 'gold_nugget': ('Gold nugget', 'Золотий самородок'),
+    'redstone': ('Redstone dust', 'Редстоуновий пил'), 'quartz': ('Nether quartz', 'Незерський кварц'),
+    'diamond': ('Diamond', 'Діамант'), 'glowstone_dust': ('Glowstone dust', 'Світлопил'),
+    'glass_pane': ('Any glass pane', 'Будь-яка скляна панель'), 'redstone_block': ('Block of redstone', 'Блок редстоуну'),
+    'iron_block': ('Block of iron', 'Блок заліза'), 'copper_block': ('Block of copper', 'Блок міді'),
+    'comparator': ('Redstone comparator', 'Редстоуновий компаратор'), 'note_block': ('Note block', 'Нотний блок'),
+    'piston': ('Piston', 'Поршень'), 'stone_button': ('Stone button', "Кам'яна кнопка"), 'paper': ('Paper', 'Папір'),
+    'book': ('Book', 'Книга'), 'dried_kelp': ('Dried kelp', 'Сушена ламінарія'), 'sugar': ('Sugar', 'Цукор'),
+    'stick': ('Stick', 'Палиця'), 'brick': ('Brick', 'Цеглина'), 'oak_log': ('Any log', 'Будь-яка колода'),
+    'oak_planks': ('Any planks', 'Будь-які дошки'), 'emerald': ('Emerald', 'Смарагд'),
+    'black_dye': ('Black dye', 'Чорний барвник'), 'blue_dye': ('Blue dye', 'Синій барвник'),
+    'green_dye': ('Green dye', 'Зелений барвник'), 'lime_dye': ('Lime dye', 'Лаймовий барвник'),
+    'gray_dye': ('Gray dye', 'Сірий барвник'), 'white_dye': ('White dye', 'Білий барвник'), 'red_dye': ('Red dye', 'Червоний барвник'),
+}
+TAGS = {
+    'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget',
+    'c:dusts/redstone': 'redstone', 'c:dusts/glowstone': 'glowstone_dust', 'c:gems/quartz': 'quartz', 'c:gems/diamond': 'diamond',
+    'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
+    'minecraft:planks': 'oak_planks', 'minecraft:buttons': 'stone_button',
+}
+GROUPS = [
+    ('computer', 'Computer', "Комп'ютер", '''screwdriver pc_case_xt motherboard_xt cpu_8086 bios_chip ram_64k ram_256k psu_xt_63w psu_xt_130w
+        card_mda card_cga card_floppy_xt floppy_drive_360k card_mfm_xt hard_drive_mfm_20mb case_fan ups monitor_mono monitor_color keyboard_xt'''),
+    ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable card_serial serial_cable card_parallel parallel_cable
+        printer_dot_matrix printer_paper'''),
+    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank software_counter floppy_360k_freedos'),
+    ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
+        phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
+    ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
+        phone_pole phone_pole_top phone_junction_box phone_distribution_box phone_cable_multi trunk_cable'''),
+]
+
+
+def ingredient(entry):
+    if 'tag' in entry:
+        tag = entry['tag']
+        return tag.split('/')[1] + '_dye' if tag.startswith('c:dyes/') else TAGS[tag]
+    return entry['item'].split(':')[1]
+
+
+def write(name, data):
+    path = DOCS / '_data' / name
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def recipes():
+    names = {lang: json.loads((MOD / f'assets/tactcraft/lang/{file}.json').read_text(encoding='utf-8'))
+             for lang, file in (('en', 'en_us'), ('uk', 'uk_ua'))}
+    items = {name: {'en': en, 'uk': uk} for name, (en, uk) in OTHERS.items()}
+    for key, en in names['en'].items():
+        kind, *rest = key.split('.')
+        if kind in ('item', 'block') and len(rest) == 2:
+            items[rest[1]] = {'en': en, 'uk': names['uk'][key], 'own': True}
+
+    found = {}
+    for path in sorted((MOD / 'data/tactcraft/recipe').glob('*.json')):
+        recipe = json.loads(path.read_text(encoding='utf-8'))
+        grid = [''] * 9
+        if 'pattern' in recipe:
+            keys = {k: ingredient(v) for k, v in recipe['key'].items()}
+            for y, row in enumerate(recipe['pattern']):
+                for x, c in enumerate(row):
+                    grid[y * 3 + x] = keys.get(c, '')
+        else:
+            for i, entry in enumerate(recipe['ingredients']):
+                grid[i] = ingredient(entry)
+        found[path.stem] = {'id': path.stem, 'count': recipe['result'].get('count', 1), 'grid': grid,
+                            'optional': 'neoforge:conditions' in recipe, 'shapeless': 'pattern' not in recipe}
+    groups = [{'id': gid, 'en': en, 'uk': uk, 'recipes': [found.pop(name) for name in ids.split()]} for gid, en, uk, ids in GROUPS]
+    if found:
+        sys.exit('Put these into a group: ' + ' '.join(found))
+    write('items.json', dict(sorted(items.items())))
+    write('recipes.json', groups)
+    missing = [name for name in items if not (DOCS / f'images/items/{name}.png').exists()]
+    if missing and '--icons' not in sys.argv:
+        print('No picture yet:', *missing)
+
+
+def icons():
+    from PIL import Image, ImageChops
+    columns, *names = (DEMO / 'icons.txt').read_text().split()
+    black, white = (Image.open(DEMO / f'screenshots/icons_{c}.png').convert('RGB') for c in ('black', 'white'))
+    for i, name in enumerate(names):
+        x, y = i % int(columns) * 72 + 4, i // int(columns) * 72 + 4
+        dark, light = (image.crop((x, y, x + 64, y + 64)) for image in (black, white))
+        alpha = ImageChops.invert(ImageChops.subtract(light, dark).convert('L'))
+        # On black every colour is already multiplied by its opacity.
+        pixels = [tuple(min(255, c * 255 // a) for c in p) + (a,) if a else (0, 0, 0, 0) for p, a in zip(dark.getdata(), alpha.getdata())]
+        icon = Image.new('RGBA', (64, 64))
+        icon.putdata(pixels)
+        icon.save(DOCS / f'images/items/{name}.png', optimize=True)
+
+
+if '--icons' in sys.argv:
+    icons()
+recipes()

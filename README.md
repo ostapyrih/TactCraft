@@ -11,7 +11,7 @@
 ![NeoForge 21.1](https://img.shields.io/badge/NeoForge-21.1.268%2B-d7742f)
 ![Java 21](https://img.shields.io/badge/Java-21-5382a1)
 
-[Download](https://github.com/ostapyrih/TactCraft/releases) · [Plan](PLAN.md) · [Assets](ASSETS.md) (both in Ukrainian)
+**[Wiki: what goes where](https://ostapyrih.github.io/TactCraft/)** · [Download](https://github.com/ostapyrih/TactCraft/releases) · [Plan](PLAN.md) · [Assets](ASSETS.md) (both in Ukrainian)
 
 <img src="docs/images/computers.png" width="840" alt="Two XT computers in the game, one with a colour monitor and one with a green one">
 
@@ -84,6 +84,8 @@ Optional mods:
 This is an early version, so make a copy of your world first.
 
 ## Your first computer
+
+The [wiki](https://ostapyrih.github.io/TactCraft/) has the same with pictures, all recipes and a list of common problems, in English and Ukrainian.
 
 1. Place the case, and a monitor and a keyboard on it or next to it. The keyboard has its own cord and plugs itself into the nearest computer within 3 blocks.
 2. Open the case with a screwdriver and put in a motherboard, processor, BIOS, memory, video card and power supply. Floppies and a hard disk also need their controllers and drives. The MDA card works with the green monitor, CGA with the colour one.
@@ -159,7 +161,7 @@ A lifted telephone keeps its exchange and the computer there running when nobody
 
 The modem obeys the usual Hayes commands, so other DOS terminal programs that use a COM port at 9600 baud should work as well. They are listed in [`modem.txt`](emulator/src/main/dos/modem.txt), and the sources of [COMM](emulator/src/main/dos/comm.asm) and [BBS](emulator/src/main/dos/bbs.asm) are on their floppies.
 
-### Power
+### Talking by radio
 
 **Walkie-talkies.** Voices need [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) on the server and for each player.
 
@@ -188,7 +190,11 @@ It goes on working when nobody is near.
 
 **Jammer.** Use switches it on and off, sneak and use opens its panel. On one channel it covers everything nearby, over 1 MHz it is weaker everywhere. The analyser shows it.
 
-**Printer.** Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
+### Printing
+
+Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
+
+### Power
 
 With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the modems flat ones; both fit the common socket. When the power fails, memory is lost and disks stay.
 
@@ -229,6 +235,9 @@ You need Java 21. The code has four modules:
 emulator/tools/build_bios.sh        # rebuild the BIOS, needs NASM
 emulator/tools/build_dos.sh         # rebuild the DOS programs, needs NASM and mtools
 ```
+
+The wiki is in [`docs`](docs): one Markdown file per page in `docs/en` and `docs/uk`. GitHub Pages builds it from `main`. Run `python3 tools/wiki.py`
+after changing recipes or names of items.
 
 To release a version, change `mod_version` in `gradle.properties` and describe it in `docs/releases/<version>.md`. After a push
 to `main` GitHub Actions runs the tests and publishes the release.

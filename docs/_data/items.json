@@ -1,0 +1,455 @@
+{
+ "antenna_whip": {
+  "en": "Whip Antenna",
+  "uk": "Штирова антена",
+  "own": true
+ },
+ "antenna_wire": {
+  "en": "Wire Antenna",
+  "uk": "Дротяна антена",
+  "own": true
+ },
+ "antenna_yagi": {
+  "en": "Beam Antenna",
+  "uk": "Напрямлена антена",
+  "own": true
+ },
+ "bios_chip": {
+  "en": "BIOS Chip",
+  "uk": "Мікросхема BIOS",
+  "own": true
+ },
+ "black_dye": {
+  "en": "Black dye",
+  "uk": "Чорний барвник"
+ },
+ "blue_dye": {
+  "en": "Blue dye",
+  "uk": "Синій барвник"
+ },
+ "book": {
+  "en": "Book",
+  "uk": "Книга"
+ },
+ "brick": {
+  "en": "Brick",
+  "uk": "Цеглина"
+ },
+ "card_cga": {
+  "en": "CGA Video Card",
+  "uk": "Відеокарта CGA",
+  "own": true
+ },
+ "card_floppy_xt": {
+  "en": "Floppy Controller Card",
+  "uk": "Контролер дискет",
+  "own": true
+ },
+ "card_mda": {
+  "en": "MDA Video Card",
+  "uk": "Відеокарта MDA",
+  "own": true
+ },
+ "card_mfm_xt": {
+  "en": "MFM Hard Disk Controller Card",
+  "uk": "Контролер жорсткого диска MFM",
+  "own": true
+ },
+ "card_parallel": {
+  "en": "Printer card (LPT)",
+  "uk": "Карта принтера (LPT)",
+  "own": true
+ },
+ "card_serial": {
+  "en": "Serial card (COM)",
+  "uk": "Карта COM-порту",
+  "own": true
+ },
+ "case_fan": {
+  "en": "Case Fan",
+  "uk": "Вентилятор корпуса",
+  "own": true
+ },
+ "coax_cable": {
+  "en": "Antenna Cable",
+  "uk": "Антенний кабель",
+  "own": true
+ },
+ "comparator": {
+  "en": "Redstone comparator",
+  "uk": "Редстоуновий компаратор"
+ },
+ "copper_block": {
+  "en": "Block of copper",
+  "uk": "Блок міді"
+ },
+ "copper_ingot": {
+  "en": "Copper ingot",
+  "uk": "Мідний злиток"
+ },
+ "cpu_8086": {
+  "en": "8086 Processor",
+  "uk": "Процесор 8086",
+  "own": true
+ },
+ "diamond": {
+  "en": "Diamond",
+  "uk": "Діамант"
+ },
+ "dried_kelp": {
+  "en": "Dried kelp",
+  "uk": "Сушена ламінарія"
+ },
+ "emerald": {
+  "en": "Emerald",
+  "uk": "Смарагд"
+ },
+ "exchange_battery": {
+  "en": "48 V battery",
+  "uk": "Батарея 48 В",
+  "own": true
+ },
+ "floppy_360k_bbs": {
+  "en": "BBS floppy",
+  "uk": "Дискета BBS",
+  "own": true
+ },
+ "floppy_360k_blank": {
+  "en": "Blank 5.25\" Floppy",
+  "uk": "Порожня дискета 5,25\"",
+  "own": true
+ },
+ "floppy_360k_comm": {
+  "en": "COMM floppy",
+  "uk": "Дискета COMM",
+  "own": true
+ },
+ "floppy_360k_dev": {
+  "en": "Programming Kit Floppy",
+  "uk": "Дискета «Програмування»",
+  "own": true
+ },
+ "floppy_360k_freedos": {
+  "en": "FreeDOS Installer Floppy",
+  "uk": "Дискета-інсталятор FreeDOS",
+  "own": true
+ },
+ "floppy_360k_office": {
+  "en": "Office Floppy",
+  "uk": "Дискета «Офіс»",
+  "own": true
+ },
+ "floppy_360k_pbx": {
+  "en": "PBX floppy",
+  "uk": "Дискета PBX",
+  "own": true
+ },
+ "floppy_360k_vikna": {
+  "en": "Vikna Floppy",
+  "uk": "Дискета «Vikna»",
+  "own": true
+ },
+ "floppy_drive_360k": {
+  "en": "5.25\" 360 KB Floppy Drive",
+  "uk": "Дисковод 5,25\" 360 КБ",
+  "own": true
+ },
+ "glass_pane": {
+  "en": "Any glass pane",
+  "uk": "Будь-яка скляна панель"
+ },
+ "glowstone_dust": {
+  "en": "Glowstone dust",
+  "uk": "Світлопил"
+ },
+ "gold_nugget": {
+  "en": "Gold nugget",
+  "uk": "Золотий самородок"
+ },
+ "gray_dye": {
+  "en": "Gray dye",
+  "uk": "Сірий барвник"
+ },
+ "green_dye": {
+  "en": "Green dye",
+  "uk": "Зелений барвник"
+ },
+ "hard_drive_mfm_20mb": {
+  "en": "20 MB MFM Hard Disk",
+  "uk": "Жорсткий диск MFM 20 МБ",
+  "own": true
+ },
+ "iron_block": {
+  "en": "Block of iron",
+  "uk": "Блок заліза"
+ },
+ "iron_ingot": {
+  "en": "Iron ingot",
+  "uk": "Залізний злиток"
+ },
+ "iron_nugget": {
+  "en": "Iron nugget",
+  "uk": "Залізний самородок"
+ },
+ "jammer": {
+  "en": "Jammer",
+  "uk": "Глушилка",
+  "own": true
+ },
+ "keyboard_xt": {
+  "en": "XT Keyboard",
+  "uk": "Клавіатура XT",
+  "own": true
+ },
+ "lime_dye": {
+  "en": "Lime dye",
+  "uk": "Лаймовий барвник"
+ },
+ "mast_section": {
+  "en": "Mast Section",
+  "uk": "Секція щогли",
+  "own": true
+ },
+ "monitor_color": {
+  "en": "Color Monitor",
+  "uk": "Кольоровий монітор",
+  "own": true
+ },
+ "monitor_mono": {
+  "en": "Monochrome Monitor",
+  "uk": "Монохромний монітор",
+  "own": true
+ },
+ "motherboard_xt": {
+  "en": "XT Motherboard",
+  "uk": "Материнська плата XT",
+  "own": true
+ },
+ "note_block": {
+  "en": "Note block",
+  "uk": "Нотний блок"
+ },
+ "oak_log": {
+  "en": "Any log",
+  "uk": "Будь-яка колода"
+ },
+ "oak_planks": {
+  "en": "Any planks",
+  "uk": "Будь-які дошки"
+ },
+ "paper": {
+  "en": "Paper",
+  "uk": "Папір"
+ },
+ "parallel_cable": {
+  "en": "Printer Cable",
+  "uk": "Кабель принтера",
+  "own": true
+ },
+ "payphone": {
+  "en": "Payphone",
+  "uk": "Таксофон",
+  "own": true
+ },
+ "pc_case_xt": {
+  "en": "XT Computer Case",
+  "uk": "Корпус комп'ютера XT",
+  "own": true
+ },
+ "phone_cable": {
+  "en": "Telephone cable",
+  "uk": "Телефонний кабель",
+  "own": true
+ },
+ "phone_cable_multi": {
+  "en": "12-Pair Telephone Cable",
+  "uk": "Телефонний кабель на 12 ліній",
+  "own": true
+ },
+ "phone_charger": {
+  "en": "Charger",
+  "uk": "Зарядна підставка",
+  "own": true
+ },
+ "phone_desk": {
+  "en": "Push-button telephone",
+  "uk": "Кнопковий телефон",
+  "own": true
+ },
+ "phone_distribution_box": {
+  "en": "Telephone Distribution Box",
+  "uk": "Розподільна коробка",
+  "own": true
+ },
+ "phone_exchange": {
+  "en": "Telephone exchange, 24 lines",
+  "uk": "Телефонна станція на 24 лінії",
+  "own": true
+ },
+ "phone_junction_box": {
+  "en": "Telephone Junction Box",
+  "uk": "Мала телефонна коробка",
+  "own": true
+ },
+ "phone_modem": {
+  "en": "Telephone Modem",
+  "uk": "Телефонний модем",
+  "own": true
+ },
+ "phone_pole": {
+  "en": "Telephone Pole",
+  "uk": "Телефонний стовп",
+  "own": true
+ },
+ "phone_pole_top": {
+  "en": "Telephone Pole Crossarm",
+  "uk": "Поперечина стовпа з ізоляторами",
+  "own": true
+ },
+ "phone_rotary": {
+  "en": "Rotary telephone",
+  "uk": "Дисковий телефон",
+  "own": true
+ },
+ "phone_wall": {
+  "en": "Wall Telephone",
+  "uk": "Настінний телефон",
+  "own": true
+ },
+ "piston": {
+  "en": "Piston",
+  "uk": "Поршень"
+ },
+ "printer_dot_matrix": {
+  "en": "Dot Matrix Printer",
+  "uk": "Матричний принтер",
+  "own": true
+ },
+ "printer_paper": {
+  "en": "Printer Paper",
+  "uk": "Папір для принтера",
+  "own": true
+ },
+ "printout": {
+  "en": "Printout",
+  "uk": "Роздруківка",
+  "own": true
+ },
+ "psu_xt_130w": {
+  "en": "130 W Power Supply",
+  "uk": "Блок живлення 130 Вт",
+  "own": true
+ },
+ "psu_xt_63w": {
+  "en": "63 W Power Supply",
+  "uk": "Блок живлення 63 Вт",
+  "own": true
+ },
+ "quartz": {
+  "en": "Nether quartz",
+  "uk": "Незерський кварц"
+ },
+ "radio_base_station": {
+  "en": "Base Station",
+  "uk": "Стаціонарна рація",
+  "own": true
+ },
+ "radio_modem": {
+  "en": "Radio Modem (TNC)",
+  "uk": "Радіомодем (TNC)",
+  "own": true
+ },
+ "ram_256k": {
+  "en": "256 KB Memory Chips",
+  "uk": "Мікросхеми пам'яті 256 КБ",
+  "own": true
+ },
+ "ram_64k": {
+  "en": "64 KB Memory Chips",
+  "uk": "Мікросхеми пам'яті 64 КБ",
+  "own": true
+ },
+ "red_dye": {
+  "en": "Red dye",
+  "uk": "Червоний барвник"
+ },
+ "redstone": {
+  "en": "Redstone dust",
+  "uk": "Редстоуновий пил"
+ },
+ "redstone_block": {
+  "en": "Block of redstone",
+  "uk": "Блок редстоуну"
+ },
+ "repeater": {
+  "en": "Repeater",
+  "uk": "Ретранслятор",
+  "own": true
+ },
+ "screwdriver": {
+  "en": "Screwdriver",
+  "uk": "Викрутка",
+  "own": true
+ },
+ "serial_cable": {
+  "en": "COM Cable",
+  "uk": "Кабель COM",
+  "own": true
+ },
+ "software_counter": {
+  "en": "Software Counter",
+  "uk": "Прилавок із софтом",
+  "own": true
+ },
+ "spectrum_analyzer": {
+  "en": "Spectrum Analyzer",
+  "uk": "Аналізатор спектра",
+  "own": true
+ },
+ "stick": {
+  "en": "Stick",
+  "uk": "Палиця"
+ },
+ "stone_button": {
+  "en": "Stone button",
+  "uk": "Кам'яна кнопка"
+ },
+ "sugar": {
+  "en": "Sugar",
+  "uk": "Цукор"
+ },
+ "trunk_cable": {
+  "en": "Trunk Cable",
+  "uk": "Магістральний кабель",
+  "own": true
+ },
+ "ups": {
+  "en": "Internal UPS",
+  "uk": "Вбудований ДБЖ",
+  "own": true
+ },
+ "video_cable": {
+  "en": "Video cable",
+  "uk": "Відеокабель",
+  "own": true
+ },
+ "walkie_cb": {
+  "en": "CB Walkie-Talkie",
+  "uk": "Рація CB",
+  "own": true
+ },
+ "walkie_uhf": {
+  "en": "UHF Walkie-Talkie",
+  "uk": "Рація UHF",
+  "own": true
+ },
+ "walkie_vhf": {
+  "en": "VHF Walkie-Talkie",
+  "uk": "Рація VHF",
+  "own": true
+ },
+ "white_dye": {
+  "en": "White dye",
+  "uk": "Білий барвник"
+ }
+}

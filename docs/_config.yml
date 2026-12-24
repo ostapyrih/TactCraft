@@ -1,0 +1,11 @@
+# The wiki at https://ostapyrih.github.io/TactCraft/. GitHub Pages builds it from this directory.
+title: TactCraft
+url: https://ostapyrih.github.io
+baseurl: /TactCraft
+exclude: [releases]
+markdown: kramdown
+defaults:
+  - scope: {path: uk}
+    values: {layout: page, lang: uk}
+  - scope: {path: en}
+    values: {layout: page, lang: en}

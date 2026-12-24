@@ -1,0 +1,84 @@
+---
+description: "Усі порти, кабелі та довжини в TactCraft: що до чого під'єднується."
+---
+Правило одне для всього: **клацни кабелем перший пристрій, потім другий.** Порядок не важливий. Якщо порту немає, спершу постав у корпус карту, яка його дає.
+
+## Уся таблиця
+
+| Що під'єднати | До чого | Чим | Довжина | Що має стояти в корпусі |
+|---|---|---|---|---|
+| {% include i.html id="monitor_mono" %} | комп'ютер | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
+| {% include i.html id="monitor_color" %} | комп'ютер | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
+| {% include i.html id="keyboard_xt" %} | комп'ютер | свій шнур, сама | 3 | нічого |
+| Інший комп'ютер | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} в обох |
+| {% include i.html id="radio_modem" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="phone_modem" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="phone_exchange" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="repeater" %} | комп'ютер, лише для налаштування | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="spectrum_analyzer" %} | комп'ютер, необов'язково | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="printer_dot_matrix" %} | комп'ютер | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
+| Антена або її щогла | радіопристрій | {% include i.html id="coax_cable" %} | 32 | |
+| Телефон, таксофон, телефонний модем | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 на проміжок | |
+| {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 на проміжок | |
+| Друга станція | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 на проміжок | |
+| Вилка будь-чого | розетка VoltCraft | свій шнур | 3 | |
+
+## Типові схеми
+
+**Комп'ютер**
+
+{% include chain.html c="monitor_mono|video_cable:4|pc_case_xt|:3|keyboard_xt" %}
+
+**Два комп'ютери поруч**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|pc_case_xt" %}
+
+**Комп'ютер по радіо**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
+
+**Телефони**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|phone_exchange|phone_cable:64|phone_rotary" %}
+
+**Телефон далеко**
+
+{% include chain.html c="phone_exchange|phone_cable:64|phone_pole_top|phone_cable:64|phone_junction_box|phone_cable:64|phone_desk" %}
+
+**Комп'ютер телефоном**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|phone_modem|phone_cable:64|phone_exchange" %}
+
+**Ретранслятор:** спершу антена приймання, потім передавання
+
+{% include chain.html c="antenna_whip|coax_cable:32|repeater|coax_cable:32|antenna_whip" %}
+
+**Принтер**
+
+{% include chain.html c="pc_case_xt|parallel_cable:4|printer_dot_matrix" %}
+
+## Гнізда ззаду корпуса
+
+![Карти й кабелі ззаду](../images/ports.png)
+
+Ззаду видно карти, які ти поставив. Наведи на роз'єм, і гра напише, що це.
+
+| Напис | Хто його дає | Що вмикати |
+|---|---|---|
+| Клавіатура (DIN-5) | материнська плата | клавіатуру |
+| MDA (DE-9) | відеокарта MDA | зелений монітор |
+| CGA (DE-9) | відеокарта CGA | кольоровий монітор |
+| COM1, COM2… (DB-25) | кожна карта COM | модеми, станцію, інший комп'ютер |
+| LPT1 (DB-25) | карта LPT | принтер |
+
+- **Кілька пристроїв на COM?** Постав ще карту COM: одна карта, один порт. У програмах номер порту пишуть у кінці, наприклад `TERM 2`.
+- **COM1 і COM3** не можуть працювати одночасно, так само **COM2 і COM4**. Так було й у справжніх комп'ютерах.
+
+## Як від'єднати
+
+| Що | Як |
+|---|---|
+| Кабель від корпуса | викрутка по роз'єму ззаду |
+| Кабель від монітора | викрутка по монітору |
+| Кабелі модема, рації, станції, коробки | викрутка по пристрою, знімає по одному |
+| Клавіатуру до іншого комп'ютера | Shift + порожня рука по клавіатурі, потім клацни корпус |

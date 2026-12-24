@@ -1,0 +1,26 @@
+# The menu, in the order in which one needs the pages.
+- title: {uk: Початок, en: Start here}
+  pages:
+    - {id: index, uk: Що ти хочеш зробити?, en: What do you want to do?}
+    - {id: first-computer, uk: "Перший комп'ютер", en: Your first computer}
+    - {id: connections, uk: Що куди вмикати, en: What goes where}
+    - {id: problems, uk: Не працює?, en: Not working?}
+- title: {uk: "Комп'ютер", en: Computer}
+  pages:
+    - {id: parts, uk: Деталі корпуса, en: Parts in the case}
+    - {id: power, uk: Струм і нагрів, en: Power and heat}
+    - {id: software, uk: Дискети й програми, en: Floppies and programs}
+    - {id: dos, uk: Як користуватися DOS, en: Using DOS}
+    - {id: printer, uk: Принтер, en: Printer}
+    - {id: programming, uk: Свої програми, en: Your own programs}
+- title: {uk: "Зв'язок", en: Communication}
+  pages:
+    - {id: files, uk: "Комп'ютер з комп'ютером", en: Computer to computer}
+    - {id: walkies, uk: Рації та ретранслятор, en: Radios and repeater}
+    - {id: spectrum, uk: Аналізатор і глушилка, en: Analyser and jammer}
+    - {id: telephones, uk: Телефони, en: Telephones}
+    - {id: modem, uk: Модем і BBS, en: Modem and BBS}
+- title: {uk: Довідка, en: Reference}
+  pages:
+    - {id: recipes, uk: Усі рецепти, en: All recipes}
+    - {id: server, uk: Для власника сервера, en: For server owners}

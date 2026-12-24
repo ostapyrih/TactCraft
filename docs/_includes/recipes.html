@@ -1,0 +1,21 @@
+{%- assign words = site.data.words[page.lang] -%}
+{%- for group in site.data.recipes -%}
+<h2 id="{{ group.id }}">{{ group[page.lang] }}</h2>
+<div class="recipes">
+{%- for recipe in group.recipes -%}
+<div class="recipe" id="{{ recipe.id }}">
+<h3><img src="{{ site.baseurl }}/images/items/{{ recipe.id }}.png" alt="" width="32" height="32">{{ site.data.items[recipe.id][page.lang] }}{% if recipe.count > 1 %} ×{{ recipe.count }}{% endif %}</h3>
+<div class="grid">
+{%- for cell in recipe.grid -%}
+{%- if cell == '' -%}<span></span>{%- else -%}{%- assign item = site.data.items[cell] -%}
+{%- if item.own -%}<a href="#{{ cell }}" title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></a>
+{%- else -%}<span title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></span>{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+</div>
+{%- assign kinds = recipe.grid | uniq | sort -%}
+<p>{% assign first = true %}{% for kind in kinds %}{% if kind != '' %}{% assign n = 0 %}{% for cell in recipe.grid %}{% if cell == kind %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% unless first %}, {% endunless %}{{ n }} × {{ site.data.items[kind][page.lang] | downcase }}{% assign first = false %}{% endif %}{% endfor %}{% if recipe.shapeless %} ({{ words.shapeless }}){% endif %}{% if recipe.optional %}. <em>{{ words.optional }}</em>{% endif %}</p>
+</div>
+{%- endfor -%}
+</div>
+{%- endfor -%}

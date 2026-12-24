@@ -66,6 +66,8 @@ public final class ClientDemo {
                 } else if (SHOW.equals("walkies")) {
                     server(ClientDemo::buildWalkies);
                     step = 199;
+                } else if (SHOW.equals("icons")) {
+                    step = 399;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -188,6 +190,13 @@ public final class ClientDemo {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
+            case 400 -> when(true, 10, () -> icons(0xFF000000));
+            case 401 -> when(true, 10, () -> {
+                shoot("icons_black");
+                icons(0xFFFFFFFF);
+            });
+            case 402 -> when(true, 10, () -> shoot("icons_white"));
+            case 403 -> when(true, 1, mc::stop);
             case 300 -> when(true, 60, () -> { });
             case 301 -> when(true, 20, () -> {
                 shoot("stations");
@@ -402,6 +411,15 @@ public final class ClientDemo {
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(big), 9, (WirePoint) level.getBlockEntity(other), 0);
         Lines.connect(Wire.SINGLE, thin, thinPort, (WirePoint) level.getBlockEntity(small), 0);
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(small), 1, (WirePoint) level.getBlockEntity(phone), 0);
+    }
+
+    private static void icons(int background) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            mc.setScreen(new IconSheet(background, mc.gameDirectory.toPath().resolve("icons.txt")));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private static final BlockPos STATION = new BlockPos(0, -59, 2);

@@ -1,0 +1,40 @@
+---
+description: "Spectrum analyser and jammer in TactCraft: see who is on the air and find a transmitter."
+---
+## Spectrum analyser
+
+It shows who is on the air now and how strong. The levels now are at the top, what was before is below.
+
+{% include chain.html c="spectrum_analyzer|coax_cable:32|antenna_yagi" %}
+
+1. Plug it in. It hears farther with an antenna, but works without one.
+2. Click it to open its screen.
+
+| Do this | What it does |
+|---|---|
+| mouse wheel | wider or narrower |
+| drag, or the arrows <kbd>←</kbd> <kbd>→</kbd> | move |
+| point | frequency and level there |
+| buttons below | jump to CB, VHF, UHF, 900 MHz |
+
+![The screen of the analyser](../images/analyzer.png)
+
+### Finding a transmitter
+
+1. Connect a {% include i.html id="antenna_yagi" text="beam antenna" %}.
+2. Place it facing one way, then another, and remember where the level is highest. The source is there.
+3. Repeat it from another place. The transmitter is where the two directions cross.
+
+### From a computer
+
+A COM cable and `TERM`: `FREQ 145`, `SPAN 2`, `SCAN`, `PEAK`. `HELP` shows the rest.
+
+## Jammer
+
+{% include chain.html c="jammer|coax_cable:32|antenna_whip" %}
+
+- **Use** switches it on and off.
+- <kbd>Shift</kbd> **+ use** opens its panel: channel, band, power up to 20 W.
+- **One channel** gets all the power. **1 MHz** covers many channels, each of them less.
+
+It disturbs your own radios and radio modems too. And the analyser shows it, so you can be found.

@@ -1,0 +1,17 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TactCraft wiki</title>
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/wiki.css">
+<script>
+var own = localStorage.getItem('lang') || ((navigator.language || '').slice(0, 2) === 'uk' ? 'uk' : 'en');
+location.replace('{{ site.baseurl }}/' + (own === 'uk' ? 'uk' : 'en') + '/');
+</script>
+</head>
+<body class="choice"><p><a href="uk/">Українська</a></p><p><a href="en/">English</a></p></body>
+</html>

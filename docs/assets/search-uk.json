@@ -1,0 +1,8 @@
+---
+layout: null
+lang: uk
+---
+[{%- for section in site.data.pages -%}{%- for p in section.pages -%}{%- assign path = page.lang | append: '/' | append: p.id | append: '.md' -%}
+{%- for q in site.pages -%}{%- if q.path == path -%}{"u":{{ q.url | prepend: site.baseurl | jsonify }},"t":{{ p[page.lang] | jsonify }},"x":{%- if p.id == 'recipes' -%}""{%- else -%}{{ q.content | markdownify | strip_html | normalize_whitespace | jsonify }}{%- endif -%}},{%- endif -%}{%- endfor -%}
+{%- endfor -%}{%- endfor -%}
+{%- for group in site.data.recipes -%}{%- for recipe in group.recipes -%}{"u":"{{ site.baseurl }}/{{ page.lang }}/recipes.html#{{ recipe.id }}","t":{{ site.data.items[recipe.id][page.lang] | jsonify }},"x":{{ group[page.lang] | jsonify }},"i":"{{ site.baseurl }}/images/items/{{ recipe.id }}.png"},{%- endfor -%}{%- endfor -%}null]
