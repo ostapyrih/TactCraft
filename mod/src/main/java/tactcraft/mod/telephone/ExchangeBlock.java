@@ -69,7 +69,7 @@ public final class ExchangeBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean line = stack.is(Registry.PHONE_CABLE.get()), serial = stack.is(Registry.SERIAL_CABLE.get()),
+        boolean line = Wire.of(stack) != null, serial = stack.is(Registry.SERIAL_CABLE.get()),
                 battery = stack.is(Registry.EXCHANGE_BATTERY.get());
         if (!line && !serial && !battery && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -83,7 +83,7 @@ public final class ExchangeBlock extends FacingBlock implements EntityBlock {
             } else if (battery) {
                 exchange.insertBattery(player, stack);
             } else {
-                exchange.unscrew(player, socket, hit.getDirection() == state.getValue(FACING).getOpposite());
+                exchange.unscrew(player, socket, hit.getDirection() == state.getValue(FACING).getOpposite(), ExchangeSockets.isTrunk(level, hit));
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

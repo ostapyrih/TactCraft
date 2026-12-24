@@ -22,6 +22,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.lwjgl.glfw.GLFW;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.telephone.Lines;
+import tactcraft.mod.telephone.Wire;
+import tactcraft.mod.telephone.WirePoint;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.client.ClientAccess;
@@ -225,7 +228,27 @@ public final class ClientDemo {
                 }
                 ClientAccess.openPrintout(java.util.List.of(page.toString(), "Second sheet"));
             });
-            case 114 -> when(true, 5, () -> shoot("printout"));
+            case 114 -> when(true, 5, () -> {
+                shoot("printout");
+                mc.setScreen(null);
+                server(level -> {
+                    buildLine(level);
+                    stand(level, 9, 3, -9, 15, 5);
+                });
+            });
+            case 115 -> when(true, 40, () -> {
+                shoot("poles");
+                server(level -> stand(level, 11.5, 4.5, 4.5, 160, 5));
+            });
+            case 116 -> when(true, 20, () -> {
+                shoot("pole_top");
+                server(level -> stand(level, 8.5, 0.2, 15.2, 0, 15));
+            });
+            case 117 -> when(true, 20, () -> {
+                shoot("boxes");
+                server(level -> stand(level, 7.5, 0.3, -2.2, 0, 35));
+            });
+            case 118 -> when(true, 20, () -> shoot("exchanges"));
             default -> mc.stop();
         }
     }
@@ -298,6 +321,44 @@ public final class ClientDemo {
             level.setBlockAndUpdate(phone, (i == 0 ? Registry.PAYPHONE : Registry.PHONE_WALL).get().defaultBlockState());
             tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineDevice) level.getBlockEntity(phone), exchange, 10 + i);
         }
+    }
+
+    /** Two exchanges with a trunk, a row of poles, and a house with boxes and a telephone. */
+    private static void buildLine(ServerLevel level) {
+        BlockPos at = MONO.offset(7, 0, 0);
+        WirePoint[] exchanges = new WirePoint[2];
+        for (int i = 0; i < 2; i++) {
+            level.setBlockAndUpdate(at.east(i), Registry.PHONE_EXCHANGE.get().defaultBlockState());
+            exchanges[i] = (WirePoint) level.getBlockEntity(at.east(i));
+        }
+        Lines.connect(Wire.TRUNK, exchanges[0], 24, exchanges[1], 24);
+        WirePoint thick = exchanges[0], thin = exchanges[1];
+        int thickPort = 12, thinPort = 3;
+        for (int i = 0; i < 3; i++) {
+            BlockPos foot = at.offset(3, 0, 6 * i - 2);
+            for (int y = 0; y < 4; y++) {
+                level.setBlockAndUpdate(foot.above(y), Registry.PHONE_POLE.get().defaultBlockState());
+            }
+            level.setBlockAndUpdate(foot.above(4), Registry.PHONE_POLE_TOP.get().defaultBlockState());
+            WirePoint pole = (WirePoint) level.getBlockEntity(foot.above(4));
+            Lines.connect(Wire.MULTI, thick, thickPort, pole, 0);
+            Lines.connect(Wire.SINGLE, thin, thinPort, pole, 6);
+            thick = thin = pole;
+            thickPort = 1;
+            thinPort = 7;
+        }
+        for (int i = 0; i < 25; i++) {
+            level.setBlockAndUpdate(at.offset(i % 5 - 1, i / 5, 18), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+        }
+        BlockPos big = at.offset(2, 1, 17), small = at.offset(1, 1, 17), phone = at.offset(0, 1, 17), other = at.offset(3, 1, 17);
+        level.setBlockAndUpdate(big, Registry.PHONE_DISTRIBUTION_BOX.get().defaultBlockState());
+        level.setBlockAndUpdate(small, Registry.PHONE_JUNCTION_BOX.get().defaultBlockState());
+        level.setBlockAndUpdate(phone, Registry.PHONE_WALL.get().defaultBlockState());
+        level.setBlockAndUpdate(other, Registry.PHONE_WALL.get().defaultBlockState());
+        Lines.connect(Wire.MULTI, thick, thickPort, (WirePoint) level.getBlockEntity(big), 0);
+        Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(big), 9, (WirePoint) level.getBlockEntity(other), 0);
+        Lines.connect(Wire.SINGLE, thin, thinPort, (WirePoint) level.getBlockEntity(small), 0);
+        Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(small), 1, (WirePoint) level.getBlockEntity(phone), 0);
     }
 
     private static void when(boolean ready, int pause, Runnable action) {

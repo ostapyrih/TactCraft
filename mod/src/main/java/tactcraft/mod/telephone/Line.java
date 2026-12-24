@@ -7,11 +7,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import tactcraft.telephone.Exchange;
 
-/** The end of a telephone line at a device. Both ends remember it, and it holds only while they agree. */
+/** The end of a telephone line at a device: its cable, and the exchange that the line reaches. */
 public final class Line {
     private static final int CHECK_INTERVAL = 20;
 
     private final BlockEntity owner;
+    private final Wires wires = new Wires();
     private BlockPos exchange;
     private int socket;
 
@@ -19,7 +20,9 @@ public final class Line {
         this.owner = owner;
     }
 
-    /** The exchange that the cable goes to, or null. */
+    Wires wires() { return wires; }
+
+    /** The exchange at the other end, or null. */
     BlockPos exchangePos() { return exchange; }
 
     int socket() { return socket; }
@@ -31,25 +34,16 @@ public final class Line {
                 && owner.getBlockPos().equals(found.device(socket)) ? found : null;
     }
 
-    /** @param pos the exchange, or null to take the cable off. The exchange has to be told too. */
+    /** @param pos the exchange, or null when the line is cut. The exchange has to be told too. */
     void set(BlockPos pos, int newSocket) {
         exchange = pos;
         socket = newSocket;
-        owner.setChanged();
-        owner.getLevel().sendBlockUpdated(owner.getBlockPos(), owner.getBlockState(), owner.getBlockState(), Block.UPDATE_CLIENTS);
+        changed();
     }
 
-    /** Takes the cable off at both ends. Returns false when there is none. */
-    boolean disconnect() {
-        if (exchange == null) {
-            return false;
-        }
-        ExchangeBlockEntity other = exchange();
-        if (other != null) {
-            other.setDevice(socket, null);
-        }
-        set(null, 0);
-        return true;
+    void changed() {
+        owner.setChanged();
+        owner.getLevel().sendBlockUpdated(owner.getBlockPos(), owner.getBlockState(), owner.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /** Call every tick: looks whether the exchange is gone. */
@@ -65,10 +59,14 @@ public final class Line {
             tag.put("exchange", NbtUtils.writeBlockPos(exchange));
             tag.putByte("line", (byte) socket);
         }
+        wires.save(tag);
     }
 
     void load(CompoundTag tag) {
         socket = Math.clamp(tag.getByte("line"), 0, Exchange.LINES - 1);
         exchange = NbtUtils.readBlockPos(tag, "exchange").orElse(null);
+        if (!wires.load(tag) && exchange != null) {
+            wires.put(0, new Wires.Cable(exchange, socket, Wire.SINGLE));
+        }
     }
 }

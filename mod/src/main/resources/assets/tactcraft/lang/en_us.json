@@ -150,8 +150,8 @@
   "gui.tactcraft.pick_up": "Pick up",
   "gui.tactcraft.hang_up": "Hang up",
   "message.tactcraft.line_taken": "There is a cable already",
-  "message.tactcraft.cable_to_phone": "Now click a telephone",
-  "message.tactcraft.cable_to_exchange": "Now click a socket of an exchange",
+  "message.tactcraft.cable_to_phone": "Now click a telephone, a pole or a box",
+  "message.tactcraft.cable_to_exchange": "Now click a socket of an exchange, a pole or a box",
   "message.tactcraft.line_connected": "Connected to line %s",
   "message.tactcraft.device_connected": "Connected to COM%s",
   "message.tactcraft.phone_no_line": "Silence: this telephone is not connected to an exchange",
@@ -206,5 +206,16 @@
   "message.tactcraft.payphone_soon": "Ten seconds left: insert a gold nugget to go on",
   "message.tactcraft.payphone_insert": "Insert a gold nugget first",
   "subtitles.tactcraft.printer": "Printer prints",
-  "block.tactcraft.phone_wall": "Wall Telephone"
+  "block.tactcraft.phone_wall": "Wall Telephone",
+  "block.tactcraft.phone_pole": "Telephone Pole",
+  "block.tactcraft.phone_pole_top": "Telephone Pole Crossarm",
+  "block.tactcraft.phone_junction_box": "Telephone Junction Box",
+  "block.tactcraft.phone_distribution_box": "Telephone Distribution Box",
+  "item.tactcraft.phone_cable_multi": "12-Pair Telephone Cable",
+  "item.tactcraft.trunk_cable": "Trunk Cable",
+  "message.tactcraft.cable_goes_on": "Now click the next pole, box or device",
+  "message.tactcraft.cable_to_other_exchange": "Now click the other exchange, or a pole on the way",
+  "message.tactcraft.cable_to_box": "Now click a distribution box, or a pole on the way",
+  "message.tactcraft.trunk_connected": "The exchanges are connected",
+  "message.tactcraft.lines_here": "Lines here: %s"
 }

@@ -11,6 +11,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue OVERHEATING;
     public static final ModConfigSpec.DoubleValue RADIO_SCALE;
     public static final ModConfigSpec.DoubleValue RADIO_FADING;
+    public static final ModConfigSpec.BooleanValue TELEPHONES_LOAD_CHUNKS;
     static final ModConfigSpec SPEC;
 
     static {
@@ -27,6 +28,8 @@ public final class Config {
                 .worldRestart().defineInRange("radioMetresPerBlock", 10.0, 1, 1000);
         RADIO_FADING = b.comment("Extra loss of radio waves along the ground, dB per 1000 blocks. 0 is pure physics.")
                 .worldRestart().defineInRange("radioFadingPer1000Blocks", 10.0, 0, 1000);
+        TELEPHONES_LOAD_CHUNKS = b.comment("Whether a lifted telephone keeps its exchange and the computer there running when nobody is near them.")
+                .define("telephonesLoadChunks", true);
         SPEC = b.build();
     }
 

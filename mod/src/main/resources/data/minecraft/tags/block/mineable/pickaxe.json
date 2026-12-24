@@ -14,6 +14,8 @@
     "tactcraft:phone_desk",
     "tactcraft:payphone",
     "tactcraft:printer_dot_matrix",
-    "tactcraft:phone_wall"
+    "tactcraft:phone_wall",
+    "tactcraft:phone_junction_box",
+    "tactcraft:phone_distribution_box"
   ]
 }

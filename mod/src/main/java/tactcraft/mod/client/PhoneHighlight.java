@@ -52,7 +52,7 @@ final class PhoneHighlight {
     private static Component label(Level level, BlockHitResult hit) {
         int socket = ExchangeSockets.at(level, hit);
         if (socket >= 0) {
-            boolean taken = level.getBlockEntity(hit.getBlockPos()) instanceof ExchangeBlockEntity exchange && exchange.device(socket) != null;
+            boolean taken = level.getBlockEntity(hit.getBlockPos()) instanceof ExchangeBlockEntity exchange && exchange.isTaken(socket);
             return Component.translatable(taken ? "gui.tactcraft.line_taken" : "gui.tactcraft.line", socket + 1);
         }
         char key = PhoneKeys.at(level, hit);

@@ -92,9 +92,7 @@ public final class PhoneBlock extends FacingBlock implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof PhoneBlockEntity phone) {
-            if (phone.link().disconnect()) {
-                Cables.drop(level, pos, Registry.PHONE_CABLE);
-            }
+            Lines.dismantle(phone);
             phone.dropCoins();
         }
         super.onRemove(state, level, pos, next, moved);
@@ -103,7 +101,7 @@ public final class PhoneBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean cable = stack.is(Registry.PHONE_CABLE.get());
+        boolean cable = Wire.of(stack) != null;
         boolean coin = kind == Kind.PAY && stack.is(PhoneBlockEntity.COIN) && PhoneKeys.at(level, hit) == PhoneKeys.NONE;
         if (!cable && !coin && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -114,7 +112,7 @@ public final class PhoneBlock extends FacingBlock implements EntityBlock {
             } else if (cable) {
                 Lines.useCable(player, stack, phone, -1);
             } else if (!phone.openCoinBox(player)) {
-                Lines.unscrew(player, phone);
+                Lines.unscrew(player, phone, 0);
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

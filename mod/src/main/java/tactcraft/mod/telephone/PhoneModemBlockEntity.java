@@ -1,6 +1,7 @@
 package tactcraft.mod.telephone;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,12 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     public Line link() { return line; }
 
     @Override
+    public Socket socket(int port) {
+        Direction facing = getBlockState().getValue(PhoneModemBlock.FACING);
+        return new Socket(ExchangeSockets.place(facing, 3.7, 1.7, 13.3), facing.getOpposite(), true);
+    }
+
+    @Override
     public boolean isOffHook() { return on && modem.isOffHook(); }
 
     boolean isWhistling() { return on && modem.isWhistling(); }
@@ -80,6 +87,9 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
             work();
         }
         speak();
+        if (isOffHook()) {
+            Lines.wake(level, exchangePos());
+        }
     }
 
     private void takePower() {
@@ -147,7 +157,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
 
     /** Takes off one cable. Returns its item, or null when there is none. */
     DeferredItem<Item> pullCable() {
-        return line.disconnect() ? Registry.PHONE_CABLE : pullSerial() ? Registry.SERIAL_CABLE : null;
+        return !Lines.disconnect(this, 0, false).isEmpty() ? Registry.PHONE_CABLE : pullSerial() ? Registry.SERIAL_CABLE : null;
     }
 
     /** The client draws the line too. */

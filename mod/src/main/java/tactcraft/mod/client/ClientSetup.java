@@ -22,8 +22,10 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new MonitorRenderer());
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new CableRenderer<>());
             event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioModemRenderer());
-            event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new LineRenderer<>());
-            event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new LineRenderer<>());
+            event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new WireRenderer<>());
+            event.registerBlockEntityRenderer(Registry.EXCHANGE_ENTITY.get(), context -> new WireRenderer<>());
+            event.registerBlockEntityRenderer(Registry.WIRE_POINT_ENTITY.get(), context -> new WireRenderer<>());
+            event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener(PartModels::register);

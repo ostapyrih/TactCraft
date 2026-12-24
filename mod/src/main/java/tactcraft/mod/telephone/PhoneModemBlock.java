@@ -72,7 +72,7 @@ public final class PhoneModemBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean serial = stack.is(Registry.SERIAL_CABLE.get()), telephone = stack.is(Registry.PHONE_CABLE.get());
+        boolean serial = stack.is(Registry.SERIAL_CABLE.get()), telephone = Wire.of(stack) != null;
         if (!serial && !telephone && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

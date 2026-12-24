@@ -14,6 +14,7 @@ import tactcraft.telephone.Exchange;
 public final class ExchangeSockets {
     private static final int COLUMNS = 4;
     private static final double LEFT = 9.25, PITCH = 1.75, TOP = 13.9, ROW = 2.25, FACE = 0.28;
+    static final double TRUNK_X = 8;
     /** The serial port at the back. */
     private static final double SERIAL_X = 4, SERIAL_Y = 3, BACK = 15;
 
@@ -27,7 +28,8 @@ public final class ExchangeSockets {
         return new AABB(x(line) - 0.6, y(line) - 0.45, FACE - 0.1, x(line) + 0.6, y(line) + 0.45, FACE + 0.2);
     }
 
-    private static Vec3 place(Direction facing, double x, double y, double z) {
+    /** From pixels of a model that faces north to blocks from the corner. */
+    static Vec3 place(Direction facing, double x, double y, double z) {
         Direction right = facing.getClockWise(), back = facing.getOpposite();
         double side = (x - 8) / 16, depth = (z - 8) / 16;
         return new Vec3(0.5 + right.getStepX() * side + back.getStepX() * depth, y / 16,
@@ -37,7 +39,16 @@ public final class ExchangeSockets {
     /** Where the cable of a line goes in, in blocks from the corner. */
     public static Vec3 socket(Direction facing, int line) { return place(facing, x(line), y(line), FACE); }
 
+    static Vec3 trunk(Direction facing) { return place(facing, TRUNK_X, SERIAL_Y, BACK); }
+
     public static Vec3 serial(Direction facing) { return place(facing, SERIAL_X, SERIAL_Y, BACK); }
+
+    /** Whether the cross-hair is near the trunk socket at the back. */
+    static boolean isTrunk(BlockGetter level, BlockHitResult hit) {
+        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(hit.getBlockPos()));
+        Direction facing = level.getBlockState(hit.getBlockPos()).getValue(HorizontalDirectionalBlock.FACING);
+        return hit.getDirection() == facing.getOpposite() && at.distanceTo(trunk(facing)) < 1.6 / 16;
+    }
 
     /** The socket under the cross-hair, or -1. */
     public static int at(BlockGetter level, BlockHitResult hit) {

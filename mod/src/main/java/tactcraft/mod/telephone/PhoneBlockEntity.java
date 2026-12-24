@@ -6,6 +6,7 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -168,6 +169,13 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
     @Override
     public Line link() { return line; }
 
+    @Override
+    public Socket socket(int port) {
+        Direction facing = getBlockState().getValue(PhoneBlock.FACING);
+        return kind() == PhoneBlock.Kind.WALL ? new Socket(ExchangeSockets.place(facing, 8, 2, 14.3), Direction.DOWN, true)
+                : new Socket(ExchangeSockets.place(facing, 8, 1.4, kind() == PhoneBlock.Kind.PAY ? 14.8 : 13.8), facing.getOpposite(), true);
+    }
+
     public boolean isHeldBy(Player player) { return player.getUUID().equals(user); }
 
     public Tone tone() { return tone; }
@@ -270,6 +278,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
         ExchangeBlockEntity exchange = line.exchange();
         ring(exchange != null && exchange.isRinging(line()));
         if (user != null) {
+            Lines.wake(level, exchangePos());
             turnDial();
             listen(exchange);
         }
@@ -333,7 +342,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             player.displayClientMessage(Component.translatable("message.tactcraft.no_voice"), true);
         }
         talking = other != null;
-        charge(player, peer != null);
+        charge(player, exchange != null && exchange.isConnected(line()));
     }
 
     @Override

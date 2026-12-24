@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/phone_junction_box"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/phone_junction_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/phone_junction_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/phone_junction_box",
+      "y": 270
+    }
+  }
+}

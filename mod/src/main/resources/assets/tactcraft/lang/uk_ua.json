@@ -150,8 +150,8 @@
   "gui.tactcraft.pick_up": "Зняти слухавку",
   "gui.tactcraft.hang_up": "Покласти слухавку",
   "message.tactcraft.line_taken": "Тут уже є кабель",
-  "message.tactcraft.cable_to_phone": "Тепер клацни телефон",
-  "message.tactcraft.cable_to_exchange": "Тепер клацни гніздо станції",
+  "message.tactcraft.cable_to_phone": "Тепер клацни телефон, стовп або коробку",
+  "message.tactcraft.cable_to_exchange": "Тепер клацни гніздо станції, стовп або коробку",
   "message.tactcraft.line_connected": "Під'єднано до лінії %s",
   "message.tactcraft.device_connected": "Під'єднано до COM%s",
   "message.tactcraft.phone_no_line": "Тиша: телефон не під'єднано до станції",
@@ -206,5 +206,16 @@
   "message.tactcraft.payphone_soon": "Лишилося десять секунд: кинь золотий самородок, щоб говорити далі",
   "message.tactcraft.payphone_insert": "Спершу кинь золотий самородок",
   "subtitles.tactcraft.printer": "Друкує принтер",
-  "block.tactcraft.phone_wall": "Настінний телефон"
+  "block.tactcraft.phone_wall": "Настінний телефон",
+  "block.tactcraft.phone_pole": "Телефонний стовп",
+  "block.tactcraft.phone_pole_top": "Поперечина стовпа з ізоляторами",
+  "block.tactcraft.phone_junction_box": "Мала телефонна коробка",
+  "block.tactcraft.phone_distribution_box": "Розподільна коробка",
+  "item.tactcraft.phone_cable_multi": "Телефонний кабель на 12 ліній",
+  "item.tactcraft.trunk_cable": "Магістральний кабель",
+  "message.tactcraft.cable_goes_on": "Тепер клацни наступний стовп, коробку чи пристрій",
+  "message.tactcraft.cable_to_other_exchange": "Тепер клацни іншу станцію або стовп дорогою",
+  "message.tactcraft.cable_to_box": "Тепер клацни розподільну коробку або стовп дорогою",
+  "message.tactcraft.trunk_connected": "Станції з'єднано",
+  "message.tactcraft.lines_here": "Ліній тут: %s"
 }

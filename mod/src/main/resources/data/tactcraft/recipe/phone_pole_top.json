@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BnB",
+    "SPS"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "P": {
+      "item": "tactcraft:phone_pole"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "n": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "result": {
+    "id": "tactcraft:phone_pole_top",
+    "count": 1
+  }
+}

@@ -97,7 +97,8 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
     static void draw(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
                              Vec3 bulge, double sag, double radius, int color) {
         VertexConsumer out = buffers.getBuffer(TYPE);
-        double lowest = Math.min(from.y, to.y) - 0.09;  // a cable between two cases lies on the floor
+        // A cable between two cases lies on the floor; long ones hang in the air
+        double lowest = Math.min(from.y, to.y) - Math.max(0.09, sag > 0.25 ? sag : 0);
         Vec3 last = from;
         for (int i = 1; i <= SEGMENTS; i++) {
             double t = (double) i / SEGMENTS, arc = 4 * t * (1 - t);
@@ -106,6 +107,10 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
             tube(pose.last(), out, last, next, radius, color, light(level, origin, next));
             last = next;
         }
+    }
+
+    static void straight(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to, double radius, int color) {
+        tube(pose.last(), buffers.getBuffer(TYPE), from, to, radius, color, light(level, origin, to));
     }
 
     static Vec3 step(Direction direction, double length) {

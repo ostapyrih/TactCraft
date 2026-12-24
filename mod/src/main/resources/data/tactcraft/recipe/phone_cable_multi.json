@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ccc",
+    "nnn",
+    "ccc"
+  ],
+  "key": {
+    "c": {
+      "item": "tactcraft:phone_cable"
+    },
+    "n": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "result": {
+    "id": "tactcraft:phone_cable_multi",
+    "count": 1
+  }
+}

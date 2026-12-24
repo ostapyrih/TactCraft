@@ -39,24 +39,24 @@ import tactcraft.telephone.Tone;
 @GameTestHolder(TactCraft.ID)
 @PrefixGameTestTemplate(false)
 public final class PhoneTests {
-    private static void hold(ServerPlayer player, DeferredItem<? extends Item> item) {
+    static void hold(ServerPlayer player, DeferredItem<? extends Item> item) {
         player.setItemInHand(InteractionHand.MAIN_HAND, item.toStack());
     }
 
-    private static void emptyHand(ServerPlayer player) { player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); }
+    static void emptyHand(ServerPlayer player) { player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); }
 
-    private static void clickAt(ServerPlayer player, BlockPos pos, Direction side, Vec3 at) {
+    static void clickAt(ServerPlayer player, BlockPos pos, Direction side, Vec3 at) {
         player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atLowerCornerOf(pos).add(at), side, pos, false));
     }
 
-    private static PhoneBlockEntity phone(ServerPlayer player, BlockPos pos, boolean rotary, Direction facing) {
+    static PhoneBlockEntity phone(ServerPlayer player, BlockPos pos, boolean rotary, Direction facing) {
         player.level().setBlockAndUpdate(pos, (rotary ? Registry.PHONE_ROTARY : Registry.PHONE_DESK).get().defaultBlockState()
                 .setValue(PhoneBlock.FACING, facing));
         return (PhoneBlockEntity) player.level().getBlockEntity(pos);
     }
 
-    private static void dial(ServerPlayer player, PhoneBlockEntity phone, String number) {
+    static void dial(ServerPlayer player, PhoneBlockEntity phone, String number) {
         PhoneBlock block = (PhoneBlock) phone.getBlockState().getBlock();
         for (char key : number.toCharArray()) {
             clickAt(player, phone.getBlockPos(), Direction.UP,
@@ -64,12 +64,12 @@ public final class PhoneTests {
         }
     }
 
-    private static ExchangeBlockEntity exchange(ServerPlayer player, BlockPos pos) {
+    static ExchangeBlockEntity exchange(ServerPlayer player, BlockPos pos) {
         player.level().setBlockAndUpdate(pos, Registry.PHONE_EXCHANGE.get().defaultBlockState());
         return (ExchangeBlockEntity) player.level().getBlockEntity(pos);
     }
 
-    private static void wire(ServerPlayer player, PhoneBlockEntity phone, ExchangeBlockEntity exchange, int line) {
+    static void wire(ServerPlayer player, PhoneBlockEntity phone, ExchangeBlockEntity exchange, int line) {
         hold(player, Registry.PHONE_CABLE);
         click(player, phone.getBlockPos(), Direction.NORTH, 0.1);
         clickAt(player, exchange.getBlockPos(), Direction.NORTH, ExchangeSockets.socket(Direction.NORTH, line));
@@ -238,7 +238,7 @@ public final class PhoneTests {
                 .thenSucceed();
     }
 
-    private static PcCaseBlockEntity computer(ServerPlayer player, BlockPos at, DeferredItem<FloppyItem> software) {
+    static PcCaseBlockEntity computer(ServerPlayer player, BlockPos at, DeferredItem<FloppyItem> software) {
         PcCaseBlockEntity pc = TestComputer.build(player.level(), at, Direction.NORTH, false);
         TestComputer.put(pc, 10, Registry.CARD_SERIAL);
         pc.parts().setStackInSlot(9, ItemStack.EMPTY);
@@ -265,7 +265,7 @@ public final class PhoneTests {
         modem.receive(0, text.chars().mapToObj(c -> SerialEvent.data(0, c, 12, SerialEvent.FORMAT_8N1)).toList());
     }
 
-    private static void startSecondDrive(PcCaseBlockEntity pc, String program) {
+    static void startSecondDrive(PcCaseBlockEntity pc, String program) {
         type(pc, "b");
         type(pc, 0x2A, 0x27, 0xA7, 0xAA);  // a colon
         type(pc, program + "\r");

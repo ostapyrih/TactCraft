@@ -60,6 +60,9 @@ import tactcraft.mod.telephone.PhoneBlock;
 import tactcraft.mod.telephone.PhoneBlockEntity;
 import tactcraft.mod.telephone.PhoneModemBlock;
 import tactcraft.mod.telephone.PhoneModemBlockEntity;
+import tactcraft.mod.telephone.PoleBlock;
+import tactcraft.mod.telephone.WirePointBlock;
+import tactcraft.mod.telephone.WirePointBlockEntity;
 
 /** Everything the mod adds to the game's registries. */
 public final class Registry {
@@ -112,6 +115,13 @@ public final class Registry {
     public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.ROTARY));
     public static final DeferredBlock<PhoneBlock> PHONE_DESK = block("phone_desk", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.DESK));
     public static final DeferredBlock<PhoneBlock> PHONE_WALL = block("phone_wall", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.WALL));
+    public static final DeferredBlock<PoleBlock> PHONE_POLE = block("phone_pole", () -> new PoleBlock(wood()));
+    public static final DeferredBlock<WirePointBlock> PHONE_POLE_TOP =
+            block("phone_pole_top", () -> new WirePointBlock(wood(), WirePointBlock.Kind.POLE));
+    public static final DeferredBlock<WirePointBlock> PHONE_JUNCTION_BOX =
+            block("phone_junction_box", () -> new WirePointBlock(plastic(), WirePointBlock.Kind.JUNCTION));
+    public static final DeferredBlock<WirePointBlock> PHONE_DISTRIBUTION_BOX =
+            block("phone_distribution_box", () -> new WirePointBlock(metal(), WirePointBlock.Kind.DISTRIBUTION));
     public static final DeferredBlock<PhoneBlock> PAYPHONE = block("payphone", () -> new PhoneBlock(metal(), PhoneBlock.Kind.PAY));
     public static final DeferredBlock<PrinterBlock> PRINTER = block("printer_dot_matrix", () -> new PrinterBlock(plastic()));
 
@@ -163,6 +173,10 @@ public final class Registry {
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
     /** From a telephone to its exchange. */
     public static final DeferredItem<Item> PHONE_CABLE = ITEMS.registerSimpleItem("phone_cable");
+    /** Twelve lines in one, from an exchange to a distribution box. */
+    public static final DeferredItem<Item> PHONE_CABLE_MULTI = ITEMS.registerSimpleItem("phone_cable_multi");
+    /** Between two exchanges. */
+    public static final DeferredItem<Item> TRUNK_CABLE = ITEMS.registerSimpleItem("trunk_cable");
     public static final DeferredItem<ExchangeBatteryItem> EXCHANGE_BATTERY = ITEMS.register("exchange_battery", ExchangeBatteryItem::new);
     public static final DeferredItem<Item> SCREWDRIVER =
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
@@ -185,6 +199,9 @@ public final class Registry {
             "phone_exchange", () -> BlockEntityType.Builder.of(ExchangeBlockEntity::new, PHONE_EXCHANGE.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneBlockEntity>> PHONE_ENTITY = BLOCK_ENTITIES.register(
             "phone", () -> BlockEntityType.Builder.of(PhoneBlockEntity::new, PHONE_ROTARY.get(), PHONE_DESK.get(), PHONE_WALL.get(), PAYPHONE.get()).build(null));
+    public static final Supplier<BlockEntityType<WirePointBlockEntity>> WIRE_POINT_ENTITY = BLOCK_ENTITIES.register(
+            "wire_point", () -> BlockEntityType.Builder.of(WirePointBlockEntity::new, PHONE_POLE_TOP.get(), PHONE_JUNCTION_BOX.get(),
+                    PHONE_DISTRIBUTION_BOX.get()).build(null));
     public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER_ENTITY = BLOCK_ENTITIES.register(
             "printer", () -> BlockEntityType.Builder.of(PrinterBlockEntity::new, PRINTER.get()).build(null));
 
@@ -252,6 +269,10 @@ public final class Registry {
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(TactCraft.id(name)));
+    }
+
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava();
     }
 
     private static BlockBehaviour.Properties plastic() {
