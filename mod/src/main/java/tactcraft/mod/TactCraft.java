@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import tactcraft.mod.client.ClientSetup;
 import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.network.Network;
+import tactcraft.mod.power.MainsPower;
 
 @Mod(TactCraft.ID)
 public final class TactCraft {
@@ -21,6 +22,7 @@ public final class TactCraft {
     public TactCraft(IEventBus bus, ModContainer container) {
         Registry.register(bus);
         bus.addListener(Network::register);
+        MainsPower.register(bus);
         ComputerManager.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT) {

@@ -50,6 +50,18 @@ public class CaseInventory extends ItemStackHandler {
         return true;
     }
 
+    /** What all parts take from the power supply, W. */
+    public double load() { return watts(false); }
+
+    /** What the power supply can give, W; 0 without one. */
+    public double capacity() { return watts(true); }
+
+    private double watts(boolean supplies) {
+        return IntStream.range(0, FIRST_FLOPPY)
+                .filter(i -> supplies == (SLOTS.get(i) == Connector.PSU_XT))
+                .mapToDouble(i -> getStackInSlot(i).getItem() instanceof PartItem part ? part.watts() : 0).sum();
+    }
+
     public int count(net.minecraft.world.item.Item item) {
         return (int) IntStream.range(0, SIZE).filter(i -> getStackInSlot(i).is(item)).count();
     }

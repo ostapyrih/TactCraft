@@ -18,7 +18,7 @@ import tactcraft.mod.computer.CaseInventory;
 final class TestComputer {
     private TestComputer() { }
 
-    /** An assembled XT with a monitor on top and a keyboard in front, all facing the given way. */
+    /** An assembled XT with a monitor on top, a keyboard in front and an outlet behind, all facing the given way. */
     static PcCaseBlockEntity build(Level level, BlockPos pos, Direction facing, boolean colour) {
         place(level, pos, Registry.PC_CASE_XT, facing);
         DeferredBlock<MonitorBlock> monitor = colour ? Registry.MONITOR_COLOR : Registry.MONITOR_MONO;
@@ -39,7 +39,8 @@ final class TestComputer {
         put(computer, 9, Registry.CARD_MFM_XT);
         put(computer, CaseInventory.FIRST_DRIVE, Registry.FLOPPY_DRIVE_360K);
         put(computer, 14, Registry.HARD_DRIVE_20MB);
-        put(computer, 15, Registry.PSU_XT_63W);
+        put(computer, 15, Registry.PSU_XT_130W);
+        TestPower.connect(level, pos, facing);
         return computer;
     }
 

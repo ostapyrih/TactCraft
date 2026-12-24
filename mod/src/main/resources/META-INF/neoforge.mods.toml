@@ -21,3 +21,11 @@ type = "required"
 versionRange = "[1.21.1]"
 ordering = "NONE"
 side = "BOTH"
+
+# Electricity. Without it computers run from an outlet that never fails.
+[[dependencies.tactcraft]]
+modId = "voltcraft"
+type = "optional"
+versionRange = "[0.3,)"
+ordering = "AFTER"
+side = "BOTH"

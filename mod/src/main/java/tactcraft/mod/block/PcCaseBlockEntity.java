@@ -33,12 +33,17 @@ import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.network.ScreenPayload;
+import tactcraft.mod.power.MainsPower;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
 public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider {
     private static final int CMOS_SIZE = 128;
     private static final double WATCH_DISTANCE = 32;
     private static final int SCREEN_INTERVAL = 2;
+    /** An XT supply loses almost a third of its power as heat. */
+    private static final double PSU_EFFICIENCY = 0.7;
+    /** After a chunk loads, its power network needs a moment. A computer that slept waits this long for it. */
+    private static final int WAKE_PATIENCE = 100;
 
     private final CaseInventory parts = new CaseInventory() {
         @Override
@@ -52,6 +57,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private UUID id = UUID.randomUUID();
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
+    private final MainsPower mains = MainsPower.of(this, () -> on ? parts.load() / PSU_EFFICIENCY : 0);
+    private int ticksWithoutPower;
 
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
@@ -71,6 +78,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     public boolean isOn() { return on; }
 
+    public MainsPower mains() { return mains; }
+
     /** The picture right now, or null when the machine is not running. */
     public ScreenFrame frame() { return computer == null ? null : computer.output().frame(); }
 
@@ -82,7 +91,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             switchOff();
             return;
         }
-        var fault = HardwareCheck.check(parts);
+        var fault = HardwareCheck.check(parts, mains.isPresent());
+        mains.reset();
         if (fault.isPresent()) {
             if (fault.get().beeps()) {
                 playSpeaker(220);
@@ -129,7 +139,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     // ---- Life of the machine ----
 
     void serverTick() {
-        if (on && computer == null) {
+        if (on && !mains.isPresent()) {
+            powerFailed();
+        } else {
+            ticksWithoutPower = 0;
+        }
+        if (on && computer == null && mains.isPresent()) {
             start();
         }
         if (computer != null) {
@@ -146,12 +161,22 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
+    /** Memory is lost, disks are not. */
+    private void powerFailed() {
+        if (computer != null) {
+            switchOff();
+        } else if (++ticksWithoutPower > WAKE_PATIENCE && ComputerManager.get().isReady(id)) {
+            ComputerManager.get().forget(id);
+            setOn(false);
+        }
+    }
+
     private void start() {
         ComputerManager manager = ComputerManager.get();
         if (manager == null || !manager.isReady(id)) {
             return;  // still writing files from last time
         }
-        if (HardwareCheck.check(parts).isPresent()) {
+        if (HardwareCheck.check(parts, true).isPresent()) {
             setOn(false);
             return;
         }
@@ -260,6 +285,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        mains.attach();
+    }
+
+    @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
         sleep();
@@ -269,6 +300,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public void setRemoved() {
         super.setRemoved();
         stop(false);  // does nothing after onChunkUnloaded
+        mains.detach();
     }
 
     // ---- Screen ----
@@ -316,6 +348,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putUUID("computer", id);
         tag.putByteArray("cmos", cmos);
         tag.putBoolean("on", on);
+        mains.save(tag);
     }
 
     @Override
@@ -327,5 +360,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         cmos = java.util.Arrays.copyOf(tag.getByteArray("cmos"), CMOS_SIZE);
         on = tag.getBoolean("on");
+        mains.load(tag);
     }
 }

@@ -55,19 +55,20 @@ public final class Registry {
     public static final DeferredBlock<KeyboardBlock> KEYBOARD_XT = block("keyboard_xt",
             () -> new KeyboardBlock(plastic()));
 
-    public static final DeferredItem<PartItem> MOTHERBOARD_XT = part("motherboard_xt", Connector.BOARD_XT);
-    public static final DeferredItem<PartItem> CPU_8086 = part("cpu_8086", Connector.CPU_DIP40);
-    public static final DeferredItem<PartItem> BIOS_CHIP = part("bios_chip", Connector.BIOS_DIP28);
-    public static final DeferredItem<PartItem> RAM_64K = part("ram_64k", Connector.RAM_DIP);
-    public static final DeferredItem<PartItem> RAM_256K = part("ram_256k", Connector.RAM_DIP);
-    public static final DeferredItem<PartItem> CARD_MDA = part("card_mda", Connector.ISA_8);
-    public static final DeferredItem<PartItem> CARD_CGA = part("card_cga", Connector.ISA_8);
-    public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8);
-    public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8);
-    public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525);
-    public static final DeferredItem<PartItem> HARD_DRIVE_20MB = part("hard_drive_mfm_20mb", Connector.BAY_MFM);
-    public static final DeferredItem<PartItem> PSU_XT_63W = part("psu_xt_63w", Connector.PSU_XT);
-    public static final DeferredItem<PartItem> PSU_XT_130W = part("psu_xt_130w", Connector.PSU_XT);
+    // Watts are typical for parts of 1983. Two floppy drives just fit a 63 W supply; a hard disk needs 130 W.
+    public static final DeferredItem<PartItem> MOTHERBOARD_XT = part("motherboard_xt", Connector.BOARD_XT, 15);
+    public static final DeferredItem<PartItem> CPU_8086 = part("cpu_8086", Connector.CPU_DIP40, 2);
+    public static final DeferredItem<PartItem> BIOS_CHIP = part("bios_chip", Connector.BIOS_DIP28, 1);
+    public static final DeferredItem<PartItem> RAM_64K = part("ram_64k", Connector.RAM_DIP, 2);
+    public static final DeferredItem<PartItem> RAM_256K = part("ram_256k", Connector.RAM_DIP, 3);
+    public static final DeferredItem<PartItem> CARD_MDA = part("card_mda", Connector.ISA_8, 6);
+    public static final DeferredItem<PartItem> CARD_CGA = part("card_cga", Connector.ISA_8, 6);
+    public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8, 5);
+    public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, 9);
+    public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, 12);
+    public static final DeferredItem<PartItem> HARD_DRIVE_20MB = part("hard_drive_mfm_20mb", Connector.BAY_MFM, 15);
+    public static final DeferredItem<PartItem> PSU_XT_63W = part("psu_xt_63w", Connector.PSU_XT, 63);
+    public static final DeferredItem<PartItem> PSU_XT_130W = part("psu_xt_130w", Connector.PSU_XT, 130);
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK =
             ITEMS.register("floppy_360k_blank", () -> new FloppyItem(false));
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
@@ -113,7 +114,7 @@ public final class Registry {
         return block;
     }
 
-    private static DeferredItem<PartItem> part(String name, Connector connector) {
-        return ITEMS.register(name, () -> new PartItem(connector));
+    private static DeferredItem<PartItem> part(String name, Connector connector, double watts) {
+        return ITEMS.register(name, () -> new PartItem(connector, watts));
     }
 }

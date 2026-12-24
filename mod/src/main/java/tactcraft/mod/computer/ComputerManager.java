@@ -153,6 +153,15 @@ public final class ComputerManager {
         return machine;
     }
 
+    /** Forgets what a sleeping computer had in memory: the power failed before it woke. Call when it is ready. */
+    public void forget(UUID id) {
+        try {
+            Files.deleteIfExists(states.resolve(id + ".state"));
+        } catch (IOException e) {
+            TactCraft.LOG.error("Cannot delete the memory of computer {}", id, e);
+        }
+    }
+
     private static Machine build(Machine.Config config, List<Disk> floppies) {
         Machine machine = new Machine(config);
         for (int i = 0; i < floppies.size(); i++) {
