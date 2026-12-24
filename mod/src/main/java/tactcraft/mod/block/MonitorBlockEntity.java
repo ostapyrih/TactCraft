@@ -15,13 +15,15 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
     /** After a chunk loads, its power network needs a moment. A monitor that was on waits this long for it. */
     private static final int WAKE_PATIENCE = 100;
 
-    private final MainsPower mains = MainsPower.of(this, this::demand);
+    private final MainsPower mains;
     private boolean wanted;
     private boolean picture;
     private int ticksSinceLoad;
 
     public MonitorBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.MONITOR_ENTITY.get(), pos, state);
+        mains = MainsPower.of(this, this::demand,
+                new MainsPower.Inlet(4, 5 - (state.getValue(MonitorBlock.ON_CASE) ? MonitorBlock.DROP : 0), 14.9));
     }
 
     @Override

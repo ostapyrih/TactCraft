@@ -29,6 +29,10 @@
 - [x] `phone_hook_up.ogg`, `phone_hook_down.ogg`
 - [x] `phone_rotary_pull.ogg`, `phone_rotary_pulse_1.ogg`, `phone_rotary_pulse_2.ogg`
 - [x] `modem_relay.ogg`
+- [ ] `textures/item/phone_cable.png`: телефонний кабель, змотаний кільцем, зі штекером RJ-11, 16×16, у стилі `coax_cable`. Зараз моя заглушка
+- [ ] `textures/item/exchange_battery.png`: акумулятор 48 В для телефонної станції, 16×16. Зараз моя заглушка
+
+У `phone_rotary` і `phone_rotary_offhook` код потребує рівно **10 отворів диска**, тож замість 8 я розставив 10 по колу: центр (8; 8,1), радіус 2,35, цифра n під кутом 60° + 30°·(n − 1), остання 0. Якщо перемальовуватимеш диск, не зсувай їх; `.bbmodel` треба оновити так само. Кнопки `phone_desk` збігаються з кодом, їх теж не зсувай.
 
 **3. Принтер** (етап 6):
 - [x] `printer_head_loop.ogg`, `printer_return.ogg`

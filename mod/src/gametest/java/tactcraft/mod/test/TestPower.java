@@ -29,6 +29,16 @@ final class TestPower {
     static void connect(Level level, BlockPos computer, Direction facing) {
         if (exists()) {
             Outlet.connect(level, computer, facing);
+            plugIn(level, computer, facing, 0, computer);
+            plugIn(level, computer, facing, 1, computer.above());
+        }
+    }
+
+    /** Another socket, where it would be for a computer at the given place. */
+    static void connect(Level level, BlockPos place, Direction facing, BlockPos device) {
+        if (exists()) {
+            Outlet.connect(level, place, facing);
+            plugIn(level, place, facing, 0, device);
         }
     }
 
@@ -95,8 +105,6 @@ final class TestPower {
             generator.setVoltage(230);
             generator.setFrequency(50);
             generator.setEnabled(true);
-            plugIn(level, computer, facing, 0, computer);
-            plugIn(level, computer, facing, 1, computer.above());
         }
 
         static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {

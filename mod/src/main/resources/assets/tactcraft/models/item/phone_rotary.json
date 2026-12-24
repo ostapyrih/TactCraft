@@ -1,1 +1,3 @@
-{"parent":"tactcraft:block/phone_rotary"}
+{
+  "parent": "tactcraft:block/phone_rotary"
+}

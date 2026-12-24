@@ -14,11 +14,13 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("4");
+        PayloadRegistrar registrar = event.registrar("5");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveSound(payload));
+        registrar.playToClient(HandsetPayload.TYPE, HandsetPayload.CODEC,
+                (payload, context) -> ClientAccess.receiveHandset(payload));
         registrar.playToServer(KeyPayload.TYPE, KeyPayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> computer.key(payload.scanCode() & 0xFF)));
         registrar.playToServer(ButtonPayload.TYPE, ButtonPayload.CODEC, (payload, context) ->

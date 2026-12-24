@@ -1,0 +1,47 @@
+DZVIN SYSTEMS EXCHANGE - FOR PROGRAMMERS
+
+The exchange has 24 lines and 8 links, so 8 pairs can talk at the same time.
+It decides nothing: a program at its serial port does. PBX.COM is such a
+program and PBX.ASM is its source. Try the exchange by hand with TERM.
+
+9600 baud, 8 data bits, no parity, 1 stop bit. Each message is a line of text.
+Lines are counted from 1 to 24.
+
+THE EXCHANGE SAYS
+  READY 24 8        it has been switched on or reset; nobody is connected
+  OFFHOOK 3         the handset of line 3 was lifted. A ringing line stops
+                    ringing
+  DIGIT 3 5         line 3 dialled 5. Push-button telephones also have * and #
+  ONHOOK 3          the handset went down. If line 3 was connected, the link is
+                    free again and the other side hears nothing
+  POWER BATTERY 80  the mains failed; what is left of the battery, percent
+  POWER MAINS       the mains are back
+
+YOU SAY             and get OK, or ERR with a reason
+  TONE 3 DIAL       plays a tone to line 3: DIAL, RINGING, BUSY, ERROR or OFF
+  RING 7            rings line 7 until it answers
+  STOP 7            stops ringing
+  CONNECT 3 7       links two lines. Both handsets must be lifted
+  RELEASE 3         takes the link of line 3 down
+  STATUS            lists the lines that are in use as LINE 3 OFFHOOK,
+                    LINE 7 RINGING or LINE 3 CONNECTED 7
+  RESET             drops everything, then says READY and OFFHOOK for each
+                    lifted handset. Begin with it
+  HELP              lists these commands
+
+ERRORS
+  LINE              no such line, or it is missing
+  TONE              no such tone
+  ONHOOK, OFFHOOK   the handset is not where it has to be for this
+  CONNECTED         the line has a link already
+  LINKS             all 8 links are in use
+  COMMAND           unknown command
+
+A CALL
+  OFFHOOK 3                 TONE 3 DIAL
+  DIGIT 3 1                 TONE 3 OFF
+  DIGIT 3 0
+  DIGIT 3 7                 RING 7      TONE 3 RINGING
+  OFFHOOK 7                 CONNECT 3 7
+  ONHOOK 7                  TONE 3 BUSY
+  ONHOOK 3

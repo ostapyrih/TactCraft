@@ -4,152 +4,174 @@
 
 # TactCraft
 
-**Справжні комп'ютери та радіо 1981–1993 років у Minecraft**
+**Real computers, radio and telephones of 1981–1993 in Minecraft**
 
 [![Build](https://github.com/ostapyrih/TactCraft/actions/workflows/build.yml/badge.svg)](https://github.com/ostapyrih/TactCraft/actions/workflows/build.yml)
 ![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62b47a)
 ![NeoForge 21.1](https://img.shields.io/badge/NeoForge-21.1.268%2B-d7742f)
 ![Java 21](https://img.shields.io/badge/Java-21-5382a1)
 
-[Завантажити](https://github.com/ostapyrih/TactCraft/releases) · [План](PLAN.md) · [Асети](ASSETS.md)
+[Download](https://github.com/ostapyrih/TactCraft/releases) · [Plan](PLAN.md) · [Assets](ASSETS.md) (both in Ukrainian)
 
-<img src="docs/images/computers.png" width="840" alt="Два комп'ютери XT у грі: з кольоровим і зеленим моніторами">
+<img src="docs/images/computers.png" width="840" alt="Two XT computers in the game, one with a colour monitor and one with a green one">
 
 </div>
 
-Комп'ютер у TactCraft не імітація. Мод емулює процесор 8086, пам'ять, диски й відеокарту, тож на ньому працює
-справжня операційна система FreeDOS і програми для DOS. Комп'ютер складаєш сам із деталей своєї епохи.
+A computer in TactCraft is not a prop. The mod emulates an 8086 processor, memory, disks and video cards, so the
+computer runs a real operating system, FreeDOS, and programs written for DOS. You build it yourself from parts of its era.
 
-## Що вже працює
+## What works
 
-- **Складання з деталей:** плата, процесор, BIOS, пам'ять, карти, дисководи й блок живлення. Кожна деталь стає лише у свій роз'єм.
-- **Власний BIOS** із меню завантаження (F8) і налаштуваннями (DEL).
-- **FreeDOS** ставиться з дискети на жорсткий диск 20 МБ. Дискету продає селянин-програміст.
-- **Два види екранів:** зелений MDA з чітким текстом і кольоровий CGA.
-- **Для серверів:** емуляція йде в окремих потоках, гравцям передаються лише зміни на екрані, а комп'ютер у вивантаженому чанку засинає й потім продовжує з того самого місця.
+- **Building from parts:** motherboard, processor, BIOS, memory, cards, drives and power supply. Every part fits only its own socket.
+- **Its own BIOS** with a boot menu (F8) and a setup screen (DEL).
+- **FreeDOS** installs from a floppy onto a 20 MB hard disk.
+- **Two kinds of screens:** green MDA with sharp text, and CGA in colour.
+- **Real ports:** the back of the case shows the cards you put in, and each cable goes into a particular connector.
+- **Radio:** frequencies, noise, interference, distance and terrain. Radio modems carry chat and files between computers.
+- **Telephones:** a 24-line exchange that is only hardware. A program on a computer decides who gets connected, and you can write your own.
+- **Power, heat and sound:** consumption follows the load, computers overheat, and drives sound like what they are doing.
+- **Made for servers:** emulation runs in its own threads, players receive only what changed on a screen, and a computer in an unloaded chunk sleeps and later continues where it was.
 
-| Складання | Встановлення FreeDOS |
+| Building a computer | Installing FreeDOS |
 |:---:|:---:|
-| <img src="docs/images/case.png" width="330" alt="Вікно корпусу з деталями"> | <img src="docs/images/freedos.png" width="470" alt="Екран встановлення FreeDOS"> |
+| <img src="docs/images/case.png" width="400" alt="The case window with parts"> | <img src="docs/images/freedos.png" width="400" alt="FreeDOS setup on the screen"> |
+| **The back: cards and cables** | **Radio modem with an antenna mast** |
+| <img src="docs/images/ports.png" width="400" alt="Cards at the back of the case with cables in their connectors"> | <img src="docs/images/radio.png" width="400" alt="A mast with an antenna next to the computers"> |
+| **Telephone exchange run by a computer** | **The programmer sells software** |
+| <img src="docs/images/telephones.png" width="400" alt="A computer, a telephone exchange and two telephones"> | <img src="docs/images/programmer.png" width="400" alt="The programmer villager next to a software counter"> |
 
-## Що буде
+## Roadmap
 
-| | Етап | Стан |
+| | Stage | State |
 |---|---|---|
-| 💾 | Комп'ютер XT, BIOS, FreeDOS | готово |
-| 📡 | Радіоефір: частоти, шум, перешкоди, відстань і рельєф; COM-порти, радіомодеми, антени на щоглах, передача файлів | ✅ |
-| ⚡ | Електрика з [VoltCraft](https://github.com/ostapyrih/VoltCraft) | готово |
-| 🌡️ | Нагрів, охолодження, ДБЖ | готово |
-| 📞 | Телефонна лінія й модем, принтер на LPT | далі |
-| 📻 | Рації, ретранслятори, аналізатор спектра | заплановано |
-| 🔌 | Ethernet і TCP/IP | заплановано |
-| 📱 | Вишки, GSM, мобільні телефони, SMS | заплановано |
-| 🔧 | Мікроконтролери 8051 | заплановано |
-| 🖥️ | 286, 386, VGA | заплановано |
-| 🗄️ | Сервери, SCSI, BBS | заплановано |
-| 📺 | FM-радіо й телебачення, студії та вишки | заплановано |
-| 🎮 | Ігрові приставки, картриджі | заплановано |
+| 💾 | XT computer, BIOS, FreeDOS | ✅ done |
+| ⚡ | Mains power from VoltCraft, heat, cooling, UPS | ✅ done |
+| 📡 | Radio spectrum, COM ports, radio modems, antennas on masts, file transfer | ✅ done |
+| 📞 | Telephone exchange and telephones | ✅ done, not in a release yet |
+| ☎️ | Telephone modem and BBS, payphone, printer on LPT | next |
+| 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
+| 🔌 | Ethernet and TCP/IP | planned |
+| 📱 | Towers, GSM, mobile phones, SMS | planned |
+| 🔧 | 8051 microcontrollers | planned |
+| 🖥️ | 286, 386, VGA | planned |
+| 🗄️ | Servers, SCSI | planned |
+| 📺 | FM radio and television with studios and towers | later |
+| 🎮 | Game consoles and cartridges | later |
 
-Подробиці кожного етапу в [PLAN.md](PLAN.md). Так ефір виглядає в симуляції: пакети, розмови, глушилка, вишки й
-WaveLAN ділять одні частоти.
+This is how the radio spectrum looks in the simulation: packets, voice, a jammer, towers and WaveLAN share the same frequencies.
 
-<img src="docs/images/spectrum.png" width="720" alt="Водоспад спектра на 145 і 900 МГц">
+<img src="docs/images/spectrum.png" width="720" alt="Waterfall of the spectrum at 145 and 900 MHz">
 
-## Встановлення
+## Installation
 
-1. Встанови [NeoForge](https://neoforged.net/) 21.1.268 або новіший 21.1.x для Minecraft 1.21.1.
-2. Поклади jar зі сторінки [релізів](https://github.com/ostapyrih/TactCraft/releases) у папку `mods`. Для гри на сервері мод потрібен і серверу, і кожному гравцеві.
+1. Install [NeoForge](https://neoforged.net/) 21.1.268 or a newer 21.1.x for Minecraft 1.21.1.
+2. Put the jar from [Releases](https://github.com/ostapyrih/TactCraft/releases) into the `mods` folder. In multiplayer the server and every player need it.
 
-Це рання версія, тому спершу зроби копію світу.
+Optional mods:
 
-## Перший комп'ютер
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. It has to be a version with sockets and plugs (API 1.1 or newer).
+- **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone. Without it telephones ring and connect, but nobody hears anything.
 
-1. Постав корпус, на нього або поруч монітор і клавіатуру. Клавіатура має власний шнур і сама вмикається в найближчий комп'ютер, до 3 блоків.
-2. Викруткою відкрий корпус і встав плату, процесор, BIOS, пам'ять, відеокарту та блок живлення. Для дискет і диска додай їхні контролери, дисковод і жорсткий диск.
-3. Скрафти відеокабель і клацни ним монітор, потім корпус. Довжина до 4 блоків.
-4. Якщо стоїть VoltCraft, увімкни в розетку комп'ютер і монітор, кожен своїм шнуром.
-5. Купи дискету FreeDOS у програміста: постав у селі **прилавок із софтом** (дві порожні дискети над чотирма дошками), і безробітний селянин візьме цю професію. Інколи її має й мандрівний торговець.
-6. Встав дискету FreeDOS і натисни вимикач на корпусі.
-7. Клацни монітор або клавіатуру, щоб друкувати, і йди за підказками встановлення.
+This is an early version, so make a copy of your world first.
 
-Кнопки на передній панелі підсвічуються, коли на них наводиш.
+## Your first computer
 
-| Дія | Як |
+1. Place the case, and a monitor and a keyboard on it or next to it. The keyboard has its own cord and plugs itself into the nearest computer within 3 blocks.
+2. Open the case with a screwdriver and put in a motherboard, processor, BIOS, memory, video card and power supply. Floppies and a hard disk also need their controllers and drives. The MDA card works with the green monitor, CGA with the colour one.
+3. Craft a video cable, click the monitor with it and then the case. It reaches 4 blocks.
+4. With VoltCraft, plug the computer and the monitor into a socket, each with its own cord.
+5. Buy a FreeDOS floppy from a programmer: place a **software counter** (two blank floppies above four planks) in a village, and an unemployed villager takes the job. The wandering trader sometimes has the floppy too.
+6. Insert the floppy and press the power switch on the case.
+7. Click the monitor or the keyboard to type, and follow the setup.
+
+Buttons, drives and connectors light up when you point at them.
+
+| To | Do this |
 |---|---|
-| Увімкнути або вимкнути | порожня рука по вимикачу |
-| Вставити дискету | дискета по дисководу |
-| Вийняти дискету | порожня рука по важелю, потім по дискеті, що вилізла |
-| Під'єднати кабель у певний роз'єм | наведися на нього на задній стінці: він підсвітиться з підписом |
-| Зняти відеокабель | викрутка по монітору або по роз'єму відеокарти |
-| Переткнути клавіатуру | Shift + порожня рука по клавіатурі, потім по корпусу |
-| Взяти вилку живлення | Shift + порожня рука по корпусу або монітору, потім по розетці |
-| З'єднати два комп'ютери | кабель COM по одному корпусу, потім по іншому, до 12 блоків; у кожному потрібна карта COM |
-| Зняти кабель COM | викрутка по його роз'єму на задній стінці |
-| Відкрити корпус | викрутка |
-| Встати з-за комп'ютера | Shift + Esc |
+| Switch on or off | empty hand on the power switch |
+| Insert a floppy | floppy on the drive |
+| Take a floppy out | empty hand on the lever, then on the floppy that comes out |
+| Plug a cable into a certain connector | point at it at the back of the case |
+| Remove the video cable | screwdriver on the monitor or on the connector of the video card |
+| Move the keyboard to another computer | Shift + empty hand on the keyboard, then click the case |
+| Take the mains plug | Shift + empty hand on the device, then click a socket |
+| Connect two computers | COM cable on one case, then on the other, up to 12 blocks; each needs a COM card |
+| Remove a COM cable | screwdriver on its connector at the back |
+| Open the case | screwdriver |
+| Leave the computer | Shift + Esc |
 
-### Зв'язок між комп'ютерами
+### Connecting computers
 
-Усі три програми є на дискеті FreeDOS. На вже встановлену систему скопіюй їх: `copy a:term.com c:\freedos`, так само `xfer.com` і `diskcopy.com`.
+These programs are on the FreeDOS floppy. If your system was installed before they were added, copy them: `copy a:term.com c:\freedos`, and the same for `xfer.com` and `diskcopy.com`.
 
-- `DISKCOPY` копіює дискету цілком, разом із системою: на одному дисководі міняєш дискети за підказками, на двох `DISKCOPY B:`.
-- `TERM` показує все, що приходить із порту COM, і надсилає те, що ти друкуєш. Вихід: Esc.
-- `XFER GET` на одному комп'ютері та `XFER SEND файл` на іншому копіюють файл. Працює і через кабель, і через радіо, пошкоджене надсилається ще раз. Потрібне місце на диску, відкритому для запису: інсталяційна дискета захищена.
+- `TERM` shows what arrives at the COM port and sends what you type. Esc leaves it.
+- `XFER GET` on one computer and `XFER SEND file` on the other copy a file by cable or by radio. Damaged parts are sent again. The receiver needs a disk it can write to; the setup floppy is protected.
+- `DISKCOPY` copies a whole floppy, system included. With one drive it asks you to swap floppies; with two use `DISKCOPY B:`.
 
-**Радіомодем.** На кожному боці:
+**Radio modem.** On both sides:
 
-1. Постав радіомодем, увімкни його в розетку й з'єднай кабелем COM із комп'ютером, де є карта COM.
-2. Постав антену. Що вище, то далі: клацай секцією щогли по щоглі, і вона росте вгору, так само ставиться й антена.
-3. Антенним кабелем клацни радіомодем, потім антену або її щоглу, до 32 блоків.
-4. Запусти `TERM` і натисни Enter, модем відповість `cmd:`. `MYCALL ім'я` задає позивний, `FREQ 145.5` частоту, `CONV` починає розмову, Ctrl+C її закінчує, `HELP` показує решту.
+1. Place a radio modem, plug it into the mains and connect it with a COM cable to a computer that has a COM card.
+2. Put up an antenna. Higher means farther: click a mast with another mast section and it grows, and the antenna goes on top the same way.
+3. Click the modem with an antenna cable, then the antenna or its mast, up to 32 blocks away.
+4. Start `TERM` and press Enter; the modem answers `cmd:`. `MYCALL name` sets your call sign, `FREQ 145.5` the frequency, `CONV` starts a conversation and Ctrl+C ends it. `HELP` lists the rest.
 
-Частота й швидкість мають збігатися на обох боках. Напрямлена антена дивиться туди, куди дивився ти, коли її ставив. Викрутка знімає з модема кабелі.
+Frequency and speed have to match on both sides. A directional antenna points where you looked when you placed it.
 
-Карта MDA працює із зеленим монітором, CGA з кольоровим.
+### Telephones
 
-### Електрика
+1. Place a telephone exchange, plug it in and connect it with a COM cable to a computer that has a COM card.
+2. Place telephones. Click each with a telephone cable, then a socket at the front of the exchange, up to 64 blocks away.
+3. Buy the PBX floppy from an experienced programmer. Boot DOS, insert the floppy and start `PBX` from its drive.
+4. Click a telephone to pick up, then click the holes of the dial or the buttons. Lines start with the numbers 101 to 124. Click the telephone elsewhere to hang up, or just walk away.
 
-Без мода [VoltCraft](https://github.com/ostapyrih/VoltCraft) комп'ютер працює сам. Якщо VoltCraft встановлено, потрібна його
-збірка з розетками та вилками (API 1.1). Комп'ютер і монітор мають окремі шнури на 230 В, до 3 блоків до розетки. Зникне струм, і вміст пам'яті пропаде, а диски лишаться.
+`HELP` in `PBX` lists its commands: numbers, forwarding, barred lines. It keeps a log of calls too. The PBX floppy is protected, so to save numbers and the log, copy `PBX.COM` to the hard disk or to a blank floppy with DOS on it.
 
-Блок живлення на 63 Вт тягне два дисководи. Для жорсткого диска потрібен на 130 Вт. Скільки споживає деталь, видно в її підказці.
-Споживання змінюється з навантаженням: найбільше під час розгону жорсткого диска, менше у простої.
+A 48 V battery in the exchange keeps it alive when the mains fail. Telephones need no power of their own. The screwdriver takes the cables and the battery out.
 
-ДБЖ і додатковий вентилятор вставляються в корпус як деталі. ДБЖ тримає комп'ютер близько 13 хвилин після зникнення струму.
+**Write your own exchange.** The exchange talks in plain text lines such as `OFFHOOK 3` and `CONNECT 3 7`. The protocol is in [`exchange.txt`](emulator/src/main/dos/exchange.txt) and the source of PBX in [`pbx.asm`](emulator/src/main/dos/pbx.asm); both are also on the floppy.
 
-### Нагрів
+### Power
 
-Температуру й споживання видно у вікні корпуса. Понад 55 °C починаються збої пам'яті, при 70 °C комп'ютер вимикається. Не замуровуй
-корпус, не став багато комп'ютерів упритул у пустелі, а в Незері він довго не пропрацює.
+With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. When the power fails, memory is lost and disks stay.
 
-## Розробка
+The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
+follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.
 
-Потрібна Java 21. Код поділено на три модулі:
+### Heat
 
-| Модуль | Що в ньому |
+The case window shows temperature and consumption. Above 55 °C memory starts to fail, and at 70 °C the computer switches off.
+Don't wall a case in, don't pack many computers together in a desert, and don't expect one to last long in the Nether. A case fan nearly halves the heating.
+
+## Development
+
+You need Java 21. The code has four modules:
+
+| Module | What is in it |
 |---|---|
-| [`emulator`](emulator) | процесор, BIOS, диски, відео. Чиста Java, без Minecraft |
-| [`radio`](radio) | радіоефір: поширення, шум, перешкоди, пакети. Чиста Java, без Minecraft |
-| [`mod`](mod) | блоки, предмети, екрани, мережа, збереження |
+| [`emulator`](emulator) | processor, BIOS, disks, video, ports, DOS programs. Plain Java, no Minecraft |
+| [`radio`](radio) | radio: propagation, noise, interference, packets. Plain Java, no Minecraft |
+| [`telephone`](telephone) | the exchange, tones and the sound of a line. Plain Java, no Minecraft |
+| [`mod`](mod) | blocks, items, screens, networking, saving |
 
 ```
-./gradlew test                      # тести емулятора й ефіру
-./gradlew :mod:runGameTestServer    # тести в грі
-./gradlew :mod:runClient            # запустити гру з модом; -PwithoutVoltcraft запускає без VoltCraft
-./gradlew :mod:build                # jar у mod/build/libs
-./gradlew :emulator:freedosFloppy   # оновити образ дискети FreeDOS (він уже в репозиторії)
-./gradlew :emulator:benchmark       # швидкість процесора
-./gradlew :radio:benchmark          # навантаження від ефіру
-./gradlew :radio:waterfall          # картинка спектра в radio/build/waterfall.png
-emulator/tools/build_bios.sh        # перезібрати BIOS після змін, потрібен NASM
+./gradlew test                      # tests of the plain Java modules
+./gradlew :mod:runGameTestServer    # tests inside the game
+./gradlew :mod:runClient            # the game with the mod; -PwithoutVoltcraft leaves VoltCraft out, -PwithVoiceChat adds voice chat
+./gradlew :mod:build                # the jar, in mod/build/libs
+./gradlew :emulator:benchmark       # speed of the processor
+./gradlew :radio:benchmark          # load from the radio
+./gradlew :radio:waterfall          # picture of the spectrum, in radio/build/waterfall.png
+./gradlew :emulator:freedosFloppy   # rebuild the FreeDOS floppy (its image is in the repository)
+emulator/tools/build_bios.sh        # rebuild the BIOS, needs NASM
+emulator/tools/build_dos.sh         # rebuild the DOS programs, needs NASM and mtools
 ```
 
-Щоб випустити версію, зміни `mod_version` у `gradle.properties` і додай опис у `docs/releases/<версія>.md`. Після
-push у `main` GitHub Actions прожене тести й опублікує реліз.
+To release a version, change `mod_version` in `gradle.properties` and describe it in `docs/releases/<version>.md`. After a push
+to `main` GitHub Actions runs the tests and publishes the release.
 
-## Чужі складові
+## Third-party parts
 
-- Дискета-інсталятор містить програми [FreeDOS](https://www.freedos.org/) 1.4 без змін. Це вільне ПЗ, здебільшого під GNU GPL.
-- Екранні шрифти взято з пакета Debian `console-setup`, вони є суспільним надбанням.
+- The setup floppy contains programs of [FreeDOS](https://www.freedos.org/) 1.4, unchanged. It is free software, mostly under the GNU GPL; see [the note about its sources](mod/src/main/resources/tactcraft/freedos/README.txt).
+- Screen fonts come from the Debian package `console-setup` and are in the public domain.
 
-TactCraft не пов'язаний із Mojang, Microsoft чи виробниками техніки, яка надихнула мод.
+TactCraft is not affiliated with Mojang, Microsoft or the makers of the hardware that inspired it.

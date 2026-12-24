@@ -16,6 +16,9 @@ public interface MainsPower {
         MainsPower mains();
     }
 
+    /** Where the cord enters: middle of the socket, in pixels of the model that faces north. */
+    record Inlet(double x, double y, double z) { }
+
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();
 
@@ -34,8 +37,8 @@ public interface MainsPower {
     void load(CompoundTag tag);
 
     /** @param demand what the device takes from the mains, W, asked every tick; 0 when it is off */
-    static MainsPower of(BlockEntity owner, DoubleSupplier demand) {
-        return ELECTRICITY ? new VoltCraftPower(owner, demand) : new FreePower();
+    static MainsPower of(BlockEntity owner, DoubleSupplier demand, Inlet inlet) {
+        return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet) : new FreePower();
     }
 
     static void register(IEventBus bus) {

@@ -21,6 +21,8 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.telephone.ExchangeBlock;
+import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.client.PartModels.Plug;
 
 /** Draws what the model of the case lacks: the second floppy drive, floppies that stick out, cards and their cables. */
@@ -89,6 +91,11 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
                         .add(CableRenderer.step(modemBack, 5 / 16.0)).add(CableRenderer.step(modemBack.getCounterClockWise(), 3 / 16.0));
                 CableRenderer.hang(level, pos, pose, buffers, socket, back, to, modemBack, 0.026, CABLE);
                 PartModels.plug(Plug.DB25, level, pos, pose, buffers, to, modemBack, true);
+            } else if (level.getBlockState(end.pos()).getBlock() instanceof ExchangeBlock) {
+                Direction exchangeBack = back(level, end.pos());
+                Vec3 to = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(ExchangeSockets.serial(exchangeBack.getOpposite()));
+                CableRenderer.hang(level, pos, pose, buffers, socket, back, to, exchangeBack, 0.026, CABLE);
+                PartModels.plug(Plug.DB25, level, pos, pose, buffers, to, exchangeBack, true);
             }
         }
     }

@@ -36,15 +36,16 @@ public final class Cables {
 
     private Cables() { }
 
-    private static void say(Player player, String key) {
+    public static void say(Player player, String key) {
         player.displayClientMessage(Component.translatable("message.tactcraft." + key), true);
     }
 
-    private static void click(Level level, BlockPos pos, float pitch) {
+    public static void click(Level level, BlockPos pos, float pitch) {
         level.playSound(null, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, pitch);
     }
 
-    private static BlockEntity held(Player player) {
+    /** The device at the other end of the cable in a player's hand, or null. */
+    public static BlockEntity held(Player player) {
         Held held = HELD.get(player);
         return held != null && held.dimension() == player.level().dimension() && player.level().isLoaded(held.pos())
                 ? player.level().getBlockEntity(held.pos()) : null;
@@ -52,7 +53,12 @@ public final class Cables {
 
     private static void hold(Player player, BlockPos pos) { hold(player, pos, -1); }
 
-    private static void hold(Player player, BlockPos pos, int port) {
+    /** The port there that was pointed at, or -1. */
+    public static int heldPort(Player player) { return HELD.containsKey(player) ? HELD.get(player).port : -1; }
+
+    public static void release(Player player) { HELD.remove(player); }
+
+    public static void hold(Player player, BlockPos pos, int port) {
         HELD.put(player, new Held(GlobalPos.of(player.level().dimension(), pos.immutable()), port));
     }
 
@@ -125,7 +131,7 @@ public final class Cables {
         }
     }
 
-    static void drop(Level level, BlockPos pos, DeferredItem<Item> cable) {
+    public static void drop(Level level, BlockPos pos, DeferredItem<Item> cable) {
         Block.popResource(level, pos, cable.toStack());
     }
 
@@ -141,7 +147,7 @@ public final class Cables {
     }
 
     /** @param port the part of the back of a case that was clicked, or -1 */
-    static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
+    public static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
         int from = first == null ? -1 : choose(first, HELD.get(player).port), to = choose(peer, port);
         if (isWrongPort(clicked, port, false)) {
@@ -151,7 +157,7 @@ public final class Cables {
         } else if (to < 0) {
             say(player, "port_taken");
         } else if (first == null || first == peer || from < 0
-                || first instanceof RadioModemBlockEntity && peer instanceof RadioModemBlockEntity) {
+                || !(first instanceof SerialPorts) && !(peer instanceof SerialPorts)) {
             hold(player, clicked.getBlockPos(), to);
             click(player.level(), clicked.getBlockPos(), 1);
             say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
@@ -164,7 +170,7 @@ public final class Cables {
             click(player.level(), clicked.getBlockPos(), 1.2F);
             boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
             player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", first.number(from), peer.number(to))
-                    : Component.translatable("message.tactcraft.modem_connected", Math.max(first.number(from), peer.number(to))), true);
+                    : Component.translatable("message.tactcraft.device_connected", Math.max(first.number(from), peer.number(to))), true);
         }
     }
 

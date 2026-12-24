@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WCW"
+  ],
+  "key": {
+    "W": {
+      "tag": "c:dyes/white"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "tactcraft:phone_cable",
+    "count": 2
+  }
+}

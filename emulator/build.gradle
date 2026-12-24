@@ -5,6 +5,7 @@ repositories { mavenCentral() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 
 dependencies {
+    testImplementation project(':telephone')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -30,8 +31,12 @@ tasks.register('freedosFloppy', Exec) {
     commandLine 'tools/build_freedos_floppy.sh', freedosImage.asFile.path
 }
 
+def pbxImage = rootProject.layout.projectDirectory.file('mod/src/main/resources/tactcraft/software/pbx.img')
+
 test {
     systemProperty 'freedos.image', freedosImage.asFile.path
+    systemProperty 'pbx.image', pbxImage.asFile.path
+    inputs.file pbxImage
     inputs.file freedosImage
     mustRunAfter 'freedosFloppy'
 }

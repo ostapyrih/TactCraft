@@ -84,7 +84,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private UUID id = UUID.randomUUID();
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
-    private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0));
+    private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0),
+            new MainsPower.Inlet(13.1, 2.1, 15.4));
     private final CaseHeat heat = new CaseHeat();
     private int ticksOnBattery;
     private int ticksWithoutPower;

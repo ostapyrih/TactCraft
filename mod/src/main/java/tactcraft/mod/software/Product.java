@@ -14,7 +14,8 @@ import tactcraft.mod.Registry;
  */
 public record Product(Supplier<? extends Item> item, Firm firm, int level, int emeralds) {
     public static final List<Product> ALL = List.of(
-            new Product(Registry.FLOPPY_FREEDOS, null, 1, 5));
+            new Product(Registry.FLOPPY_FREEDOS, null, 1, 5),
+            new Product(Registry.FLOPPY_PBX, Firm.DZVIN, 2, 12));
 
     /** Firms that have something of their own to sell. Others would only disappoint. */
     static List<Firm> firms() {

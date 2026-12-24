@@ -29,3 +29,11 @@ type = "optional"
 versionRange = "[0.3,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Voices over the telephone.
+[[dependencies.tactcraft]]
+modId = "voicechat"
+type = "optional"
+versionRange = "[1.21.1-2.5,)"
+ordering = "AFTER"
+side = "BOTH"

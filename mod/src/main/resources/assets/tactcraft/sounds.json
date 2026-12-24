@@ -58,5 +58,48 @@
     "sounds": [
       "tactcraft:power_fail"
     ]
+  },
+  "phone_ring": {
+    "subtitle": "subtitles.tactcraft.phone_ring",
+    "sounds": [
+      "tactcraft:phone_ring_bell_loop"
+    ]
+  },
+  "phone_ring_end": {
+    "sounds": [
+      "tactcraft:phone_ring_bell_end"
+    ]
+  },
+  "phone_hook_up": {
+    "subtitle": "subtitles.tactcraft.phone_hook_up",
+    "sounds": [
+      "tactcraft:phone_hook_up"
+    ]
+  },
+  "phone_hook_down": {
+    "subtitle": "subtitles.tactcraft.phone_hook_down",
+    "sounds": [
+      "tactcraft:phone_hook_down"
+    ]
+  },
+  "phone_dial": {
+    "subtitle": "subtitles.tactcraft.phone_dial",
+    "sounds": [
+      "tactcraft:phone_rotary_pull"
+    ]
+  },
+  "phone_pulse": {
+    "sounds": [
+      "tactcraft:phone_rotary_pulse_1",
+      "tactcraft:phone_rotary_pulse_2"
+    ]
+  },
+  "handset": {
+    "sounds": [
+      {
+        "name": "tactcraft:phone_hook_up",
+        "stream": true
+      }
+    ]
   }
 }

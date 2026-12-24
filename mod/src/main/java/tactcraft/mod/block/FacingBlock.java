@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A block whose front faces whoever placed it. */
-abstract class FacingBlock extends HorizontalDirectionalBlock {
-    FacingBlock(Properties properties) {
+public abstract class FacingBlock extends HorizontalDirectionalBlock {
+    protected FacingBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
@@ -26,7 +26,7 @@ abstract class FacingBlock extends HorizontalDirectionalBlock {
     }
 
     /** One shape per horizontal direction (by 2D index), from the box of a model that faces north. */
-    static VoxelShape[] shapes(double x1, double y1, double z1, double x2, double y2, double z2) {
+    protected static VoxelShape[] shapes(double x1, double y1, double z1, double x2, double y2, double z2) {
         VoxelShape[] shapes = new VoxelShape[4];
         for (Direction d : Direction.Plane.HORIZONTAL) {
             shapes[d.get2DDataValue()] = switch (d) {

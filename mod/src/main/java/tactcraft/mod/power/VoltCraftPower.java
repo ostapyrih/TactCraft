@@ -18,18 +18,25 @@ import tactcraft.mod.block.PcCaseBlock;
 final class VoltCraftPower implements MainsPower {
     private static final double VOLTS = 230, MIN_VOLTS = 180, MAX_VOLTS = 260;
 
+    /** Since 0.5 a device can tell where its cord enters. */
+    private static final boolean CORDS = has("cordAt", double.class, double.class, double.class);
+
     private final ElectricalDevice device;
 
     /** Every device has a cord with a plug. VoltCraft draws the cord and remembers the socket. */
-    VoltCraftPower(BlockEntity owner, DoubleSupplier demand) {
-        device = VoltcraftApi.device(owner)
-                .input(InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS).plug())
-                .build();
+    VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet) {
+        InputSpec spec = InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS).plug();
+        if (CORDS) {
+            spec = spec.cordAt(inlet.x(), inlet.y(), inlet.z());
+        }
+        device = VoltcraftApi.device(owner).input(spec).build();
     }
 
-    static boolean isSupported() {
+    static boolean isSupported() { return has("plug"); }
+
+    private static boolean has(String method, Class<?>... arguments) {
         try {
-            InputSpec.class.getMethod("plug");
+            InputSpec.class.getMethod(method, arguments);
             return true;
         } catch (NoSuchMethodException e) {
             return false;
@@ -41,6 +48,7 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.PC_CASE_ENTITY.get());
             registerDevice(event, Registry.MONITOR_ENTITY.get());
             registerDevice(event, Registry.RADIO_MODEM_ENTITY.get());
+            registerDevice(event, Registry.EXCHANGE_ENTITY.get());
         });
         // Before VoltCraft, which takes the plug of whatever block was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);

@@ -10,6 +10,18 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 
 evaluationDependsOn(':emulator')
 evaluationDependsOn(':radio')
+evaluationDependsOn(':telephone')
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.maxhenkel.de/repository/public' } }
+        filter { includeGroup 'de.maxhenkel.voicechat' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
 
 // In-game tests. They run with the development launches only and never reach the jar.
 sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
@@ -22,6 +34,7 @@ neoForge {
             sourceSet sourceSets.main
             sourceSet project(':emulator').sourceSets.main
             sourceSet project(':radio').sourceSets.main
+            sourceSet project(':telephone').sourceSets.main
             sourceSet sourceSets.gametest
         }
     }
@@ -37,7 +50,7 @@ neoForge {
         }
         demo {
             client()
-            systemProperty 'tactcraft.demo', 'true'
+            systemProperty 'tactcraft.demo', project.findProperty('demo') ?: 'all'
             programArguments.addAll '--width', '1280', '--height', '720'
             gameDirectory = project.file('run/demo')
         }
@@ -48,11 +61,18 @@ neoForge {
 dependencies {
     compileOnly project(':emulator')
     compileOnly project(':radio')
+    compileOnly project(':telephone')
     gametestCompileOnly project(':emulator')
     gametestCompileOnly project(':radio')
+    gametestCompileOnly project(':telephone')
+    // Voices over the telephone need Simple Voice Chat, which is optional too. Try it with -PwithVoiceChat.
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.27'
+    if (project.hasProperty('withVoiceChat')) {
+        runtimeOnly 'maven.modrinth:simple-voice-chat:neoforge-1.21.1-2.6.28'
+    }
     // Electricity is optional. The mod compiles against the API alone and only tactcraft.mod.power uses it.
-    compileOnly files('libs/voltcraft-api-1.1.0.jar')
-    def voltcraft = files('libs/voltcraft-neoforge-1.21.1-0.3.jar')
+    compileOnly files('libs/voltcraft-api-1.2.0.jar')
+    def voltcraft = files('libs/voltcraft-neoforge-1.21.1-0.5.jar')
     gametestCompileOnly voltcraft
     if (!project.hasProperty('withoutVoltcraft')) {
         runtimeOnly voltcraft
@@ -67,4 +87,4 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') { expand version: version, neoforge_version: neoforge_version }
 }
 
-jar { from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output }
+jar { from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output }

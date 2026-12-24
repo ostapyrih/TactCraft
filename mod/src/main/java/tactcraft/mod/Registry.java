@@ -49,6 +49,11 @@ import tactcraft.mod.computer.PartItem;
 import tactcraft.mod.computer.PowerUse;
 import tactcraft.mod.software.CraftableSoftware;
 import tactcraft.mod.software.Firm;
+import tactcraft.mod.telephone.ExchangeBatteryItem;
+import tactcraft.mod.telephone.ExchangeBlock;
+import tactcraft.mod.telephone.ExchangeBlockEntity;
+import tactcraft.mod.telephone.PhoneBlock;
+import tactcraft.mod.telephone.PhoneBlockEntity;
 
 /** Everything the mod adds to the game's registries. */
 public final class Registry {
@@ -72,7 +77,7 @@ public final class Registry {
     public static final Supplier<DataComponentType<UUID>> DISK_ID = COMPONENTS.registerComponentType("disk_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
-    /** What is left in the battery of a UPS, Wh. */
+    /** What is left in the battery of a UPS or an exchange, Wh. */
     public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
             b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
@@ -91,6 +96,10 @@ public final class Registry {
     public static final DeferredBlock<AntennaBlock> ANTENNA_YAGI =
             block("antenna_yagi", () -> new AntennaBlock(metal(), true));
     public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
+
+    public static final DeferredBlock<ExchangeBlock> PHONE_EXCHANGE = block("phone_exchange", () -> new ExchangeBlock(metal()));
+    public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), true));
+    public static final DeferredBlock<PhoneBlock> PHONE_DESK = block("phone_desk", () -> new PhoneBlock(plastic(), false));
 
     /** The job site of programmers. */
     public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
@@ -120,12 +129,17 @@ public final class Registry {
             ITEMS.register("floppy_360k_blank", () -> new FloppyItem());
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem("freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_PBX =
+            ITEMS.register("floppy_360k_pbx", () -> new FloppyItem("software/pbx", Firm.DZVIN, "made_by"));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
     /** From a radio set to its antenna. */
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
+    /** From a telephone to its exchange. */
+    public static final DeferredItem<Item> PHONE_CABLE = ITEMS.registerSimpleItem("phone_cable");
+    public static final DeferredItem<ExchangeBatteryItem> EXCHANGE_BATTERY = ITEMS.register("exchange_battery", ExchangeBatteryItem::new);
     public static final DeferredItem<Item> SCREWDRIVER =
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 
@@ -140,6 +154,11 @@ public final class Registry {
 
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "radio_modem", () -> BlockEntityType.Builder.of(RadioModemBlockEntity::new, RADIO_MODEM.get()).build(null));
+
+    public static final Supplier<BlockEntityType<ExchangeBlockEntity>> EXCHANGE_ENTITY = BLOCK_ENTITIES.register(
+            "phone_exchange", () -> BlockEntityType.Builder.of(ExchangeBlockEntity::new, PHONE_EXCHANGE.get()).build(null));
+    public static final Supplier<BlockEntityType<PhoneBlockEntity>> PHONE_ENTITY = BLOCK_ENTITIES.register(
+            "phone", () -> BlockEntityType.Builder.of(PhoneBlockEntity::new, PHONE_ROTARY.get(), PHONE_DESK.get()).build(null));
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
@@ -160,6 +179,14 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_FLOPPY_EJECT = sound("floppy_eject");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_UPS_BEEP = sound("ups_beep");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_POWER_FAIL = sound("power_fail");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_RING = sound("phone_ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_RING_END = sound("phone_ring_end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_HOOK_UP = sound("phone_hook_up");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_HOOK_DOWN = sound("phone_hook_down");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_DIAL = sound("phone_dial");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_PULSE = sound("phone_pulse");
+    /** What the handset at one's ear plays; the client makes it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_HANDSET = sound("handset");
     /** Everything a running computer does; the client mixes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_COMPUTER = sound("computer");
 

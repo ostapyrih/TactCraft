@@ -29,7 +29,9 @@ import tactcraft.mod.client.ClientAccess;
 /** Plays through the first minutes with a computer and takes screenshots. Start with gradle :mod:runDemo. */
 @EventBusSubscriber(modid = TactCraft.ID, value = Dist.CLIENT)
 public final class ClientDemo {
-    private static final boolean ENABLED = Boolean.getBoolean("tactcraft.demo");
+    /** What to show: "all", or only "phones". */
+    private static final String SHOW = System.getProperty("tactcraft.demo", "");
+    private static final boolean ENABLED = !SHOW.isEmpty();
     private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(3, -60, 0);
     /** The second launch only checks that the computers continue where they were. */
     private static boolean resumed;
@@ -55,6 +57,9 @@ public final class ClientDemo {
                 if (resumed) {
                     ClientAccess.openTerminal(COLOUR);
                     step = 7;  // continue with step 8
+                } else if (SHOW.equals("phones")) {
+                    server(ClientDemo::buildPhones);
+                    step = 99;
                 } else {
                     server(ClientDemo::build);
                 }
@@ -110,20 +115,25 @@ public final class ClientDemo {
             case 18 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                     .teleportTo(level, 3.75, -60, 2.1, 180, 58)));
             case 19 -> when(true, 20, () -> shoot("back"));
-            case 20 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
-                    .teleportTo(level, -1.5, -58, 9, 160, 15)));
+            case 20 -> when(true, 20, () -> {
+                mc.options.hideGui = true;
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                        .teleportTo(level, -1.5, -58, 10.5, 178, 3));
+            });
             case 21 -> when(true, 20, () -> shoot("radio"));
             case 22 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                     .teleportTo(level, 5.6, -60, 0.2, 75, 35)));
             case 23 -> when(true, 20, () -> shoot("side"));
             case 24 -> when(true, 20, () -> {
                 mc.options.fov().set(30);
+                mc.options.hideGui = false;
                 server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                         .teleportTo(level, 0.1, -60, 3.0, 180, 35F));
             });
             case 25 -> when(true, 20, () -> shoot("ports"));
             case 26 -> when(true, 40, () -> {
                 mc.options.fov().set(70);
+                mc.options.hideGui = true;
                 server(level -> {
                     BlockPos shop = MONO.north(12);
                     level.setBlockAndUpdate(shop, Registry.SOFTWARE_COUNTER.get().defaultBlockState());
@@ -148,7 +158,78 @@ public final class ClientDemo {
             });
             case 28 -> when(mc.screen != null, 10, () -> { });
             case 29 -> when(true, 10, () -> shoot("trade"));
+            case 100 -> when(true, 60, () -> server(level -> {
+                computer(level, MONO).togglePower(level.getServer().getPlayerList().getPlayers().getFirst());
+                stand(level, -0.6, -0.3, -1.6, -5, 25);
+            }));
+            case 101 -> when(true, 200, () -> {
+                shoot("exchange");
+                server(level -> stand(level, -1.2, 0.2, 2.3, 200, 32));
+            });
+            case 102 -> when(true, 10, () -> {
+                shoot("exchange_back");
+                server(level -> stand(level, -2.9, 0.8, -0.8, 0, 0));
+            });
+            case 103 -> when(true, 10, () -> {
+                look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
+                use(mc);
+            });
+            case 104 -> when(true, 10, () -> look(PHONE, tactcraft.mod.telephone.PhoneKeys.middle(true, Direction.NORTH, '7')));
+            case 105 -> when(true, 5, () -> {
+                shoot("dial");
+                look(PHONE.west(), new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
+                use(mc);
+            });
+            case 106 -> when(true, 10, () -> look(PHONE.west(), tactcraft.mod.telephone.PhoneKeys.middle(false, Direction.NORTH, '1')));
+            case 107 -> when(true, 5, () -> {
+                shoot("buttons");
+                use(mc);
+                mc.options.hideGui = true;
+                server(level -> stand(level, -1.4, 0.7, -3.6, 0, 22));
+            });
+            case 108 -> when(true, 20, () -> shoot("telephones"));
             default -> mc.stop();
+        }
+    }
+
+    private static final BlockPos PHONE = MONO.offset(-3, 1, 0);
+
+    private static void stand(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(level, MONO.getX() + x, MONO.getY() + y, MONO.getZ() + z, yaw, pitch);
+    }
+
+    private static void look(BlockPos pos, net.minecraft.world.phys.Vec3 at) {
+        Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(at));
+    }
+
+    /** Clicks what is under the cross-hair, once the camera has turned there. */
+    private static void use(Minecraft mc) {
+        mc.gameRenderer.pick(1);
+        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        }
+    }
+
+    /** A computer, an exchange next to it, and two telephones on a table in front. */
+    private static void buildPhones(ServerLevel level) {
+        level.setDayTime(6000);
+        PcCaseBlockEntity pc = TestComputer.build(level, MONO, Direction.NORTH, false);
+        TestComputer.put(pc, 10, Registry.CARD_SERIAL);
+        BlockPos at = MONO.west();
+        level.setBlockAndUpdate(at, Registry.PHONE_EXCHANGE.get().defaultBlockState());
+        var exchange = (tactcraft.mod.telephone.ExchangeBlockEntity) level.getBlockEntity(at);
+        SerialPeer.connect(pc.serial(), 3, exchange, 0);
+        TestPower.connect(level, MONO.west(4), Direction.NORTH, at);
+        pc.insertFloppy(level.getServer().getPlayerList().getPlayers().getFirst(), Registry.FLOPPY_FREEDOS.toStack(), -1);
+        for (int i = 0; i < 2; i++) {
+            BlockPos phone = PHONE.west(i);
+            level.setBlockAndUpdate(phone.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(phone, (i == 0 ? Registry.PHONE_ROTARY : Registry.PHONE_DESK).get().defaultBlockState());
+            tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineBlockEntity) level.getBlockEntity(phone), exchange, i * 5);
         }
     }
 

@@ -41,12 +41,12 @@ import tactcraft.mod.computer.HardwareCheck;
 @GameTestHolder(TactCraft.ID)
 @PrefixGameTestTemplate(false)
 public final class ComputerTests {
-    private static final BlockPos POS = new BlockPos(2, 1, 2);
+    static final BlockPos POS = new BlockPos(2, 1, 2);
     private static final int F8 = 0x42;
     /** The test server ticks faster than real time while computers run on other threads, so be generous. */
-    private static final int PATIENCE = 60_000;
+    static final int PATIENCE = 60_000;
 
-    private static PcCaseBlockEntity build(GameTestHelper test) {
+    static PcCaseBlockEntity build(GameTestHelper test) {
         return TestComputer.build(test.getLevel(), test.absolutePos(POS), Direction.NORTH, false);
     }
 
@@ -60,7 +60,7 @@ public final class ComputerTests {
                 });
     }
 
-    private static void see(GameTestHelper test, PcCaseBlockEntity computer, String text) {
+    static void see(GameTestHelper test, PcCaseBlockEntity computer, String text) {
         test.assertTrue(TestComputer.text(computer).contains(text), "no \"" + text + "\" on the screen");
     }
 
@@ -190,12 +190,12 @@ public final class ComputerTests {
                 .thenSucceed();
     }
 
-    private static void click(ServerPlayer player, BlockPos pos, Direction side, double height) {
+    static void click(ServerPlayer player, BlockPos pos, Direction side, double height) {
         click(player, pos, side, 8, 16 * height);
     }
 
     /** @param x pixels from the viewer's right, as in a model that faces north */
-    private static void click(ServerPlayer player, BlockPos pos, Direction side, double x, double y) {
+    static void click(ServerPlayer player, BlockPos pos, Direction side, double x, double y) {
         Direction left = side.getAxis().isVertical() ? Direction.EAST : side.getClockWise();
         Vec3 at = Vec3.atBottomCenterOf(pos).add(left.getStepX() * (x - 8) / 16 + side.getStepX() * 0.5, y / 16,
                 left.getStepZ() * (x - 8) / 16 + side.getStepZ() * 0.5);
@@ -205,14 +205,14 @@ public final class ComputerTests {
 
     /** A player next to the computer. Leave with {@link #leave}. */
     @SuppressWarnings("removal")
-    private static ServerPlayer enter(GameTestHelper test) {
+    static ServerPlayer enter(GameTestHelper test) {
         ServerPlayer player = test.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.moveTo(Vec3.atBottomCenterOf(test.absolutePos(POS.west())));
         return player;
     }
 
-    private static void leave(GameTestHelper test, ServerPlayer player) {
+    static void leave(GameTestHelper test, ServerPlayer player) {
         player.discard();
         test.getLevel().getServer().getPlayerList().remove(player);
     }
@@ -374,7 +374,7 @@ public final class ComputerTests {
     }
 
     /** At the middle of a bracket at the back. */
-    private static void clickPort(ServerPlayer player, BlockPos pos, int position) {
+    static void clickPort(ServerPlayer player, BlockPos pos, int position) {
         click(player, pos, Direction.SOUTH, 16 - CaseBack.x(position), CaseBack.MIDDLE);
     }
 
@@ -543,13 +543,13 @@ public final class ComputerTests {
 
     private static final String KEYS = "\0\0331234567890-=\b\tqwertyuiop[]\r\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
 
-    private static void type(PcCaseBlockEntity computer, String text) {
+    static void type(PcCaseBlockEntity computer, String text) {
         for (char c : text.toCharArray()) {
             type(computer, KEYS.indexOf(c), KEYS.indexOf(c) | 0x80);
         }
     }
 
-    private static void type(PcCaseBlockEntity computer, int... codes) {
+    static void type(PcCaseBlockEntity computer, int... codes) {
         for (int code : codes) {
             computer.key(code);
         }

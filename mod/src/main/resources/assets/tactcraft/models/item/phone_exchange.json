@@ -1,1 +1,3 @@
-{"parent":"tactcraft:block/phone_exchange"}
+{
+  "parent": "tactcraft:block/phone_exchange"
+}

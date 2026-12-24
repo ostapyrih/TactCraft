@@ -7,6 +7,9 @@
     "tactcraft:radio_modem",
     "tactcraft:antenna_whip",
     "tactcraft:antenna_yagi",
-    "tactcraft:mast_section"
+    "tactcraft:mast_section",
+    "tactcraft:phone_exchange",
+    "tactcraft:phone_rotary",
+    "tactcraft:phone_desk"
   ]
 }
