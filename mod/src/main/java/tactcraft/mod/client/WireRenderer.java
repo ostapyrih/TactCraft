@@ -73,11 +73,12 @@ final class WireRenderer<T extends BlockEntity & WirePoint> implements BlockEnti
         if (!socket.plug()) {
             return new Socket(place, socket.out(), false);
         }
+        PartModels.Plug plug = wire == Wire.TRUNK ? PartModels.Plug.RJ45 : PartModels.Plug.RJ11;
         if (socket.out() == Direction.DOWN) {
-            PartModels.plugFromBelow(PartModels.Plug.RJ11, level, pos, pose, buffers, place,
+            PartModels.plugFromBelow(plug, level, pos, pose, buffers, place,
                     at.getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite());
         } else {
-            PartModels.plug(PartModels.Plug.RJ11, level, pos, pose, buffers, place, socket.out(), false);
+            PartModels.plug(plug, level, pos, pose, buffers, place, socket.out(), false);
         }
         return new Socket(place.add(CableRenderer.step(socket.out(), PLUG)), socket.out(), true);
     }

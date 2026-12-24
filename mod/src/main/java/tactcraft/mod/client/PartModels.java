@@ -26,7 +26,7 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DIN5, BNC, RJ11, CENTRONICS;
+        DE9, DB25, DIN5, BNC, RJ11, RJ45, CENTRONICS;
 
         private final ModelResourceLocation model = model("plug_" + name().toLowerCase(Locale.ROOT));
     }
