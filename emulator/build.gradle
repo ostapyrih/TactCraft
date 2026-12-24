@@ -1,0 +1,20 @@
+plugins { id 'java-library' }
+
+repositories { mavenCentral() }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+test { useJUnitPlatform() }
+
+tasks.register('benchmark', JavaExec) {
+    description = 'Measures how many guest instructions per second one host thread runs.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'tactcraft.emulator.Benchmark'
+}
