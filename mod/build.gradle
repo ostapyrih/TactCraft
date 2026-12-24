@@ -1,0 +1,63 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+base { archivesName = "tactcraft-${minecraft_version}" }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+evaluationDependsOn(':emulator')
+
+// In-game tests. They run with the development launches only and never reach the jar.
+sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
+
+neoForge {
+    version = neoforge_version
+    addModdingDependenciesTo(sourceSets.gametest)
+    mods {
+        tactcraft {
+            sourceSet sourceSets.main
+            sourceSet project(':emulator').sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'tactcraft'
+        }
+        demo {
+            client()
+            systemProperty 'tactcraft.demo', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+            gameDirectory = project.file('run/demo')
+        }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+}
+
+dependencies {
+    compileOnly project(':emulator')
+    gametestCompileOnly project(':emulator')
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// The FreeDOS installer is optional, because building it needs the network: gradle :emulator:freedosFloppy
+def freedosImage = project(':emulator').layout.buildDirectory.file('freedos/fdsetup.img')
+
+processResources {
+    mustRunAfter ':emulator:freedosFloppy'
+    inputs.property 'version', version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: version, neoforge_version: neoforge_version }
+    from(freedosImage) { into 'tactcraft/freedos' }
+}
+
+jar { from project(':emulator').sourceSets.main.output }

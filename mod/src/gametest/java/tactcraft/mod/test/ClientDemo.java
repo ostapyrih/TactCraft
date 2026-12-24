@@ -1,0 +1,125 @@
+package tactcraft.mod.test;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.lwjgl.glfw.GLFW;
+import tactcraft.mod.Registry;
+import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.client.ClientAccess;
+
+/** Plays through the first minutes with a computer and takes screenshots. Start with gradle :mod:runDemo. */
+@EventBusSubscriber(modid = TactCraft.ID, value = Dist.CLIENT)
+public final class ClientDemo {
+    private static final boolean ENABLED = Boolean.getBoolean("tactcraft.demo");
+    private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(3, -60, 0);
+    /** The second launch only checks that the computers continue where they were. */
+    private static boolean resumed;
+    private static int step;
+    private static int wait;
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        if (!ENABLED || wait-- > 0) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        switch (step) {
+            case 0 -> when(mc.screen instanceof TitleScreen, 20, () -> {
+                resumed = mc.getLevelSource().levelExists("demo");
+                if (resumed) {
+                    mc.createWorldOpenFlows().openWorld("demo", () -> { });
+                } else {
+                    createWorld(mc);
+                }
+            });
+            case 1 -> when(mc.player != null && mc.screen == null, 40, () -> {
+                if (resumed) {
+                    ClientAccess.openTerminal(COLOUR);
+                    step = 5;  // continue with step 6
+                } else {
+                    server(ClientDemo::build);
+                }
+            });
+            case 2 -> when(true, 60, () -> shoot("world"));
+            case 3 -> when(true, 5, () -> server(level -> {
+                level.getServer().getPlayerList().getPlayers().getFirst().openMenu(computer(level, MONO), MONO);
+            }));
+            case 4 -> when(true, 20, () -> shoot("case"));
+            case 5 -> when(true, 5, () -> {
+                mc.player.closeContainer();
+                ClientAccess.openTerminal(COLOUR);
+            });
+            case 6 -> when(true, 500, () -> {
+                if (resumed) {  // answer the installer's question through the real keyboard path
+                    mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+                    mc.screen.keyReleased(GLFW.GLFW_KEY_ENTER, 0, 0);
+                }
+            });
+            case 7 -> when(true, 5, () -> shoot(resumed ? "resumed" : "terminal"));
+            case 8 -> when(true, 20, () -> ClientAccess.openTerminal(MONO));
+            case 9 -> when(true, 5, () -> shoot("mono"));
+            case 10 -> when(true, 5, () -> mc.setScreen(null));
+            case 11 -> when(true, 20, () -> shoot("later"));
+            default -> mc.stop();
+        }
+    }
+
+    private static void when(boolean ready, int pause, Runnable action) {
+        if (ready) {
+            action.run();
+            step++;
+            wait = pause;
+        }
+    }
+
+    private static void createWorld(Minecraft mc) {
+        LevelSettings settings = new LevelSettings("Demo", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel("demo", settings, new WorldOptions(1, false, false),
+                registries -> registries.registryOrThrow(Registries.WORLD_PRESET)
+                        .getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+    }
+
+    private static void server(java.util.function.Consumer<ServerLevel> action) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> action.accept(server.overworld()));
+    }
+
+    private static PcCaseBlockEntity computer(ServerLevel level, BlockPos pos) {
+        return (PcCaseBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private static void build(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        level.setDayTime(6000);
+        PcCaseBlockEntity mono = TestComputer.build(level, MONO, Direction.NORTH, false);
+        PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
+        colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
+        mono.togglePower(player);
+        colour.togglePower(player);
+        player.teleportTo(level, 2, -60, -2.2, 0, 22);
+    }
+
+    private static void shoot(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), message -> { });
+    }
+}

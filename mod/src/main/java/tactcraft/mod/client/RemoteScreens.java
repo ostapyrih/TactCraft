@@ -1,0 +1,104 @@
+package tactcraft.mod.client;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import tactcraft.emulator.ScreenFrame;
+import tactcraft.emulator.ScreenRenderer;
+import tactcraft.mod.TactCraft;
+import tactcraft.mod.network.ScreenPayload;
+
+/** Pictures of the computers nearby, by position of the case. Render thread only. */
+final class RemoteScreens {
+    private static final long BLINK_MILLIS = 266;
+    private static final Map<BlockPos, RemoteScreen> SCREENS = new HashMap<>();
+    private static final int[] PIXELS = new int[ScreenRenderer.MAX_PIXELS];
+    private static int nextTexture;
+
+    private RemoteScreens() { }
+
+    static void receive(ScreenPayload payload) {
+        if (payload.off()) {
+            RemoteScreen screen = SCREENS.remove(payload.pos());
+            if (screen != null) {
+                screen.close();
+            }
+            return;
+        }
+        RemoteScreen screen = SCREENS.computeIfAbsent(payload.pos(), pos -> new RemoteScreen());
+        screen.frame = payload.apply(screen.frame);
+    }
+
+    static void clear() {
+        // Unloading a level may come from another thread; textures belong to this one.
+        Minecraft.getInstance().execute(() -> {
+            SCREENS.values().forEach(RemoteScreen::close);
+            SCREENS.clear();
+        });
+    }
+
+    /** The screen of the computer whose case is here, or null when it is off. */
+    static RemoteScreen get(BlockPos pcCase) {
+        return SCREENS.get(pcCase);
+    }
+
+    static final class RemoteScreen {
+        private ScreenFrame frame;
+        private ScreenFrame drawn;
+        private boolean drawnBlink;
+        private DynamicTexture texture;
+        private ResourceLocation location;
+
+        ScreenFrame frame() { return frame; }
+
+        /** The texture with the current picture. Redrawn only when something changed. */
+        ResourceLocation texture() {
+            boolean blink = Util.getMillis() / BLINK_MILLIS % 2 == 0;
+            int width = ScreenRenderer.width(frame.card());
+            int height = ScreenRenderer.height(frame.card());
+            int repeat = height < 300 ? 2 : 1;  // CGA pixels are tall; doubling the lines keeps their edges sharp
+            if (texture != null && drawn != null && drawn.card() != frame.card()) {
+                close();
+                texture = null;
+            }
+            if (texture == null) {
+                drawn = null;
+                texture = new DynamicTexture(width, height * repeat, false);
+                location = TactCraft.id("screen/" + nextTexture++);
+                Minecraft.getInstance().getTextureManager().register(location, texture);
+            }
+            if (drawn != frame || drawnBlink != blink) {
+                ScreenRenderer.render(frame, blink, PIXELS);
+                NativeImage image = texture.getPixels();
+                for (int y = 0; y < height * repeat; y++) {
+                    for (int x = 0; x < width; x++) {
+                        int argb = PIXELS[y / repeat * width + x];
+                        int abgr = argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF;
+                        image.setPixelRGBA(x, y, abgr);
+                    }
+                }
+                texture.upload();
+                drawn = frame;
+                drawnBlink = blink;
+            }
+            return location;
+        }
+
+        /** Blends pixels when the picture is drawn at a size that does not match them; otherwise strokes vary. */
+        void smooth() {
+            texture();
+            texture.setFilter(true, false);
+        }
+
+        private void close() {
+            if (texture != null) {
+                Minecraft.getInstance().getTextureManager().release(location);
+            }
+        }
+    }
+}

@@ -18,7 +18,7 @@ final class Console {
     }
 
     static Machine.Config config(int speed, FloppyType drive, List<Disk> hardDisks, byte[] cmos) {
-        return new Machine.Config(speed, 640, List.of(drive), hardDisks, cmos,
+        return new Machine.Config(speed, 640, VideoCard.CGA, List.of(drive), hardDisks, cmos,
                 () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15));
     }
 
@@ -62,14 +62,15 @@ final class Console {
     }
 
     String screen() {
-        Cga video = machine.video();
-        byte[] memory = machine.videoMemory();
+        ScreenFrame frame = machine.frame();
+        if (frame.isBlank() || frame.isGraphics()) {
+            return "";
+        }
         StringBuilder text = new StringBuilder();
-        for (int row = 0; row < video.rows(); row++) {
+        for (int row = 0; row < ScreenFrame.ROWS; row++) {
             StringBuilder line = new StringBuilder();
-            for (int column = 0; column < video.columns(); column++) {
-                int cell = video.startCell() + row * video.columns() + column;
-                int c = memory[cell * 2 & 0x3FFF] & 0xFF;
+            for (int column = 0; column < frame.columns(); column++) {
+                int c = frame.data()[(row * frame.columns() + column) * 2] & 0xFF;
                 line.append(c == 0 ? ' ' : c < 127 && c >= 32 ? (char) c : '#');
             }
             text.append(line.toString().stripTrailing()).append('\n');

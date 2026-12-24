@@ -1,0 +1,6 @@
+{
+  "parent": "tactcraft:block/monitor_mono",
+  "textures": {
+    "glass": "tactcraft:block/xt_black"
+  }
+}

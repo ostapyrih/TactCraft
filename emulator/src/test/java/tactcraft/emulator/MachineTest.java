@@ -164,7 +164,7 @@ class MachineTest {
     }
 
     private static int ticks(Console c) {
-        byte[] memory = c.machine.videoMemory();
+        byte[] memory = c.machine.frame().data();
         return memory[0] & 0xFF | (memory[1] & 0xFF) << 8;
     }
 
@@ -186,5 +186,46 @@ class MachineTest {
             disk.read(40000, buffer);
             assertArrayEquals(new byte[512], buffer);
         }
+    }
+
+    @Test
+    void monochromeCardWorksWithTheSameBios() {
+        Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 256, VideoCard.MDA,
+                List.of(FloppyType.F360K), List.of(), cmos, java.time.LocalDateTime::now)));
+        c.await("256 KB OK", 5);
+        c.await("Press F8", 5);
+        c.press(F8);
+        c.await("Boot menu", 5);
+        c.run(5);
+        ScreenFrame frame = c.machine.frame();
+        assertEquals(VideoCard.MDA, frame.card());
+        assertEquals(0x70, frame.data()[(3 * 80 + 10) * 2 + 1]);  // selection is visible without colour
+    }
+
+    @Test
+    void stateSurvivesSavingAndLoading() throws Exception {
+        MemoryDisk busy = bootable("counting", "B840008ED8A16C00BB00B88EC326A30000F4EBEC");
+        Console original = console();
+        original.machine.insertFloppy(0, busy);
+        original.await("counting", 10);
+        original.run(20);
+        java.io.ByteArrayOutputStream saved = new java.io.ByteArrayOutputStream();
+        original.machine.save(saved);
+        assertTrue(saved.size() < 50_000, "an idle machine should compress well: " + saved.size());
+
+        Console restored = console();
+        restored.machine.insertFloppy(0, busy);
+        restored.machine.load(new java.io.ByteArrayInputStream(saved.toByteArray()));
+        assertTrue(original.machine.frame().sameAs(restored.machine.frame()));
+        original.run(100);
+        restored.run(100);
+        assertTrue(original.machine.frame().sameAs(restored.machine.frame()));
+    }
+
+    @Test
+    void damagedStateIsRejected() {
+        Console c = console();
+        assertThrows(java.io.IOException.class,
+                () -> c.machine.load(new java.io.ByteArrayInputStream(new byte[100])));
     }
 }

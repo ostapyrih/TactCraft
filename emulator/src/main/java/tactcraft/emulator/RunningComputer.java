@@ -1,0 +1,101 @@
+package tactcraft.emulator;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
+
+/**
+ * Runs a machine on worker threads for a host with its own main loop. All methods belong to the host
+ * thread. When the workers fall behind, the machine skips ticks and slows down; the host never waits.
+ */
+public final class RunningComputer {
+    /** Something done to the machine on its worker thread. */
+    public interface Command {
+        void run(Machine machine) throws IOException;
+    }
+
+    /** What the host can see from outside. */
+    public record Output(ScreenFrame frame, double speakerHz, byte[] cmos) { }
+
+    private final Machine machine;
+    private final byte[] cmos;
+    private final Executor workers;
+    private final ConcurrentLinkedQueue<Command> commands = new ConcurrentLinkedQueue<>();
+    private CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
+    private volatile Output output;
+    private long skippedTicks;
+    private boolean stopped;
+
+    /** @param cmos the array given to the machine */
+    public RunningComputer(Machine machine, byte[] cmos, Executor workers) {
+        this.machine = machine;
+        this.cmos = cmos;
+        this.workers = workers;
+        this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone());
+    }
+
+    /** Starts simulating the next tick unless the last one is still running. */
+    public void tick() {
+        if (stopped || hasFailed()) {
+            return;
+        }
+        if (work.isDone()) {
+            work = CompletableFuture.runAsync(this::simulate, workers);
+        } else {
+            skippedTicks++;
+        }
+    }
+
+    /** Queues something to do before the next simulated tick. */
+    public void submit(Command command) {
+        commands.add(command);
+    }
+
+    public Output output() { return output; }
+
+    public long skippedTicks() { return skippedTicks; }
+
+    /** Whether an internal error stopped the machine. */
+    public boolean hasFailed() { return work.isCompletedExceptionally(); }
+
+    /** Finishes the current tick and all queued commands, then runs the last command and never ticks again. */
+    public CompletableFuture<Void> stop(Command last) {
+        if (stopped) {
+            return work;
+        }
+        stopped = true;
+        work = work.handle((nothing, error) -> null).thenRunAsync(() -> {
+            try {
+                runCommands();
+            } finally {
+                run(last);
+            }
+        }, workers);
+        return work;
+    }
+
+    private void simulate() {
+        runCommands();
+        machine.runTick();
+        Output previous = output;
+        ScreenFrame frame = machine.frame();
+        output = new Output(frame.sameAs(previous.frame()) ? previous.frame() : frame, machine.speakerHz(),
+                Arrays.equals(cmos, previous.cmos()) ? previous.cmos() : cmos.clone());
+    }
+
+    private void runCommands() {
+        for (Command command; (command = commands.poll()) != null; ) {
+            run(command);
+        }
+    }
+
+    private void run(Command command) {
+        try {
+            command.run(machine);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+}

@@ -1,5 +1,8 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
 import java.util.Arrays;
 
 /**
@@ -41,6 +44,23 @@ public final class Memory {
     /** First address whose content differs from the given image, or -1. For tests. */
     int mismatch(byte[] image) {
         return Arrays.mismatch(data, image);
+    }
+
+    /** Writes the contents of all RAM. ROM comes from the configuration. */
+    void save(DataOutput out) throws IOException {
+        for (int page = 0; page < writable.length; page++) {
+            if (writable[page]) {
+                out.write(data, page << PAGE_SHIFT, PAGE_SIZE);
+            }
+        }
+    }
+
+    void load(DataInput in) throws IOException {
+        for (int page = 0; page < writable.length; page++) {
+            if (writable[page]) {
+                in.readFully(data, page << PAGE_SHIFT, PAGE_SIZE);
+            }
+        }
     }
 
     public int read8(int address) {

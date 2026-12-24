@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XQG",
+    "CCN"
+  ],
+  "key": {
+    "X": {
+      "tag": "c:dyes/black"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:card_floppy_xt",
+    "count": 1
+  }
+}

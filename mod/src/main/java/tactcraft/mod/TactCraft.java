@@ -1,0 +1,34 @@
+package tactcraft.mod;
+
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import tactcraft.mod.client.ClientSetup;
+import tactcraft.mod.computer.ComputerManager;
+import tactcraft.mod.network.Network;
+
+@Mod(TactCraft.ID)
+public final class TactCraft {
+    public static final String ID = "tactcraft";
+    public static final Logger LOG = LoggerFactory.getLogger("TactCraft");
+
+    public TactCraft(IEventBus bus, ModContainer container) {
+        Registry.register(bus);
+        bus.addListener(Network::register);
+        ComputerManager.register();
+        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientSetup.register(bus);
+        }
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
+    }
+}

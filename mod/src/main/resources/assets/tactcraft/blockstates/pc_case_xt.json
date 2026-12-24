@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,on=false,disk=false": {
+      "model": "tactcraft:block/pc_case_xt"
+    },
+    "facing=north,on=false,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_disk"
+    },
+    "facing=north,on=true,disk=false": {
+      "model": "tactcraft:block/pc_case_xt_on"
+    },
+    "facing=north,on=true,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_on_disk"
+    },
+    "facing=east,on=false,disk=false": {
+      "model": "tactcraft:block/pc_case_xt",
+      "y": 90
+    },
+    "facing=east,on=false,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_disk",
+      "y": 90
+    },
+    "facing=east,on=true,disk=false": {
+      "model": "tactcraft:block/pc_case_xt_on",
+      "y": 90
+    },
+    "facing=east,on=true,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_on_disk",
+      "y": 90
+    },
+    "facing=south,on=false,disk=false": {
+      "model": "tactcraft:block/pc_case_xt",
+      "y": 180
+    },
+    "facing=south,on=false,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_disk",
+      "y": 180
+    },
+    "facing=south,on=true,disk=false": {
+      "model": "tactcraft:block/pc_case_xt_on",
+      "y": 180
+    },
+    "facing=south,on=true,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_on_disk",
+      "y": 180
+    },
+    "facing=west,on=false,disk=false": {
+      "model": "tactcraft:block/pc_case_xt",
+      "y": 270
+    },
+    "facing=west,on=false,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_disk",
+      "y": 270
+    },
+    "facing=west,on=true,disk=false": {
+      "model": "tactcraft:block/pc_case_xt_on",
+      "y": 270
+    },
+    "facing=west,on=true,disk=true": {
+      "model": "tactcraft:block/pc_case_xt_on_disk",
+      "y": 270
+    }
+  }
+}

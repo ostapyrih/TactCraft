@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tactcraft:floppy_360k_blank"
+    },
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "result": {
+    "id": "tactcraft:floppy_360k_freedos",
+    "count": 1
+  }
+}

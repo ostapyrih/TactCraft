@@ -1,5 +1,8 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
 import java.util.function.IntSupplier;
 
 /**
@@ -179,6 +182,34 @@ public final class Cpu8086 {
         trap = false;
         ip = read16(0, vector * 4);
         segs[CS] = read16(0, vector * 4 + 2);
+    }
+
+    void save(DataOutput out) throws IOException {
+        for (int value : regs) {
+            out.writeShort(value);
+        }
+        for (int value : segs) {
+            out.writeShort(value);
+        }
+        out.writeShort(ip);
+        out.writeShort(getFlags());
+        out.writeBoolean(halted);
+        out.writeBoolean(nmi);
+        out.writeBoolean(inhibitInterrupts);
+    }
+
+    void load(DataInput in) throws IOException {
+        for (int i = 0; i < regs.length; i++) {
+            regs[i] = in.readUnsignedShort();
+        }
+        for (int i = 0; i < segs.length; i++) {
+            segs[i] = in.readUnsignedShort();
+        }
+        ip = in.readUnsignedShort();
+        setFlags(in.readUnsignedShort());
+        halted = in.readBoolean();
+        nmi = in.readBoolean();
+        inhibitInterrupts = in.readBoolean();
     }
 
     // ---- Memory and registers ----

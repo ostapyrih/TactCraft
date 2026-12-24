@@ -1,5 +1,7 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.IOException;
 
 /**
@@ -106,6 +108,36 @@ final class DiskController {
             }
         } else {
             result = transfer(drive, value, now);
+        }
+    }
+
+    void save(DataOutput out) throws IOException {
+        for (int value : registers) {
+            out.writeByte(value);
+        }
+        out.writeByte(result);
+        out.writeLong(finished);
+        for (Drive[] set : new Drive[][] {floppies, hardDisks}) {
+            for (Drive drive : set) {
+                out.writeBoolean(drive.changed);
+                out.writeInt(drive.cylinder);
+                out.writeInt(drive.nextSector);
+            }
+        }
+    }
+
+    void load(DataInput in) throws IOException {
+        for (int i = 0; i < registers.length; i++) {
+            registers[i] = in.readUnsignedByte();
+        }
+        result = in.readUnsignedByte();
+        finished = in.readLong();
+        for (Drive[] set : new Drive[][] {floppies, hardDisks}) {
+            for (Drive drive : set) {
+                drive.changed = in.readBoolean();
+                drive.cylinder = in.readInt();
+                drive.nextSector = in.readInt();
+            }
         }
     }
 

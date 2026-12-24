@@ -1,12 +1,18 @@
 package tactcraft.emulator;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.zip.Deflater;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
 
 /**
  * An XT-class computer. Call {@link #runTick()} once per game tick: it simulates 1/20 s and never
@@ -19,17 +25,19 @@ public final class Machine {
     /** Speed of a 4.77 MHz 8088, roughly. */
     public static final int XT_SPEED = 330_000;
     private static final int KEYBOARD_BUFFER = 64;
+    private static final int SAVE_FORMAT = 0x54430001;
 
     /**
      * @param instructionsPerSecond CPU speed
      * @param ramKib a multiple of 64, at most 640
+     * @param video display adapter
      * @param floppyDrives up to two
      * @param hardDisks up to two
      * @param cmos 128 bytes of battery-backed settings, written by the machine
      * @param clock wall clock the guest sees until it sets its own time
      */
-    public record Config(int instructionsPerSecond, int ramKib, List<FloppyType> floppyDrives, List<Disk> hardDisks,
-                         byte[] cmos, Supplier<LocalDateTime> clock) {
+    public record Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
+                         List<Disk> hardDisks, byte[] cmos, Supplier<LocalDateTime> clock) {
         public Config {
             if (instructionsPerSecond < 1000 || ramKib < 64 || ramKib > 640 || ramKib % 64 != 0
                     || floppyDrives.size() > 2 || hardDisks.size() > 2 || cmos.length != 128) {
@@ -41,10 +49,11 @@ public final class Machine {
     }
 
     private final int speed;
+    private final List<Disk> hardDisks;
     private final Memory mem = new Memory();
     private final Pic8259 pic = new Pic8259();
     private final Pit8253 pit = new Pit8253();
-    private final Cga cga = new Cga();
+    private final VideoAdapter video;
     private final Cmos cmos;
     private final DiskController disks;
     private final DiskController.Drive[] floppies;
@@ -60,8 +69,10 @@ public final class Machine {
 
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
+        hardDisks = config.hardDisks();
         mem.mapRam(0, config.ramKib() * 1024);
-        mem.mapRam(Cga.MEMORY, Cga.MEMORY_SIZE);
+        video = new VideoAdapter(config.video());
+        mem.mapRam(video.card.memory, video.card.memorySize);
         mem.load(0xF0000, loadBios());
         cmos = new Cmos(config.clock(), config.cmos());
         floppies = config.floppyDrives().stream()
@@ -121,15 +132,71 @@ public final class Machine {
         return previous;
     }
 
-    public Cga video() { return cga; }
+    public List<Disk> hardDisks() { return hardDisks; }
 
-    /** A copy of the 16 KiB of video memory. */
-    public byte[] videoMemory() { return mem.dump(Cga.MEMORY, Cga.MEMORY_SIZE); }
+    public ScreenFrame frame() { return video.frame(mem); }
 
     /** Pitch of the PC speaker, or 0 when it is silent. */
     public double speakerHz() { return (systemControl & 3) == 3 ? pit.speakerHz() : 0; }
 
     public boolean isDiskBusy() { return disks.isBusy(); }
+
+    /**
+     * Writes the complete state, as if the computer were put to sleep. Disk contents and CMOS settings
+     * are not included. The stream is left open.
+     */
+    public void save(OutputStream target) throws IOException {
+        Deflater deflater = new Deflater(Deflater.BEST_SPEED);
+        try {
+            DeflaterOutputStream compressed = new DeflaterOutputStream(target, deflater, 8192);
+            DataOutputStream out = new DataOutputStream(compressed);
+            out.writeInt(SAVE_FORMAT);
+            out.writeInt(speed);
+            out.writeLong(slots);
+            out.writeByte(keys.size());
+            for (int key : keys) {
+                out.writeByte(key);
+            }
+            out.writeByte(scanCode);
+            out.writeBoolean(scanCodeWaiting);
+            out.writeByte(systemControl);
+            cpu.save(out);
+            pic.save(out);
+            pit.save(out);
+            video.save(out);
+            cmos.save(out);
+            disks.save(out);
+            mem.save(out);
+            out.flush();
+            compressed.finish();
+        } finally {
+            deflater.end();
+        }
+    }
+
+    /** Restores what {@link #save} wrote. The machine must have the same configuration; discard it on failure. */
+    public void load(InputStream source) throws IOException {
+        DataInputStream in = new DataInputStream(new InflaterInputStream(source));
+        if (in.readInt() != SAVE_FORMAT || in.readInt() != speed) {
+            throw new IOException("saved by a different version or configuration");
+        }
+        slots = in.readLong();
+        keys.clear();
+        for (int count = in.readUnsignedByte(); count > 0; count--) {
+            keys.add(in.readUnsignedByte());
+        }
+        scanCode = in.readUnsignedByte();
+        scanCodeWaiting = in.readBoolean();
+        systemControl = in.readUnsignedByte();
+        cpu.load(in);
+        pic.load(in);
+        pit.load(in);
+        video.load(in);
+        cmos.load(in);
+        disks.load(in);
+        mem.load(in);
+        updateInterruptLine();
+    }
 
     // ---- Internals ----
 
@@ -184,8 +251,7 @@ public final class Machine {
                 case 0x60 -> scanCode;
                 case 0x61 -> systemControl;
                 case 0x71 -> cmos.read();
-                case 0x3D5, 0x3DA -> cga.read(port, clock());
-                default -> 0xFF;
+                default -> video.read(port, clock());
             };
         }
 
@@ -213,7 +279,7 @@ public final class Machine {
                 }
                 case 0x70 -> cmos.select(value);
                 case 0x71 -> cmos.write(value);
-                default -> cga.write(port, value);
+                default -> video.write(port, value);
             }
             if (port == 0x40 || port == 0x43) {
                 cpu.stop();

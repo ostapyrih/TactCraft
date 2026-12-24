@@ -64,6 +64,7 @@ p_polls     equ 0B0h        ; empty keyboard polls during the current tick
 p_floppies  equ 0B1h
 p_item      equ 0B2h
 p_only      equ 0B3h        ; boot only from this device, 0FEh = follow the boot order
+p_video     equ 0BCh        ; segment of video memory: B800 with a CGA, B000 with an MDA
 p_fields    equ 0B4h        ; setup values: year month day hour minute boot1 boot2 boot3
 
 IDLE_POLLS  equ 12
@@ -189,6 +190,7 @@ start:
     and al, 7Ch
     out KBD_CTRL, al
 
+    call find_video
     mov ax, 3
     int 10h
     call clock_to_ticks
@@ -232,6 +234,27 @@ start:
 .setup:
     call setup
     jmp 0FFFFh:0
+
+find_video:                 ; DS = 40h
+    push es
+    mov bx, 0B800h
+    mov dx, 3D4h
+    mov es, bx
+    mov word [es:0], 0A55Ah
+    cmp word [es:0], 0A55Ah
+    je .found
+    mov bx, 0B000h
+    mov dx, 3B4h
+.found:
+    mov [p_video], bx
+    mov [b_crtc], dx
+    pop es
+    ret
+
+; CF set with a monochrome card. DS = 40h
+is_mono:
+    cmp byte [b_crtc], 0D4h
+    ret
 
 clock_to_ticks:             ; DS = 40h
     mov al, 4
@@ -306,6 +329,10 @@ memory_test:
 
 probe_drives:               ; DS = 40h
     mov word [b_equip], 0020h   ; 80x25 colour
+    call is_mono
+    jnc .colour
+    mov byte [b_equip], 30h
+.colour:
     xor dl, dl
     xor cl, cl
 .floppy:
@@ -555,6 +582,10 @@ goto_xy:                         ; DH = row, DL = column
 ; Clears the screen to attribute BH, title in SI.
 paint:
     push si
+    call is_mono
+    jnc .colour
+    mov bh, 07h
+.colour:
     mov ax, 0600h
     xor cx, cx
     mov dx, 184Fh
@@ -577,8 +608,14 @@ highlight:
     push ax
     push cx
     push di
-    mov ax, 0B800h
-    mov es, ax
+    mov es, [p_video]
+    call is_mono
+    jnc .colour
+    cmp bl, 70h             ; blue screens become black, light bars stay light
+    mov bl, 70h
+    jae .colour
+    mov bl, 07h
+.colour:
     mov al, 160
     mul dh
     add ax, 9
@@ -1431,8 +1468,7 @@ int10:
     shl bx, 1
     mov si, bx
     pop bx
-    mov di, 0B800h
-    mov es, di
+    mov es, [p_video]
     call [cs:video_functions+si]
 .done:
     jmp leave_service
@@ -1445,9 +1481,23 @@ video_functions:
 v_none:
     ret
 
+is_text:                    ; CF set in text modes. DS = 40h
+    cmp byte [b_mode], 7
+    je .yes
+    cmp byte [b_mode], 4
+    ret
+.yes:
+    stc
+    ret
+
 v_set_mode:
     mov ah, al
     and al, 7Fh
+    call is_mono
+    jnc .has_colour
+    mov al, 7               ; the only mode an MDA has
+    jmp .known
+.has_colour:
     cmp al, 7
     jb .known
     mov al, 3
@@ -1457,7 +1507,8 @@ v_set_mode:
     xor bh, bh
     mov al, [cs:mode_control+bx]
     mov [b_modereg], al
-    mov dx, 3D8h
+    mov dx, [b_crtc]
+    add dx, 4
     out dx, al
     inc dx
     mov al, 30h
@@ -1470,7 +1521,7 @@ v_set_mode:
     test ah, 80h
     jnz .cleared
     mov ax, 0720h
-    cmp bl, 4
+    call is_text
     jb .clear
     xor ax, ax
 .clear:
@@ -1482,7 +1533,7 @@ v_set_mode:
     mov word [b_pagesize], 1000h
     cmp bl, 2
     jb .narrow
-    cmp bl, 4
+    call is_text
     jb .wide
     mov word [b_pagesize], 4000h
     cmp bl, 6
@@ -1493,7 +1544,6 @@ v_set_mode:
     mov word [b_cols], 40
     mov word [b_pagesize], 800h
 .wide:
-    mov word [b_crtc], 3D4h
     mov byte [84h], 24
     push ds
     pop es
@@ -1511,12 +1561,16 @@ v_set_mode:
     mov ax, 000Dh
     call crtc
     mov cx, 0607h
+    call is_mono
+    jnc .shape
+    mov cx, 0B0Ch
+.shape:
     call v_shape
     jmp place_cursor
 
 crtc:                       ; AL = register, AH = value
     push dx
-    mov dx, 3D4h
+    mov dx, [b_crtc]
     out dx, al
     inc dx
     xchg al, ah
@@ -1623,7 +1677,7 @@ cell:
     ret
 
 v_scroll:                   ; AL lines, BH attribute, CX top left, DX bottom right
-    cmp byte [b_mode], 4
+    call is_text
     jb .text
     ret
 .text:
@@ -1752,7 +1806,7 @@ v_read:
     ret
 
 v_write:                    ; 09h with attribute, 0Ah without
-    cmp byte [b_mode], 4
+    call is_text
     jae .done
     push ax
     call cursor_cell
@@ -1788,7 +1842,7 @@ teletype:                   ; AL = character, BH = page
     je .back
     cmp al, 7
     je .bell
-    cmp byte [b_mode], 4
+    call is_text
     jae .advance
     push bx
     shr bx, 1
@@ -1813,7 +1867,7 @@ teletype:                   ; AL = character, BH = page
     push cx
     push dx
     mov bh, 7               ; new line keeps the attribute of the last one
-    cmp byte [b_mode], 4
+    call is_text
     jae .scroll
     mov al, 24
     mov cl, 0
@@ -2345,7 +2399,7 @@ vectors:
     dw 12h*4, int12, 13h*4, int13, 14h*4, int14, 15h*4, int15, 16h*4, int16, 17h*4, int17
     dw 18h*4, int18, 19h*4, int19, 1Ah*4, int1a, 1Eh*4, diskette_table, 0FFFFh
 
-mode_control db 2Ch, 28h, 2Dh, 29h, 2Ah, 2Eh, 1Eh
+mode_control db 2Ch, 28h, 2Dh, 29h, 2Ah, 2Eh, 1Eh, 29h
 drive_formats dw 4F12h, 2709h, 4F0Fh, 4F09h    ; types 4, 1, 2, 3
 diskette_table db 0DFh, 2, 25h, 2, 15, 1Bh, 0FFh, 54h, 0F6h, 15, 8
 

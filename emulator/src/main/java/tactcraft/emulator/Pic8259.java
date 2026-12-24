@@ -1,5 +1,9 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
+
 /** Interrupt controller: a single 8259A with fixed priorities, as in the IBM PC and XT. */
 final class Pic8259 {
     private int requested, inService, masked = 0xFF, vectorBase;
@@ -27,6 +31,26 @@ final class Pic8259 {
         requested &= ~bit;
         inService |= bit;
         return vectorBase + Integer.numberOfTrailingZeros(bit);
+    }
+
+    void save(DataOutput out) throws IOException {
+        out.writeByte(requested);
+        out.writeByte(inService);
+        out.writeByte(masked);
+        out.writeByte(vectorBase);
+        out.writeByte(initStep);
+        out.writeBoolean(needsIcw4);
+        out.writeBoolean(readInService);
+    }
+
+    void load(DataInput in) throws IOException {
+        requested = in.readUnsignedByte();
+        inService = in.readUnsignedByte();
+        masked = in.readUnsignedByte();
+        vectorBase = in.readUnsignedByte();
+        initStep = in.readUnsignedByte();
+        needsIcw4 = in.readBoolean();
+        readInService = in.readBoolean();
     }
 
     int readCommand() { return readInService ? inService : requested; }

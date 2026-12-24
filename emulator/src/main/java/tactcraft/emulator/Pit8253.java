@@ -1,5 +1,9 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
+
 /**
  * Timer. Counts are computed from the machine clock when someone asks, so an idle timer is free.
  * Supports the modes PC software uses: 0 (one shot), 2 (rate) and 3 (square wave).
@@ -94,6 +98,32 @@ final class Pit8253 {
     void tick(long now) {
         Channel c = channels[0];
         nextTick = c.mode == 0 ? Long.MAX_VALUE : nextTick + ((now - nextTick) / c.reload + 1) * c.reload;
+    }
+
+    void save(DataOutput out) throws IOException {
+        for (Channel c : channels) {
+            out.writeByte(c.mode);
+            out.writeByte(c.access);
+            out.writeInt(c.reload);
+            out.writeLong(c.started);
+            out.writeInt(c.writeLow);
+            out.writeInt(c.latched);
+            out.writeBoolean(c.readHigh);
+        }
+        out.writeLong(nextTick);
+    }
+
+    void load(DataInput in) throws IOException {
+        for (Channel c : channels) {
+            c.mode = in.readUnsignedByte();
+            c.access = in.readUnsignedByte();
+            c.reload = Math.max(1, in.readInt());
+            c.started = in.readLong();
+            c.writeLow = in.readInt();
+            c.latched = in.readInt();
+            c.readHigh = in.readBoolean();
+        }
+        nextTick = in.readLong();
     }
 
     double speakerHz() {

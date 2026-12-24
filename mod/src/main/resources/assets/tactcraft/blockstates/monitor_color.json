@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on_case=false": {
+      "model": "tactcraft:block/monitor_color"
+    },
+    "facing=north,on_case=true": {
+      "model": "tactcraft:block/monitor_color_on_case"
+    },
+    "facing=east,on_case=false": {
+      "model": "tactcraft:block/monitor_color",
+      "y": 90
+    },
+    "facing=east,on_case=true": {
+      "model": "tactcraft:block/monitor_color_on_case",
+      "y": 90
+    },
+    "facing=south,on_case=false": {
+      "model": "tactcraft:block/monitor_color",
+      "y": 180
+    },
+    "facing=south,on_case=true": {
+      "model": "tactcraft:block/monitor_color_on_case",
+      "y": 180
+    },
+    "facing=west,on_case=false": {
+      "model": "tactcraft:block/monitor_color",
+      "y": 270
+    },
+    "facing=west,on_case=true": {
+      "model": "tactcraft:block/monitor_color_on_case",
+      "y": 270
+    }
+  }
+}

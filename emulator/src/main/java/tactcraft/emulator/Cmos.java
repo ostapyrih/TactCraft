@@ -1,5 +1,8 @@
 package tactcraft.emulator;
 
+import java.io.DataInput;
+import java.io.DataOutput;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -55,6 +58,17 @@ final class Cmos {
         } else if (index > 0x0D && index != 0x32) {
             storage[index] = (byte) value;
         }
+    }
+
+    /** The battery-backed bytes are not included: they belong to the host. */
+    void save(DataOutput out) throws IOException {
+        out.writeLong(offset.toSeconds());
+        out.writeByte(index);
+    }
+
+    void load(DataInput in) throws IOException {
+        offset = Duration.ofSeconds(in.readLong());
+        index = in.readUnsignedByte();
     }
 
     private static int bcd(int v) { return v / 10 << 4 | v % 10; }
