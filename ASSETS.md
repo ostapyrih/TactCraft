@@ -286,7 +286,8 @@
 | `console_8bit` | приставка, вигаданий дизайн | М+Т | вимкнена, увімкнена; з картриджем і без |
 | `console_gamepad` | джойстик зі шнуром | М+Т | |
 | `console_handheld` | кишенькова приставка | М+Т | екран рівною поверхнею |
-| `cartridge_blank`, `cartridge_game` | картриджі | Т | етикетка окремим шаром |
+| `cartridge_blank` | порожній картридж | Т | |
+| `cartridge_snake`, `cartridge_tennis`, `cartridge_bricks`, `cartridge_platformer`, `cartridge_space`, `cartridge_duel`, `cartridge_collection` | картриджі з іграми | Т | одна форма, різні етикетки за змістом гри, без схожості на справжні ігри |
 
 Логотипи 16×16 в `textures/gui/firm/`: `vezha` (вежа), `pixelon` (піксельний джойстик).
 
