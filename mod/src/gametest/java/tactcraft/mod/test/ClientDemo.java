@@ -29,7 +29,7 @@ import tactcraft.mod.client.ClientAccess;
 @EventBusSubscriber(modid = TactCraft.ID, value = Dist.CLIENT)
 public final class ClientDemo {
     private static final boolean ENABLED = Boolean.getBoolean("tactcraft.demo");
-    private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(3, -60, 0);
+    private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(2, -60, 0);
     /** The second launch only checks that the computers continue where they were. */
     private static boolean resumed;
     private static int step;
@@ -76,7 +76,12 @@ public final class ClientDemo {
             case 7 -> when(true, 5, () -> shoot(resumed ? "resumed" : "terminal"));
             case 8 -> when(true, 20, () -> ClientAccess.openTerminal(MONO));
             case 9 -> when(true, 5, () -> shoot("mono"));
-            case 10 -> when(true, 5, () -> mc.setScreen(null));
+            case 10 -> when(true, 30, () -> {
+                mc.setScreen(null);
+                mc.options.hideGui = true;
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                        .teleportTo(level, 1.5, -60, -1.9, 0, 22));
+            });
             case 11 -> when(true, 20, () -> shoot("later"));
             default -> mc.stop();
         }
@@ -115,7 +120,7 @@ public final class ClientDemo {
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
         mono.togglePower(player);
         colour.togglePower(player);
-        player.teleportTo(level, 2, -60, -2.2, 0, 22);
+        player.teleportTo(level, 1.5, -60, -2.2, 0, 22);
     }
 
     private static void shoot(String name) {
