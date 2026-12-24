@@ -19,20 +19,19 @@ tasks.register('benchmark', JavaExec) {
     mainClass = 'tactcraft.emulator.Benchmark'
 }
 
-def freedosImage = layout.buildDirectory.file('freedos/fdsetup.img')
+// Committed, so that every build has it.
+def freedosImage = rootProject.layout.projectDirectory.file('mod/src/main/resources/tactcraft/freedos/fdsetup.img')
 
 tasks.register('freedosFloppy', Exec) {
     description = 'Downloads FreeDOS and builds the installer floppy. Needs curl, unzip and mtools.'
     inputs.file 'tools/build_freedos_floppy.sh'
     inputs.dir 'src/main/freedos'
     outputs.file freedosImage
-    commandLine 'tools/build_freedos_floppy.sh', freedosImage.get().asFile.path
-    doFirst { freedosImage.get().asFile.parentFile.mkdirs() }
+    commandLine 'tools/build_freedos_floppy.sh', freedosImage.asFile.path
 }
 
 test {
-    // FreeDosTest is skipped until freedosFloppy has been run once: tests must work offline.
-    systemProperty 'freedos.image', freedosImage.get().asFile.path
-    inputs.files(freedosImage).optional()
+    systemProperty 'freedos.image', freedosImage.asFile.path
+    inputs.file freedosImage
     mustRunAfter 'freedosFloppy'
 }

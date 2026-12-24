@@ -1,1 +1,1 @@
-{"parent":"tactcraft:block/ups"}
+{"parent":"minecraft:item/generated","textures":{"layer0":"tactcraft:item/ups"}}

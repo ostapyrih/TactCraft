@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.Activity;
 import tactcraft.emulator.Disk;
 import tactcraft.emulator.HeadMove;
+import tactcraft.emulator.Machine;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.ScreenFrame;
 import tactcraft.mod.Config;
@@ -151,6 +152,14 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             for (BlockPos pos : monitors) {
                 play(Registry.SOUND_MONITOR_ON, pos, 0.3F);
             }
+        }
+    }
+
+    /** The reset button. Memory is lost, the power stays on. */
+    public void reset() {
+        play(Registry.SOUND_POWER_SWITCH, worldPosition, 0.4F);
+        if (computer != null) {
+            computer.submit(Machine::reset);
         }
     }
 
@@ -489,7 +498,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int window, Inventory inventory, Player player) {
-        return new CaseMenu(window, inventory, parts, this, this::togglePower,
+        return new CaseMenu(window, inventory, parts, this,
                 ContainerLevelAccess.create(level, worldPosition));
     }
 

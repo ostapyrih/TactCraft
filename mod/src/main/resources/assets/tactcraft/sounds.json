@@ -50,13 +50,13 @@
   "ups_beep": {
     "subtitle": "subtitles.tactcraft.ups_beep",
     "sounds": [
-      "tactcraft:pc_beep"
+      "tactcraft:ups_beep"
     ]
   },
   "power_fail": {
     "subtitle": "subtitles.tactcraft.power_fail",
     "sounds": [
-      "tactcraft:pc_power_on"
+      "tactcraft:power_fail"
     ]
   }
 }

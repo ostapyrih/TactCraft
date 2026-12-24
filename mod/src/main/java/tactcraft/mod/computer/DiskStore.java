@@ -68,7 +68,7 @@ public final class DiskStore {
     private static Disk installer() throws IOException {
         try (InputStream in = DiskStore.class.getResourceAsStream(INSTALLER)) {
             if (in == null) {
-                TactCraft.LOG.error("This build has no FreeDOS image; run gradle :emulator:freedosFloppy before building");
+                TactCraft.LOG.error("This build has no FreeDOS image");
                 return null;
             }
             return new MemoryDisk(FloppyType.F360K.geometry(), in.readAllBytes(), true);

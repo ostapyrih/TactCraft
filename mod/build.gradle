@@ -57,14 +57,10 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-// The FreeDOS installer is optional, because building it needs the network: gradle :emulator:freedosFloppy
-def freedosImage = project(':emulator').layout.buildDirectory.file('freedos/fdsetup.img')
-
 processResources {
     mustRunAfter ':emulator:freedosFloppy'
     inputs.property 'version', version
     filesMatching('META-INF/neoforge.mods.toml') { expand version: version, neoforge_version: neoforge_version }
-    from(freedosImage) { into 'tactcraft/freedos' }
 }
 
 jar { from project(':emulator').sourceSets.main.output }

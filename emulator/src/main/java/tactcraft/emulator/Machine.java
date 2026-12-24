@@ -51,6 +51,8 @@ public final class Machine {
 
     private final int speed;
     private final int ramSize;
+    /** A state saved with another BIOS would continue in the middle of the wrong code. */
+    private final int format;
     private final List<Disk> hardDisks;
     private final Memory mem = new Memory();
     private final Pic8259 pic = new Pic8259();
@@ -78,7 +80,9 @@ public final class Machine {
         mem.mapRam(0, ramSize);
         video = new VideoAdapter(config.video());
         mem.mapRam(video.card.memory, video.card.memorySize);
-        mem.load(0xF0000, loadBios());
+        byte[] bios = loadBios();
+        mem.load(0xF0000, bios);
+        format = SAVE_FORMAT ^ java.util.Arrays.hashCode(bios);
         cmos = new Cmos(config.clock(), config.cmos());
         floppies = config.floppyDrives().stream()
                 .map(type -> new DiskController.Drive(type, null)).toArray(DiskController.Drive[]::new);
@@ -152,6 +156,18 @@ public final class Machine {
         }
     }
 
+    /** The reset button: starts anew whatever the program is doing. */
+    public void reset() {
+        keys.clear();
+        scanCodeWaiting = false;
+        systemControl = 0;
+        disks.finish();
+        mem.write8(0x472, 0);  // not a warm start
+        mem.write8(0x473, 0);
+        cpu.reset();
+        updateInterruptLine();
+    }
+
     /** Puts a floppy in a drive, or takes it out when null. Returns what was there before. */
     public Disk insertFloppy(int drive, Disk floppy) {
         Disk previous = floppies[drive].disk;
@@ -181,7 +197,7 @@ public final class Machine {
         try {
             DeflaterOutputStream compressed = new DeflaterOutputStream(target, deflater, 8192);
             DataOutputStream out = new DataOutputStream(compressed);
-            out.writeInt(SAVE_FORMAT);
+            out.writeInt(format);
             out.writeInt(speed);
             out.writeLong(slots);
             out.writeByte(keys.size());
@@ -208,7 +224,7 @@ public final class Machine {
     /** Restores what {@link #save} wrote. The machine must have the same configuration; discard it on failure. */
     public void load(InputStream source) throws IOException {
         DataInputStream in = new DataInputStream(new InflaterInputStream(source));
-        if (in.readInt() != SAVE_FORMAT || in.readInt() != speed) {
+        if (in.readInt() != format || in.readInt() != speed) {
             throw new IOException("saved by a different version or configuration");
         }
         slots = in.readLong();

@@ -186,8 +186,11 @@ start:
     out PIT_CH2, al
     mov al, 4
     out PIT_CH2, al
-    in al, KBD_CTRL
-    and al, 7Ch
+    in al, KBD_CTRL         ; speaker off; acknowledge a key whose interrupt the
+    and al, 7Ch             ; controller forgot just now, or no other would come
+    or al, 80h
+    out KBD_CTRL, al
+    and al, 7Fh
     out KBD_CTRL, al
 
     call find_video
@@ -1026,6 +1029,24 @@ int19:
 .failed:
     mov si, msg_no_system
     call puts
+    call floppies_ready
+    mov bl, al
+.wait:                      ; for a key or a floppy
+    mov ah, 1
+    int 16h
+    jnz .key
+    hlt
+    test byte [b_ticks], 7  ; look twice a second
+    jnz .wait
+    call floppies_ready
+    mov bh, bl
+    mov bl, al
+    not bh
+    test bl, bh             ; one that was not there before
+    jz .wait
+    call newline
+    jmp int19
+.key:
     xor ah, ah
     int 16h
     cmp ah, 53h
@@ -1035,6 +1056,32 @@ int19:
 .menu:
     call boot_menu
     jmp int19
+
+; AL = bit 0 for a readable floppy in A:, bit 1 for B:. DS = 40h
+floppies_ready:
+    push cx
+    push dx
+    xor cx, cx
+.next:
+    cmp cl, [p_floppies]
+    jae .done
+    mov dl, cl
+    call disk_info
+    mov dx, DSK_SECTORS
+    in al, dx
+    test al, al
+    jz .empty
+    inc cl
+    or ch, cl               ; drive 0 is bit 0, drive 1 is bit 1
+    dec cl
+.empty:
+    inc cl
+    jmp .next
+.done:
+    mov al, ch
+    pop dx
+    pop cx
+    ret
 
 try_boot:                   ; DL = device; returns only on failure. DS = 40h
     call device_present
@@ -2431,7 +2478,7 @@ msg_keys        db 13, 10, 'Press F8 for the boot menu, DEL to enter setup', 13,
 msg_newline     db 13, 10, 0
 msg_dot         db '. ', 0
 msg_no_system   db 13, 10, 'No operating system found.', 13, 10
-                db 'Insert a system disk and press a key for the boot menu, or DEL for setup.', 13, 10, 0
+                db 'Insert a system disk, or press a key for the boot menu, DEL for setup.', 13, 10, 0
 msg_menu_title  db 'TactBIOS - Boot menu', 0
 msg_menu_help   db 'Arrows or 1-4 select, ENTER boots, ESC follows the boot order', 0
 msg_setup_title db 'TactBIOS - Setup', 0

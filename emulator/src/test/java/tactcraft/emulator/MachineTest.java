@@ -131,6 +131,50 @@ class MachineTest {
         c.await("running", 10);
     }
 
+    /** The button in the game sends all six codes at once. */
+    @Test
+    void ctrlAltDelWorksAgainAndAgain() {
+        Console c = console();
+        c.machine.insertFloppy(0, bootable("running", ""));
+        for (int i = 0; i < 4; i++) {
+            c.await("running", 10);
+            for (int code : new int[] {0x1D, 0x38, 0x53, 0x9D, 0xB8, 0xD3}) {
+                c.machine.key(code);
+            }
+            c.run(4);
+            assertFalse(c.screen().contains("running"), "restart " + (i + 1));
+        }
+        c.await("Press F8", 5);
+        c.press(F8);
+        c.await("Boot menu", 5);
+    }
+
+    @Test
+    void resetFreesAProgramThatHangs() {
+        Console c = console();
+        c.machine.insertFloppy(0, bootable("hung", "FAEBFE"));  // cli / jmp $
+        c.await("hung", 10);
+        c.machine.reset();
+        c.run(4);
+        assertTrue(c.screen().contains("TactBIOS"));
+        c.await("hung", 10);
+    }
+
+    @Test
+    void bootsAFloppyInsertedAfterwards() {
+        Console c = console(MemoryDisk.blank(DiskGeometry.HARD_DISK_20MB));
+        c.await("No operating system found", 10);
+        c.run(20);
+        c.machine.insertFloppy(0, MemoryDisk.blank(FloppyType.F360K.geometry()));
+        c.run(200);
+        assertTrue(c.screen().lastIndexOf("No operating system") > c.screen().indexOf("No operating system"),
+                "a blank floppy is tried once");
+        c.machine.insertFloppy(0, null);
+        c.run(5);
+        c.machine.insertFloppy(0, bootable("from A", ""));
+        c.await("from A", 5);
+    }
+
     @Test
     void teletypeScrollsAndWraps() {
         Console c = console();

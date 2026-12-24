@@ -53,7 +53,7 @@ public final class ClientDemo {
             case 1 -> when(mc.player != null && mc.screen == null, 40, () -> {
                 if (resumed) {
                     ClientAccess.openTerminal(COLOUR);
-                    step = 5;  // continue with step 6
+                    step = 7;  // continue with step 8
                 } else {
                     server(ClientDemo::build);
                 }
@@ -64,26 +64,38 @@ public final class ClientDemo {
                 level.getServer().getPlayerList().getPlayers().getFirst().openMenu(computer(level, MONO), MONO);
             }));
             case 4 -> when(true, 20, () -> shoot("case"));
-            case 5 -> when(true, 5, () -> {
+            case 5 -> when(true, 10, () -> server(level -> {
+                BlockPos bare = MONO.above(-1).north(2);
+                level.setBlockAndUpdate(bare, Registry.PC_CASE_XT.get().defaultBlockState());
+                ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+                PcCaseBlockEntity computer = (PcCaseBlockEntity) level.getBlockEntity(bare);
+                player.openMenu(computer, bare);
+                TestComputer.put(computer, 0, Registry.MOTHERBOARD_XT);
+                TestComputer.put(computer, 12, Registry.FLOPPY_DRIVE_360K);
+                TestComputer.put(computer, 15, Registry.PSU_XT_63W);
+                player.containerMenu.setCarried(Registry.CARD_CGA.toStack());
+            }));
+            case 6 -> when(true, 10, () -> shoot("bare"));
+            case 7 -> when(true, 5, () -> {
                 mc.player.closeContainer();
                 ClientAccess.openTerminal(COLOUR);
             });
-            case 6 -> when(true, 500, () -> {
+            case 8 -> when(true, 500, () -> {
                 if (resumed) {  // answer the installer's question through the real keyboard path
                     mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
                     mc.screen.keyReleased(GLFW.GLFW_KEY_ENTER, 0, 0);
                 }
             });
-            case 7 -> when(true, 5, () -> shoot(resumed ? "resumed" : "terminal"));
-            case 8 -> when(true, 20, () -> ClientAccess.openTerminal(MONO));
-            case 9 -> when(true, 5, () -> shoot("mono"));
-            case 10 -> when(true, 30, () -> {
+            case 9 -> when(true, 5, () -> shoot(resumed ? "resumed" : "terminal"));
+            case 10 -> when(true, 20, () -> ClientAccess.openTerminal(MONO));
+            case 11 -> when(true, 5, () -> shoot("mono"));
+            case 12 -> when(true, 30, () -> {
                 mc.setScreen(null);
                 mc.options.hideGui = true;
                 server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                         .teleportTo(level, 2, -60, -1.9, 0, 22));
             });
-            case 11 -> when(true, 20, () -> shoot("later"));
+            case 13 -> when(true, 20, () -> shoot("later"));
             default -> mc.stop();
         }
     }

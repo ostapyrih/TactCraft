@@ -2,7 +2,6 @@ package tactcraft.emulator;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,7 +14,6 @@ class FreeDosTest {
     @Test
     void installsFromOneFloppyAndBootsFromTheHardDisk(@TempDir Path folder) throws Exception {
         Path image = Path.of(System.getProperty("freedos.image"));
-        assumeTrue(Files.exists(image), "run gradle :emulator:freedosFloppy first");
         MemoryDisk setup = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(image), true);
 
         try (FileDisk hardDisk = new FileDisk(DiskGeometry.HARD_DISK_20MB, folder.resolve("c.img"))) {

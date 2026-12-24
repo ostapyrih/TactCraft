@@ -1,6 +1,5 @@
 package tactcraft.mod.computer;
 
-import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -15,16 +14,17 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 
 /** The open case. Parts can be changed only while the computer is off; floppies at any time. */
 public final class CaseMenu extends AbstractContainerMenu {
-    public static final int POWER_BUTTON = 0;
-    public static final int HEIGHT = 214;
-    /** Position of each slot of {@link CaseInventory} in the window. */
+    public static final int POWER_BUTTON = 0, RESET_BUTTON = 1;
+    public static final int WIDTH = 264, HEIGHT = 222;
+    public static final int INVENTORY_Y = 140;
+    /** Position of each slot of {@link CaseInventory} in the window: the case seen from above, its back at the top. */
     private static final int[][] POSITIONS = {
-            {8, 28}, {30, 28}, {52, 28},
-            {80, 28}, {98, 28}, {116, 28}, {134, 28},
-            {8, 60}, {26, 60}, {44, 60}, {62, 60}, {80, 60},
-            {106, 60}, {124, 60}, {152, 60}, {152, 28},
-            {106, 80}, {124, 80},
-            {152, 80}, {80, 80}};
+            {90, 64}, {14, 64}, {52, 64},
+            {14, 96}, {33, 96}, {52, 96}, {71, 96},
+            {14, 32}, {33, 32}, {52, 32}, {71, 32}, {90, 32},
+            {121, 64}, {140, 64}, {159, 64}, {121, 32},
+            {121, 96}, {140, 96},
+            {159, 32}, {140, 32}};
 
     private final DataSlot on = DataSlot.standalone();
     private final DataSlot celsius = DataSlot.standalone();
@@ -32,36 +32,39 @@ public final class CaseMenu extends AbstractContainerMenu {
     private final DataSlot battery = DataSlot.standalone();
     /** Null on the client. */
     private final PcCaseBlockEntity computer;
-    private final Consumer<Player> togglePower;
     private final ContainerLevelAccess access;
+    private final CaseInventory parts;
 
     /** Client side. */
     public CaseMenu(int window, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(window, inventory, new CaseInventory(), null, player -> { }, ContainerLevelAccess.NULL);
+        this(window, inventory, new CaseInventory(), null, ContainerLevelAccess.NULL);
     }
 
     public CaseMenu(int window, Inventory inventory, CaseInventory parts, PcCaseBlockEntity computer,
-                    Consumer<Player> togglePower, ContainerLevelAccess access) {
+                    ContainerLevelAccess access) {
         super(Registry.CASE_MENU.get(), window);
         this.computer = computer;
-        this.togglePower = togglePower;
         this.access = access;
+        this.parts = parts;
         for (int i = 0; i < CaseInventory.SIZE; i++) {
             addSlot(new PartSlot(parts, i));
         }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, 9 + row * 9 + column, 8 + column * 18, 132 + row * 18));
+                addSlot(new Slot(inventory, 9 + row * 9 + column, 11 + column * 18, INVENTORY_Y + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + column * 18, 190));
+            addSlot(new Slot(inventory, column, 11 + column * 18, INVENTORY_Y + 58));
         }
         addDataSlot(on);
         addDataSlot(celsius);
         addDataSlot(watts);
         addDataSlot(battery);
     }
+
+    /** On the client a copy that the slots keep up to date. */
+    public CaseInventory parts() { return parts; }
 
     public boolean isOn() { return on.get() != 0; }
 
@@ -83,10 +86,16 @@ public final class CaseMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (button != POWER_BUTTON) {
+        if (computer == null) {
             return false;
         }
-        togglePower.accept(player);
+        switch (button) {
+            case POWER_BUTTON -> computer.togglePower(player);
+            case RESET_BUTTON -> computer.reset();
+            default -> {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -126,7 +135,8 @@ public final class CaseMenu extends AbstractContainerMenu {
             this.parts = parts;
         }
 
-        private boolean isLocked() {
+        /** Whether nothing can be changed here while the computer runs. */
+        public boolean isLocked() {
             boolean running = computer == null ? isOn() : computer.isOn();
             return running && !CaseInventory.isFloppy(getSlotIndex());
         }
