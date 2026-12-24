@@ -1,0 +1,36 @@
+BORSHLAND PROGRAMMING KIT
+
+This floppy is protected. Copy it first:
+
+    md c:\asm
+    copy b:*.* c:\asm
+    c:
+    cd \asm
+
+or make a copy with DISKCOPY and work on that.
+
+    edit hello.asm      write a program
+    build hello         make hello.com of it
+    hello               run it
+
+On the floppy:
+
+  EDIT.COM      the editor; F1 shows its keys
+  TINYASM.EXE   the assembler, by Oscar Toledo G. (see LICENSE)
+  BUILD.BAT     calls it
+  HELLO.ASM     the smallest program
+  GUESS.ASM     a small game
+  SWITCH.ASM    runs a telephone exchange at COM1
+  COMPORT.INC   a serial port for your own programs
+  PC.TXT        the calls and ports of this computer
+  EXCHANGE.TXT  what a telephone exchange understands
+  MODEM.TXT     what a telephone modem understands
+
+The assembler is a little particular:
+
+  numbers are written 100 or 0x64, not 64h
+  the register comes first: [bx+table], not [table+bx]
+  it knows JNB, but not JAE
+  a conditional jump reaches 127 bytes, JMP goes everywhere
+
+It takes its time: SWITCH needs MINUTES on an XT.

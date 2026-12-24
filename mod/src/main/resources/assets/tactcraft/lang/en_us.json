@@ -217,5 +217,7 @@
   "message.tactcraft.cable_to_other_exchange": "Now click the other exchange, or a pole on the way",
   "message.tactcraft.cable_to_box": "Now click a distribution box, or a pole on the way",
   "message.tactcraft.trunk_connected": "The exchanges are connected",
-  "message.tactcraft.lines_here": "Lines here: %s"
+  "message.tactcraft.lines_here": "Lines here: %s",
+  "item.tactcraft.floppy_360k_dev": "Programming Kit Floppy",
+  "item.tactcraft.floppy_360k_office": "Office Floppy"
 }

@@ -161,6 +161,11 @@ public final class Registry {
             ITEMS.register("floppy_360k_comm", () -> new FloppyItem("software/comm", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_BBS =
             ITEMS.register("floppy_360k_bbs", () -> new FloppyItem("software/bbs", Firm.HAYLOFT, "made_by"));
+    /** An assembler, an editor and examples. */
+    public static final DeferredItem<FloppyItem> FLOPPY_DEV =
+            ITEMS.register("floppy_360k_dev", () -> new FloppyItem("software/dev", Firm.BORSHLAND, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_OFFICE =
+            ITEMS.register("floppy_360k_office", () -> new FloppyItem("software/office", Firm.MIDSOFT, "made_by"));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */

@@ -39,6 +39,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | <img src="docs/images/ports.png" width="400" alt="Cards at the back of the case with cables in their connectors"> | <img src="docs/images/radio.png" width="400" alt="A mast with an antenna next to the computers"> |
 | **Telephone exchange run by a computer** | **The programmer sells software** |
 | <img src="docs/images/telephones.png" width="400" alt="A computer, a telephone exchange and two telephones"> | <img src="docs/images/programmer.png" width="400" alt="The programmer villager next to a software counter"> |
+| **Telephone lines over poles** | **Dot matrix printer** |
+| <img src="docs/images/poles.png" width="400" alt="Telephone poles from two exchanges to a house"> | <img src="docs/images/printer.png" width="400" alt="A printer next to a computer"> |
 
 ## Roadmap
 
@@ -50,7 +52,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📞 | Telephone exchange and telephones | ✅ done |
 | ☎️ | Telephone modem, COMM and BBS | ✅ done |
 | 🖨️ | Payphone, wall telephone, printer on LPT | ✅ done |
-| 🪵 | Telephone poles and junction boxes, joined exchanges | next |
+| 🪵 | Telephone poles and boxes, joined exchanges | ✅ done |
+| 📝 | Programming kit and Office floppies | ✅ done |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
@@ -122,7 +125,7 @@ Frequency and speed have to match on both sides. A directional antenna points wh
 ### Telephones
 
 1. Place a telephone exchange, plug it in and connect it with a COM cable to a computer that has a COM card.
-2. Place telephones. Click each with a telephone cable, then a socket at the front of the exchange, up to 64 blocks away.
+2. Place telephones. Click each with a telephone cable, then a socket at the front of the exchange, up to 64 blocks away. For longer lines see below.
 3. Buy the PBX floppy from an experienced programmer. Boot DOS, insert the floppy and start `PBX` from its drive.
 4. Click a telephone to pick up, then click the holes of the dial or the buttons. Lines start with the numbers 101 to 124. Click the telephone elsewhere to hang up, or just walk away.
 
@@ -131,6 +134,14 @@ Frequency and speed have to match on both sides. A directional antenna points wh
 The **wall telephone** hangs on the wall behind it. The **payphone** wants gold nuggets: lift the handset, click with a nugget, then dial. A coin pays for 120 seconds from the moment somebody answers, and unused coins come back. Being called costs nothing. Whoever placed the payphone empties its box with a screwdriver.
 
 A 48 V battery in the exchange keeps it alive when the mains fail. Telephones need no power of their own. The screwdriver takes the cables and the battery out.
+
+**Long lines.** A telephone cable reaches 64 blocks, but a line may be a chain of many. Stack **telephone poles**, put a **crossarm** on top, then click with telephone cables: exchange, pole, pole, telephone, one cable for each span. A crossarm carries 24 lines. Small **junction boxes** bring a line down a wall. The screwdriver takes a line off a pole or box. When a pole falls, every line on it is cut and `PBX` reports the broken ones.
+
+**Many lines at once.** A **12-pair cable** takes twelve sockets of the exchange, 1–12 or 13–24, and ends at the top of a **distribution box**. Telephones are connected to the twelve sockets at its bottom.
+
+**Two exchanges as one.** Connect both to one computer with two COM cards, join their backs with a **trunk cable** and start `PBX 12`. That makes 48 lines: 101 to 124 and 201 to 224. Up to 8 calls can go between the two exchanges.
+
+A lifted telephone keeps its exchange and the computer there running when nobody is near them. Server owners can turn that off with `telephonesLoadChunks`.
 
 **Write your own exchange.** The exchange talks in plain text lines such as `OFFHOOK 3` and `CONNECT 3 7`. The protocol is in [`exchange.txt`](emulator/src/main/dos/exchange.txt) and the source of PBX in [`pbx.asm`](emulator/src/main/dos/pbx.asm); both are also on the floppy.
 
@@ -152,6 +163,11 @@ With VoltCraft every device has its own 230 V cord that reaches a socket up to 3
 
 The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
 follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.
+
+### Write programs and texts
+
+- The **Programming Kit** floppy from a programmer of Borshland has an editor, the assembler [Tinyasm](https://github.com/nanochess/tinyasm), and examples: the smallest program, a game, and `SWITCH`, which runs a telephone exchange. Copy it to the hard disk, then `EDIT HELLO.ASM` and `BUILD HELLO`. Its `README.TXT` and `PC.TXT` tell the rest.
+- The **Office** floppy from MidSoft has the same editor and two forms to fill in. F1 shows the keys, F7 prints.
 
 ### Heat
 
@@ -191,6 +207,7 @@ TactCraft is released under the [MIT License](LICENSE). The parts below keep the
 
 ## Third-party parts
 
+- The Programming Kit floppy contains [Tinyasm](https://github.com/nanochess/tinyasm) by Oscar Toledo G., unchanged, under the BSD licence that is on the floppy too.
 - The setup floppy contains programs of [FreeDOS](https://www.freedos.org/) 1.4, unchanged. It is free software, mostly under the GNU GPL; see [the note about its sources](mod/src/main/resources/tactcraft/freedos/README.txt).
 - Screen fonts come from the Debian package `console-setup` and are in the public domain.
 

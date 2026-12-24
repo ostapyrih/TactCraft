@@ -28,10 +28,9 @@ start:
     jnc .found
     jmp missing
 .found:
+    call open_port          ; first, or what comes in at once would be lost
     mov dx, msg_hello
     call print
-
-    call open_port
 
 main:
     call receive

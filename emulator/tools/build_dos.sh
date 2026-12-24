@@ -43,3 +43,9 @@ build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt
 assemble bbs
 assemble xfer
 build_floppy bbs HAYLOFT_BBS bbs.asm xfer.asm serial.inc modem.inc modem.txt bbs.txt
+assemble edit
+cp tools/tinyasm/TINYASM.EXE "$work/disk/"
+build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \
+    exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
+assemble edit
+build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt

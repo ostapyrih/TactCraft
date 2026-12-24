@@ -1,0 +1,33 @@
+THE PC IN BRIEF
+
+Registers  AX BX CX DX (halves AH AL ...), SI DI BP SP, segments CS DS ES SS
+
+DOS        AH = number, then INT 0x21
+  0x01  read a key and show it       -> AL
+  0x02  show the character in DL
+  0x09  show the text at DX, it ends with "$"
+  0x3c  create the file named at DX, CX = 0    -> AX = handle
+  0x3d  open it, AL = 0 read, 1 write, 2 both  -> AX = handle
+  0x3e  close the handle in BX
+  0x3f  read CX bytes to DX          -> AX = how many
+  0x40  write CX bytes from DX       -> AX = how many
+  0x4c  leave, AL = 0 for no error
+  Names end with a 0. The carry flag tells that something went wrong.
+
+BIOS
+  INT 0x10  screen    AH=0 mode AL (3 text, 4 graphics 320x200)
+                      AH=2 cursor to row DH, column DL, BH=0
+                      AH=0x0e show AL
+  INT 0x16  keyboard  AH=0 wait for a key -> AL letter, AH key
+                      AH=1 is there one? Z flag: no
+  INT 0x17  printer   AH=0 print AL, DX=0 -> AH and 0x29: trouble
+  INT 0x1a  clock     AH=0 -> CX:DX, 18.2 ticks a second
+
+Memory
+  0xb800:0  text of a colour card, letter and colour in turns
+  0xb000:0  the same of a green one
+
+Ports
+  0x3f8 COM1   0x2f8 COM2   0x3e8 COM3   0x2e8 COM4
+  0x3bc or 0x378  LPT1
+  0x61 and 0x42   the speaker and its tone
