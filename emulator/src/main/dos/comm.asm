@@ -337,15 +337,21 @@ add_number:
 send_file:
     mov dx, msg_file
     call ask
-    jc receive_file.done
+    jc transfer.done
     mov si, xfer_send
     call begin_line
     mov si, line
     call add_text
     jmp transfer
 receive_file:
+    mov dx, msg_where
+    call ask
+    cmp byte [last_key], 27
+    je transfer.done
     mov si, xfer_get
     call begin_line
+    mov si, line
+    call add_text
 transfer:
     mov al, ' '
     stosb
@@ -360,7 +366,7 @@ transfer:
     call run_xfer
     mov dx, msg_back
     call print
-receive_file.done:
+.done:
     ret
 
 begin_line:
@@ -419,6 +425,7 @@ ask:                        ; DX = question. The answer goes to `line`, with a z
 .none:
     mov di, line
 .end:
+    mov [last_key], al
     mov byte [di], 0
     mov dx, msg_line
     call print
@@ -432,7 +439,7 @@ at_setup    db 'ATE1V1Q0', 13, 0
 at_dial     db 'ATDT', 0
 book_name   db 'HAYCOMM.DIR', 0
 xfer_send   db ' SEND ', 0
-xfer_get    db ' GET', 0
+xfer_get    db ' GET ', 0
 xfer_carrier db ' /C', 0
 msg_hello   db 'Hayloft COMM 1.0: modem at COM'
 msg_port    db '1, 9600 8N1', 13, 10, '$'
@@ -449,6 +456,7 @@ msg_number  db 'Its number: $'
 msg_added   db 'Added.', 13, 10, '$'
 msg_disk    db 'Cannot write HAYCOMM.DIR. Is the disk protected or full?', 13, 10, '$'
 msg_file    db 13, 10, 'Send which file? $'
+msg_where   db 13, 10, 'Where to? A directory, a new name, or just Enter for here: $'
 msg_back    db 'Back in COMM. Press Enter if the other computer waits.', 13, 10, '$'
 msg_hanging db 13, 10, 'Hanging up...', 13, 10, '$'
 msg_still   db 13, 10, 'The call goes on. Start COMM again to return to it.'
@@ -456,6 +464,7 @@ msg_line    db 13, 10, '$'
 
 section .bss
 port_digit  resb 1
+last_key    resb 1
 line        resb LINE_SIZE
 entry       resb 2*LINE_SIZE+4
 book        resb BOOK_SIZE

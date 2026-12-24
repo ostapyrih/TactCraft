@@ -1,6 +1,8 @@
 ; XFER: copies a file to another computer through a serial port, over a null modem cable or a radio modem.
 ; Usage: XFER SEND file [port 1-4] [/C] [/N]
-;        XFER GET [port 1-4] [/C] [/N]
+;        XFER GET [where] [port 1-4] [/C] [/N]
+; WHERE is a drive, a directory or a new name for the file. Without it the file keeps its name and goes to the
+; current directory.
 ; /C stops when a telephone modem loses the carrier. /N is for programs that nobody watches: it waits for the other
 ; computer two minutes and never replaces a file.
 ; Esc stops it. Build with emulator/tools/build_dos.sh.
@@ -50,15 +52,7 @@ start:
     call skip_spaces
     cmp al, 13
     je usage
-    mov di, path
-.path:
-    lodsb
-    cmp al, ' '
-    jbe .path_end
-    stosb
-    jmp .path
-.path_end:
-    dec si
+    call read_path
     call start_port
     mov dx, path
     mov ax, 3D00h
@@ -71,6 +65,23 @@ start:
     jmp send_file
 .get:
     call skip_word
+    call skip_spaces
+    cmp al, 13
+    je .here
+    cmp al, '/'             ; a switch
+    je .here
+    cmp byte [si+1], ' '    ; a single digit is a port
+    ja .where
+    cmp al, '1'
+    jb .where
+    cmp al, '4'
+    jbe .here
+.where:
+    call read_path
+    push si
+    call find_directory
+    pop si
+.here:
     call start_port
     jmp get_file
 
@@ -85,6 +96,62 @@ skip_spaces:                ; AL = the first other character, SI at it
     cmp al, 9
     je skip_spaces
     dec si
+    ret
+
+read_path:                  ; the word at SI goes to `path`
+    mov di, path
+.next:
+    lodsb
+    cmp al, ' '
+    jbe .end
+    stosb
+    jmp .next
+.end:
+    dec si
+    mov byte [di], 0
+    ret
+
+find_directory:             ; `path` ends with a separator after this if it is a directory. DI = its end.
+    mov al, [di-1]
+    cmp al, ':'
+    je .done                ; the current directory of a drive
+    cmp al, '/'
+    je .separator
+    cmp al, '\'
+    jne .ask
+.separator:
+    dec di                  ; DOS wants the name alone, but the root has none
+    cmp di, path
+    je .root
+    cmp byte [di-1], ':'
+    je .root
+    mov byte [di], 0
+    call .attributes
+    jc .missing
+    test cl, 10h
+    jz .missing
+.root:
+    mov byte [di], '\'
+    inc di
+    mov byte [di], 0
+.done:
+    ret
+.ask:
+    call .attributes
+    jc .new
+    test cl, 10h
+    jnz .root
+    ret                     ; a file, which will be replaced if the user agrees
+.new:
+    cmp ax, 2               ; no such file yet, but its directory is there
+    je .done
+.missing:
+    mov dx, msg_no_place
+    jmp fail
+.attributes:
+    mov dx, path
+    mov ax, 4300h
+    int 21h
     ret
 
 skip_word:
@@ -224,6 +291,7 @@ send_file:
     cmp al, 'A'
     jne .hello_wait
     mov dx, msg_sending
+    mov si, name
     call print_named
     mov word [patience], 20*SECOND
     call read_answer
@@ -396,7 +464,29 @@ get_file:
     call count_blocks
     jc .listen
 
-    mov dx, name
+    mov si, path            ; where it goes: the directory and its name, or the name that was asked for
+    mov di, target
+    mov al, '\'
+.place:
+    mov ah, al
+    lodsb
+    stosb
+    test al, al
+    jnz .place
+    cmp ah, '\'
+    je .add_name
+    cmp ah, ':'
+    jne .placed
+.add_name:
+    dec di
+    mov si, name
+.add:
+    lodsb
+    stosb
+    test al, al
+    jnz .add
+.placed:
+    mov dx, target
     mov ax, 3D00h
     int 21h
     jc .create
@@ -408,7 +498,7 @@ get_file:
     je .ask_person
     jmp give_up
 .ask_person:
-    mov dx, name
+    mov dx, target
     call print_zero
     mov dx, msg_exists
     call print
@@ -424,7 +514,7 @@ get_file:
     mov dx, msg_stopped
     jmp give_up
 .create:
-    mov dx, name
+    mov dx, target
     xor cx, cx
     mov ah, 3Ch
     int 21h
@@ -436,6 +526,7 @@ get_file:
     mov [file], ax
     mov byte [unfinished], 1
     mov dx, msg_getting
+    mov si, target
     call print_named
     xor al, al
     call answer
@@ -806,7 +897,7 @@ leave_failed:
     mov bx, [file]
     mov ah, 3Eh
     int 21h
-    mov dx, name
+    mov dx, target
     mov ah, 41h
     int 21h
 .kept:
@@ -849,9 +940,10 @@ print:
     int 21h
     ret
 
-print_named:                ; the text at DX, the file name and a new line
+print_named:                ; the text at DX, the name at SI and a new line
+    push si
     call print
-    mov dx, name
+    pop dx
     call print_zero
     mov dx, msg_line
     jmp print
@@ -923,9 +1015,11 @@ ax25_header db 'T'<<1, 'C'<<1, 'F'<<1, 'I'<<1, 'L'<<1, 'E'<<1, 0E0h
 msg_modem   db FEND, 3, 'KISS ON', 13, 'RESTART', 13, 0
 msg_usage   db 'Copies a file to another computer over a COM cable or a radio modem.', 13, 10
             db '  XFER SEND file [port 1-4]', 13, 10
-            db '  XFER GET [port 1-4]', 13, 10, '$'
+            db '  XFER GET [where] [port 1-4]', 13, 10
+            db 'WHERE is a drive, a directory or a new name, as in XFER GET C:\GAMES', 13, 10, '$'
 msg_no_port db 'This computer has no such port.', 13, 10, '$'
 msg_no_file db 'File not found.', 13, 10, '$'
+msg_no_place db 'There is no such directory.', 13, 10, '$'
 msg_big     db 'The file is too big: 8 MB at most.', 13, 10, '$'
 msg_waiting db 'Waiting for XFER GET on the other computer. Esc stops.', 13, 10, '$'
 msg_ready   db 'Ready to receive. Esc stops.', 13, 10, '$'
@@ -958,6 +1052,7 @@ section .bss
 file        resw 1
 size        resw 2
 name        resb 13
+target      resb 142
 session     resw 1
 blocks      resw 1
 patience    resw 1

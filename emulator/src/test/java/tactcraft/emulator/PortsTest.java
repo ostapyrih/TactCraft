@@ -259,6 +259,57 @@ class PortsTest {
         assertArrayEquals(original, file(target.image(), "XCOPY   EXE"));
     }
 
+    /** The receiver chooses the directory and the name. */
+    @Test
+    void xferPutsTheFileWhereItIsWanted() throws IOException {
+        Console a = computer(IoPort.COM1), b = computer(IoPort.COM1);
+        prompt(a);
+        prompt(b);
+        MemoryDisk target = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), false);
+        b.machine.insertFloppy(0, target);
+        String program = new String(file(target.image(), "TERM    COM"), StandardCharsets.ISO_8859_1);
+        int copies = 1;
+        b.type("del xcopy.exe\rmd in\rmd in\\sub\r");
+        b.run(100);
+        // what is typed, where the file should be
+        String[][] cases = {{"in", "in\\term.com"}, {"a:\\in\\sub\\ 1", "in\\sub\\term.com"}, {"in\\new.com", "in\\new.com"},
+                {"a:\\ /n", ""}, {"other.com", "other.com"}, {"1", ""}};
+        for (String[] test : cases) {
+            boolean taken = test[1].isEmpty();  // the root has one, so it asks or gives up
+            b.type("cls\rxfer get " + test[0] + "\r");
+            b.await("Ready to receive", 10);
+            a.type("cls\rxfer send term.com\r");
+            String end = !taken ? "Done." : test[0].contains("/n") ? "already" : "Overwrite";
+            for (int i = 0; i < 20 * 60 && !b.screen().contains(end); i++) {
+                exchange(a, b, e -> e);
+            }
+            assertTrue(b.screen().contains(end), test[0] + "\n" + b.screen());
+            if (end.equals("Overwrite")) {
+                b.type("n");
+            }
+            for (int i = 0; i < 60; i++) {
+                exchange(a, b, e -> e);
+            }
+            if (!taken) {
+                assertEquals(++copies, new String(target.image(), StandardCharsets.ISO_8859_1).split(java.util.regex.Pattern.quote(program), -1).length - 1);
+                b.type("cls\r");
+                b.run(20);
+                b.type("if exist ");
+                b.run(20);
+                b.type(test[1]);
+                b.run(20);
+                b.type(" echo yes\r");
+                b.await("\nyes", 20);
+            }
+        }
+        b.type("cls\rxfer get nowhere\\new.com\r");
+        b.await("no such directory", 10);
+        b.type("cls\rxfer get nowhere\\\r");
+        b.await("no such directory", 10);
+        b.type("cls\rxfer get in\\sub 9\r");
+        b.await("WHERE is a drive", 10);
+    }
+
     /** Reads a file in the root directory of a 360 KB floppy, or returns null. */
     private static byte[] file(byte[] image, String name) {
         final int fat = 512, root = 5 * 512, data = 12 * 512, cluster = 1024;

@@ -216,6 +216,8 @@ class ModemProgramsTest {
         type(caller, "modem.txt\r");
         see(caller, "press Alt+R", 20);
         alt(caller, 0x13);
+        see(caller, "Where to?", 5);
+        type(caller, "\r");
         see(caller, "Overwrite (Y/N)?", 40);
         type(caller, "y");
         see(caller, "The file was sent.", 120);

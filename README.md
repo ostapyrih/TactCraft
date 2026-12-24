@@ -110,7 +110,7 @@ Buttons, drives and connectors light up when you point at them.
 These programs are on the FreeDOS floppy. If your system was installed before they were added, copy them: `copy a:term.com c:\freedos`, and the same for `xfer.com` and `diskcopy.com`.
 
 - `TERM` shows what arrives at the COM port and sends what you type. Esc leaves it.
-- `XFER GET` on one computer and `XFER SEND file` on the other copy a file by cable or by radio. Damaged parts are sent again. The receiver needs a disk it can write to; the setup floppy is protected.
+- `XFER GET` on one computer and `XFER SEND file` on the other copy a file by cable or by radio. Damaged parts are sent again. `XFER GET C:\GAMES` puts the file into that directory, `XFER GET B:` on that drive, and `XFER GET C:\NEW.TXT` gives it another name. The receiver needs a disk it can write to; the setup floppy is protected.
 - `DISKCOPY` copies a whole floppy, system included. With one drive it asks you to swap floppies; with two use `DISKCOPY B:`.
 
 **Radio modem.** On both sides:
@@ -148,7 +148,7 @@ A lifted telephone keeps its exchange and the computer there running when nobody
 ### Calling computers
 
 1. Place a **telephone modem**, plug it into the mains, connect it with a COM cable to a computer and with a telephone cable to the exchange. PBX has to run there.
-2. Buy the **COMM** floppy from a programmer of Hayloft and start `COMM`. Alt+D dials a number or a name from the telephone book, Alt+A adds to the book, Alt+S and Alt+R send and receive a file, Alt+H hangs up.
+2. Buy the **COMM** floppy from a programmer of Hayloft and start `COMM`. Alt+D dials a number or a name from the telephone book, Alt+A adds to the book, Alt+S and Alt+R send and receive a file (it asks where to put it), Alt+H hangs up.
 3. On the other computer run COMM too and type `ATA` when it says `RING`, or let a **BBS** answer.
 
 **Run a bulletin board.** The BBS floppy is protected, so copy it first with `DISKCOPY` to a blank one, or copy its files to the hard disk. Start `BBS` there. Callers get a name and a password, leave messages, and upload and download files. Your greeting goes into `BBS.TXT`, files into the `FILES` directory. L logs you in at the computer itself.
