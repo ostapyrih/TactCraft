@@ -94,15 +94,15 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
+            int port = CaseBack.at(level, hit);
             if (screwdriver) {
-                boolean back = hit.getDirection() == state.getValue(FACING).getOpposite();
-                if (!back || !Cables.unscrew(player, computer)) {
+                if (!Cables.unscrew(player, computer, port)) {
                     player.openMenu(computer, pos);
                 }
             } else if (serial) {
-                Cables.useSerialCable(player, stack, computer);
+                Cables.useSerialCable(player, stack, computer, port);
             } else if (cable) {
-                Cables.useVideoCable(player, stack, computer);
+                Cables.useVideoCable(player, stack, computer, port);
             } else {
                 CaseFront part = CaseFront.at(level, hit);
                 computer.insertFloppy(player, stack, part == null ? -1 : part.drive);

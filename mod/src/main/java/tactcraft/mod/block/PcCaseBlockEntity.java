@@ -1,6 +1,7 @@
 package tactcraft.mod.block;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -94,6 +95,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
+    private final CaseBack.Card[] cards = new CaseBack.Card[CaseBack.CARDS];
+
     private final SerialPorts serial = new SerialPorts(this);
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
@@ -107,6 +110,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     public PcCaseBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.PC_CASE_ENTITY.get(), pos, state);
+        Arrays.fill(cards, CaseBack.Card.NONE);
     }
 
     public UUID computerId() { return id; }
@@ -450,12 +454,29 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal()});
+        tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
         return tag;
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+
+    /** The card behind a bracket. The client knows nothing else about the parts. */
+    public CaseBack.Card card(int position) {
+        return level != null && level.isClientSide ? cards[position]
+                : CaseBack.Card.of(parts.getStackInSlot(CaseBack.slot(position)));
+    }
+
+    /** Position of the first video card, or -1. */
+    public int videoCard() {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (card(i).isVideo()) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
     private void switchOff() {
         stop(false);
@@ -489,6 +510,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             CaseFront.Drive now = lookAt(i);
             changed |= now != drives[i];
             drives[i] = now;
+        }
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            CaseBack.Card now = card(i);
+            changed |= now != cards[i];
+            cards[i] = now;
         }
         BlockState state = getBlockState();
         // The model has only the first drive. The client draws the second one and floppies that stick out.
@@ -629,13 +655,17 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             for (int i = 0; i < CaseInventory.DRIVES; i++) {
                 drives[i] = CaseFront.Drive.values()[front[i]];
             }
+            int[] back = tag.getIntArray("back");
+            for (int i = 0; i < CaseBack.CARDS; i++) {
+                cards[i] = CaseBack.Card.values()[back[i]];
+            }
             return;
         }
         parts.deserializeNBT(registries, tag.getCompound("parts"));
         if (tag.hasUUID("computer")) {
             id = tag.getUUID("computer");
         }
-        cmos = java.util.Arrays.copyOf(tag.getByteArray("cmos"), CMOS_SIZE);
+        cmos = Arrays.copyOf(tag.getByteArray("cmos"), CMOS_SIZE);
         on = tag.getBoolean("on");
         mains.load(tag);
         if (tag.contains("celsius")) {

@@ -33,7 +33,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     /** Length of the cable in blocks. */
     public abstract int cableLength();
 
-    /** The cable was pulled because the computer is gone. */
+    /** The cable was pulled because the computer or its card is gone. */
     void onCableLoose() { }
 
     /** Position of the computer at the other end of the cable, or null. */
@@ -71,14 +71,14 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
             setChanged();
             for (Direction side : Direction.values()) {
                 if (computer == null && level.getBlockEntity(worldPosition.relative(side)) instanceof PcCaseBlockEntity c
-                        && c.device(port()) == null) {
+                        && (port() != Port.VIDEO || c.videoCard() >= 0) && c.device(port()) == null) {
                     connect(c.getBlockPos());
                 }
             }
         }
         if (computer != null && level.isLoaded(computer)) {
             PcCaseBlockEntity other = computer();
-            if (other == null || !other.attach(this)) {
+            if (other == null || port() == Port.VIDEO && other.videoCard() < 0 || !other.attach(this)) {
                 connect(null);
                 onCableLoose();
             }

@@ -69,14 +69,17 @@ public enum CaseFront {
     }
 
     /** The box to highlight, in blocks relative to the corner of the case. */
-    public AABB outline(Direction facing) {
-        double nx1 = outline.minX, nx2 = outline.maxX, z1 = outline.minZ, z2 = outline.maxZ;
+    public AABB outline(Direction facing) { return turned(outline, facing); }
+
+    /** Turns a box of a model that faces north, in pixels, into blocks. */
+    public static AABB turned(AABB box, Direction facing) {
+        double nx1 = box.minX, nx2 = box.maxX, z1 = box.minZ, z2 = box.maxZ;
         double[] b = switch (facing) {
             case EAST -> new double[] {16 - z2, nx1, 16 - z1, nx2};
             case SOUTH -> new double[] {16 - nx2, 16 - z2, 16 - nx1, 16 - z1};
             case WEST -> new double[] {z1, 16 - nx2, z2, 16 - nx1};
             default -> new double[] {nx1, z1, nx2, z2};
         };
-        return new AABB(b[0] / 16, outline.minY / 16, b[1] / 16, b[2] / 16, outline.maxY / 16, b[3] / 16);
+        return new AABB(b[0] / 16, box.minY / 16, b[1] / 16, b[2] / 16, box.maxY / 16, b[3] / 16);
     }
 }

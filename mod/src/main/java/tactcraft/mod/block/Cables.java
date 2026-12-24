@@ -5,6 +5,7 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +25,14 @@ public final class Cables {
     public static final double REACH = 5;
 
     /** Where the cable or plug in a player's hand is already connected. Forgotten on logout. */
-    private static final Map<Player, GlobalPos> HELD = new WeakHashMap<>();
+    private static final Map<Player, Held> HELD = new WeakHashMap<>();
+
+    /** @param port the one that was pointed at, or -1 */
+    private record Held(GlobalPos at, int port) {
+        ResourceKey<Level> dimension() { return at.dimension(); }
+
+        BlockPos pos() { return at.pos(); }
+    }
 
     private Cables() { }
 
@@ -37,13 +45,24 @@ public final class Cables {
     }
 
     private static BlockEntity held(Player player) {
-        GlobalPos held = HELD.get(player);
+        Held held = HELD.get(player);
         return held != null && held.dimension() == player.level().dimension() && player.level().isLoaded(held.pos())
                 ? player.level().getBlockEntity(held.pos()) : null;
     }
 
-    private static void hold(Player player, BlockPos pos) {
-        HELD.put(player, GlobalPos.of(player.level().dimension(), pos.immutable()));
+    private static void hold(Player player, BlockPos pos) { hold(player, pos, -1); }
+
+    private static void hold(Player player, BlockPos pos, int port) {
+        HELD.put(player, new Held(GlobalPos.of(player.level().dimension(), pos.immutable()), port));
+    }
+
+    /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
+    private static boolean isWrongPort(BlockEntity clicked, int port, boolean video) {
+        if (port == CaseBack.KEYBOARD) {
+            return true;
+        }
+        CaseBack.Card card = port >= 0 && clicked instanceof PcCaseBlockEntity computer ? computer.card(port) : CaseBack.Card.NONE;
+        return card.port() > 0 && card.isVideo() != video;
     }
 
     /** Returns what is in the way, or null when the cable is in. */
@@ -62,8 +81,16 @@ public final class Cables {
 
     // ---- Video cable: an item with two loose ends ----
 
-    /** A click with a video cable on a monitor or a case. The second click connects them and uses up the cable. */
-    static void useVideoCable(Player player, ItemStack cable, BlockEntity clicked) {
+    /**
+     * A click with a video cable on a monitor or a case. The second click connects them and uses up the cable.
+     *
+     * @param port the part of the back of a case that was clicked, or -1
+     */
+    static void useVideoCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
+        if (isWrongPort(clicked, port, true)) {
+            say(player, "wrong_port");
+            return;
+        }
         if (clicked instanceof MonitorBlockEntity monitor && monitor.computerPos() != null) {
             say(player, "monitor_connected");
             return;
@@ -107,28 +134,37 @@ public final class Cables {
     /** Fifteen metres in reality. */
     private static final int SERIAL_LENGTH = 12;
 
-    static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked) {
+    /** The port that was pointed at if it takes this cable, or else the first free one, or -1. */
+    private static int choose(SerialPeer peer, int port) {
+        boolean pointed = port >= 0 && port < CaseBack.CARDS && peer.number(port) > 0;
+        return !pointed ? peer.free() : peer.cable(port) == null ? port : -1;
+    }
+
+    /** @param port the part of the back of a case that was clicked, or -1 */
+    static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
-        if (!peer.hasPorts()) {
+        int from = first == null ? -1 : choose(first, HELD.get(player).port), to = choose(peer, port);
+        if (isWrongPort(clicked, port, false)) {
+            say(player, "wrong_port");
+        } else if (!peer.hasPorts()) {
             say(player, "no_serial_port");
-        } else if (peer.free() < 0) {
+        } else if (to < 0) {
             say(player, "port_taken");
-        } else if (first == null || first == peer || first.free() < 0
+        } else if (first == null || first == peer || from < 0
                 || first instanceof RadioModemBlockEntity && peer instanceof RadioModemBlockEntity) {
-            hold(player, clicked.getBlockPos());
+            hold(player, clicked.getBlockPos(), to);
             click(player.level(), clicked.getBlockPos(), 1);
             say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
         } else if (!first.position().closerThan(peer.position(), SERIAL_LENGTH + 0.5)) {
             say(player, "cable_short");
         } else {
-            int from = first.free(), to = peer.free();
             SerialPeer.connect(first, from, peer, to);
             HELD.remove(player);
             cable.consume(1, player);
             click(player.level(), clicked.getBlockPos(), 1.2F);
             boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
-            player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", from + 1, to + 1)
-                    : Component.translatable("message.tactcraft.modem_connected", (peer instanceof SerialPorts ? to : from) + 1), true);
+            player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", first.number(from), peer.number(to))
+                    : Component.translatable("message.tactcraft.modem_connected", Math.max(first.number(from), peer.number(to))), true);
         }
     }
 
@@ -137,7 +173,7 @@ public final class Cables {
     /** A click with the cable on a radio modem or an antenna. */
     static void useCoax(Player player, ItemStack cable, BlockPos clicked) {
         Level level = player.level();
-        GlobalPos held = HELD.get(player);
+        Held held = HELD.get(player);
         BlockPos first = held != null && held.dimension() == level.dimension() && level.isLoaded(held.pos()) ? held.pos() : null;
         boolean toAntenna = level.getBlockState(clicked).getBlock() instanceof AntennaBlock;
         BlockPos antenna = toAntenna ? clicked : first, radio = toAntenna ? first : clicked;
@@ -168,11 +204,20 @@ public final class Cables {
         }
     }
 
-    /** A screwdriver at the back of the case. Returns false when there is nothing to take off. */
-    static boolean unscrew(Player player, PcCaseBlockEntity computer) {
-        if (!computer.serial().disconnectLast()) {
+    /** A screwdriver at a port of the case. Returns false when there is nothing to take off. */
+    static boolean unscrew(Player player, PcCaseBlockEntity computer, int port) {
+        if (port < 0 || port >= CaseBack.CARDS) {
             return false;
         }
+        BlockPos monitor = port == computer.videoCard() ? computer.device(PeripheralBlockEntity.Port.VIDEO) : null;
+        if (monitor != null) {
+            unscrew(player, (MonitorBlockEntity) player.level().getBlockEntity(monitor));
+            return true;
+        }
+        if (computer.serial().cable(port) == null) {
+            return false;
+        }
+        computer.serial().disconnect(port);
         click(player.level(), computer.getBlockPos(), 0.8F);
         player.getInventory().placeItemBackInInventory(Registry.SERIAL_CABLE.toStack());
         return true;

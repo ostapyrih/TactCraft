@@ -24,8 +24,8 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener((RegisterGuiLayersEvent event) ->
-                event.registerAbove(VanillaGuiLayers.CROSSHAIR, TactCraft.id("case_front"), FrontHighlight::name));
-        NeoForge.EVENT_BUS.addListener(FrontHighlight::outline);
+                event.registerAbove(VanillaGuiLayers.CROSSHAIR, TactCraft.id("case_front"), CaseHighlight::name));
+        NeoForge.EVENT_BUS.addListener(CaseHighlight::outline);
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Registry.CASE_MENU.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) {

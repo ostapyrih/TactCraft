@@ -108,11 +108,20 @@ public final class ClientDemo {
             case 16 -> when(true, 20, () -> server(level -> computer(level, COLOUR).parts().eject(0)));
             case 17 -> when(true, 5, () -> shoot("ejected"));
             case 18 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
-                    .teleportTo(level, 1.6, -58.6, 3.4, 180, 40)));
+                    .teleportTo(level, 3.75, -60, 2.1, 180, 58)));
             case 19 -> when(true, 20, () -> shoot("back"));
             case 20 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
                     .teleportTo(level, -1.5, -58, 9, 160, 15)));
             case 21 -> when(true, 20, () -> shoot("radio"));
+            case 22 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                    .teleportTo(level, 5.6, -60, 0.2, 75, 35)));
+            case 23 -> when(true, 20, () -> shoot("side"));
+            case 24 -> when(true, 20, () -> {
+                mc.options.fov().set(30);
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                        .teleportTo(level, 0.75, -60, 4.3, 180, 22.5F));
+            });
+            case 25 -> when(true, 20, () -> shoot("ports"));
             default -> mc.stop();
         }
     }
@@ -151,7 +160,7 @@ public final class ClientDemo {
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
         TestComputer.put(mono, 10, Registry.CARD_SERIAL);
         TestComputer.put(colour, 10, Registry.CARD_SERIAL);
-        SerialPeer.connect(mono.serial(), 0, colour.serial(), 0);
+        SerialPeer.connect(mono.serial(), 3, colour.serial(), 3);
         BlockPos modem = MONO.west(3).south(1), mast = modem.south(2).west(2);
         level.setBlockAndUpdate(modem, Registry.RADIO_MODEM.get().defaultBlockState());
         for (int i = 0; i < 5; i++) {
@@ -164,7 +173,7 @@ public final class ClientDemo {
         level.setBlockAndUpdate(mast.above(5), Registry.ANTENNA_YAGI.get().defaultBlockState());
         TestComputer.put(mono, 11, Registry.CARD_SERIAL);
         var radio = (tactcraft.mod.block.RadioModemBlockEntity) level.getBlockEntity(modem);
-        SerialPeer.connect(mono.serial(), 1, radio, 0);
+        SerialPeer.connect(mono.serial(), 4, radio, 0);
         radio.connectAntenna(mast.above(5));
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         player.teleportTo(level, 2, -60, -2.8, 0, 22);

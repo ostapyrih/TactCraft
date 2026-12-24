@@ -18,6 +18,9 @@ public interface SerialPeer {
     /** The first port without a cable, or -1. */
     int free();
 
+    /** What people call a port: 1 for COM1. 0 when it is the only one. */
+    int number(int port);
+
     /** The other end of the cable in a port, or null. */
     End cable(int port);
 

@@ -128,5 +128,11 @@
   "message.tactcraft.modem_connected": "Радіомодем під'єднано до COM%s",
   "message.tactcraft.modem_off": "Радіомодем без живлення",
   "message.tactcraft.modem_status": "%s МГц, %s біт/с, позивний %s",
-  "message.tactcraft.modem_no_antenna": "%s МГц, %s біт/с, позивний %s. Немає антени!"
+  "message.tactcraft.modem_no_antenna": "%s МГц, %s біт/с, позивний %s. Немає антени!",
+  "gui.tactcraft.port_keyboard": "Клавіатура (DIN-5)",
+  "gui.tactcraft.port_mda": "MDA: зелений монітор (DE-9)",
+  "gui.tactcraft.port_cga": "CGA: кольоровий монітор (DE-9)",
+  "gui.tactcraft.port_com": "COM%s (DB-25)",
+  "gui.tactcraft.port_com_taken": "COM%s (DB-25), зайнято",
+  "message.tactcraft.wrong_port": "Цей штекер сюди не підходить"
 }

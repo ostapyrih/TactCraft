@@ -85,7 +85,7 @@ public final class RadioModemBlock extends FacingBlock implements EntityBlock {
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof RadioModemBlockEntity modem) {
             if (serial) {
-                Cables.useSerialCable(player, stack, modem);
+                Cables.useSerialCable(player, stack, modem, -1);
             } else if (coax) {
                 Cables.useCoax(player, stack, pos);
             } else {

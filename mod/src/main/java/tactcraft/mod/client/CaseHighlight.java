@@ -1,0 +1,91 @@
+package tactcraft.mod.client;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import tactcraft.mod.block.CaseBack;
+import tactcraft.mod.block.CaseFront;
+import tactcraft.mod.block.CaseFront.Drive;
+import tactcraft.mod.block.PcCaseBlock;
+import tactcraft.mod.block.PcCaseBlockEntity;
+
+/** Outlines the button or port of a case under the cross-hair and says what it is. */
+final class CaseHighlight {
+    private CaseHighlight() { }
+
+    static void outline(RenderHighlightEvent.Block event) {
+        var level = Minecraft.getInstance().level;
+        BlockHitResult hit = event.getTarget();
+        if (level == null || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof PcCaseBlock)) {
+            return;
+        }
+        Direction facing = level.getBlockState(hit.getBlockPos()).getValue(HorizontalDirectionalBlock.FACING);
+        CaseFront part = CaseFront.at(level, hit);
+        int port = CaseBack.at(level, hit);
+        if (part == null && (port < 0 || label(level, hit, port) == null)) {
+            return;
+        }
+        Vec3 camera = event.getCamera().getPosition();
+        AABB box = (part != null ? part.outline(facing) : CaseFront.turned(CaseBack.box(port).inflate(0, 0, 0.1), facing))
+                .move(hit.getBlockPos()).move(camera.reverse());
+        LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 1, 1, 0.6F, 0.9F);
+        event.setCanceled(true);
+    }
+
+    static void name(GuiGraphics graphics, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.screen != null || mc.level == null || !(mc.hitResult instanceof BlockHitResult hit)) {
+            return;
+        }
+        Component text = label(mc.level, hit, CaseBack.at(mc.level, hit));
+        if (text != null) {
+            graphics.drawCenteredString(mc.font, text, graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 12, 0xFFFFFFFF);
+        }
+    }
+
+    /** What is under the cross-hair, or null for nothing special. */
+    private static Component label(Level level, BlockHitResult hit, int port) {
+        if (!(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
+            return null;
+        }
+        CaseFront part = CaseFront.at(level, hit);
+        if (part != null) {
+            return Component.translatable(key(part, computer));
+        }
+        if (port < 0) {
+            return null;
+        }
+        if (port == CaseBack.KEYBOARD) {
+            return Component.translatable("gui.tactcraft.port_keyboard");
+        }
+        return switch (computer.card(port)) {
+            case NONE -> null;
+            case MDA -> Component.translatable("gui.tactcraft.port_mda");
+            case CGA -> Component.translatable("gui.tactcraft.port_cga");
+            case SERIAL -> Component.translatable(computer.serial().cable(port) == null ? "gui.tactcraft.port_com"
+                    : "gui.tactcraft.port_com_taken", computer.serial().number(port));
+            case FLOPPY -> Component.translatable("item.tactcraft.card_floppy_xt");
+            case DISK -> Component.translatable("item.tactcraft.card_mfm_xt");
+        };
+    }
+
+    private static String key(CaseFront part, PcCaseBlockEntity computer) {
+        if (part == CaseFront.POWER) {
+            return "gui.tactcraft.power";
+        }
+        Drive drive = computer.drive(part.drive);
+        return drive == Drive.EJECTED ? "gui.tactcraft.take_floppy"
+                : drive == Drive.EMPTY ? part.drive == 0 ? "gui.tactcraft.drive_a" : "gui.tactcraft.drive_b"
+                : part.isLever() ? "gui.tactcraft.eject" : part.drive == 0 ? "gui.tactcraft.drive_a" : "gui.tactcraft.drive_b";
+    }
+}

@@ -978,15 +978,15 @@
       }
     },
     {
-      "name": "rear ports",
+      "name": "keyboard socket",
       "from": [
-        2,
-        1.1,
+        10.5,
+        1.0,
         15
       ],
       "to": [
-        9,
-        2.1,
+        11.7,
+        2.2,
         15.4
       ],
       "faces": {

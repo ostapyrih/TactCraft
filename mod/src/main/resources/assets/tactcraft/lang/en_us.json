@@ -128,5 +128,11 @@
   "message.tactcraft.modem_connected": "Radio modem connected to COM%s",
   "message.tactcraft.modem_off": "The radio modem has no power",
   "message.tactcraft.modem_status": "%s MHz, %s bit/s, call sign %s",
-  "message.tactcraft.modem_no_antenna": "%s MHz, %s bit/s, call sign %s. No antenna!"
+  "message.tactcraft.modem_no_antenna": "%s MHz, %s bit/s, call sign %s. No antenna!",
+  "gui.tactcraft.port_keyboard": "Keyboard (DIN-5)",
+  "gui.tactcraft.port_mda": "MDA: green monitor (DE-9)",
+  "gui.tactcraft.port_cga": "CGA: colour monitor (DE-9)",
+  "gui.tactcraft.port_com": "COM%s (DB-25)",
+  "gui.tactcraft.port_com_taken": "COM%s (DB-25), in use",
+  "message.tactcraft.wrong_port": "This plug does not fit here"
 }

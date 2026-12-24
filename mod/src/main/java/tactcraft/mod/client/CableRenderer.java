@@ -2,6 +2,8 @@ package tactcraft.mod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -15,8 +17,10 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
+import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity;
 
 /** Draws the cable from a monitor or keyboard to its computer. */
@@ -42,31 +46,64 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
         if (video) {
             double drop = state.getValue(MonitorBlock.ON_CASE) ? MonitorBlock.DROP : 0;
             from = new Vec3(0.5, (5 - drop) * PIXEL, 0.5).add(step(back, 7 * PIXEL));
-            to = other.add(step(caseBack, 7 * PIXEL)).add(step(caseBack.getClockWise(), 4 * PIXEL)).add(0, 2.5 * PIXEL, 0);
+            int card = device.getLevel().getBlockEntity(pcCase) instanceof PcCaseBlockEntity computer ? computer.videoCard() : -1;
+            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(CaseBack.socket(caseBack.getOpposite(), Math.max(card, 0)));
         } else {
             from = new Vec3(0.5, PIXEL, 0.5).add(step(back, 4.5 * PIXEL));
-            Vec3 way = from.subtract(other);
-            to = other.add(step(Direction.getNearest(way.x, 0, way.z), 7.4 * PIXEL)).add(0, 1.2 * PIXEL, 0);
+            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos()))
+                    .add(CaseBack.socket(caseBack.getOpposite(), CaseBack.KEYBOARD));
         }
         if (video) {
-            hang(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, to, caseBack, 0.028, VIDEO_COLOR);
+            hang(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, to, caseBack, 0.02, VIDEO_COLOR);
+            plug(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, 0.06, 0.045);
+            plug(device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack, 0.028, 0.045);
         } else {
-            draw(device.getLevel(), device.getBlockPos(), pose, buffers, from, to, Vec3.ZERO, 0, 0.018, KEYBOARD_COLOR);
+            around(device, pose, buffers, from, to, other, caseBack);
         }
     }
 
-    /** A cable between two plugs. It leaves both to the rear and sags. Positions are relative to the origin. */
+    /** The cord of a keyboard runs along the floor and round the case to the socket at its back. */
+    private static void around(PeripheralBlockEntity device, PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to,
+                               Vec3 middle, Direction caseBack) {
+        // The socket is nearer to one side of the case. Positions along the back and to that side, from its middle.
+        Direction side = caseBack.getCounterClockWise();
+        double behind = from.subtract(middle).dot(step(caseBack, 1));
+        List<Vec3> way = new ArrayList<>(List.of(from));
+        for (double corner : new double[] {-8.8 * PIXEL, 8.8 * PIXEL}) {
+            if (behind < corner) {
+                way.add(middle.add(step(caseBack, corner)).add(step(side, 8.4 * PIXEL)).add(0, 0.3 * PIXEL, 0));
+            }
+        }
+        way.add(to.add(step(caseBack, 0.06)));
+        for (int i = 1; i < way.size(); i++) {
+            draw(device.getLevel(), device.getBlockPos(), pose, buffers, way.get(i - 1), way.get(i), Vec3.ZERO, 0, 0.018, KEYBOARD_COLOR);
+        }
+        plug(device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack, 0.03, 0.03);
+    }
+
+    /** A cable between two sockets. It leaves both to the rear and sags. Positions are relative to the origin. */
     static void hang(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 from, Direction fromBack,
                      Vec3 to, Direction toBack, double radius, int color) {
         Vec3 bulge = step(fromBack, 0.16).add(step(toBack, 0.16));
-        draw(level, origin, pose, buffers, from, to, bulge, Math.min(0.25, 0.08 * from.distanceTo(to)), radius, color);
-        plug(level, origin, pose, buffers, from, fromBack);
-        plug(level, origin, pose, buffers, to, toBack);
+        draw(level, origin, pose, buffers, from.add(step(fromBack, 0.06)), to.add(step(toBack, 0.06)), bulge,
+                Math.min(0.25, 0.08 * from.distanceTo(to)), radius, color);
     }
 
-    private static void plug(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back) {
-        tube(pose.last(), buffers.getBuffer(TYPE), at.subtract(step(back, 0.02)), at.add(step(back, 0.07)), 0.06, PLUG_COLOR,
-                light(level, origin, at.add(step(back, 0.1))));
+    /** A plug in a socket, with half its width and height. */
+    static void plug(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back,
+                     double width, double height) {
+        VertexConsumer out = buffers.getBuffer(TYPE);
+        int light = light(level, origin, at.add(step(back, 0.1)));
+        Direction right = back.getCounterClockWise();
+        Vec3 near = at.subtract(step(back, 0.02)), far = at.add(step(back, 0.07));
+        Vec3[] ring = {step(right, width).add(0, -height, 0), step(right, width).add(0, height, 0),
+                step(right, -width).add(0, height, 0), step(right, -width).add(0, -height, 0)};
+        Vec3[] normals = {step(right, 1), new Vec3(0, 1, 0), step(right, -1), new Vec3(0, -1, 0)};
+        for (int i = 0; i < 4; i++) {
+            Vec3 a = ring[i], b = ring[(i + 1) % 4];
+            quad(pose.last(), out, normals[i], PLUG_COLOR, light, near.add(a), near.add(b), far.add(b), far.add(a));
+        }
+        quad(pose.last(), out, step(back, 1), PLUG_COLOR, light, far.add(ring[0]), far.add(ring[1]), far.add(ring[2]), far.add(ring[3]));
     }
 
     private static int light(Level level, BlockPos origin, Vec3 at) {

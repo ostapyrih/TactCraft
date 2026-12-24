@@ -124,7 +124,7 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MonitorBlockEntity monitor) {
             if (cable) {
-                Cables.useVideoCable(player, stack, monitor);
+                Cables.useVideoCable(player, stack, monitor, -1);
             } else {
                 Cables.unscrew(player, monitor);
             }

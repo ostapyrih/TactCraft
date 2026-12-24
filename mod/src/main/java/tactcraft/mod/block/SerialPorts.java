@@ -17,7 +17,9 @@ import tactcraft.mod.computer.HardwareCheck;
  * they agree. What one sends during a tick reaches the other before its next tick.
  */
 public final class SerialPorts implements SerialPeer {
-    public static final int MAX = 4;
+    /** Ports are counted by the position of their card, see {@link CaseBack}. */
+    public static final int MAX = CaseBack.CARDS;
+    private static final int MOST_ADDRESSES = 4;
     private static final int CHECK_INTERVAL = 20;
     private static final int UNKNOWN = -1;
 
@@ -32,19 +34,41 @@ public final class SerialPorts implements SerialPeer {
         this.owner = owner;
     }
 
-    /** One COM port for each card, in the usual order. */
-    private int count() { return HardwareCheck.serialPorts(owner.parts()).size(); }
+    /** COM ports are numbered from the first card on. Returns 0 to 3, or -1 if there is no port that works. */
+    private int address(int port) {
+        if (owner.card(port) != CaseBack.Card.SERIAL) {
+            return -1;
+        }
+        int before = 0;
+        for (int i = 0; i < port; i++) {
+            before += owner.card(i) == CaseBack.Card.SERIAL ? 1 : 0;
+        }
+        return before < MOST_ADDRESSES ? before : -1;
+    }
+
+    /** The card with this address, or -1. */
+    private int port(int address) {
+        for (int i = 0; i < MAX; i++) {
+            if (address(i) == address) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public int number(int port) { return address(port) + 1; }
 
     @Override
     public BlockPos position() { return owner.getBlockPos(); }
 
     @Override
-    public boolean hasPorts() { return count() > 0; }
+    public boolean hasPorts() { return port(0) >= 0; }
 
     @Override
     public int free() {
-        for (int i = 0; i < count(); i++) {
-            if (cables[i] == null) {
+        for (int i = 0; i < MAX; i++) {
+            if (address(i) >= 0 && cables[i] == null) {
                 return i;
             }
         }
@@ -73,7 +97,7 @@ public final class SerialPorts implements SerialPeer {
         return false;
     }
 
-    private void disconnect(int port) {
+    void disconnect(int port) {
         SerialPeer other = other(port);
         if (other != null) {
             other.set(cables[port].port(), null);
@@ -95,13 +119,12 @@ public final class SerialPorts implements SerialPeer {
         if (owner.getLevel().getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
-        int count = count();
         for (int i = 0; i < MAX; i++) {
             End end = cables[i];
             if (end == null) {
                 continue;
             }
-            if (i >= count) {
+            if (address(i) < 0) {
                 disconnect(i);
                 Cables.drop(owner.getLevel(), owner.getBlockPos(), tactcraft.mod.Registry.SERIAL_CABLE);
             } else if (owner.getLevel().isLoaded(end.pos())) {
@@ -129,7 +152,10 @@ public final class SerialPorts implements SerialPeer {
     /** Carries what the machine has sent to the other ends, and keeps the lines right when cables come and go. */
     void exchange(RunningComputer computer) {
         for (RunningComputer.Sent sent : computer.takeSerial()) {
-            int port = sent.port().ordinal();
+            int port = port(sent.port().ordinal());
+            if (port < 0) {
+                continue;
+            }
             for (SerialEvent event : sent.events()) {
                 if (event.kind() == SerialEvent.Kind.LINES) {
                     linesOut[port] = event.value();
@@ -140,7 +166,10 @@ public final class SerialPorts implements SerialPeer {
                 other.receive(cables[port].port(), sent.events());
             }
         }
-        for (int i = 0; i < count(); i++) {
+        for (int i = 0; i < MAX; i++) {
+            if (address(i) < 0) {
+                continue;
+            }
             SerialPeer other = other(i);
             int lines = other == null ? 0 : other.linesFrom(cables[i].port());
             if (lines != linesIn[i]) {
@@ -159,7 +188,7 @@ public final class SerialPorts implements SerialPeer {
 
     private void deliver(int port, List<SerialEvent> events) {
         RunningComputer computer = owner.running();
-        if (computer == null || port >= count()) {
+        if (computer == null || address(port) < 0) {
             return;
         }
         for (SerialEvent event : events) {
@@ -167,7 +196,7 @@ public final class SerialPorts implements SerialPeer {
                 linesIn[port] = event.value();
             }
         }
-        IoPort address = IoPort.values()[port];
+        IoPort address = IoPort.values()[address(port)];
         computer.submit(machine -> machine.receiveSerial(address, events));
     }
 

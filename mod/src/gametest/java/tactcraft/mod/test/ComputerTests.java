@@ -24,12 +24,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import tactcraft.emulator.Activity;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseFront;
 import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.block.RadioModemBlockEntity;
+import tactcraft.mod.block.SerialPeer;
+import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.computer.Battery;
 import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
@@ -327,7 +330,7 @@ public final class ComputerTests {
         TestComputer.put(b, 10, Registry.CARD_SERIAL);
         click(player, posA, Direction.WEST, 0.2);
         click(player, posB, Direction.WEST, 0.2);
-        test.assertTrue(player.getMainHandItem().isEmpty() && posB.equals(a.serial().cable(0).pos()), "not connected");
+        test.assertTrue(player.getMainHandItem().isEmpty() && new SerialPeer.End(posB, 3).equals(a.serial().cable(7)), "not connected");
         a.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         b.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         test.startSequence()
@@ -362,12 +365,57 @@ public final class ComputerTests {
                 .thenWaitUntil(() -> see(test, b, "hi  "))
                 .thenExecute(() -> {
                     player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
-                    click(player, posB, Direction.SOUTH, 0.2);
-                    test.assertTrue(a.serial().cable(0) == null && b.serial().cable(0) == null, "still connected");
+                    clickPort(player, posB, 3);
+                    test.assertTrue(a.serial().cable(7) == null && b.serial().cable(3) == null, "still connected");
                     test.assertTrue(player.getInventory().contains(Registry.SERIAL_CABLE.toStack()), "no cable");
                     leave(test, player);
                 })
                 .thenSucceed();
+    }
+
+    /** At the middle of a bracket at the back. */
+    private static void clickPort(ServerPlayer player, BlockPos pos, int position) {
+        click(player, pos, Direction.SOUTH, 16 - CaseBack.x(position), CaseBack.MIDDLE);
+    }
+
+    /** Plugs go where they are pointed, only into ports that they fit, and out with their card. */
+    @GameTest(template = "empty")
+    public static void cablesGoIntoThePortThatIsPointedAt(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        BlockPos pos = test.absolutePos(POS), box = pos.west();
+        ServerPlayer player = enter(test);
+        TestComputer.put(computer, 10, Registry.CARD_SERIAL);
+        TestComputer.put(computer, 11, Registry.CARD_SERIAL);
+        test.getLevel().setBlockAndUpdate(box, Registry.RADIO_MODEM.get().defaultBlockState());
+        SerialPorts ports = computer.serial();
+        test.assertTrue(ports.number(3) == 1 && ports.number(4) == 2 && ports.number(0) == 0, "numbers");
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SERIAL_CABLE.toStack());
+        click(player, box, Direction.UP, 0.2);
+        clickPort(player, pos, 0);
+        test.assertFalse(player.getMainHandItem().isEmpty(), "that is the port of the monitor");
+        clickPort(player, pos, 4);
+        test.assertTrue(player.getMainHandItem().isEmpty() && ports.cable(4) != null && ports.cable(3) == null, "wrong port");
+        test.runAfterDelay(8, () -> {
+            test.assertTrue(pos.equals(monitor(test).computerPos()), "the old monitor has its cable");
+            player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
+            clickPort(player, pos, 0);
+            test.assertTrue(monitor(test).computerPos() == null, "the video cable should come off here too");
+            player.setItemInHand(InteractionHand.MAIN_HAND, Registry.VIDEO_CABLE.toStack());
+            click(player, pos.above(), Direction.WEST, 0.1);
+            clickPort(player, pos, 3);
+            test.assertTrue(monitor(test).computerPos() == null, "that is a COM port");
+            clickPort(player, pos, 0);
+            test.assertTrue(pos.equals(monitor(test).computerPos()), "should fit");
+            computer.parts().setStackInSlot(10, ItemStack.EMPTY);
+            test.assertTrue(ports.number(4) == 1 && ports.cable(4) != null, "the other card is COM1 now and keeps its cable");
+            computer.parts().setStackInSlot(11, ItemStack.EMPTY);
+            computer.parts().setStackInSlot(7, ItemStack.EMPTY);
+            leave(test, player);
+        });
+        test.runAfterDelay(40, () -> {
+            test.assertTrue(ports.cable(4) == null && monitor(test).computerPos() == null, "no card, no cable");
+            test.succeed();
+        });
     }
 
     /** Everything together: modems, masts, antennas, and XFER copying a program over the air. */
@@ -447,7 +495,7 @@ public final class ComputerTests {
                     click(player, at[0].west(), Direction.UP, 0.2);
                     test.assertTrue(player.getInventory().contains(Registry.COAX_CABLE.toStack())
                             && player.getInventory().contains(Registry.SERIAL_CABLE.toStack()), "cables should be back");
-                    test.assertTrue(pc[0].serial().cable(0) == null && modem[0].antennaPos() == null, "still connected");
+                    test.assertTrue(pc[0].serial().cable(3) == null && modem[0].antennaPos() == null, "still connected");
                     leave(test, player);
                 })
                 .thenSucceed();

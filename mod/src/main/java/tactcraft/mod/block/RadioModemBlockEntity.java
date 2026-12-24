@@ -179,6 +179,9 @@ public final class RadioModemBlockEntity extends BlockEntity implements SerialPe
     public int free() { return cable == null ? 0 : -1; }
 
     @Override
+    public int number(int port) { return 0; }
+
+    @Override
     public End cable(int port) { return port == 0 ? cable : null; }
 
     @Override
