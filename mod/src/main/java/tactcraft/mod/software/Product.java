@@ -1,0 +1,24 @@
+package tactcraft.mod.software;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.world.item.Item;
+import tactcraft.mod.Registry;
+
+/**
+ * Something that programmers sell: a floppy, a cartridge, a manual. To sell something new, add it to the list.
+ * Programmers who already have the level will offer it too.
+ *
+ * @param firm whose programmers sell it, or null for all
+ * @param level of the programmer, 1 to 5
+ */
+public record Product(Supplier<? extends Item> item, Firm firm, int level, int emeralds) {
+    public static final List<Product> ALL = List.of(
+            new Product(Registry.FLOPPY_FREEDOS, null, 1, 5));
+
+    /** Firms that have something of their own to sell. Others would only disappoint. */
+    static List<Firm> firms() {
+        List<Firm> firms = ALL.stream().map(Product::firm).filter(java.util.Objects::nonNull).distinct().toList();
+        return firms.isEmpty() ? List.of(Firm.MIDSOFT) : firms;
+    }
+}

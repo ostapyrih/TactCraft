@@ -1,4 +1,9 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "tactcraft:craftable_software"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

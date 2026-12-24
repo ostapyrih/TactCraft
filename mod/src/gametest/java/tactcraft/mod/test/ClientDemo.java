@@ -122,6 +122,32 @@ public final class ClientDemo {
                         .teleportTo(level, 0.1, -60, 3.0, 180, 35F));
             });
             case 25 -> when(true, 20, () -> shoot("ports"));
+            case 26 -> when(true, 40, () -> {
+                mc.options.fov().set(70);
+                server(level -> {
+                    BlockPos shop = MONO.north(12);
+                    level.setBlockAndUpdate(shop, Registry.SOFTWARE_COUNTER.get().defaultBlockState());
+                    var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+                    villager.setVillagerData(villager.getVillagerData().setProfession(Registry.PROGRAMMER.get()));
+                    villager.moveTo(shop.getX() + 1.7, shop.getY(), shop.getZ() + 0.5, 180, 0);
+                    villager.setYHeadRot(180);
+                    villager.setYBodyRot(180);
+                    villager.setNoAi(true);
+                    level.addFreshEntity(villager);
+                    level.getServer().getPlayerList().getPlayers().getFirst()
+                            .teleportTo(level, shop.getX() + 1.2, shop.getY(), shop.getZ() - 2.2, 0, 15);
+                });
+            });
+            case 27 -> when(true, 5, () -> {
+                shoot("programmer");
+                mc.level.entitiesForRendering().forEach(e -> {
+                    if (e instanceof net.minecraft.world.entity.npc.Villager) {
+                        mc.gameMode.interact(mc.player, e, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    }
+                });
+            });
+            case 28 -> when(mc.screen != null, 10, () -> { });
+            case 29 -> when(true, 10, () -> shoot("trade"));
             default -> mc.stop();
         }
     }

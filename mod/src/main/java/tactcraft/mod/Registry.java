@@ -1,11 +1,16 @@
 package tactcraft.mod;
 
+import com.google.common.collect.ImmutableSet;
+import com.mojang.serialization.MapCodec;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -19,10 +24,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.AntennaBlock;
 import tactcraft.mod.block.KeyboardBlock;
@@ -34,11 +41,14 @@ import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.RadioModemBlockEntity;
+import tactcraft.mod.block.SoftwareCounterBlock;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.computer.PartItem;
 import tactcraft.mod.computer.PowerUse;
+import tactcraft.mod.software.CraftableSoftware;
+import tactcraft.mod.software.Firm;
 
 /** Everything the mod adds to the game's registries. */
 public final class Registry {
@@ -50,6 +60,11 @@ public final class Registry {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TactCraft.ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TactCraft.ID);
+    private static final DeferredRegister<PoiType> SITES = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, TactCraft.ID);
+    private static final DeferredRegister<VillagerProfession> PROFESSIONS =
+            DeferredRegister.create(Registries.VILLAGER_PROFESSION, TactCraft.ID);
+    private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, TactCraft.ID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, TactCraft.ID);
 
@@ -77,6 +92,11 @@ public final class Registry {
             block("antenna_yagi", () -> new AntennaBlock(metal(), true));
     public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
 
+    /** The job site of programmers. */
+    public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
+            () -> new SoftwareCounterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)
+                    .noOcclusion()));
+
     // Watts are typical for parts of 1983. Two floppy drives just fit a 63 W supply; a hard disk needs 130 W.
     // What a part really takes depends on its work: see CaseInventory.load.
     public static final DeferredItem<PartItem> MOTHERBOARD_XT = part("motherboard_xt", Connector.BOARD_XT, PowerUse.constant(15));
@@ -97,9 +117,9 @@ public final class Registry {
     public static final DeferredItem<PartItem> CASE_FAN = part("case_fan", Connector.FAN, PowerUse.constant(2));
     public static final DeferredItem<PartItem> UPS = part("ups", Connector.UPS, PowerUse.constant(0));
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK =
-            ITEMS.register("floppy_360k_blank", () -> new FloppyItem(false));
+            ITEMS.register("floppy_360k_blank", () -> new FloppyItem());
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
-            ITEMS.register("floppy_360k_freedos", () -> new FloppyItem(true));
+            ITEMS.register("floppy_360k_freedos", () -> new FloppyItem("freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
@@ -143,6 +163,16 @@ public final class Registry {
     /** Everything a running computer does; the client mixes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_COMPUTER = sound("computer");
 
+    public static final DeferredHolder<PoiType, PoiType> SOFTWARE_COUNTER_SITE = SITES.register("software_counter",
+            () -> new PoiType(Set.copyOf(SOFTWARE_COUNTER.get().getStateDefinition().getPossibleStates()), 1, 1));
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> PROGRAMMER = PROFESSIONS.register("programmer",
+            () -> new VillagerProfession(TactCraft.ID + ":programmer", site -> site.is(SOFTWARE_COUNTER_SITE.getKey()),
+                    site -> site.is(SOFTWARE_COUNTER_SITE.getKey()), ImmutableSet.of(), ImmutableSet.of(), SOUND_KEY.get()));
+
+    static {
+        CONDITIONS.register("craftable_software", () -> CraftableSoftware.CODEC);
+    }
+
     private Registry() { }
 
     static void register(IEventBus bus) {
@@ -153,6 +183,9 @@ public final class Registry {
         MENUS.register(bus);
         TABS.register(bus);
         SOUNDS.register(bus);
+        SITES.register(bus);
+        PROFESSIONS.register(bus);
+        CONDITIONS.register(bus);
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {

@@ -134,5 +134,9 @@
   "gui.tactcraft.port_cga": "CGA: colour monitor (DE-9)",
   "gui.tactcraft.port_com": "COM%s (DB-25)",
   "gui.tactcraft.port_com_taken": "COM%s (DB-25), in use",
-  "message.tactcraft.wrong_port": "This plug does not fit here"
+  "message.tactcraft.wrong_port": "This plug does not fit here",
+  "block.tactcraft.software_counter": "Software Counter",
+  "entity.minecraft.villager.tactcraft.programmer": "Programmer",
+  "tooltip.tactcraft.made_by": "Published by %s",
+  "tooltip.tactcraft.distributed_by": "Distributed by %s"
 }

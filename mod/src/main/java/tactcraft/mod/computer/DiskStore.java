@@ -12,15 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import tactcraft.emulator.Disk;
 import tactcraft.emulator.DiskGeometry;
 import tactcraft.emulator.FileDisk;
-import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.MemoryDisk;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 
 /** Disk images of one world: a file per disk, outside the chunk data. Thread-safe. */
 public final class DiskStore {
-    private static final String INSTALLER = "/tactcraft/freedos/fdsetup.img";
-
     private final Path folder;
     private final Set<UUID> open = ConcurrentHashMap.newKeySet();
 
@@ -43,7 +40,7 @@ public final class DiskStore {
      */
     public Disk open(ItemStack stack) throws IOException {
         if (stack.getItem() instanceof FloppyItem floppy) {
-            return floppy.isInstaller() ? installer() : open(stack, floppy.type().geometry());
+            return floppy.image() != null ? software(floppy) : open(stack, floppy.type().geometry());
         }
         return stack.isEmpty() ? null : open(stack, DiskGeometry.HARD_DISK_20MB);
     }
@@ -65,13 +62,13 @@ public final class DiskStore {
         }
     }
 
-    private static Disk installer() throws IOException {
-        try (InputStream in = DiskStore.class.getResourceAsStream(INSTALLER)) {
+    private static Disk software(FloppyItem floppy) throws IOException {
+        try (InputStream in = DiskStore.class.getResourceAsStream(floppy.image())) {
             if (in == null) {
-                TactCraft.LOG.error("This build has no FreeDOS image");
+                TactCraft.LOG.error("This build has no disk image {}", floppy.image());
                 return null;
             }
-            return new MemoryDisk(FloppyType.F360K.geometry(), in.readAllBytes(), true);
+            return new MemoryDisk(floppy.type().geometry(), in.readAllBytes(), true);
         }
     }
 

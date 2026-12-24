@@ -1,10 +1,12 @@
 package tactcraft.emulator;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -76,5 +78,49 @@ class FreeDosTest {
             long perTick = (c.executed - before) / 100;
             assertTrue(perTick < Machine.XT_SPEED / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
         }
+    }
+
+    private static Console prompt(MemoryDisk setup, List<FloppyType> drives) {
+        Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, drives, List.of(),
+                new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, setup);
+        c.await("Press any key", 60);
+        c.press(0x01);
+        c.await("A:\\>", 30);
+        return c;
+    }
+
+    @Test
+    void diskcopyMakesAFloppyThatBoots() throws Exception {
+        byte[] image = Files.readAllBytes(Path.of(System.getProperty("freedos.image")));
+        MemoryDisk setup = new MemoryDisk(FloppyType.F360K.geometry(), image, true);
+        MemoryDisk one = MemoryDisk.blank(FloppyType.F360K.geometry()), two = MemoryDisk.blank(FloppyType.F360K.geometry());
+
+        Console c = prompt(setup, List.of(FloppyType.F360K, FloppyType.F360K));
+        c.type("diskcopy\r");
+        c.await("Insert the floppy to copy", 20);
+        c.press(0x1C);
+        c.await("to overwrite", 120);
+        c.press(0x1C);
+        c.await("write-protected", 20);  // forgot to change it
+        c.type("diskcopy\r");
+        c.await("A: and press a key", 20);
+        c.run(100);
+        c.press(0x1C);
+        c.run(60 * Machine.TICKS_PER_SECOND);
+        c.machine.insertFloppy(0, one);
+        c.press(0x1C);
+        c.await("Copy complete", 120);
+        assertArrayEquals(image, one.image());
+
+        c = prompt(one, List.of(FloppyType.F360K, FloppyType.F360K));
+        c.machine.insertFloppy(1, two);
+        c.type("diskcopy b:\r");
+        c.await("Insert the floppy to copy", 20);
+        c.press(0x1C);
+        c.await("to overwrite", 120);
+        c.press(0x1C);
+        c.await("Copy complete", 120);
+        assertArrayEquals(image, two.image());
     }
 }

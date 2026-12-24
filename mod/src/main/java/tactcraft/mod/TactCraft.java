@@ -14,6 +14,7 @@ import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.network.Network;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.Airwaves;
+import tactcraft.mod.software.Programmer;
 
 @Mod(TactCraft.ID)
 public final class TactCraft {
@@ -26,7 +27,9 @@ public final class TactCraft {
         MainsPower.register(bus);
         ComputerManager.register();
         Airwaves.register();
+        Programmer.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientSetup.register(bus);
         }

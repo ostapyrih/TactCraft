@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 image=${1:-../mod/src/main/resources/tactcraft/freedos/fdsetup.img}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for program in term xfer; do
+for program in term xfer diskcopy; do
     nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/$program.asm -o "$work/$program.COM"
     mcopy -o -i "$image" "$work/$program.COM" ::
 done

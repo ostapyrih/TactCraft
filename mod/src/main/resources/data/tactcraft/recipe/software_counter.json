@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FF",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "F": {
+      "item": "tactcraft:floppy_360k_blank"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "tactcraft:software_counter",
+    "count": 1
+  }
+}

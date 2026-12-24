@@ -134,5 +134,9 @@
   "gui.tactcraft.port_cga": "CGA: кольоровий монітор (DE-9)",
   "gui.tactcraft.port_com": "COM%s (DB-25)",
   "gui.tactcraft.port_com_taken": "COM%s (DB-25), зайнято",
-  "message.tactcraft.wrong_port": "Цей штекер сюди не підходить"
+  "message.tactcraft.wrong_port": "Цей штекер сюди не підходить",
+  "block.tactcraft.software_counter": "Прилавок із софтом",
+  "entity.minecraft.villager.tactcraft.programmer": "Програміст",
+  "tooltip.tactcraft.made_by": "Видавець: %s",
+  "tooltip.tactcraft.distributed_by": "Розповсюджує %s"
 }
