@@ -29,7 +29,7 @@ import tactcraft.mod.client.ClientAccess;
 @EventBusSubscriber(modid = TactCraft.ID, value = Dist.CLIENT)
 public final class ClientDemo {
     private static final boolean ENABLED = Boolean.getBoolean("tactcraft.demo");
-    private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(2, -60, 0);
+    private static final BlockPos MONO = new BlockPos(0, -60, 0), COLOUR = new BlockPos(3, -60, 0);
     /** The second launch only checks that the computers continue where they were. */
     private static boolean resumed;
     private static int step;
@@ -81,7 +81,7 @@ public final class ClientDemo {
                 mc.setScreen(null);
                 mc.options.hideGui = true;
                 server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
-                        .teleportTo(level, 1.5, -60, -1.9, 0, 22));
+                        .teleportTo(level, 2, -60, -1.9, 0, 22));
             });
             case 11 -> when(true, 20, () -> shoot("later"));
             default -> mc.stop();
@@ -119,7 +119,7 @@ public final class ClientDemo {
         TestComputer.build(level, MONO, Direction.NORTH, false);
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
-        player.teleportTo(level, 1.5, -60, -2.2, 0, 22);
+        player.teleportTo(level, 2, -60, -2.8, 0, 22);
     }
 
     /** Later than {@link #build}, when the wires carry power. */

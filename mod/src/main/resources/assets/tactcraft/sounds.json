@@ -1,0 +1,50 @@
+{
+  "power_switch": {
+    "subtitle": "subtitles.tactcraft.power_switch",
+    "sounds": [
+      "tactcraft:pc_power_on"
+    ]
+  },
+  "beep": {
+    "subtitle": "subtitles.tactcraft.beep",
+    "sounds": [
+      "tactcraft:pc_beep"
+    ]
+  },
+  "monitor_on": {
+    "subtitle": "subtitles.tactcraft.monitor_on",
+    "sounds": [
+      "tactcraft:monitor_on"
+    ]
+  },
+  "key": {
+    "subtitle": "subtitles.tactcraft.key",
+    "sounds": [
+      "tactcraft:key_press_1",
+      "tactcraft:key_press_2",
+      "tactcraft:key_press_3"
+    ]
+  },
+  "floppy_insert": {
+    "subtitle": "subtitles.tactcraft.floppy_insert",
+    "sounds": [
+      "tactcraft:floppy_insert"
+    ]
+  },
+  "floppy_eject": {
+    "subtitle": "subtitles.tactcraft.floppy_eject",
+    "sounds": [
+      "tactcraft:floppy_eject"
+    ]
+  },
+  "computer": {
+    "subtitle": "subtitles.tactcraft.computer",
+    "sounds": [
+      {
+        "name": "tactcraft:pc_fan_loop",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

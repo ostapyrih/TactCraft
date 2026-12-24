@@ -3,6 +3,8 @@ package tactcraft.emulator;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * TactCraft's own disk controller, used only by TactBIOS. Programs reach disks through INT 13h;
@@ -20,6 +22,11 @@ final class DiskController {
             CONTROLLER_FAILURE = 0x20, NOT_READY = 0x80;
     private static final int HARD_DISK_TYPE = 0x80;
 
+    /** As the IBM BIOS does: the motor keeps turning for two seconds after the last access. */
+    private static final long MOTOR_OFF_DELAY = 2L * Pit8253.FREQUENCY;
+    /** Nobody listens for longer than a tick; this only keeps the list small if nobody listens at all. */
+    private static final int MAX_MOVES = 64;
+
     /** One drive and what the mechanism is doing. */
     static final class Drive {
         final FloppyType type;  // null for a hard disk
@@ -27,11 +34,15 @@ final class DiskController {
         boolean changed;
         private int cylinder;
         private int nextSector = -1;
+        /** When the motor stops. Not saved: a machine that wakes up starts with its motors off. */
+        private long motorUntil = Long.MIN_VALUE;
 
         Drive(FloppyType type, Disk disk) {
             this.type = type;
             this.disk = disk;
         }
+
+        void stopMotor() { motorUntil = Long.MIN_VALUE; }
 
         /** The medium, or null when there is none or this drive cannot read it. */
         private Disk readable() {
@@ -42,11 +53,16 @@ final class DiskController {
             return format != null && type.reads(format) ? disk : null;
         }
 
+        /** Cylinders between the heads and a sector. */
+        private int distance(int sector) {
+            DiskGeometry g = disk.geometry();
+            return Math.abs(sector / (g.heads() * g.sectors()) - cylinder);
+        }
+
         /** Seconds needed to reach the first sector and transfer all of them. */
         private double access(int first, int count) {
             DiskGeometry g = disk.geometry();
-            int target = first / (g.heads() * g.sectors());
-            int distance = Math.abs(target - cylinder);
+            int distance = distance(first);
             boolean floppy = type != null;
             double revolution = floppy ? 1 / 5.0 : 1 / 60.0;
             double seconds = 0;
@@ -71,6 +87,12 @@ final class DiskController {
     private final int[] registers = new int[16];
     private int result;
     private long finished = Long.MAX_VALUE;
+    private boolean hardDiskUsed;
+
+    /** A head movement and the time it began. */
+    record Move(boolean hardDisk, int drive, int cylinders, long time) { }
+
+    private final List<Move> moves = new ArrayList<>();
 
     DiskController(Memory mem, Drive[] floppies, Drive[] hardDisks) {
         this.mem = mem;
@@ -84,6 +106,34 @@ final class DiskController {
     void finish() { finished = Long.MAX_VALUE; }
 
     boolean isBusy() { return finished != Long.MAX_VALUE; }
+
+    /** Bit n is set while floppy drive n turns. */
+    int floppyMotors(long now) {
+        int motors = 0;
+        for (int i = 0; i < floppies.length; i++) {
+            if (now < floppies[i].motorUntil) {
+                motors |= 1 << i;
+            }
+        }
+        return motors;
+    }
+
+    /** Whether a hard disk worked since the last call. */
+    boolean takeHardDiskUsed() {
+        boolean used = hardDiskUsed;
+        hardDiskUsed = isBusy() && registers[0] >= 0x80;
+        return used;
+    }
+
+    /** Head movements since the last call. */
+    List<Move> takeMoves() {
+        if (moves.isEmpty()) {
+            return List.of();
+        }
+        List<Move> taken = List.copyOf(moves);
+        moves.clear();
+        return taken;
+    }
 
     int read(int port) {
         return port == 1 ? (isBusy() ? BUSY : result) : registers[port];
@@ -160,6 +210,9 @@ final class DiskController {
 
     private int transfer(Drive drive, int command, long now) {
         Disk disk = drive == null ? null : drive.readable();
+        if (drive != null && drive.type != null) {
+            drive.motorUntil = now + MOTOR_OFF_DELAY;  // it turns even without a floppy
+        }
         if (disk == null) {
             return NOT_READY;
         }
@@ -201,7 +254,17 @@ final class DiskController {
             return CONTROLLER_FAILURE;
         }
         if (count > 0) {
+            boolean hard = drive.type == null;
+            int distance = drive.distance(first);
+            if (distance > 0 && moves.size() < MAX_MOVES) {
+                moves.add(new Move(hard, registers[0] & 0x7F, distance, now));
+            }
             finished = now + (long) (drive.access(first, count) * Pit8253.FREQUENCY);
+            if (hard) {
+                hardDiskUsed = true;
+            } else {
+                drive.motorUntil = finished + MOTOR_OFF_DELAY;
+            }
         }
         return OK;
     }

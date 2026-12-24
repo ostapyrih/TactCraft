@@ -29,7 +29,7 @@ final class TestPower {
     /** Apart, so that VoltCraft classes load only when they exist. */
     private static final class Outlet {
         private static BlockPos at(BlockPos computer, Direction facing, int side, int back) {
-            return computer.relative(facing.getCounterClockWise(), side).relative(facing.getOpposite(), back);
+            return computer.relative(facing.getClockWise(), side).relative(facing.getOpposite(), back);
         }
 
         static CreativeGeneratorBlockEntity generator(Level level, BlockPos computer, Direction facing) {

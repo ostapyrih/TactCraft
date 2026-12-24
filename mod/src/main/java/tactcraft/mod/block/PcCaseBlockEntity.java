@@ -1,16 +1,19 @@
 package tactcraft.mod.block;
 
 import java.io.IOException;
+import java.util.BitSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -22,7 +25,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import tactcraft.emulator.Activity;
 import tactcraft.emulator.Disk;
+import tactcraft.emulator.HeadMove;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.ScreenFrame;
 import tactcraft.mod.Registry;
@@ -30,9 +35,11 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.ComputerManager;
+import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.network.ScreenPayload;
+import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
@@ -44,6 +51,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private static final double PSU_EFFICIENCY = 0.7;
     /** After a chunk loads, its power network needs a moment. A computer that slept waits this long for it. */
     private static final int WAKE_PATIENCE = 100;
+    /** A hard disk takes five seconds to reach its speed. */
+    private static final int SPIN_UP_TICKS = 100;
+    private static final int MONITOR_CHECK_INTERVAL = 20;
+    private static final double HEARING_DISTANCE = 24;
 
     private final CaseInventory parts = new CaseInventory() {
         @Override
@@ -57,14 +68,19 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private UUID id = UUID.randomUUID();
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
-    private final MainsPower mains = MainsPower.of(this, () -> on ? parts.load() / PSU_EFFICIENCY : 0);
+    private final MainsPower mains = MainsPower.of(this, this::watts);
     private int ticksWithoutPower;
+    /** Since the switch was pressed. A computer that wakes up has been on for long. */
+    private int ticksOn = SPIN_UP_TICKS;
+    private List<BlockPos> monitors = List.of();
 
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
     private final int[] driveNumbers = new int[CaseInventory.DRIVES];
     private int driveCount;
-    private double speakerHz;
+    private final BitSet keysDown = new BitSet(128);
+    /** What each player in earshot knows about the sound. */
+    private Map<UUID, SoundPayload.State> listeners = new HashMap<>();
     /** The last frame each nearby player has received. */
     private final Map<UUID, ScreenFrame> watchers = new HashMap<>();
 
@@ -80,13 +96,29 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     public MainsPower mains() { return mains; }
 
+    /** What the computer and its monitors take from the mains now, W. */
+    public double watts() {
+        if (!on) {
+            return 0;
+        }
+        Activity activity = computer == null ? Activity.IDLE : computer.output().activity();
+        double watts = parts.load(activity, driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
+        ScreenFrame frame = frame();
+        for (BlockPos pos : monitors) {
+            if (level.getBlockState(pos).getBlock() instanceof MonitorBlock monitor) {
+                watts += monitor.watts(frame != null && !frame.isBlank() && frame.card() == monitor.signal());
+            }
+        }
+        return watts;
+    }
+
     /** The picture right now, or null when the machine is not running. */
     public ScreenFrame frame() { return computer == null ? null : computer.output().frame(); }
 
     // ---- What players do ----
 
     public void togglePower(Player player) {
-        level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, on ? 0.7F : 0.9F);
+        play(Registry.SOUND_POWER_SWITCH, worldPosition, 0.6F);
         if (on) {
             switchOff();
             return;
@@ -95,13 +127,18 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         mains.reset();
         if (fault.isPresent()) {
             if (fault.get().beeps()) {
-                playSpeaker(220);
+                play(Registry.SOUND_BEEP, worldPosition, 0.6F);
             }
             player.displayClientMessage(Component.translatable(fault.get().translationKey()), true);
         } else if (ComputerManager.get().isFull()) {
             player.displayClientMessage(Component.translatable("message.tactcraft.too_many"), true);
         } else {
+            ticksOn = 0;
             setOn(true);
+            findMonitors();
+            for (BlockPos pos : monitors) {
+                play(Registry.SOUND_MONITOR_ON, pos, 0.3F);
+            }
         }
     }
 
@@ -110,7 +147,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             int slot = CaseInventory.FIRST_FLOPPY + i;
             if (parts.getStackInSlot(slot).isEmpty() && parts.isItemValid(slot, stack)) {
                 parts.setStackInSlot(slot, stack.split(1));
-                level.playSound(null, worldPosition, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
                 return;
             }
         }
@@ -123,7 +159,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             if (!floppy.isEmpty()) {
                 parts.setStackInSlot(slot, ItemStack.EMPTY);
                 player.getInventory().placeItemBackInInventory(floppy);
-                level.playSound(null, worldPosition, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.6F);
                 return;
             }
         }
@@ -133,6 +168,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public void key(int scanCode) {
         if (computer != null && Connections.hasKeyboard(level, worldPosition)) {
             computer.submit(machine -> machine.key(scanCode));
+            boolean pressed = scanCode < 0x80;
+            if (pressed && !keysDown.get(scanCode)) {  // a key that repeats clicks once
+                play(Registry.SOUND_KEY, worldPosition, 0.3F);
+            }
+            keysDown.set(scanCode & 0x7F, pressed);
         }
     }
 
@@ -147,7 +187,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         if (on && computer == null && mains.isPresent()) {
             start();
         }
+        if (on && level.getGameTime() % MONITOR_CHECK_INTERVAL == 0) {
+            findMonitors();
+        }
         if (computer != null) {
+            ticksOn = Math.min(ticksOn + 1, SPIN_UP_TICKS);
             computer.tick();
             if (computer.hasFailed()) {
                 TactCraft.LOG.error("The computer at {} crashed and was switched off", worldPosition);
@@ -159,7 +203,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
             sendScreen();
         }
+        sendSound();
     }
+
+    private void findMonitors() { monitors = Connections.monitors(level, worldPosition); }
 
     /** Memory is lost, disks are not. */
     private void powerFailed() {
@@ -203,30 +250,13 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             cmos = output.cmos();
             setChanged();
         }
-        if (output.speakerHz() != speakerHz) {
-            speakerHz = output.speakerHz();
-            if (speakerHz > 0) {
-                playSpeaker(speakerHz);
-            }
-        }
-    }
-
-    /** Plays the nearest pitch in the two octaves the game can do. */
-    private void playSpeaker(double hz) {
-        double pitch = hz / 370;
-        while (pitch > 2) {
-            pitch /= 2;
-        }
-        while (pitch < 0.5) {
-            pitch *= 2;
-        }
-        level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.5F, (float) pitch);
     }
 
     private void floppyChanged(int slot) {
         int bay = slot - CaseInventory.FIRST_FLOPPY;
         ItemStack stack = parts.getStackInSlot(slot);
         DiskStore.identify(stack);
+        play(stack.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.5F);
         if (computer != null && driveNumbers[bay] >= 0) {
             int drive = driveNumbers[bay];
             ItemStack medium = stack.copy();
@@ -252,7 +282,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         if (computer != null) {
             ComputerManager.get().stop(this, computer, driveCount, asleep);
             computer = null;
-            speakerHz = 0;
+            keysDown.clear();
         }
     }
 
@@ -278,6 +308,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     void dismantle() {
         stop(false);
         on = false;
+        sendSound();
         for (int slot = 0; slot < CaseInventory.SIZE; slot++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     parts.getStackInSlot(slot));
@@ -328,6 +359,40 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
                 player.connection.send(ScreenPayload.of(worldPosition, known, frame));
             }
         }
+    }
+
+    // ---- Sound ----
+
+    private void play(Supplier<SoundEvent> sound, BlockPos pos, float volume) {
+        level.playSound(null, pos, sound.get(), SoundSource.BLOCKS, volume, 1);
+    }
+
+    /** Tells the players in earshot what the machine does. Their games make the sound of it. */
+    private void sendSound() {
+        List<HeadMove> moves = computer == null ? List.of() : computer.takeHeadMoves();
+        if (computer == null && listeners.isEmpty()) {
+            return;
+        }
+        SoundPayload.State state = SoundPayload.State.OFF;
+        if (computer != null) {
+            RunningComputer.Output output = computer.output();
+            state = new SoundPayload.State(true, parts.has(Connector.BAY_MFM), output.activity().floppyMotors(),
+                    (float) output.speakerHz());
+        }
+        Map<UUID, SoundPayload.State> next = new HashMap<>();
+        for (ServerPlayer player : ((ServerLevel) level).players()) {
+            if (!player.blockPosition().closerThan(worldPosition, HEARING_DISTANCE)) {
+                continue;
+            }
+            SoundPayload.State known = listeners.get(player.getUUID());
+            if (computer != null) {
+                next.put(player.getUUID(), state);
+            }
+            if (computer == null ? known != null : !state.equals(known) || !moves.isEmpty()) {
+                player.connection.send(new SoundPayload(worldPosition, (int) level.getGameTime(), ticksOn, state, moves));
+            }
+        }
+        listeners = next;
     }
 
     // ---- Menu and saving ----

@@ -40,6 +40,7 @@
   "fault.tactcraft.two_video": "Біп! Дві відеокарти конфліктують",
   "tooltip.tactcraft.connector": "Роз'єм: %s",
   "tooltip.tactcraft.takes": "Споживає %s Вт",
+  "tooltip.tactcraft.takes_start": "Споживає %s Вт, під час розгону %s Вт",
   "tooltip.tactcraft.gives": "Дає %s Вт",
   "tooltip.tactcraft.floppy": "360 КБ, для дисковода XT",
   "tooltip.tactcraft.floppy_protected": "360 КБ, захищена від запису",
@@ -50,5 +51,12 @@
   "message.tactcraft.no_keyboard": "Клавіатуру не під'єднано",
   "gui.tactcraft.power": "Живлення",
   "gui.tactcraft.on": "Увімкнено",
-  "gui.tactcraft.off": "Вимкнено"
+  "gui.tactcraft.off": "Вимкнено",
+  "subtitles.tactcraft.power_switch": "Клацає вимикач комп'ютера",
+  "subtitles.tactcraft.beep": "Комп'ютер пищить",
+  "subtitles.tactcraft.monitor_on": "Вмикається монітор",
+  "subtitles.tactcraft.key": "Клацає клавіша",
+  "subtitles.tactcraft.floppy_insert": "Дискету вставлено",
+  "subtitles.tactcraft.floppy_eject": "Дискету вийнято",
+  "subtitles.tactcraft.computer": "Гуде комп'ютер"
 }

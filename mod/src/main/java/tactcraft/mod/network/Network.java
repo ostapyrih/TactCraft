@@ -14,9 +14,11 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
+        registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
+                (payload, context) -> ClientAccess.receiveSound(payload));
         registrar.playToServer(KeyPayload.TYPE, KeyPayload.CODEC, Network::receiveKey);
     }
 

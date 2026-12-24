@@ -18,11 +18,11 @@ final class VoltCraftPower implements MainsPower {
 
     private final ElectricalDevice device;
 
-    /** Live at the back, neutral on the side of the power switch: the right one, looking at the front. */
+    /** Live at the back, neutral on the side of the power switch: the left one, looking at the front. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand) {
         device = VoltcraftApi.device(owner)
                 .input(InputSpec.constantPower(VOLTS, demand).ac().range(MIN_VOLTS, MAX_VOLTS)
-                        .terminals(RelativeSide.BACK, RelativeSide.LEFT))
+                        .terminals(RelativeSide.BACK, RelativeSide.RIGHT))
                 .build();
     }
 

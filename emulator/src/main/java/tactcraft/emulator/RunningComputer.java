@@ -1,7 +1,9 @@
 package tactcraft.emulator;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
@@ -17,12 +19,13 @@ public final class RunningComputer {
     }
 
     /** What the host can see from outside. */
-    public record Output(ScreenFrame frame, double speakerHz, byte[] cmos) { }
+    public record Output(ScreenFrame frame, double speakerHz, byte[] cmos, Activity activity) { }
 
     private final Machine machine;
     private final byte[] cmos;
     private final Executor workers;
     private final ConcurrentLinkedQueue<Command> commands = new ConcurrentLinkedQueue<>();
+    private final ConcurrentLinkedQueue<HeadMove> headMoves = new ConcurrentLinkedQueue<>();
     private CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
     private volatile Output output;
     private long skippedTicks;
@@ -33,7 +36,7 @@ public final class RunningComputer {
         this.machine = machine;
         this.cmos = cmos;
         this.workers = workers;
-        this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone());
+        this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone(), Activity.IDLE);
     }
 
     /** Starts simulating the next tick unless the last one is still running. */
@@ -54,6 +57,18 @@ public final class RunningComputer {
     }
 
     public Output output() { return output; }
+
+    /** Head movements since the last call. The host must keep calling this. */
+    public List<HeadMove> takeHeadMoves() {
+        if (headMoves.isEmpty()) {
+            return List.of();
+        }
+        List<HeadMove> taken = new ArrayList<>();
+        for (HeadMove move; (move = headMoves.poll()) != null; ) {
+            taken.add(move);
+        }
+        return taken;
+    }
 
     public long skippedTicks() { return skippedTicks; }
 
@@ -82,7 +97,8 @@ public final class RunningComputer {
         Output previous = output;
         ScreenFrame frame = machine.frame();
         output = new Output(frame.sameAs(previous.frame()) ? previous.frame() : frame, machine.speakerHz(),
-                Arrays.equals(cmos, previous.cmos()) ? previous.cmos() : cmos.clone());
+                Arrays.equals(cmos, previous.cmos()) ? previous.cmos() : cmos.clone(), machine.activity());
+        headMoves.addAll(machine.headMoves());
     }
 
     private void runCommands() {

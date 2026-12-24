@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import tactcraft.emulator.Activity;
 
 /** What is inside an XT case: one item per connector, then the floppies in the drives. */
 public class CaseInventory extends ItemStackHandler {
@@ -50,17 +51,49 @@ public class CaseInventory extends ItemStackHandler {
         return true;
     }
 
-    /** What all parts take from the power supply, W. */
-    public double load() { return watts(false); }
+    /** The most all parts together can take from the power supply, W. */
+    public double peakLoad() {
+        return IntStream.range(0, FIRST_FLOPPY).mapToObj(this::part).filter(java.util.Objects::nonNull)
+                .mapToDouble(part -> part.use().peak()).sum();
+    }
+
+    /**
+     * What all parts take now, W.
+     *
+     * @param driveNumbers for each floppy bay the number of its drive in the machine, or -1
+     * @param spinningUp whether hard disks are still reaching their speed
+     */
+    public double load(Activity activity, int[] driveNumbers, boolean spinningUp) {
+        double watts = 0;
+        for (int slot = 0; slot < FIRST_FLOPPY; slot++) {
+            PartItem part = part(slot);
+            if (part == null) {
+                continue;
+            }
+            watts += switch (part.connector()) {
+                case CPU_DIP40, RAM_DIP -> part.use().at(activity.cpu());
+                case BAY_FLOPPY_525 -> {
+                    int drive = driveNumbers[slot - FIRST_DRIVE];
+                    yield part.use().at(drive >= 0 && activity.floppyMotor(drive) ? 1 : 0);
+                }
+                case BAY_MFM -> spinningUp ? part.use().start() : part.use().at(activity.hardDisk() ? 1 : 0);
+                default -> part.use().idle();
+            };
+        }
+        return watts;
+    }
 
     /** What the power supply can give, W; 0 without one. */
-    public double capacity() { return watts(true); }
-
-    private double watts(boolean supplies) {
-        return IntStream.range(0, FIRST_FLOPPY)
-                .filter(i -> supplies == (SLOTS.get(i) == Connector.PSU_XT))
-                .mapToDouble(i -> getStackInSlot(i).getItem() instanceof PartItem part ? part.watts() : 0).sum();
+    public double capacity() {
+        PartItem supply = part(SLOTS.indexOf(Connector.PSU_XT));
+        return supply == null ? 0 : supply.supplies();
     }
+
+    public boolean has(Connector connector) {
+        return IntStream.range(0, FIRST_FLOPPY).anyMatch(i -> SLOTS.get(i) == connector && part(i) != null);
+    }
+
+    private PartItem part(int slot) { return getStackInSlot(slot).getItem() instanceof PartItem part ? part : null; }
 
     public int count(net.minecraft.world.item.Item item) {
         return (int) IntStream.range(0, SIZE).filter(i -> getStackInSlot(i).is(item)).count();

@@ -34,7 +34,7 @@ public final class HardwareCheck {
             fault = Fault.NO_PSU;
         } else if (!mains) {
             fault = Fault.NO_POWER;
-        } else if (parts.load() > parts.capacity()) {
+        } else if (parts.peakLoad() > parts.capacity()) {
             fault = Fault.OVERLOAD;
         } else if (parts.count(Registry.MOTHERBOARD_XT.get()) == 0) {
             fault = Fault.NO_BOARD;

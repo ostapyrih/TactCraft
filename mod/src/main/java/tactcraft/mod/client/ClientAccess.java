@@ -3,6 +3,7 @@ package tactcraft.mod.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import tactcraft.mod.network.ScreenPayload;
+import tactcraft.mod.network.SoundPayload;
 
 /** The only client class common code may call, and only on the client. */
 public final class ClientAccess {
@@ -14,5 +15,9 @@ public final class ClientAccess {
 
     public static void receiveScreen(ScreenPayload payload) {
         RemoteScreens.receive(payload);
+    }
+
+    public static void receiveSound(SoundPayload payload) {
+        RemoteSounds.receive(payload);
     }
 }

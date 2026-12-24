@@ -228,4 +228,60 @@ class MachineTest {
         assertThrows(java.io.IOException.class,
                 () -> c.machine.load(new java.io.ByteArrayInputStream(new byte[100])));
     }
+
+    @Test
+    void processorLoadFollowsTheProgram() {
+        Console c = console();
+        c.await("No operating system found", 10);
+        c.run(20);
+        assertTrue(c.machine.activity().cpu() < 0.05, "waiting: " + c.machine.activity().cpu());
+        Console busy = console();
+        busy.machine.insertFloppy(0, bootable("busy", "EBFE"));
+        busy.await("busy", 10);
+        busy.run(1);
+        assertEquals(1, busy.machine.activity().cpu(), 0.01);
+    }
+
+    @Test
+    void floppyMotorStopsTwoSecondsAfterTheLastAccess() {
+        Console c = console();
+        c.machine.insertFloppy(0, bootable("loaded", ""));
+        assertFalse(c.machine.activity().floppyMotor(0));
+        c.await("loaded", 10);
+        assertTrue(c.machine.activity().floppyMotor(0));
+        c.run(30);
+        assertTrue(c.machine.activity().floppyMotor(0), "1.5 s later");
+        c.run(20);
+        assertFalse(c.machine.activity().floppyMotor(0), "2.5 s later");
+    }
+
+    @Test
+    void headsMoveOnlyWhenAnotherCylinderIsRead() {
+        // Reads cylinder 39 twice, then stops: mov ax,0201 / mov bx,1000 / mov cx,2701 / xor dx,dx / int 13, and again.
+        String read = "B80102BB0010B9012731D2CD13";
+        Console c = console();
+        c.machine.insertFloppy(0, bootable("", read + read + "F4EBFD"));
+        java.util.List<HeadMove> moves = new java.util.ArrayList<>();
+        for (int i = 0; i < 200; i++) {
+            c.run(1);
+            moves.addAll(c.machine.headMoves());
+        }
+        assertEquals(1, moves.size(), moves.toString());
+        assertEquals(39, moves.getFirst().cylinders());
+        assertFalse(moves.getFirst().hardDisk());
+        assertTrue(moves.getFirst().delayMillis() <= 50);
+    }
+
+    @Test
+    void hardDiskWorksOnlyWhileItIsUsed() {
+        Console c = console(bootableHardDisk("from C"));
+        boolean used = false;
+        for (int i = 0; i < 200; i++) {
+            c.run(1);
+            used |= c.machine.activity().hardDisk();
+        }
+        assertTrue(c.screen().contains("from C"));
+        assertTrue(used);
+        assertFalse(c.machine.activity().hardDisk());
+    }
 }

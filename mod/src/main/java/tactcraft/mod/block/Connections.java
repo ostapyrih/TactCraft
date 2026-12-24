@@ -1,5 +1,7 @@
 package tactcraft.mod.block;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -20,6 +22,18 @@ public final class Connections {
             }
         }
         return null;
+    }
+
+    /** The monitors that show the picture of this case and are plugged into its outlet. */
+    public static List<BlockPos> monitors(BlockGetter level, BlockPos pcCase) {
+        List<BlockPos> found = new ArrayList<>();
+        for (Direction direction : ORDER) {
+            BlockPos pos = pcCase.relative(direction);
+            if (level.getBlockState(pos).getBlock() instanceof MonitorBlock && pcCase.equals(findCase(level, pos))) {
+                found.add(pos);
+            }
+        }
+        return found;
     }
 
     public static boolean hasKeyboard(BlockGetter level, BlockPos pcCase) {

@@ -66,6 +66,8 @@ public final class Machine {
 
     /** Time in instruction slots, including those skipped while halted. */
     private long slots;
+    private Activity activity = Activity.IDLE;
+    private List<HeadMove> headMoves = List.of();
 
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
@@ -98,6 +100,7 @@ public final class Machine {
      * @return instructions actually executed, a measure of the host time used
      */
     public int runTick() {
+        long start = clock();
         long end = slots + speed / TICKS_PER_SECOND;
         int executed = 0;
         while (slots < end) {
@@ -113,8 +116,18 @@ public final class Machine {
             executed += done;
             slots += cpu.isHalted() ? limit : done;
         }
+        activity = new Activity(Math.min(1, (double) executed / Math.max(1, speed / TICKS_PER_SECOND)),
+                disks.floppyMotors(clock()), disks.takeHardDiskUsed());
+        headMoves = disks.takeMoves().stream().map(move -> new HeadMove(move.hardDisk(), move.drive(), move.cylinders(),
+                (int) Math.max(0, (move.time() - start) * 1000 / Pit8253.FREQUENCY))).toList();
         return executed;
     }
+
+    /** What the last tick was like. */
+    public Activity activity() { return activity; }
+
+    /** How the heads of the drives moved during the last tick. */
+    public List<HeadMove> headMoves() { return headMoves; }
 
     /** Queues a key event as an XT scan code; releases have bit 7 set. Dropped when the queue is full. */
     public void key(int code) {
@@ -129,6 +142,9 @@ public final class Machine {
         Disk previous = floppies[drive].disk;
         floppies[drive].disk = floppy;
         floppies[drive].changed = true;
+        if (floppy == null) {
+            floppies[drive].stopMotor();
+        }
         return previous;
     }
 

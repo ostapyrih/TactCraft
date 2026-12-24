@@ -1,7 +1,10 @@
 package tactcraft.mod.client;
 
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -17,7 +20,11 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) {
                 RemoteScreens.clear();
+                RemoteSounds.clear();
             }
         });
+        bus.addListener((RegisterClientReloadListenersEvent event) ->
+                event.registerReloadListener((ResourceManagerReloadListener) resources -> RemoteSounds.reload()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> RemoteSounds.tick());
     }
 }

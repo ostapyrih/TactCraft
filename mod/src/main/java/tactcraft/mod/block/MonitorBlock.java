@@ -46,6 +46,11 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
 
     public VideoCard signal() { return signal; }
 
+    /** What it takes from the outlet, W. The beam and its high voltage are most of the difference. */
+    public double watts(boolean picture) {
+        return signal == VideoCard.MDA ? picture ? 25 : 18 : picture ? 60 : 45;
+    }
+
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
 

@@ -40,6 +40,7 @@
   "fault.tactcraft.two_video": "Beep! Two video cards conflict",
   "tooltip.tactcraft.connector": "Connector: %s",
   "tooltip.tactcraft.takes": "Takes %s W",
+  "tooltip.tactcraft.takes_start": "Takes %s W, %s W while starting",
   "tooltip.tactcraft.gives": "Gives %s W",
   "tooltip.tactcraft.floppy": "360 KB, for an XT drive",
   "tooltip.tactcraft.floppy_protected": "360 KB, write-protected",
@@ -50,5 +51,12 @@
   "message.tactcraft.no_keyboard": "No keyboard connected",
   "gui.tactcraft.power": "Power",
   "gui.tactcraft.on": "On",
-  "gui.tactcraft.off": "Off"
+  "gui.tactcraft.off": "Off",
+  "subtitles.tactcraft.power_switch": "Computer switch clicks",
+  "subtitles.tactcraft.beep": "Computer beeps",
+  "subtitles.tactcraft.monitor_on": "Monitor turns on",
+  "subtitles.tactcraft.key": "Key clicks",
+  "subtitles.tactcraft.floppy_insert": "Floppy inserted",
+  "subtitles.tactcraft.floppy_eject": "Floppy ejected",
+  "subtitles.tactcraft.computer": "Computer hums"
 }

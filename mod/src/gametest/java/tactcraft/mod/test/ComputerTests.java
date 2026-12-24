@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import tactcraft.emulator.Activity;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlock;
@@ -103,17 +104,55 @@ public final class ComputerTests {
                 .thenSucceed();
     }
 
+    /** The disk takes most while it starts, the floppy drive only while it turns. */
+    @GameTest(template = "empty")
+    public static void takesPowerForWhatItDoes(GameTestHelper test) {
+        CaseInventory parts = build(test).parts();
+        int[] drives = {0, -1};
+        double idle = parts.load(Activity.IDLE, drives, false);
+        double starting = parts.load(Activity.IDLE, drives, true);
+        double floppy = parts.load(new Activity(0, 1, false), drives, false);
+        double all = parts.load(new Activity(1, 1, true), drives, false);
+        test.assertTrue(starting - idle == 18, "spinning up adds " + (starting - idle));
+        test.assertTrue(floppy - idle == 9, "the floppy motor adds " + (floppy - idle));
+        test.assertTrue(all > floppy + 3 && all < parts.peakLoad(), "everything at once: " + all);
+        parts.setStackInSlot(CaseInventory.FIRST_DRIVE, ItemStack.EMPTY);
+        test.assertTrue(parts.load(Activity.IDLE, drives, false) == idle - 3, "no drive, no power");
+        test.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void computerSettlesAfterStarting(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        double[] start = {0};
+        switchOn(test, computer)
+                .thenExecuteAfter(5, () -> start[0] = computer.watts())
+                .thenWaitUntil(() -> see(test, computer, "No operating system"))
+                .thenExecuteAfter(120, () -> {
+                    // 59.5 W of parts through a supply that wastes 30 %, and a monitor with a picture.
+                    double idle = computer.watts();
+                    test.assertTrue(Math.abs(idle - (59.5 / 0.7 + 25)) < 4, "idle " + idle + " W");
+                    test.assertTrue(start[0] > idle + 10, "start " + start[0] + " W, idle " + idle + " W");
+                    test.setBlock(POS.above(), net.minecraft.world.level.block.Blocks.AIR);
+                })
+                .thenExecuteAfter(25, () -> {
+                    double alone = computer.watts();
+                    test.assertTrue(Math.abs(alone - 59.5 / 0.7) < 4, "without the monitor " + alone + " W");
+                })
+                .thenSucceed();
+    }
+
     /** As in 1983: the 63 W supply runs two floppy drives, but not a hard disk. */
     @GameTest(template = "empty")
     public static void refusesToOverloadThePowerSupply(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);
         CaseInventory parts = computer.parts();
         parts.setStackInSlot(15, Registry.PSU_XT_63W.toStack());
-        test.assertTrue(HardwareCheck.check(parts, true).orElse(null) == HardwareCheck.Fault.OVERLOAD, "75 W from 63 W");
+        test.assertTrue(HardwareCheck.check(parts, true).orElse(null) == HardwareCheck.Fault.OVERLOAD, "a hard disk on 63 W");
         parts.setStackInSlot(9, ItemStack.EMPTY);
         parts.setStackInSlot(14, ItemStack.EMPTY);
         parts.setStackInSlot(CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K.toStack());
-        test.assertTrue(HardwareCheck.check(parts, true).isEmpty(), "two floppy drives fit, " + parts.load() + " W");
+        test.assertTrue(HardwareCheck.check(parts, true).isEmpty(), "two floppy drives fit, " + parts.peakLoad() + " W");
         parts.setStackInSlot(14, Registry.HARD_DRIVE_20MB.toStack());
         refuses(test, computer);
     }
@@ -129,7 +168,7 @@ public final class ComputerTests {
                 .thenWaitUntil(() -> see(test, computer, "No operating system"))
                 .thenExecute(() -> {
                     double watts = computer.mains().watts();
-                    test.assertTrue(Math.abs(watts - 75 / 0.7) < 2, "takes " + watts + " W");
+                    test.assertTrue(watts > 60 && Math.abs(watts - computer.watts()) < 15, "takes " + watts + " W");
                     volts(test, 0);
                 })
                 .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "still on without power"))
