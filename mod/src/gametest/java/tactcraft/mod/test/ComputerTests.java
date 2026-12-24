@@ -5,16 +5,23 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import tactcraft.emulator.Activity;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.CaseFront;
+import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.computer.Battery;
 import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
@@ -63,7 +70,7 @@ public final class ComputerTests {
     public static void installerFloppyBoots(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
-        computer.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
+        computer.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         test.assertBlockProperty(POS, PcCaseBlock.DISK, true);
         switchOn(test, computer).thenWaitUntil(() -> see(test, computer, "Step 1 of 3")).thenSucceed();
     }
@@ -131,16 +138,169 @@ public final class ComputerTests {
                 .thenExecuteAfter(5, () -> start[0] = computer.watts())
                 .thenWaitUntil(() -> see(test, computer, "No operating system"))
                 .thenExecuteAfter(120, () -> {
-                    // 59.5 W of parts through a supply that wastes 30 %, and a monitor with a picture.
+                    // 59.5 W of parts through a supply that wastes 30 %. The monitor has its own cord.
                     double idle = computer.watts();
-                    test.assertTrue(Math.abs(idle - (59.5 / 0.7 + 25)) < 4, "idle " + idle + " W");
+                    test.assertTrue(Math.abs(idle - 59.5 / 0.7) < 4, "idle " + idle + " W");
                     test.assertTrue(start[0] > idle + 10, "start " + start[0] + " W, idle " + idle + " W");
-                    test.setBlock(POS.above(), net.minecraft.world.level.block.Blocks.AIR);
                 })
-                .thenExecuteAfter(25, () -> {
-                    double alone = computer.watts();
-                    test.assertTrue(Math.abs(alone - 59.5 / 0.7) < 4, "without the monitor " + alone + " W");
+                .thenSucceed();
+    }
+
+    private static MonitorBlockEntity monitor(GameTestHelper test) {
+        return (MonitorBlockEntity) test.getLevel().getBlockEntity(test.absolutePos(POS.above()));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void monitorHasItsOwnPlug(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        BlockPos pcCase = test.absolutePos(POS);
+        test.assertFalse(monitor(test).isLit(), "dark while the computer is off");
+        if (!TestPower.exists()) {
+            switchOn(test, computer).thenWaitUntil(() -> test.assertTrue(monitor(test).isLit(), "dark")).thenSucceed();
+            return;
+        }
+        switchOn(test, computer)
+                .thenWaitUntil(() -> see(test, computer, "No operating system"))
+                .thenExecuteAfter(20, () -> {
+                    test.assertTrue(monitor(test).isLit(), "should be on");
+                    double watts = monitor(test).mains().watts();
+                    test.assertTrue(Math.abs(watts - 25) < 2, "takes " + watts + " W");
+                    TestPower.unplug(test.getLevel(), pcCase, Direction.NORTH, 1);
                 })
+                .thenWaitUntil(() -> test.assertFalse(monitor(test).isLit(), "on without a plug"))
+                .thenExecute(() -> {
+                    test.assertTrue(computer.isOn() && computer.frame() != null, "the computer has its own plug");
+                    TestPower.plugIn(test.getLevel(), pcCase, Direction.NORTH, 1, pcCase.above());
+                })
+                .thenWaitUntil(() -> test.assertTrue(monitor(test).isLit(), "still dark"))
+                .thenExecute(() -> TestPower.unplug(test.getLevel(), pcCase, Direction.NORTH, 0))
+                .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "on without a plug"))
+                .thenWaitUntil(() -> test.assertFalse(monitor(test).isLit(), "nothing to show"))
+                .thenSucceed();
+    }
+
+    private static void click(ServerPlayer player, BlockPos pos, Direction side, double height) {
+        click(player, pos, side, 8, 16 * height);
+    }
+
+    /** @param x pixels from the viewer's right, as in a model that faces north */
+    private static void click(ServerPlayer player, BlockPos pos, Direction side, double x, double y) {
+        Direction left = side.getAxis().isVertical() ? Direction.EAST : side.getClockWise();
+        Vec3 at = Vec3.atBottomCenterOf(pos).add(left.getStepX() * (x - 8) / 16 + side.getStepX() * 0.5, y / 16,
+                left.getStepZ() * (x - 8) / 16 + side.getStepZ() * 0.5);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(at, side, pos, false));
+    }
+
+    /** A player next to the computer. Leave with {@link #leave}. */
+    @SuppressWarnings("removal")
+    private static ServerPlayer enter(GameTestHelper test) {
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(Vec3.atBottomCenterOf(test.absolutePos(POS.west())));
+        return player;
+    }
+
+    private static void leave(GameTestHelper test, ServerPlayer player) {
+        player.discard();
+        test.getLevel().getServer().getPlayerList().remove(player);
+    }
+
+    @GameTest(template = "empty")
+    public static void sneakingTakesTheRightMainsPlug(GameTestHelper test) {
+        build(test);
+        if (!TestPower.exists()) {
+            test.succeed();
+            return;
+        }
+        BlockPos pos = test.absolutePos(POS), socket = TestPower.socketOf(pos, Direction.NORTH);
+        ServerPlayer player = enter(test);
+        player.setShiftKeyDown(true);
+        click(player, pos, Direction.WEST, 0.6);  // the monitor reaches down into the block of the case
+        test.assertTrue(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 1) == null, "the monitor is still plugged in");
+        test.assertTrue(pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0)), "wrong plug");
+        click(player, pos, Direction.WEST, 0.2);
+        test.assertTrue(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0) == null, "the computer is still plugged in");
+        player.setShiftKeyDown(false);
+        click(player, socket, Direction.UP, 0.1);
+        test.assertTrue(pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0))
+                || pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 1)), "the plug should go in");
+        leave(test, player);
+        test.succeed();
+    }
+
+    /** The lever makes the floppy stick out, the next click takes it. Only the switch switches. */
+    @GameTest(template = "empty")
+    public static void frontHasButtons(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        TestComputer.put(computer, CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K);
+        BlockPos pos = test.absolutePos(POS);
+        ServerPlayer player = enter(test);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.FLOPPY_BLANK.toStack());
+                    click(player, pos, Direction.NORTH, 12, 2.5);
+                    test.assertTrue(computer.drive(1) == CaseFront.Drive.LOADED && computer.drive(0) == CaseFront.Drive.EMPTY,
+                            "should go into the drive it was pointed at");
+                    test.assertTrue(player.getMainHandItem().isEmpty(), "the floppy is still in the hand");
+                    click(player, pos, Direction.NORTH, 12, 2.5);
+                    test.assertTrue(computer.drive(1) == CaseFront.Drive.LOADED, "it does not come out by pulling");
+                    click(player, pos, Direction.NORTH, 10.5, 1.6);
+                    test.assertTrue(computer.drive(1) == CaseFront.Drive.EJECTED, "the lever should eject it");
+                    test.assertTrue(computer.parts().readableFloppy(1).isEmpty(), "still readable");
+                    var saved = computer.parts().serializeNBT(test.getLevel().registryAccess());
+                    CaseInventory loaded = new CaseInventory();
+                    loaded.deserializeNBT(test.getLevel().registryAccess(), saved);
+                    test.assertTrue(loaded.isEjected(1) && !loaded.isEjected(0), "should be saved");
+                    click(player, pos, Direction.NORTH, 12, 2.5);
+                    test.assertTrue(computer.drive(1) == CaseFront.Drive.EMPTY && player.getMainHandItem().is(Registry.FLOPPY_BLANK.get()),
+                            "should be in the hand");
+                    player.getInventory().clearContent();
+                    click(player, pos, Direction.NORTH, 5, 3.3);
+                    click(player, pos, Direction.WEST, 0.2);
+                    test.assertFalse(computer.isOn(), "only the switch switches");
+                    click(player, pos, Direction.NORTH, 14.5, 1.7);
+                    test.assertTrue(computer.isOn(), "the switch");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void monitorAndKeyboardNeedCables(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        BlockPos pos = test.absolutePos(POS), top = pos.above(), keys = pos.north();
+        ServerPlayer player = enter(test);
+        switchOn(test, computer)
+                .thenWaitUntil(() -> test.assertTrue(monitor(test).isLit(), "blocks of old worlds connect themselves"))
+                .thenExecute(() -> {
+                    test.assertTrue(computer.device(Port.KEYBOARD) != null, "also the keyboard");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
+                    click(player, top, Direction.WEST, 0.1);
+                    test.assertTrue(monitor(test).computerPos() == null, "the screwdriver should take the cable off");
+                    test.assertTrue(player.getInventory().contains(Registry.VIDEO_CABLE.toStack()), "no cable");
+                })
+                .thenWaitUntil(() -> test.assertFalse(monitor(test).isLit(), "a picture without a cable"))
+                .thenExecute(() -> {
+                    player.getInventory().clearContent();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.VIDEO_CABLE.toStack());
+                    click(player, pos, Direction.WEST, 0.2);
+                    click(player, top, Direction.WEST, 0.1);
+                    test.assertTrue(pos.equals(monitor(test).computerPos()), "the cable should connect them");
+                    test.assertTrue(player.getMainHandItem().isEmpty(), "the cable is used up");
+                    player.setShiftKeyDown(true);
+                    click(player, keys, Direction.UP, 0.1);
+                    player.setShiftKeyDown(false);
+                    test.assertTrue(computer.device(Port.KEYBOARD) == null, "the plug is in the hand");
+                    click(player, pos, Direction.WEST, 0.2);
+                    test.assertTrue(keys.equals(computer.device(Port.KEYBOARD)), "the plug should go in");
+                    test.assertTrue(computer.isOn(), "plugging in is not pressing");
+                    leave(test, player);
+                })
+                .thenWaitUntil(() -> test.assertTrue(monitor(test).isLit(), "still dark"))
+                .thenExecute(() -> test.destroyBlock(POS))
+                .thenWaitUntil(() -> test.assertItemEntityPresent(Registry.VIDEO_CABLE.get(), POS.above(), 3))
                 .thenSucceed();
     }
 
@@ -204,6 +364,7 @@ public final class ComputerTests {
                 .thenWaitUntil(() -> test.assertFalse(computer.mains().isPresent(), "the outlet is still live"))
                 .thenExecuteAfter(100, () -> {
                     test.assertTrue(computer.isOn() && computer.frame() != null, "the battery should carry it");
+                    test.assertTrue(monitor(test).isLit(), "and the monitor");
                     double used = Battery.CAPACITY - Battery.charge(computer.parts().getStackInSlot(CaseInventory.UPS));
                     // About 110 W for five seconds through an inverter that wastes a fifth.
                     test.assertTrue(used > 0.12 && used < 0.30, "used " + used + " Wh");

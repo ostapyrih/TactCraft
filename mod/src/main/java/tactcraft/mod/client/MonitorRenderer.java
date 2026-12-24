@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,21 +13,19 @@ import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
 
-/** Draws the picture on the glass of a monitor. */
-final class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> {
+/** Draws the picture on the glass of a monitor, and its cable. */
+final class MonitorRenderer extends CableRenderer<MonitorBlockEntity> {
     /** The glass of the model, in blocks. It faces north. */
     private static final float LEFT = 13 / 16F, RIGHT = 3 / 16F, TOP = 12.5F / 16, BOTTOM = 5 / 16F, Z = 0.33F / 16;
 
     @Override
-    public int getViewDistance() { return 32; }
-
-    @Override
     public void render(MonitorBlockEntity monitor, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        super.render(monitor, partialTick, pose, buffers, light, overlay);
         BlockState state = monitor.getBlockState();
         BlockPos pcCase = Connections.findCase(monitor.getLevel(), monitor.getBlockPos());
         RemoteScreens.RemoteScreen screen = pcCase == null ? null : RemoteScreens.get(pcCase);
-        if (screen == null || !(state.getBlock() instanceof MonitorBlock block)
+        if (screen == null || !state.getValue(MonitorBlock.LIT) || !(state.getBlock() instanceof MonitorBlock block)
                 || block.signal() != screen.frame().card()) {
             return;
         }

@@ -2,6 +2,7 @@ package tactcraft.mod.block;
 
 import java.io.IOException;
 import java.util.BitSet;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -49,7 +53,7 @@ import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider {
+public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     private static final double WATCH_DISTANCE = 32;
     private static final int SCREEN_INTERVAL = 2;
@@ -59,7 +63,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private static final int WAKE_PATIENCE = 100;
     /** A hard disk takes five seconds to reach its speed. */
     private static final int SPIN_UP_TICKS = 100;
-    private static final int MONITOR_CHECK_INTERVAL = 20;
     private static final int SECOND = 20;
     /** The UPS warns every ten seconds, and every second when it is nearly empty. */
     private static final int UPS_BEEP_INTERVAL = 200, UPS_LAST_BEEP_INTERVAL = 20, UPS_LOW_PERCENT = 20;
@@ -69,8 +72,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            if (level != null && !level.isClientSide && isFloppy(slot)) {
-                floppyChanged(slot);
+            if (level != null && !level.isClientSide) {
+                if (isFloppy(slot)) {
+                    floppyChanged(slot);
+                }
+                updateState();
             }
         }
     };
@@ -83,7 +89,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private int ticksWithoutPower;
     /** Since the switch was pressed. A computer that wakes up has been on for long. */
     private int ticksOn = SPIN_UP_TICKS;
-    private List<BlockPos> monitors = List.of();
+    /** What is connected to the ports. The devices report themselves. */
+    private final Map<PeripheralBlockEntity.Port, BlockPos> devices = new EnumMap<>(PeripheralBlockEntity.Port.class);
+    private boolean lookedAround;
+    private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
@@ -105,22 +114,27 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     public boolean isOn() { return on; }
 
+    @Override
     public MainsPower mains() { return mains; }
 
-    /** What the computer and its monitors take from the mains now, W. */
+    /** What the computer takes now, without its monitors, W. */
     public double watts() {
         if (!on) {
             return 0;
         }
-        double watts = parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
-        ScreenFrame frame = frame();
-        for (BlockPos pos : monitors) {
-            if (level.getBlockState(pos).getBlock() instanceof MonitorBlock monitor) {
-                watts += monitor.watts(frame != null && !frame.isBlank() && frame.card() == monitor.signal());
-            }
+        return parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
+    }
+
+    /** What the UPS gives: a monitor that was on goes on, from an outlet of the UPS. */
+    private double batteryWatts() {
+        double watts = watts();
+        if (monitor() != null) {
+            watts += monitor().batteryWatts();
         }
         return watts;
     }
+
+    boolean isOnBattery() { return on && !mains.isPresent() && hasPower(); }
 
     /** The picture right now, or null when the machine is not running. */
     public ScreenFrame frame() { return computer == null ? null : computer.output().frame(); }
@@ -148,9 +162,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         } else {
             ticksOn = 0;
             setOn(true);
-            findMonitors();
-            for (BlockPos pos : monitors) {
-                play(Registry.SOUND_MONITOR_ON, pos, 0.3F);
+            if (monitor() != null) {
+                monitor().mains().reset();
             }
         }
     }
@@ -163,8 +176,29 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
-    public void insertFloppy(Player player, ItemStack stack) {
-        for (int i = 0; i < CaseInventory.DRIVES; i++) {
+    /** What an empty hand does to the part of the front it points at. */
+    void press(Player player, CaseFront part) {
+        if (part == CaseFront.POWER) {
+            togglePower(player);
+        } else if (part == null) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.aim"), true);
+        } else if (drives[part.drive] == CaseFront.Drive.EJECTED) {
+            int slot = CaseInventory.FIRST_FLOPPY + part.drive;
+            ItemStack floppy = parts.getStackInSlot(slot);
+            parts.setStackInSlot(slot, ItemStack.EMPTY);
+            player.getInventory().placeItemBackInInventory(floppy);
+        } else if (drives[part.drive] == CaseFront.Drive.LOADED) {
+            if (part.isLever()) {
+                parts.eject(part.drive);
+            } else {
+                player.displayClientMessage(Component.translatable("message.tactcraft.use_lever"), true);
+            }
+        }
+    }
+
+    /** @param drive the one to use if it is free, or -1 for the first that is */
+    public void insertFloppy(Player player, ItemStack stack, int drive) {
+        for (int i = drive < 0 ? 0 : drive; i < (drive < 0 ? CaseInventory.DRIVES : drive + 1); i++) {
             int slot = CaseInventory.FIRST_FLOPPY + i;
             if (parts.getStackInSlot(slot).isEmpty() && parts.isItemValid(slot, stack)) {
                 parts.setStackInSlot(slot, stack.split(1));
@@ -174,20 +208,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         player.displayClientMessage(Component.translatable("message.tactcraft.no_free_drive"), true);
     }
 
-    public void ejectFloppy(Player player) {
-        for (int slot = CaseInventory.FAN - 1; slot >= CaseInventory.FIRST_FLOPPY; slot--) {
-            ItemStack floppy = parts.getStackInSlot(slot);
-            if (!floppy.isEmpty()) {
-                parts.setStackInSlot(slot, ItemStack.EMPTY);
-                player.getInventory().placeItemBackInInventory(floppy);
-                return;
-            }
-        }
-    }
-
     /** A key event from a player. Ignored without a keyboard, as is everything typed at a switched-off computer. */
     public void key(int scanCode) {
-        if (computer != null && Connections.hasKeyboard(level, worldPosition)) {
+        if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
             computer.submit(machine -> machine.key(scanCode));
             boolean pressed = scanCode < 0x80;
             if (pressed && !keysDown.get(scanCode)) {  // a key that repeats clicks once
@@ -200,6 +223,16 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     // ---- Life of the machine ----
 
     void serverTick() {
+        if (!lookedAround) {
+            lookedAround = true;
+            updateState();
+            for (Direction side : Direction.values()) {
+                // Keyboards from before 0.3 have no block entity until somebody asks for it.
+                if (level.getBlockState(worldPosition.relative(side)).getBlock() instanceof KeyboardBlock) {
+                    level.getBlockEntity(worldPosition.relative(side));
+                }
+            }
+        }
         useBattery();
         if (level.getGameTime() % SECOND == 0) {
             warmUp();
@@ -211,9 +244,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         if (on && computer == null && hasPower()) {
             start();
-        }
-        if (on && level.getGameTime() % MONITOR_CHECK_INTERVAL == 0) {
-            findMonitors();
         }
         if (computer != null) {
             ticksOn = Math.min(ticksOn + 1, SPIN_UP_TICKS);
@@ -231,7 +261,29 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         sendSound();
     }
 
-    private void findMonitors() { monitors = Connections.monitors(level, worldPosition); }
+    // ---- Cables ----
+
+    /** Position of the device at a port, or null when it is free. */
+    public BlockPos device(PeripheralBlockEntity.Port port) {
+        BlockPos pos = devices.get(port);
+        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PeripheralBlockEntity device
+                && device.port() == port && worldPosition.equals(device.computerPos()) ? pos : null;
+    }
+
+    /** Returns false when another device is at that port. */
+    boolean attach(PeripheralBlockEntity device) {
+        BlockPos other = device(device.port());
+        if (other != null && !other.equals(device.getBlockPos())) {
+            return false;
+        }
+        devices.put(device.port(), device.getBlockPos());
+        return true;
+    }
+
+    private MonitorBlockEntity monitor() {
+        BlockPos pos = device(PeripheralBlockEntity.Port.VIDEO);
+        return pos == null ? null : (MonitorBlockEntity) level.getBlockEntity(pos);
+    }
 
     // ---- Battery and heat ----
 
@@ -259,7 +311,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         if (Battery.charge(ups) > 0) {
             if (fullSecond) {
-                Battery.drain(ups, watts(), 1);
+                Battery.drain(ups, batteryWatts(), 1);
                 setChanged();
             }
             int interval = Battery.percent(ups) <= UPS_LOW_PERCENT ? UPS_LAST_BEEP_INTERVAL : UPS_BEEP_INTERVAL;
@@ -352,10 +404,15 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         int bay = slot - CaseInventory.FIRST_FLOPPY;
         ItemStack stack = parts.getStackInSlot(slot);
         DiskStore.identify(stack);
-        play(stack.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.5F);
+        CaseFront.Drive before = drives[bay], now = lookAt(bay);
+        if (now == CaseFront.Drive.LOADED) {
+            play(Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.5F);
+        } else if (before == CaseFront.Drive.LOADED) {
+            play(Registry.SOUND_FLOPPY_EJECT, worldPosition, 0.5F);
+        }
         if (computer != null && driveNumbers[bay] >= 0) {
             int drive = driveNumbers[bay];
-            ItemStack medium = stack.copy();
+            ItemStack medium = parts.readableFloppy(bay).copy();
             DiskStore disks = ComputerManager.get().disks();
             computer.submit(machine -> {
                 DiskStore.close(machine.insertFloppy(drive, null));
@@ -363,8 +420,27 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
                 machine.insertFloppy(drive, disk);
             });
         }
-        updateState();
     }
+
+    // ---- The front, as players see it ----
+
+    public CaseFront.Drive drive(int number) { return drives[number]; }
+
+    private CaseFront.Drive lookAt(int drive) {
+        return parts.getStackInSlot(CaseInventory.FIRST_DRIVE + drive).isEmpty() ? CaseFront.Drive.MISSING
+                : parts.getStackInSlot(CaseInventory.FIRST_FLOPPY + drive).isEmpty() ? CaseFront.Drive.EMPTY
+                : parts.isEjected(drive) ? CaseFront.Drive.EJECTED : CaseFront.Drive.LOADED;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal()});
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     private void switchOff() {
         stop(false);
@@ -389,14 +465,23 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void updateState() {
-        BlockState state = getBlockState();
-        boolean disk = false;
-        for (int i = CaseInventory.FIRST_FLOPPY; i < CaseInventory.FAN; i++) {
-            disk |= !parts.getStackInSlot(i).isEmpty();
+        if (isRemoved()) {
+            return;
         }
-        BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, disk);
-        if (next != state && !isRemoved()) {
+        boolean changed = false;
+        for (int i = 0; i < CaseInventory.DRIVES; i++) {
+            CaseFront.Drive now = lookAt(i);
+            changed |= now != drives[i];
+            drives[i] = now;
+        }
+        BlockState state = getBlockState();
+        // The model has only the first drive. The client draws the second one and floppies that stick out.
+        BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, drives[0] == CaseFront.Drive.LOADED);
+        if (next != state) {
             level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
+        }
+        if (changed) {
+            level.sendBlockUpdated(worldPosition, next, next, Block.UPDATE_CLIENTS);
         }
     }
 
@@ -440,7 +525,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         Map<UUID, ScreenFrame> previous = new HashMap<>(watchers);
         watchers.clear();
         for (ServerPlayer player : ((ServerLevel) level).players()) {
-            if (!player.blockPosition().closerThan(worldPosition, WATCH_DISTANCE)) {
+            if (!player.blockPosition().closerThan(worldPosition, WATCH_DISTANCE) || !player.connection.hasChannel(ScreenPayload.TYPE)) {
                 continue;
             }
             ScreenFrame known = previous.get(player.getUUID());
@@ -477,7 +562,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         Map<UUID, SoundPayload.State> next = new HashMap<>();
         for (ServerPlayer player : ((ServerLevel) level).players()) {
-            if (!player.blockPosition().closerThan(worldPosition, HEARING_DISTANCE)) {
+            if (!player.blockPosition().closerThan(worldPosition, HEARING_DISTANCE) || !player.connection.hasChannel(SoundPayload.TYPE)) {
                 continue;
             }
             SoundPayload.State known = listeners.get(player.getUUID());
@@ -518,6 +603,13 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("front")) {  // sent to a client, which knows nothing else
+            int[] front = tag.getIntArray("front");
+            for (int i = 0; i < CaseInventory.DRIVES; i++) {
+                drives[i] = CaseFront.Drive.values()[front[i]];
+            }
+            return;
+        }
         parts.deserializeNBT(registries, tag.getCompound("parts"));
         if (tag.hasUUID("computer")) {
             id = tag.getUUID("computer");

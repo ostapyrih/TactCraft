@@ -1,13 +1,93 @@
 package tactcraft.mod.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import tactcraft.emulator.ScreenFrame;
 import tactcraft.mod.Registry;
+import tactcraft.mod.power.MainsPower;
 
-/** Holds nothing: it exists so that the client can draw the picture. */
-public final class MonitorBlockEntity extends BlockEntity {
+/** The electric side of a monitor: it has its own cord, and it goes on and off with its computer. */
+public final class MonitorBlockEntity extends PeripheralBlockEntity implements MainsPower.Appliance {
+    /** After a chunk loads, its power network needs a moment. A monitor that was on waits this long for it. */
+    private static final int WAKE_PATIENCE = 100;
+
+    private final MainsPower mains = MainsPower.of(this, this::demand);
+    private boolean wanted;
+    private boolean picture;
+    private int ticksSinceLoad;
+
     public MonitorBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.MONITOR_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public MainsPower mains() { return mains; }
+
+    @Override
+    public Port port() { return Port.VIDEO; }
+
+    @Override
+    public int cableLength() { return 4; }
+
+    @Override
+    void onCableLoose() { Cables.drop(level, worldPosition); }
+
+    private double demand() { return wanted ? wattsWhenOn() : 0; }
+
+    private double wattsWhenOn() { return ((MonitorBlock) getBlockState().getBlock()).watts(picture); }
+
+    public boolean isLit() { return getBlockState().getValue(MonitorBlock.LIT); }
+
+    /** What it takes from the UPS of its computer while the mains are gone, W. */
+    double batteryWatts() { return isLit() && !mains.isPresent() ? wattsWhenOn() : 0; }
+
+    void serverTick() {
+        if (ticksSinceLoad < WAKE_PATIENCE) {
+            ticksSinceLoad++;
+        }
+        if (level.getGameTime() % CHECK_INTERVAL != 0) {
+            return;
+        }
+        checkCable();
+        PcCaseBlockEntity computer = computer();
+        wanted = computer != null && computer.isOn();
+        ScreenFrame frame = wanted ? computer.frame() : null;
+        picture = frame != null && !frame.isBlank() && frame.card() == ((MonitorBlock) getBlockState().getBlock()).signal();
+        boolean carriedOver = isLit() && wanted && (computer.isOnBattery() || ticksSinceLoad < WAKE_PATIENCE);
+        boolean lit = wanted && (mains.isPresent() || carriedOver);
+        if (lit != isLit()) {
+            if (lit) {
+                level.playSound(null, worldPosition, Registry.SOUND_MONITOR_ON.get(), SoundSource.BLOCKS, 0.3F, 1);
+            }
+            level.setBlock(worldPosition, getBlockState().setValue(MonitorBlock.LIT, lit), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        mains.attach();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        mains.detach();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        mains.save(tag);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        mains.load(tag);
     }
 }

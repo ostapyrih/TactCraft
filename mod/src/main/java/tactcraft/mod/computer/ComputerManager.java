@@ -124,7 +124,7 @@ public final class ComputerManager {
                 for (int i = 0; i < CaseInventory.DRIVES; i++) {
                     if (!parts.getStackInSlot(CaseInventory.FIRST_DRIVE + i).isEmpty()) {
                         drives.add(FloppyType.F360K);
-                        floppies.add(disks.open(parts.getStackInSlot(CaseInventory.FIRST_FLOPPY + i)));
+                        floppies.add(disks.open(parts.readableFloppy(i)));
                     }
                 }
             }

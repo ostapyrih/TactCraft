@@ -24,11 +24,54 @@ public class CaseInventory extends ItemStackHandler {
     public static final int SIZE = UPS + 1;
     private static final int LAST_ON_BOARD = SLOTS.lastIndexOf(Connector.ISA_8);
 
+    /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
+    private final boolean[] ejected = new boolean[DRIVES];
+
     public CaseInventory() {
         super(SIZE);
     }
 
     public static boolean isFloppy(int slot) { return slot >= FIRST_FLOPPY && slot < FAN; }
+
+    public boolean isEjected(int drive) { return ejected[drive]; }
+
+    /** Makes the floppy stick out. */
+    public void eject(int drive) {
+        if (!getStackInSlot(FIRST_FLOPPY + drive).isEmpty() && !ejected[drive]) {
+            ejected[drive] = true;
+            onContentsChanged(FIRST_FLOPPY + drive);
+        }
+    }
+
+    /** The floppy that a drive can read, or an empty stack. */
+    public ItemStack readableFloppy(int drive) {
+        return ejected[drive] ? ItemStack.EMPTY : getStackInSlot(FIRST_FLOPPY + drive);
+    }
+
+    @Override
+    public void setStackInSlot(int slot, ItemStack stack) {
+        if (isFloppy(slot)) {
+            ejected[slot - FIRST_FLOPPY] = false;
+        }
+        super.setStackInSlot(slot, stack);
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (isFloppy(slot) && !simulate && getStackInSlot(slot).isEmpty()) {
+            ejected[slot - FIRST_FLOPPY] = false;
+        }
+        return super.insertItem(slot, stack, simulate);
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+        CompoundTag tag = super.serializeNBT(registries);
+        for (int i = 0; i < DRIVES; i++) {
+            tag.putBoolean("ejected" + i, ejected[i]);
+        }
+        return tag;
+    }
 
     /** What fits into a slot that is not for floppies. */
     public static Connector connector(int slot) {
@@ -40,6 +83,9 @@ public class CaseInventory extends ItemStackHandler {
         CompoundTag parts = tag.copy();
         parts.remove("Size");  // an old one would shrink this inventory
         super.deserializeNBT(registries, parts);
+        for (int i = 0; i < DRIVES; i++) {
+            ejected[i] = tag.getBoolean("ejected" + i);
+        }
     }
 
     private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD; }

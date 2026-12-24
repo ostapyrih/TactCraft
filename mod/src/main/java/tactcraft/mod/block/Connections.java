@@ -1,48 +1,32 @@
 package tactcraft.mod.block;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 
-/** Which case a peripheral belongs to: the first one it touches. */
+/** Finds the ends of cables. Works on both sides. */
 public final class Connections {
-    private static final Direction[] ORDER = {
-            Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP};
+    private static final int RANGE = 4;
 
     private Connections() { }
 
-    /** Position of the case next to a monitor or keyboard, or null. */
+    /** Position of the case that a monitor or keyboard is connected to, or null. */
     public static BlockPos findCase(BlockGetter level, BlockPos peripheral) {
-        for (Direction direction : ORDER) {
-            BlockPos pos = peripheral.relative(direction);
-            if (level.getBlockState(pos).getBlock() instanceof PcCaseBlock) {
-                return pos;
+        BlockPos pos = level.getBlockEntity(peripheral) instanceof PeripheralBlockEntity device ? device.computerPos() : null;
+        return pos != null && level.getBlockState(pos).getBlock() instanceof PcCaseBlock ? pos : null;
+    }
+
+    /**
+     * The device at a port of a case, or null. For the client, which has to search the surroundings: only the
+     * server's case knows its devices.
+     */
+    public static PeripheralBlockEntity search(Level level, BlockPos pcCase, PeripheralBlockEntity.Port port) {
+        for (BlockPos pos : BlockPos.betweenClosed(pcCase.offset(-RANGE, -RANGE, -RANGE), pcCase.offset(RANGE, RANGE, RANGE))) {
+            if (level.getBlockState(pos).hasBlockEntity() && level.getBlockEntity(pos) instanceof PeripheralBlockEntity device
+                    && device.port() == port && pcCase.equals(device.computerPos())) {
+                return device;
             }
         }
         return null;
-    }
-
-    /** The monitors that show the picture of this case and are plugged into its outlet. */
-    public static List<BlockPos> monitors(BlockGetter level, BlockPos pcCase) {
-        List<BlockPos> found = new ArrayList<>();
-        for (Direction direction : ORDER) {
-            BlockPos pos = pcCase.relative(direction);
-            if (level.getBlockState(pos).getBlock() instanceof MonitorBlock && pcCase.equals(findCase(level, pos))) {
-                found.add(pos);
-            }
-        }
-        return found;
-    }
-
-    public static boolean hasKeyboard(BlockGetter level, BlockPos pcCase) {
-        for (Direction direction : ORDER) {
-            BlockPos pos = pcCase.relative(direction);
-            if (level.getBlockState(pos).getBlock() instanceof KeyboardBlock && pcCase.equals(findCase(level, pos))) {
-                return true;
-            }
-        }
-        return false;
     }
 }

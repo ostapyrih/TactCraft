@@ -22,12 +22,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.FloppyItem;
 
 /**
- * The computer itself. An empty hand presses the power switch, a floppy goes into a drive, sneaking with an
- * empty hand takes it out, and a screwdriver opens the case.
+ * The computer itself. An empty hand presses the switch or the lever of a drive it points at, or takes a floppy
+ * that sticks out. A screwdriver opens the case. With electricity, sneaking takes the mains plug.
  */
 public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     public static final double HEIGHT = 5.35;
@@ -74,7 +76,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) { return true; }
 
-    private static boolean hitsMonitor(BlockPos pos, BlockHitResult hit) {
+    static boolean hitsMonitor(BlockPos pos, BlockHitResult hit) {
         return hit.getLocation().y - pos.getY() > HEIGHT / 16 + 1e-4;
     }
 
@@ -82,14 +84,22 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean screwdriver = stack.is(Registry.SCREWDRIVER.get());
-        if (hitsMonitor(pos, hit) || !screwdriver && !(stack.getItem() instanceof FloppyItem)) {
+        boolean cable = stack.is(Registry.VIDEO_CABLE.get());
+        if (hitsMonitor(pos, hit)) {
+            // As if the monitor had been clicked.
+            return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
+        }
+        if (!screwdriver && !cable && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
             if (screwdriver) {
                 player.openMenu(computer, pos);
+            } else if (cable) {
+                Cables.useVideoCable(player, stack, computer);
             } else {
-                computer.insertFloppy(player, stack);
+                CaseFront part = CaseFront.at(level, hit);
+                computer.insertFloppy(player, stack, part == null ? -1 : part.drive);
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -98,19 +108,32 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (hitsMonitor(pos, hit)) {
-            return KeyboardBlock.openTerminal(level, pos.above(), player);
+            return level.getBlockState(pos.above()).useWithoutItem(level, player, hit.withPosition(pos.above()));
         }
         if (!player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;  // building against the case must not switch it off
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
-            if (player.isSecondaryUseActive()) {
-                computer.ejectFloppy(player);
-            } else {
-                computer.togglePower(player);
+            if (!Cables.plugIn(player, computer)) {
+                computer.press(player, CaseFront.at(level, hit));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The lower part of a monitor is inside this block, but sneaking there means the plug of the monitor. */
+    public static void sneakClick(PlayerInteractEvent.RightClickBlock event) {
+        BlockPos pos = event.getPos(), above = pos.above();
+        Player player = event.getEntity();
+        if (player.isShiftKeyDown() && player.getItemInHand(event.getHand()).isEmpty()
+                && event.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock && hitsMonitor(pos, event.getHitVec())) {
+            var click = new PlayerInteractEvent.RightClickBlock(player, event.getHand(), above, event.getHitVec().withPosition(above));
+            NeoForge.EVENT_BUS.post(click);
+            if (click.isCanceled()) {
+                event.setCancellationResult(click.getCancellationResult());
+                event.setCanceled(true);
+            }
+        }
     }
 
     @Override

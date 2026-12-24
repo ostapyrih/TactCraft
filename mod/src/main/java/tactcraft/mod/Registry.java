@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.KeyboardBlock;
+import tactcraft.mod.block.KeyboardBlockEntity;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
@@ -86,6 +87,8 @@ public final class Registry {
             ITEMS.register("floppy_360k_blank", () -> new FloppyItem(false));
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem(true));
+    /** For the nine-pin DE-9 port that MDA and CGA cards share. */
+    public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     public static final DeferredItem<Item> SCREWDRIVER =
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 
@@ -94,6 +97,9 @@ public final class Registry {
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
             "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get())
                     .build(null));
+
+    public static final Supplier<BlockEntityType<KeyboardBlockEntity>> KEYBOARD_ENTITY = BLOCK_ENTITIES.register(
+            "keyboard", () -> BlockEntityType.Builder.of(KeyboardBlockEntity::new, KEYBOARD_XT.get()).build(null));
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));

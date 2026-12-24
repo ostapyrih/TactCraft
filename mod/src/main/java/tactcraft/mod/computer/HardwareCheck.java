@@ -61,6 +61,10 @@ public final class HardwareCheck {
         return parts.count(Registry.CARD_MDA.get()) > 0 ? VideoCard.MDA : VideoCard.CGA;
     }
 
+    public static boolean hasVideoCard(CaseInventory parts) {
+        return parts.count(Registry.CARD_MDA.get()) + parts.count(Registry.CARD_CGA.get()) > 0;
+    }
+
     /** Drives need a controller card to be seen. */
     public static boolean hasFloppyController(CaseInventory parts) {
         return parts.count(Registry.CARD_FLOPPY_XT.get()) > 0;

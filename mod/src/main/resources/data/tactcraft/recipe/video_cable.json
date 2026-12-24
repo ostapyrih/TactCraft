@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "XCX"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:nuggets/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "X": {
+      "tag": "c:dyes/black"
+    }
+  },
+  "result": {
+    "id": "tactcraft:video_cable",
+    "count": 1
+  }
+}

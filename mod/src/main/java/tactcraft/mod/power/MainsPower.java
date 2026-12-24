@@ -5,9 +5,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import tactcraft.mod.TactCraft;
 
-/** The mains side of a device. Without VoltCraft there is no electricity in the game and everything just runs. */
+/** The mains cord of a device. Without VoltCraft there is no electricity in the game and everything just runs. */
 public interface MainsPower {
+    boolean ELECTRICITY = hasElectricity();
+
+    /** A block entity with a cord of its own. */
+    interface Appliance {
+        MainsPower mains();
+    }
+
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();
 
@@ -27,14 +35,23 @@ public interface MainsPower {
 
     /** @param demand what the device takes from the mains, W, asked every tick; 0 when it is off */
     static MainsPower of(BlockEntity owner, DoubleSupplier demand) {
-        return hasElectricity() ? new VoltCraftPower(owner, demand) : new FreePower();
+        return ELECTRICITY ? new VoltCraftPower(owner, demand) : new FreePower();
     }
 
     static void register(IEventBus bus) {
-        if (hasElectricity()) {
-            VoltCraftPower.registerDevices(bus);
+        if (ELECTRICITY) {
+            VoltCraftPower.register(bus);
         }
     }
 
-    private static boolean hasElectricity() { return ModList.get().isLoaded("voltcraft"); }
+    private static boolean hasElectricity() {
+        if (!ModList.get().isLoaded("voltcraft")) {
+            return false;
+        }
+        if (!VoltCraftPower.isSupported()) {
+            TactCraft.LOG.error("This VoltCraft is too old: it has no plugs. Computers run without electricity until it is updated");
+            return false;
+        }
+        return true;
+    }
 }

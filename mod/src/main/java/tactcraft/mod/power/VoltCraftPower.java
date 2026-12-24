@@ -3,14 +3,16 @@ package tactcraft.mod.power;
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
-import com.ostapyrih.voltcraft.api.device.RelativeSide;
 import java.util.function.DoubleSupplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import tactcraft.mod.Registry;
-import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.PcCaseBlock;
 
 /** The only class that knows VoltCraft. It is loaded only when that mod is installed. */
 final class VoltCraftPower implements MainsPower {
@@ -18,21 +20,33 @@ final class VoltCraftPower implements MainsPower {
 
     private final ElectricalDevice device;
 
-    /** Live at the back, neutral on the side of the power switch: the left one, looking at the front. */
+    /** Every device has a cord with a plug. VoltCraft draws the cord and remembers the socket. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand) {
         device = VoltcraftApi.device(owner)
-                .input(InputSpec.constantPower(VOLTS, demand).ac().range(MIN_VOLTS, MAX_VOLTS)
-                        .terminals(RelativeSide.BACK, RelativeSide.RIGHT))
+                .input(InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS).plug())
                 .build();
     }
 
-    static void registerDevices(IEventBus bus) {
-        bus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(VoltcraftApi.DEVICE,
-                Registry.PC_CASE_ENTITY.get(), (computer, nothing) -> deviceOf(computer)));
+    static boolean isSupported() {
+        try {
+            InputSpec.class.getMethod("plug");
+            return true;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
-    private static ElectricalDevice deviceOf(PcCaseBlockEntity computer) {
-        return ((VoltCraftPower) computer.mains()).device;
+    static void register(IEventBus bus) {
+        bus.addListener((RegisterCapabilitiesEvent event) -> {
+            registerDevice(event, Registry.PC_CASE_ENTITY.get());
+            registerDevice(event, Registry.MONITOR_ENTITY.get());
+        });
+        // Before VoltCraft, which takes the plug of whatever block was clicked.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);
+    }
+
+    private static <T extends BlockEntity & Appliance> void registerDevice(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(VoltcraftApi.DEVICE, type, (owner, nothing) -> ((VoltCraftPower) owner.mains()).device);
     }
 
     @Override

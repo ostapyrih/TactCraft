@@ -47,7 +47,7 @@ dependencies {
     compileOnly project(':emulator')
     gametestCompileOnly project(':emulator')
     // Electricity is optional. The mod compiles against the API alone and only tactcraft.mod.power uses it.
-    compileOnly files('libs/voltcraft-api-1.0.0.jar')
+    compileOnly files('libs/voltcraft-api-1.1.0.jar')
     def voltcraft = files('libs/voltcraft-neoforge-1.21.1-0.3.jar')
     gametestCompileOnly voltcraft
     if (!project.hasProperty('withoutVoltcraft')) {

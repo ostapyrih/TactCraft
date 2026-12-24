@@ -9,8 +9,12 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.Connections;
+import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.PcCaseBlock;
+import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
 
@@ -22,6 +26,8 @@ final class TerminalScreen extends Screen {
     private final BlockPos pcCase;
     private final TreeSet<Integer> held = new TreeSet<>();
     private int left, top, pictureWidth, pictureHeight;
+    private boolean showsPicture = true;
+    private String problem;
     private Button reset, ctrlAltDel;
 
     TerminalScreen(BlockPos pcCase) {
@@ -66,9 +72,28 @@ final class TerminalScreen extends Screen {
 
     @Override
     public void tick() {
-        if (minecraft.player == null || !minecraft.player.canInteractWithBlock(pcCase, 2)
+        if (minecraft.player == null || !minecraft.player.canInteractWithBlock(pcCase, Cables.REACH)
                 || !(minecraft.level.getBlockState(pcCase).getBlock() instanceof PcCaseBlock)) {
             onClose();
+        } else {
+            lookAround();
+        }
+    }
+
+    /** What is missing to work with the computer. */
+    private void lookAround() {
+        BlockEntity monitor = Connections.search(minecraft.level, pcCase, Port.VIDEO);
+        RemoteScreens.RemoteScreen screen = RemoteScreens.get(pcCase);
+        showsPicture = false;
+        if (monitor == null) {
+            problem = "message.tactcraft.no_monitor";
+        } else if (!monitor.getBlockState().getValue(MonitorBlock.LIT)) {
+            problem = "message.tactcraft.monitor_unplugged";
+        } else if (screen != null && ((MonitorBlock) monitor.getBlockState().getBlock()).signal() != screen.frame().card()) {
+            problem = "message.tactcraft.wrong_monitor";
+        } else {
+            showsPicture = true;
+            problem = Connections.search(minecraft.level, pcCase, Port.KEYBOARD) == null ? "message.tactcraft.no_keyboard" : null;
         }
     }
 
@@ -88,12 +113,12 @@ final class TerminalScreen extends Screen {
         graphics.fill(side, top + 2, side + 6, top + 8, on ? 0xFF38E048 : 0xFF4A4D4B);
         graphics.drawString(font, Component.translatable(on ? "gui.tactcraft.on" : "gui.tactcraft.off"), side + 9, top + 1, 0xFFE0E0E0);
         graphics.drawString(font, "Shift+Esc", side, top + pictureHeight - 29, 0xFFA0A0A0);
-        if (screen != null) {
+        if (on && showsPicture) {
             screen.smooth();
             graphics.blit(screen.texture(), left, top, pictureWidth, pictureHeight, 0, 0, 640, 200, 640, 200);
         }
         String hint = screen == null ? "message.tactcraft.switched_off"
-                : !Connections.hasKeyboard(minecraft.level, pcCase) ? "message.tactcraft.no_keyboard" : null;
+                : problem;
         if (hint != null) {
             graphics.drawCenteredString(font, Component.translatable(hint), width / 2, top + pictureHeight / 2, 0xFFE0E0E0);
         }

@@ -1,0 +1,143 @@
+package tactcraft.mod.block;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import tactcraft.mod.Registry;
+import tactcraft.mod.computer.HardwareCheck;
+
+/** What players do with the cables between a computer and its devices. Everything here runs on the server. */
+public final class Cables {
+    /** Extra reach for using a computer, since its monitor and keyboard can stand this far away. */
+    public static final double REACH = 5;
+
+    /** Where the cable or plug in a player's hand is already connected. Forgotten on logout. */
+    private static final Map<Player, GlobalPos> HELD = new WeakHashMap<>();
+
+    private Cables() { }
+
+    private static void say(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.tactcraft." + key), true);
+    }
+
+    private static void click(Level level, BlockPos pos, float pitch) {
+        level.playSound(null, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, pitch);
+    }
+
+    private static BlockEntity held(Player player) {
+        GlobalPos held = HELD.get(player);
+        return held != null && held.dimension() == player.level().dimension() && player.level().isLoaded(held.pos())
+                ? player.level().getBlockEntity(held.pos()) : null;
+    }
+
+    private static void hold(Player player, BlockPos pos) {
+        HELD.put(player, GlobalPos.of(player.level().dimension(), pos.immutable()));
+    }
+
+    /** Returns what is in the way, or null when the cable is in. */
+    private static String connect(PeripheralBlockEntity device, PcCaseBlockEntity computer) {
+        if (!device.reaches(computer.getBlockPos())) {
+            return "cable_short";
+        }
+        BlockPos other = computer.device(device.port());
+        if (other != null && !other.equals(device.getBlockPos())) {
+            return "port_taken";
+        }
+        device.connect(computer.getBlockPos());
+        click(device.getLevel(), computer.getBlockPos(), 1.2F);
+        return null;
+    }
+
+    // ---- Video cable: an item with two loose ends ----
+
+    /** A click with a video cable on a monitor or a case. The second click connects them and uses up the cable. */
+    static void useVideoCable(Player player, ItemStack cable, BlockEntity clicked) {
+        if (clicked instanceof MonitorBlockEntity monitor && monitor.computerPos() != null) {
+            say(player, "monitor_connected");
+            return;
+        }
+        if (clicked instanceof PcCaseBlockEntity computer && !HardwareCheck.hasVideoCard(computer.parts())) {
+            say(player, "no_video_port");
+            return;
+        }
+        BlockEntity first = held(player);
+        MonitorBlockEntity monitor = clicked instanceof MonitorBlockEntity m ? m : first instanceof MonitorBlockEntity m ? m : null;
+        PcCaseBlockEntity computer = clicked instanceof PcCaseBlockEntity c ? c : first instanceof PcCaseBlockEntity c ? c : null;
+        if (monitor == null || computer == null || monitor.computerPos() != null) {
+            hold(player, clicked.getBlockPos());
+            click(player.level(), clicked.getBlockPos(), 1);
+            say(player, clicked instanceof MonitorBlockEntity ? "cable_to_computer" : "cable_to_monitor");
+            return;
+        }
+        String problem = connect(monitor, computer);
+        if (problem == null) {
+            HELD.remove(player);
+            cable.consume(1, player);
+        }
+        say(player, problem == null ? "connected" : problem);
+    }
+
+    /** The plugs of a video cable are screwed on, so it takes a screwdriver. */
+    static void unscrew(Player player, MonitorBlockEntity monitor) {
+        if (monitor.computerPos() != null) {
+            monitor.connect(null);
+            click(player.level(), monitor.getBlockPos(), 0.8F);
+            player.getInventory().placeItemBackInInventory(Registry.VIDEO_CABLE.toStack());
+        }
+    }
+
+    static void drop(Level level, BlockPos pos) {
+        Block.popResource(level, pos, Registry.VIDEO_CABLE.toStack());
+    }
+
+    // ---- Keyboard: its cord cannot be taken off ----
+
+    /** Plugs a new keyboard into the nearest computer that has none. */
+    static void plugIntoNearest(KeyboardBlockEntity keyboard, Player player) {
+        PcCaseBlockEntity nearest = null;
+        BlockPos at = keyboard.getBlockPos();
+        int range = keyboard.cableLength();
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-range, -range, -range), at.offset(range, range, range))) {
+            if (keyboard.reaches(pos) && (nearest == null || at.distSqr(pos) < at.distSqr(nearest.getBlockPos()))
+                    && keyboard.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock
+                    && keyboard.getLevel().getBlockEntity(pos) instanceof PcCaseBlockEntity computer
+                    && computer.device(keyboard.port()) == null) {
+                nearest = computer;
+            }
+        }
+        if (nearest != null) {
+            connect(keyboard, nearest);
+        } else {
+            takePlug(player, keyboard);
+        }
+    }
+
+    static void takePlug(Player player, KeyboardBlockEntity keyboard) {
+        keyboard.connect(null);
+        hold(player, keyboard.getBlockPos());
+        click(player.level(), keyboard.getBlockPos(), 0.8F);
+        say(player, "keyboard_plug");
+    }
+
+    /** Puts the plug of a keyboard that the player holds into a computer. Returns false when they hold none. */
+    static boolean plugIn(Player player, PcCaseBlockEntity computer) {
+        if (!(held(player) instanceof KeyboardBlockEntity keyboard) || keyboard.computerPos() != null) {
+            return false;
+        }
+        String problem = connect(keyboard, computer);
+        if (problem == null) {
+            HELD.remove(player);
+        }
+        say(player, problem == null ? "connected" : problem);
+        return true;
+    }
+}

@@ -1,12 +1,22 @@
 package tactcraft.mod.test;
 
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
-import java.util.stream.Stream;
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
+import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
 
 /** A 230 V outlet for the tests. Does nothing without VoltCraft. */
@@ -15,7 +25,7 @@ final class TestPower {
 
     static boolean exists() { return ModList.get().isLoaded("voltcraft"); }
 
-    /** Wires a generator to the back and the switch side of a computer. */
+    /** Puts a socket behind a computer and plugs in the computer and the monitor on it. */
     static void connect(Level level, BlockPos computer, Direction facing) {
         if (exists()) {
             Outlet.connect(level, computer, facing);
@@ -26,6 +36,21 @@ final class TestPower {
         Outlet.generator(level, computer, facing).setVoltage(volts);
     }
 
+    static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {
+        Outlet.plugIn(level, computer, facing, outlet, device);
+    }
+
+    static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {
+        Outlet.unplug(level, computer, facing, outlet);
+    }
+
+    /** What is plugged in, or null. */
+    static BlockPos plugged(Level level, BlockPos computer, Direction facing, int outlet) {
+        return Outlet.socket(level, computer, facing).outletBank().plug(outlet);
+    }
+
+    static BlockPos socketOf(BlockPos computer, Direction facing) { return Outlet.at(computer, facing, 1, 1); }
+
     /** Apart, so that VoltCraft classes load only when they exist. */
     private static final class Outlet {
         private static BlockPos at(BlockPos computer, Direction facing, int side, int back) {
@@ -33,20 +58,62 @@ final class TestPower {
         }
 
         static CreativeGeneratorBlockEntity generator(Level level, BlockPos computer, Direction facing) {
-            return (CreativeGeneratorBlockEntity) level.getBlockEntity(at(computer, facing, 2, 1));
+            return (CreativeGeneratorBlockEntity) level.getBlockEntity(at(computer, facing, 1, 2));
         }
 
+        static OutletHost socket(Level level, BlockPos computer, Direction facing) {
+            return (OutletHost) level.getBlockEntity(socketOf(computer, facing));
+        }
+
+        /** A generator behind a double socket on the floor. The wires go round both sides of the socket. */
         static void connect(Level level, BlockPos computer, Direction facing) {
-            level.setBlockAndUpdate(at(computer, facing, 2, 1), VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
-                    .setValue(CreativeGeneratorBlock.FACING, facing));
-            Stream.of(at(computer, facing, 1, 0), at(computer, facing, 2, 0),
-                    at(computer, facing, 2, 2), at(computer, facing, 1, 2), at(computer, facing, 0, 2),
-                    at(computer, facing, 0, 1)).forEach(wire ->
-                    level.setBlockAndUpdate(wire, VoltcraftBlocks.CABLE_COPPER_BARE.defaultBlockState()));
+            Direction side = facing.getClockWise(), back = facing.getOpposite();
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 1; z <= 2; z++) {
+                    BlockPos floor = at(computer, facing, x, z).below();
+                    if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
+                        level.setBlockAndUpdate(floor, Blocks.SMOOTH_STONE.defaultBlockState());
+                    }
+                }
+            }
+            level.setBlockAndUpdate(at(computer, facing, 1, 2), VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
+                    .setValue(CreativeGeneratorBlock.FACING, side));  // neutral at its front, live at its back
+            level.setBlockAndUpdate(socketOf(computer, facing), VoltcraftBlocks.SOCKET_DOUBLE.defaultBlockState()
+                    .setValue(FixtureBlock.FACING, Direction.UP));
+            for (boolean live : new boolean[] {true, false}) {
+                WireColor color = live ? WireColor.BROWN : WireColor.BLUE;
+                Direction inwards = live ? side : side.getOpposite();
+                for (int z = 1; z <= 2; z++) {
+                    BlockPos pos = at(computer, facing, live ? 0 : 2, z);
+                    level.setBlockAndUpdate(pos, VoltcraftBlocks.WIRING.defaultBlockState());
+                    ((WiringBlockEntity) level.getBlockEntity(pos)).put(new WireRun(ConductorType.INSULATED_COPPER, color,
+                            Direction.DOWN, new WireEnd(inwards, WireEnd.Reach.BLOCK),
+                            new WireEnd(z == 1 ? back : facing, WireEnd.Reach.FLAT)));
+                }
+            }
             CreativeGeneratorBlockEntity generator = generator(level, computer, facing);
             generator.setVoltage(230);
             generator.setFrequency(50);
             generator.setEnabled(true);
+            plugIn(level, computer, facing, 0, computer);
+            plugIn(level, computer, facing, 1, computer.above());
+        }
+
+        static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {
+            String problem = Plugs.plugIn((ServerLevel) level, socket(level, computer, facing), outlet, device);
+            if (problem != null) {
+                throw new IllegalStateException("The plug does not go in: " + problem);
+            }
+        }
+
+        /** Clicking the plug pulls it out, but needs a player; a missing device has the same effect. */
+        static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {
+            BlockPos pos = socketOf(computer, facing);
+            var socket = level.getBlockEntity(pos);
+            var tag = socket.saveWithoutMetadata(level.registryAccess());
+            tag.remove("plug" + outlet);
+            socket.loadWithComponents(tag, level.registryAccess());
+            GridManager.get((ServerLevel) level).markTopologyDirty();
         }
     }
 }

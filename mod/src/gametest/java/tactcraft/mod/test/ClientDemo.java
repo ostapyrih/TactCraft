@@ -96,6 +96,19 @@ public final class ClientDemo {
                         .teleportTo(level, 2, -60, -1.9, 0, 22));
             });
             case 13 -> when(true, 20, () -> shoot("later"));
+            case 14 -> when(true, 20, () -> {
+                mc.options.hideGui = false;
+                server(level -> {
+                    TestComputer.put(computer(level, COLOUR), 13, Registry.FLOPPY_DRIVE_360K);
+                    level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 3.46, -60, -1.5, 0, 45.5F);
+                });
+            });
+            case 15 -> when(true, 5, () -> shoot("front"));
+            case 16 -> when(true, 20, () -> server(level -> computer(level, COLOUR).parts().eject(0)));
+            case 17 -> when(true, 5, () -> shoot("ejected"));
+            case 18 -> when(true, 20, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
+                    .teleportTo(level, 1.2, -60, 4, 200, 25)));
+            case 19 -> when(true, 20, () -> shoot("back"));
             default -> mc.stop();
         }
     }
@@ -132,7 +145,7 @@ public final class ClientDemo {
         TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.FAN, Registry.CASE_FAN);
         TestComputer.put(mono, tactcraft.mod.computer.CaseInventory.UPS, Registry.UPS);
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
-        colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
+        colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
         player.teleportTo(level, 2, -60, -2.8, 0, 22);
     }
 

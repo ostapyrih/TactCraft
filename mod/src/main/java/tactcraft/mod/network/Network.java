@@ -6,16 +6,15 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.client.ClientAccess;
 
 public final class Network {
-    private static final double REACH = 2;
-
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("3");
+        PayloadRegistrar registrar = event.registrar("4");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -35,7 +34,7 @@ public final class Network {
     private static void withComputer(BlockPos pos, IPayloadContext context, Consumer<PcCaseBlockEntity> action) {
         Player player = context.player();
         // The distance check comes first: it keeps clients from loading chunks.
-        if (!player.isSpectator() && player.canInteractWithBlock(pos, REACH)
+        if (!player.isSpectator() && player.canInteractWithBlock(pos, Cables.REACH)
                 && player.level().getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
             action.accept(computer);
         }
