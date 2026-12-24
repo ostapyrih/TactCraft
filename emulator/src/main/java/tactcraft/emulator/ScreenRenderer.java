@@ -24,6 +24,12 @@ public final class ScreenRenderer {
 
     private ScreenRenderer() { }
 
+    /** Height of the characters that {@link #glyphRow} gives; they are eight pixels wide. */
+    public static final int GLYPH_HEIGHT = 14;
+
+    /** A row of a character of code page 437, leftmost pixel in the top bit. */
+    public static int glyphRow(int code, int y) { return MDA_FONT[(code & 0xFF) * GLYPH_HEIGHT + y] & 0xFF; }
+
     public static int width(VideoCard card) { return card == VideoCard.MDA ? 720 : CGA_WIDTH; }
 
     public static int height(VideoCard card) { return card == VideoCard.MDA ? 350 : CGA_HEIGHT; }
