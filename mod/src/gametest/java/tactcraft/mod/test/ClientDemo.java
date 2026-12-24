@@ -66,6 +66,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("walkies")) {
                     server(ClientDemo::buildWalkies);
                     step = 199;
+                } else if (SHOW.equals("stations")) {
+                    server(ClientDemo::buildStations);
+                    step = 299;
                 } else {
                     server(ClientDemo::build);
                 }
@@ -184,6 +187,28 @@ public final class ClientDemo {
             case 103 -> when(true, 10, () -> {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
+            });
+            case 300 -> when(true, 60, () -> { });
+            case 301 -> when(true, 20, () -> {
+                shoot("stations");
+                ClientAccess.openAnalyzer(STATION.west(2));
+            });
+            case 302 -> when(true, 5, () -> {
+                shoot("analyzer");
+                ClientAccess.openRadio(STATION);
+            });
+            case 303 -> when(true, 5, () -> {
+                shoot("station_panel");
+                ClientAccess.openRadio(STATION.west(3));
+            });
+            case 304 -> when(true, 20, () -> {
+                shoot("jammer_panel");
+                mc.setScreen(null);
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, -1, -60, 5.4, 180, 14));
+            });
+            case 305 -> when(true, 1, () -> {
+                shoot("stations_back");
+                mc.stop();
             });
             case 200 -> when(true, 30, () -> { });
             case 201 -> when(true, 10, () -> {
@@ -377,6 +402,43 @@ public final class ClientDemo {
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(big), 9, (WirePoint) level.getBlockEntity(other), 0);
         Lines.connect(Wire.SINGLE, thin, thinPort, (WirePoint) level.getBlockEntity(small), 0);
         Lines.connect(Wire.SINGLE, (WirePoint) level.getBlockEntity(small), 1, (WirePoint) level.getBlockEntity(phone), 0);
+    }
+
+    private static final BlockPos STATION = new BlockPos(0, -59, 2);
+
+    /** From the left as one sees them: base station, repeater, analyser, jammer. Antennas behind them. */
+    private static void buildStations(ServerLevel level) {
+        level.setDayTime(6000);
+        var blocks = java.util.List.of(Registry.BASE_STATION, Registry.REPEATER, Registry.ANALYZER, Registry.JAMMER);
+        var antennas = java.util.List.of(Registry.ANTENNA_WIRE, Registry.ANTENNA_WHIP, Registry.ANTENNA_YAGI, Registry.ANTENNA_WHIP, Registry.ANTENNA_WHIP);
+        for (int i = 0; i < 5; i++) {
+            BlockPos at = STATION.offset(1 - i, -1, 4);
+            for (int y = 0; y < 2; y++) {
+                level.setBlockAndUpdate(at.above(y), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+            }
+            level.setBlockAndUpdate(at.above(2), antennas.get(i).get().defaultBlockState());
+        }
+        for (int i = 0; i < 4; i++) {
+            BlockPos pos = STATION.west(i);
+            level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(pos, blocks.get(i).get().defaultBlockState());
+            var radio = (tactcraft.mod.radio.RadioDeviceBlockEntity) level.getBlockEntity(pos);
+            radio.connectAntenna(0, STATION.offset(1 - i, 1, 4));
+            if (i == 1) {
+                radio.connectAntenna(1, STATION.offset(-3, 1, 4));
+            }
+        }
+        if (TestPower.exists()) {
+            TestPower.connect(level, STATION.below(), Direction.NORTH, STATION);
+            TestPower.plugIn(level, STATION.below(), Direction.NORTH, 1, STATION.west());
+            TestPower.connect(level, STATION.west(3).below(), Direction.NORTH, STATION.west(3));
+            TestPower.plugIn(level, STATION.west(3).below(), Direction.NORTH, 1, STATION.west(2));
+        }
+        var usual = new tactcraft.mod.walkie.WalkieSettings(true, 60, 7, 0);
+        ((tactcraft.mod.radio.TunableRadio) level.getBlockEntity(STATION)).tune(tactcraft.mod.walkie.Band.VHF, usual);
+        ((tactcraft.mod.radio.TunableRadio) level.getBlockEntity(STATION.west(3))).tune(tactcraft.mod.walkie.Band.VHF,
+                new tactcraft.mod.walkie.WalkieSettings(true, 20, 2, 0));
+        level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, -1, -60, -0.6, 0, 22);
     }
 
     private static void buildWalkies(ServerLevel level) {

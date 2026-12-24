@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A block whose front faces whoever placed it. */
@@ -23,6 +24,17 @@ public abstract class FacingBlock extends HorizontalDirectionalBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** A place in the model that faces north, given in pixels, as blocks from the corner of a block that faces elsewhere. */
+    public static Vec3 turned(Direction facing, Vec3 pixels) {
+        double x = pixels.x / 16, y = pixels.y / 16, z = pixels.z / 16;
+        return switch (facing) {
+            case EAST -> new Vec3(1 - z, y, x);
+            case SOUTH -> new Vec3(1 - x, y, 1 - z);
+            case WEST -> new Vec3(z, y, 1 - x);
+            default -> new Vec3(x, y, z);
+        };
     }
 
     /** One shape per horizontal direction (by 2D index), from the box of a model that faces north. */

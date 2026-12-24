@@ -27,16 +27,21 @@ final class VoltCraftPower implements MainsPower {
     private static final boolean PLUG_TYPES = Arrays.stream(InputSpec.class.getMethods())
             .anyMatch(method -> method.getName().equals("plug") && method.getParameterCount() == 1);
 
+    /** Since 0.7.1 its instruments show how hot a device is. */
+    private static final boolean TEMPERATURE = Arrays.stream(ElectricalDevice.Builder.class.getMethods())
+            .anyMatch(method -> method.getName().equals("temperature"));
+
     private final ElectricalDevice device;
 
     /** Every device has a cord with a plug. VoltCraft draws the cord and remembers the socket. */
-    VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet) {
+    VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
         InputSpec spec = InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS);
         spec = PLUG_TYPES ? Types.plug(spec, inlet.plug()) : spec.plug();
         if (CORDS) {
             spec = spec.cordAt(inlet.x(), inlet.y(), inlet.z());
         }
-        device = VoltcraftApi.device(owner).input(spec).build();
+        ElectricalDevice.Builder builder = VoltcraftApi.device(owner).input(spec);
+        device = (celsius != null && TEMPERATURE ? builder.temperature(celsius) : builder).build();
     }
 
     /** Apart, so that older versions, which lack the class, never look for it. */
@@ -69,6 +74,10 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.PHONE_MODEM_ENTITY.get());
             registerDevice(event, Registry.PRINTER_ENTITY.get());
             registerDevice(event, Registry.CHARGER_ENTITY.get());
+            registerDevice(event, Registry.BASE_STATION_ENTITY.get());
+            registerDevice(event, Registry.REPEATER_ENTITY.get());
+            registerDevice(event, Registry.JAMMER_ENTITY.get());
+            registerDevice(event, Registry.ANALYZER_ENTITY.get());
         });
         // Before VoltCraft, which takes the plug of whatever block was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::sneakClick);

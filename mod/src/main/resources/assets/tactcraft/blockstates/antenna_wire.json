@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/antenna_wire"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/antenna_wire",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/antenna_wire",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/antenna_wire",
+      "y": 270
+    }
+  }
+}

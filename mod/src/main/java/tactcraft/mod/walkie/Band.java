@@ -31,9 +31,30 @@ public enum Band {
 
     public boolean isFm() { return mode == Mode.FM; }
 
-    double watts() { return watts; }
+    public double watts() { return watts; }
 
     Antenna antenna() { return antenna; }
+
+    /** How far below its output the input of a repeater is, in channels: 600 kHz on VHF, 7.6 MHz on UHF. */
+    private int shift() { return this == VHF ? 24 : 304; }
+
+    public boolean hasRepeaters() { return this != CB; }
+
+    /** Whether a repeater can send on this channel, which needs an input inside the band. */
+    public boolean canRepeat(int channel) { return hasRepeaters() && channel >= shift() && channel < channels; }
+
+    /** Where the repeater that sends on this channel listens; the channel itself where there can be none. */
+    public double inputMhz(int channel) { return mhz(canRepeat(channel) ? channel - shift() : channel); }
+
+    /** The channel at this frequency, or -1. */
+    public int channelAt(double mhz) {
+        for (int i = 0; i < channels; i++) {
+            if (Math.abs(mhz(i) - mhz) < 0.001) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
     /** The channel of a new set, counted from 0. */
     int usualChannel() { return usual; }

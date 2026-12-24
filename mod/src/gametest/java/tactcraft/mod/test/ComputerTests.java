@@ -637,6 +637,10 @@ public final class ComputerTests {
         switchOn(test, computer)
                 .thenExecuteAfter(30, () -> {
                     test.assertTrue(computer.isOn() && computer.heat().celsius() < 40, computer.heat().celsius() + " C");
+                    if (TestPower.exists()) {
+                        double shown = TestPower.temperature(test.getLevel(), computer.getBlockPos());
+                        test.assertTrue(Math.abs(shown - computer.heat().celsius()) < 0.1, "instruments show " + shown + " C");
+                    }
                     computer.heat().set(CaseHeat.LIMIT + 5);
                 })
                 .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "should stop"))

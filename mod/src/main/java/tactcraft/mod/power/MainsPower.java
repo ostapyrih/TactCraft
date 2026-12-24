@@ -43,7 +43,12 @@ public interface MainsPower {
 
     /** @param demand what the device takes from the mains, W, asked every tick; 0 when it is off */
     static MainsPower of(BlockEntity owner, DoubleSupplier demand, Inlet inlet) {
-        return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet) : new FreePower();
+        return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet, null) : new FreePower();
+    }
+
+    /** @param celsius its temperature, for instruments that show it; NaN while it is not known */
+    static MainsPower of(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
+        return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet, celsius) : new FreePower();
     }
 
     static void register(IEventBus bus) {

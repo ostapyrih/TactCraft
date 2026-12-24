@@ -54,6 +54,13 @@ import tactcraft.mod.printer.PrintoutItem;
 import tactcraft.mod.software.CraftableSoftware;
 import tactcraft.mod.software.Firm;
 import tactcraft.mod.telephone.ExchangeBatteryItem;
+import tactcraft.mod.radio.AnalyzerBlock;
+import tactcraft.mod.radio.AnalyzerBlockEntity;
+import tactcraft.mod.radio.BaseStationBlock;
+import tactcraft.mod.radio.BaseStationBlockEntity;
+import tactcraft.mod.radio.JammerBlockEntity;
+import tactcraft.mod.radio.RepeaterBlockEntity;
+import tactcraft.mod.radio.SwitchedRadioBlock;
 import tactcraft.mod.telephone.ExchangeBlock;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.ChargerBlock;
@@ -115,9 +122,17 @@ public final class Registry {
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
-            block("antenna_whip", () -> new AntennaBlock(metal(), false));
+            block("antenna_whip", () -> new AntennaBlock(metal(), AntennaBlock.Kind.WHIP));
     public static final DeferredBlock<AntennaBlock> ANTENNA_YAGI =
-            block("antenna_yagi", () -> new AntennaBlock(metal(), true));
+            block("antenna_yagi", () -> new AntennaBlock(metal(), AntennaBlock.Kind.BEAM));
+    public static final DeferredBlock<AntennaBlock> ANTENNA_WIRE =
+            block("antenna_wire", () -> new AntennaBlock(metal(), AntennaBlock.Kind.WIRE));
+    public static final DeferredBlock<BaseStationBlock> BASE_STATION = block("radio_base_station", () -> new BaseStationBlock(metal()));
+    public static final DeferredBlock<SwitchedRadioBlock> REPEATER =
+            block("repeater", () -> new SwitchedRadioBlock(metal(), SwitchedRadioBlock.Kind.REPEATER));
+    public static final DeferredBlock<SwitchedRadioBlock> JAMMER =
+            block("jammer", () -> new SwitchedRadioBlock(metal(), SwitchedRadioBlock.Kind.JAMMER));
+    public static final DeferredBlock<AnalyzerBlock> ANALYZER = block("spectrum_analyzer", () -> new AnalyzerBlock(metal()));
     public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
 
     public static final DeferredBlock<ExchangeBlock> PHONE_EXCHANGE = block("phone_exchange", () -> new ExchangeBlock(metal()));
@@ -227,6 +242,14 @@ public final class Registry {
     public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER_ENTITY = BLOCK_ENTITIES.register(
             "printer", () -> BlockEntityType.Builder.of(PrinterBlockEntity::new, PRINTER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<BaseStationBlockEntity>> BASE_STATION_ENTITY = BLOCK_ENTITIES.register(
+            "radio_base_station", () -> BlockEntityType.Builder.of(BaseStationBlockEntity::new, BASE_STATION.get()).build(null));
+    public static final Supplier<BlockEntityType<RepeaterBlockEntity>> REPEATER_ENTITY = BLOCK_ENTITIES.register(
+            "repeater", () -> BlockEntityType.Builder.of(RepeaterBlockEntity::new, REPEATER.get()).build(null));
+    public static final Supplier<BlockEntityType<JammerBlockEntity>> JAMMER_ENTITY = BLOCK_ENTITIES.register(
+            "jammer", () -> BlockEntityType.Builder.of(JammerBlockEntity::new, JAMMER.get()).build(null));
+    public static final Supplier<BlockEntityType<AnalyzerBlockEntity>> ANALYZER_ENTITY = BLOCK_ENTITIES.register(
+            "spectrum_analyzer", () -> BlockEntityType.Builder.of(AnalyzerBlockEntity::new, ANALYZER.get()).build(null));
     public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER_ENTITY = BLOCK_ENTITIES.register(
             "phone_charger", () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, CHARGER.get()).build(null));
 

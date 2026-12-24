@@ -21,6 +21,7 @@ import tactcraft.mod.walkie.WalkieItem;
 import tactcraft.mod.walkie.WalkieSettings;
 import tactcraft.mod.walkie.Walkies;
 
+/** Each test has its own batch: radios so close together disturb each other even on distant channels. */
 @GameTestHolder(TactCraft.ID)
 @PrefixGameTestTemplate(false)
 public final class WalkieTests {
@@ -41,11 +42,11 @@ public final class WalkieTests {
     }
 
     private static boolean hears(ServerPlayer listener, ServerPlayer speaker, Band band) {
-        return Walkies.listeners(speaker.getUUID()).contains(new Walkies.Listener(listener.getUUID(), band));
+        return Walkies.listeners(speaker.getUUID()).contains(new Walkies.Listener(listener.getUUID(), band, null));
     }
 
     /** One talks, only those on the same channel hear it, and nobody hears while talking. */
-    @GameTest(template = "empty", timeoutTicks = 400)
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "walkiesTalkOnTheirChannel")
     public static void walkiesTalkOnTheirChannel(GameTestHelper test) {
         ServerPlayer a = player(test, 0, Registry.WALKIE_UHF, 311, 1), b = player(test, 2, Registry.WALKIE_UHF, 311, 1),
                 other = player(test, 4, Registry.WALKIE_UHF, 95, 0);
@@ -97,7 +98,7 @@ public final class WalkieTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "chargerFillsTheBattery")
     public static void chargerFillsTheBattery(GameTestHelper test) {
         BlockPos pos = test.absolutePos(new BlockPos(2, 1, 2));
         ServerPlayer player = player(test, 1, Registry.WALKIE_CB, 0, 1);

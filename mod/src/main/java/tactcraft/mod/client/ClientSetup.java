@@ -22,7 +22,11 @@ public final class ClientSetup {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new MonitorRenderer());
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new CableRenderer<>());
-            event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioModemRenderer());
+            event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioDeviceRenderer<>());
+            event.registerBlockEntityRenderer(Registry.BASE_STATION_ENTITY.get(), context -> new RadioDeviceRenderer<>());
+            event.registerBlockEntityRenderer(Registry.REPEATER_ENTITY.get(), context -> new RadioDeviceRenderer<>());
+            event.registerBlockEntityRenderer(Registry.JAMMER_ENTITY.get(), context -> new RadioDeviceRenderer<>());
+            event.registerBlockEntityRenderer(Registry.ANALYZER_ENTITY.get(), context -> new AnalyzerRenderer());
             event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.EXCHANGE_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.WIRE_POINT_ENTITY.get(), context -> new WireRenderer<>());
@@ -46,6 +50,7 @@ public final class ClientSetup {
                 RemoteSounds.clear();
                 ModemSound.clear();
                 WalkieSound.clear();
+                Spectra.clear();
                 HandsetSound.receive(HandsetPayload.DOWN);
             }
         });

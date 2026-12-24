@@ -2,7 +2,8 @@ package tactcraft.mod.block;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -16,35 +17,61 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.phys.Vec3;
 import tactcraft.radio.Antenna;
 
-/** An antenna for the two-metre band. A beam points where its builder looked. */
+/** An antenna. A beam points where its builder looked. Whips and beams work on VHF and UHF, a wire on short wave and CB. */
 public final class AntennaBlock extends FacingBlock {
-    private static final double MHZ = 145;
-    private static final VoxelShape[] WHIP = shapes(5.8, 0, 5.8, 10.2, 16, 10.2), BEAM = shapes(2.1, 0, 0.7, 13.9, 9.7, 15.3);
+    public enum Kind implements StringRepresentable {
+        WHIP(2, new Vec3(8, 0.55, 10.4)), BEAM(9, new Vec3(8, 1, 9.6)), WIRE(2, new Vec3(8, 12.65, 8.6));
+
+        public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
+
+        private final double gain;
+        private final Vec3 socket;
+
+        Kind(double gain, Vec3 socket) {
+            this.gain = gain;
+            this.socket = socket;
+        }
+
+        /** An antenna of this kind, cut for the band that the frequency is in. */
+        public Antenna antenna(Direction facing, double mhz, double cableLossDb) {
+            double cut = this == WIRE ? 27.2 : mhz > 300 ? 435 : 145;
+            double azimuth = facing.getOpposite().toYRot() + 180;
+            return this == BEAM ? Antenna.beam(gain - cableLossDb, cut, azimuth, 60) : Antenna.whip(gain - cableLossDb, cut);
+        }
+
+        @Override
+        public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    private static final Map<Kind, VoxelShape[]> SHAPES = Map.of(Kind.WHIP, shapes(5.8, 0, 5.8, 10.2, 16, 10.2),
+            Kind.BEAM, shapes(2.1, 0, 0.7, 13.9, 9.7, 15.3), Kind.WIRE, shapes(0.6, 0, 7.3, 15.4, 13.7, 8.7));
     private static final MapCodec<AntennaBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            propertiesCodec(), Codec.BOOL.fieldOf("beam").forGetter(b -> b.beam)).apply(i, AntennaBlock::new));
+            propertiesCodec(), Kind.CODEC.fieldOf("kind").forGetter(b -> b.kind)).apply(i, AntennaBlock::new));
 
-    private final boolean beam;
+    private final Kind kind;
 
-    public AntennaBlock(Properties properties, boolean beam) {
+    public AntennaBlock(Properties properties, Kind kind) {
         super(properties);
-        this.beam = beam;
+        this.kind = kind;
     }
 
-    /** @param cableLossDb what is lost on the way to it */
-    static Antenna antenna(BlockState state, double cableLossDb) {
-        double azimuth = state.getValue(FACING).getOpposite().toYRot() + 180;
-        return ((AntennaBlock) state.getBlock()).beam ? Antenna.beam(9 - cableLossDb, MHZ, azimuth, 60)
-                : Antenna.whip(2 - cableLossDb, MHZ);
-    }
+    public Kind kind() { return kind; }
+
+    /** Where the cable goes in, in blocks from the corner of the block. */
+    public static Vec3 socket(BlockState state) { return turned(state.getValue(FACING), ((AntennaBlock) state.getBlock()).kind.socket); }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return (beam ? BEAM : WHIP)[state.getValue(FACING).get2DDataValue()];
+        return SHAPES.get(kind)[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override

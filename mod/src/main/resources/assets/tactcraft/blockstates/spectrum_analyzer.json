@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/spectrum_analyzer"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/spectrum_analyzer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/spectrum_analyzer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/spectrum_analyzer",
+      "y": 270
+    }
+  }
+}

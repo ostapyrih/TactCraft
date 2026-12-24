@@ -306,7 +306,8 @@ public final class Ether {
     private double strength(Transmission t, Receiver receiver, double wanted) {
         double offset = Math.abs(t.mhz - receiver.mhz);
         double bandwidth = receiver.mode.bandwidth();
-        if (offset > BAND * receiver.mhz + (t.mode.bandwidth() + bandwidth) / 2e6 || !receiver.sharesSlot(t)) {
+        if (offset > BAND * receiver.mhz + (t.mode.bandwidth() + bandwidth) / 2e6 || !receiver.sharesSlot(t)
+                || t.site == receiver.filtered) {
             return 0;
         }
         double share = share(offset * 1e6, t.mode.bandwidth(), bandwidth);

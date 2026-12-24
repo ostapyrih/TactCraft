@@ -14,6 +14,7 @@ import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.network.Network;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.Airwaves;
+import tactcraft.mod.radio.Repeaters;
 import tactcraft.mod.software.Programmer;
 import tactcraft.mod.walkie.Walkies;
 
@@ -28,6 +29,7 @@ public final class TactCraft {
         MainsPower.register(bus);
         ComputerManager.register();
         Airwaves.register();
+        Repeaters.register();
         Walkies.register();
         Programmer.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);

@@ -11,6 +11,7 @@ public final class Receiver {
     Antenna antenna;
     double mhz;
     int slot = Transmission.ALL_SLOTS;
+    Site filtered;
 
     Receiver(Site site, Antenna antenna, Mode mode, double mhz, double noiseFigureDb, Consumer<Packet> onPacket) {
         this.site = site;
@@ -28,6 +29,9 @@ public final class Receiver {
     public double mhz() { return mhz; }
 
     public void tune(double mhz) { this.mhz = mhz; }
+
+    /** Puts in a filter that keeps out the transmitter of the same station, as a repeater needs. */
+    public void keepOut(Site transmitter) { filtered = transmitter; }
 
     /** Listens only to one GSM time slot. */
     public void selectSlot(int slot) { this.slot = slot; }

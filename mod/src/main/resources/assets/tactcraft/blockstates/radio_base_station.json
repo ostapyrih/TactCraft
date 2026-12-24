@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,lamps=off": {
+      "model": "tactcraft:block/radio_base_station"
+    },
+    "facing=north,lamps=rx": {
+      "model": "tactcraft:block/radio_base_station_rx"
+    },
+    "facing=north,lamps=tx": {
+      "model": "tactcraft:block/radio_base_station_tx"
+    },
+    "facing=east,lamps=off": {
+      "model": "tactcraft:block/radio_base_station",
+      "y": 90
+    },
+    "facing=east,lamps=rx": {
+      "model": "tactcraft:block/radio_base_station_rx",
+      "y": 90
+    },
+    "facing=east,lamps=tx": {
+      "model": "tactcraft:block/radio_base_station_tx",
+      "y": 90
+    },
+    "facing=south,lamps=off": {
+      "model": "tactcraft:block/radio_base_station",
+      "y": 180
+    },
+    "facing=south,lamps=rx": {
+      "model": "tactcraft:block/radio_base_station_rx",
+      "y": 180
+    },
+    "facing=south,lamps=tx": {
+      "model": "tactcraft:block/radio_base_station_tx",
+      "y": 180
+    },
+    "facing=west,lamps=off": {
+      "model": "tactcraft:block/radio_base_station",
+      "y": 270
+    },
+    "facing=west,lamps=rx": {
+      "model": "tactcraft:block/radio_base_station_rx",
+      "y": 270
+    },
+    "facing=west,lamps=tx": {
+      "model": "tactcraft:block/radio_base_station_tx",
+      "y": 270
+    }
+  }
+}

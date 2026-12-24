@@ -1,5 +1,6 @@
 package tactcraft.mod.test;
 
+import com.ostapyrih.voltcraft.api.grid.ElectricalGrid;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -46,6 +47,9 @@ final class TestPower {
         Outlet.generator(level, computer, facing).setVoltage(volts);
     }
 
+    /** What an instrument of VoltCraft shows on a device, NaN when nothing. */
+    static double temperature(Level level, BlockPos device) { return Outlet.temperature(level, device); }
+
     static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {
         Outlet.plugIn(level, computer, facing, outlet, device);
     }
@@ -69,6 +73,10 @@ final class TestPower {
 
         static CreativeGeneratorBlockEntity generator(Level level, BlockPos computer, Direction facing) {
             return (CreativeGeneratorBlockEntity) level.getBlockEntity(at(computer, facing, 1, 2));
+        }
+
+        static double temperature(Level level, BlockPos device) {
+            return ElectricalGrid.temperature((ServerLevel) level, device).orElse(Double.NaN);
         }
 
         static OutletHost socket(Level level, BlockPos computer, Direction facing) {

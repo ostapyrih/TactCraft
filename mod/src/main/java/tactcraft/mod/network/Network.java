@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -12,13 +13,15 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.radio.AnalyzerBlockEntity;
+import tactcraft.mod.radio.TunableRadio;
 import tactcraft.mod.walkie.WalkieItem;
 
 public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("7");
+        PayloadRegistrar registrar = event.registrar("8");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -28,6 +31,18 @@ public final class Network {
         registrar.playToClient(ModemSoundPayload.TYPE, ModemSoundPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveModemSound(payload));
         registrar.playToClient(RadioPayload.TYPE, RadioPayload.CODEC, (payload, context) -> ClientAccess.receiveRadio(payload));
+        registrar.playToClient(StationPayload.TYPE, StationPayload.CODEC, (payload, context) -> ClientAccess.receiveStation(payload));
+        registrar.playToClient(SpectrumPayload.TYPE, SpectrumPayload.CODEC, (payload, context) -> ClientAccess.receiveSpectrum(payload));
+        registrar.playToServer(StationTunePayload.TYPE, StationTunePayload.CODEC, (payload, context) -> {
+            if (reach(payload.pos(), context) instanceof TunableRadio radio) {
+                radio.tune(payload.band(), payload.settings());
+            }
+        });
+        registrar.playToServer(ScanPayload.TYPE, ScanPayload.CODEC, (payload, context) -> {
+            if (reach(payload.pos(), context) instanceof AnalyzerBlockEntity analyzer) {
+                analyzer.tune(payload.middle(), payload.span());
+            }
+        });
         registrar.playToServer(TunePayload.TYPE, TunePayload.CODEC, (payload, context) -> {
             ItemStack stack = context.player().getItemInHand(payload.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             if (stack.getItem() instanceof WalkieItem walkie && !context.player().isSpectator()) {
@@ -44,6 +59,12 @@ public final class Network {
                         computer.togglePower(context.player());
                     }
                 }));
+    }
+
+    /** The block entity that a player can reach, or null. */
+    private static BlockEntity reach(BlockPos pos, IPayloadContext context) {
+        Player player = context.player();
+        return !player.isSpectator() && player.canInteractWithBlock(pos, 1) ? player.level().getBlockEntity(pos) : null;
     }
 
     private static void withComputer(BlockPos pos, IPayloadContext context, Consumer<PcCaseBlockEntity> action) {

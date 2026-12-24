@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,8 +29,17 @@ public final class Walkies {
     private static final int DRAIN_INTERVAL = 40;
     private static final double HEAD = 1.6;
 
-    /** Somebody whose radio plays what a speaker says. */
-    public record Listener(UUID player, Band band) { }
+    /**
+     * Somebody who hears what a speaker says.
+     *
+     * @param station the base station that plays it, or null for a radio of their own
+     */
+    public record Listener(UUID player, Band band, BlockPos station) {
+        Listener(ServerPlayer player, Band band) { this(player.getUUID(), band, null); }
+    }
+
+    /** Those that the base stations have added during this tick. */
+    private static final Map<UUID, List<Listener>> COMING = new HashMap<>();
 
     private static final Map<UUID, Map<Band, Set>> SETS = new HashMap<>();
     /** By speaker. Replaced as a whole, because the threads of the voice chat read it. */
@@ -45,6 +55,9 @@ public final class Walkies {
         });
     }
 
+    /** Lets a player hear a speaker for this tick. */
+    public static void play(UUID speaker, Listener listener) { COMING.computeIfAbsent(speaker, id -> new ArrayList<>()).add(listener); }
+
     /** Whose radios play the voice of this player now. */
     public static List<Listener> listeners(UUID speaker) { return listeners.getOrDefault(speaker, List.of()); }
 
@@ -55,7 +68,8 @@ public final class Walkies {
     }
 
     private static void tick(List<ServerPlayer> players) {
-        Map<UUID, List<Listener>> now = new HashMap<>();
+        Map<UUID, List<Listener>> now = new HashMap<>(COMING);
+        COMING.clear();
         for (ServerPlayer player : players) {
             Map<Band, ItemStack> stacks = carried(player);
             Map<Band, Set> sets = SETS.get(player.getUUID());
@@ -96,6 +110,9 @@ public final class Walkies {
         listeners = now;
     }
 
+    /** What a signal meter shows, 0 to 9. */
+    public static int meter(Heard heard) { return Math.clamp(Math.round(heard.aboveNoise() / 6), 0, 9); }
+
     private static void send(ServerPlayer player, RadioPayload state) {
         if (player.connection.hasChannel(RadioPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, state);
@@ -129,7 +146,7 @@ public final class Walkies {
         private final Band band;
         private final ServerLevel level;
         private final Airwaves.VoiceSet radio;
-        private int channel;
+        private double mhz, talkMhz;
         private RadioPayload sent;
         private ItemStack stack = ItemStack.EMPTY;
         private double used;
@@ -138,8 +155,11 @@ public final class Walkies {
         Set(ServerPlayer player, Band band, ItemStack stack) {
             this.band = band;
             level = player.serverLevel();
-            channel = ((WalkieItem) stack.getItem()).settings(stack).channel();
-            radio = Airwaves.of(level).openVoice(position(player), band.antenna(), band.mode(), band.mhz(channel), band.watts(), player.getUUID());
+            WalkieSettings settings = ((WalkieItem) stack.getItem()).settings(stack);
+            mhz = band.mhz(settings.channel());
+            talkMhz = settings.talkMhz(band);
+            radio = Airwaves.of(level).openVoice(position(player), band.antenna(), band.mode(), mhz, talkMhz, band.watts());
+            radio.say(player.getUUID(), 1);
         }
 
         private static Point position(ServerPlayer player) { return new Point(player.getX(), player.getY() + HEAD, player.getZ()); }
@@ -151,20 +171,21 @@ public final class Walkies {
                 used = 0;
             }
             radio.move(position(player));
-            if (settings.channel() != channel) {
-                channel = settings.channel();
-                radio.tune(band.mhz(channel));
+            if (band.mhz(settings.channel()) != mhz || settings.talkMhz(band) != talkMhz) {
+                mhz = band.mhz(settings.channel());
+                talkMhz = settings.talkMhz(band);
+                radio.tune(mhz, talkMhz);
             }
             boolean talking = player.isUsingItem() && player.getUseItem() == current;
             radio.key(talking);
             Heard heard = radio.heard();
             // One's own voice from the set in the other pocket would only howl.
             boolean open = !talking && settings.opensAt(heard.aboveNoise()) && !player.getUUID().equals(heard.speaker());
-            if (open && heard.speaker() instanceof UUID speaker && heard.quality() > 0.02) {
-                listeners.computeIfAbsent(speaker, id -> new ArrayList<>()).add(new Listener(player.getUUID(), band));
+            if (open && heard.speaker() != null && heard.quality() > 0.02) {
+                listeners.computeIfAbsent(heard.speaker(), id -> new ArrayList<>()).add(new Listener(player, band));
             }
             int quality = open ? (int) Math.round(heard.quality() * 20) * 5 : 0;
-            int meter = talking ? 0 : Math.clamp(Math.round(heard.aboveNoise() / 6), 0, 9);
+            int meter = talking ? 0 : meter(heard);
             RadioPayload state = new RadioPayload(band, true, talking, open, quality, meter, settings.volume());
             if (!state.equals(sent)) {
                 sent = state;

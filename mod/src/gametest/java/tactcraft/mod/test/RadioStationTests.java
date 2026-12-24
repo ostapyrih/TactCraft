@@ -1,0 +1,216 @@
+package tactcraft.mod.test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import tactcraft.emulator.SerialEvent;
+import tactcraft.mod.Registry;
+import tactcraft.mod.TactCraft;
+import tactcraft.mod.network.RadioPayload;
+import tactcraft.mod.radio.AnalyzerBlockEntity;
+import tactcraft.mod.radio.BaseStationBlockEntity;
+import tactcraft.mod.radio.JammerBlockEntity;
+import tactcraft.mod.radio.RadioDeviceBlockEntity;
+import tactcraft.mod.radio.RepeaterBlockEntity;
+import tactcraft.mod.walkie.Band;
+import tactcraft.mod.walkie.WalkieSettings;
+import tactcraft.mod.walkie.Walkies;
+
+/** Each test has its own batch: radios so close together disturb each other even on distant channels. */
+@GameTestHolder(TactCraft.ID)
+@PrefixGameTestTemplate(false)
+public final class RadioStationTests {
+    private RadioStationTests() { }
+
+    /** Places a device with mains behind it. */
+    @SuppressWarnings("unchecked")
+    private static <T extends BlockEntity> T place(GameTestHelper test, Block block, BlockPos at) {
+        test.setBlock(at, block);
+        BlockPos pos = test.absolutePos(at);
+        TestPower.connect(test.getLevel(), pos, Direction.NORTH, pos);
+        return (T) test.getLevel().getBlockEntity(pos);
+    }
+
+    private static void antenna(GameTestHelper test, RadioDeviceBlockEntity radio, int socket, Block antenna, BlockPos at) {
+        test.setBlock(at, antenna);
+        radio.connectAntenna(socket, test.absolutePos(at));
+    }
+
+    private static ServerPlayer player(GameTestHelper test, double x, double z, ItemStack radio, WalkieSettings settings) {
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
+        Vec3 at = test.absoluteVec(new Vec3(x, 2, z));
+        player.moveTo(at.x, at.y, at.z);
+        if (settings != null) {
+            radio.set(Registry.WALKIE.get(), settings);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, radio);
+        return player;
+    }
+
+    private static void leave(ServerPlayer... players) {
+        for (ServerPlayer player : players) {
+            player.stopUsingItem();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.moveTo(player.getX(), 300, player.getZ());
+        }
+    }
+
+    private static void talk(ServerPlayer player) {
+        player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    private static void use(ServerPlayer player, BlockEntity on) {
+        BlockPos pos = on.getBlockPos();
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static boolean hears(ServerPlayer listener, ServerPlayer speaker, Band band, BlockPos station) {
+        return Walkies.listeners(speaker.getUUID()).contains(new Walkies.Listener(listener.getUUID(), band, station));
+    }
+
+    /** Types a line at the serial port of a device. What it answers goes to the computer; this only shows that it obeys. */
+    private static void type(RadioDeviceBlockEntity device, String line) {
+        List<SerialEvent> events = new ArrayList<>();
+        for (byte b : (line + "\r").getBytes(StandardCharsets.US_ASCII)) {
+            events.add(SerialEvent.data(0, b, 12, SerialEvent.FORMAT_8N1));
+        }
+        device.receive(0, events);
+    }
+
+    /** Whoever stands near a base station hears it, and may talk through it. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "baseStationTalksAndListens")
+    public static void baseStationTalksAndListens(GameTestHelper test) {
+        BaseStationBlockEntity station = place(test, Registry.BASE_STATION.get(), new BlockPos(2, 1, 2));
+        antenna(test, station, 0, Registry.ANTENNA_WIRE.get(), new BlockPos(4, 1, 0));
+        station.tune(Band.CB, new WalkieSettings(true, 11, 7, 1));
+        ServerPlayer near = player(test, 1.5, 0.5, ItemStack.EMPTY, null),
+                other = player(test, 4.5, 4.5, Registry.WALKIE_CB.toStack(), new WalkieSettings(true, 11, 7, 1));
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(station.state().on(), "station is off"))
+                .thenExecute(() -> talk(other))
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    RadioPayload state = station.state();
+                    test.assertTrue(state.open() && state.quality() > 90, "station: " + state);
+                    test.assertTrue(hears(near, other, Band.CB, station.getBlockPos()), "nobody hears the station");
+                    test.assertFalse(hears(other, other, Band.CB, station.getBlockPos()), "the speaker hears an echo");
+                    other.releaseUsingItem();
+                })
+                .thenIdle(5)
+                .thenExecuteFor(12, () -> use(near, station))
+                .thenExecute(() -> {
+                    test.assertTrue(station.state().talking(), "station does not talk");
+                    test.assertTrue(hears(other, near, Band.CB, null), "the walkie-talkie does not hear the station");
+                })
+                .thenIdle(12)
+                .thenExecute(() -> {
+                    test.assertFalse(station.state().talking(), "the key stays pressed");
+                    leave(near, other);
+                })
+                .thenSucceed();
+    }
+
+    /** A repeater hears its input and sends it on its output, and a computer sets it up. */
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "repeaterCarriesSpeech")
+    public static void repeaterCarriesSpeech(GameTestHelper test) {
+        RepeaterBlockEntity repeater = place(test, Registry.REPEATER.get(), new BlockPos(2, 1, 2));
+        antenna(test, repeater, 0, Registry.ANTENNA_WHIP.get(), new BlockPos(4, 1, 0));
+        antenna(test, repeater, 1, Registry.ANTENNA_WHIP.get(), new BlockPos(0, 1, 0));
+        ServerPlayer a = player(test, 0.5, 4.5, Registry.WALKIE_UHF.toStack(), new WalkieSettings(true, 346, 5, 1, true)),
+                b = player(test, 4.5, 4.5, Registry.WALKIE_UHF.toStack(), new WalkieSettings(true, 346, 5, 1, true));
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(repeater.repeater().isWorking(), "repeater is off"))
+                .thenExecute(() -> {
+                    type(repeater, "FREQ 431");
+                    test.assertTrue(repeater.repeater().settings().band() == Band.VHF, "accepts a frequency without an input");
+                    type(repeater, "freq 438.65");
+                    type(repeater, "TOT 10");
+                    var s = repeater.repeater().settings();
+                    test.assertTrue(s.band() == Band.UHF && s.channel() == 346 && s.timeout() == 10, "settings: " + s);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    test.assertFalse(repeater.repeater().isSending(), "sends without a signal");
+                    talk(a);
+                })
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    test.assertTrue(repeater.repeater().isSending(), "does not send, signal " + repeater.repeater().signal());
+                    test.assertTrue(hears(b, a, Band.UHF, null), "b: " + Walkies.state(b, Band.UHF));
+                    type(repeater, "OFF");
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    test.assertFalse(hears(b, a, Band.UHF, null), "heard without the repeater");
+                    type(repeater, "ON");
+                })
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    test.assertTrue(hears(b, a, Band.UHF, null), "does not come back");
+                    a.releaseUsingItem();
+                })
+                .thenIdle(25)
+                .thenExecute(() -> {
+                    test.assertFalse(repeater.repeater().isSending(), "stays on the air, signal " + repeater.repeater().signal() + ", speaks " + a.isUsingItem());
+                    leave(a, b);
+                })
+                .thenSucceed();
+    }
+
+    /** Noise covers a channel, and the analyser shows where it is. */
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "jammerCoversAChannelAndTheAnalyzerShowsIt")
+    public static void jammerCoversAChannelAndTheAnalyzerShowsIt(GameTestHelper test) {
+        JammerBlockEntity jammer = place(test, Registry.JAMMER.get(), new BlockPos(3, 1, 2));
+        test.setBlock(new BlockPos(2, 1, 3), Registry.ANALYZER.get());
+        AnalyzerBlockEntity analyzer = test.getBlockEntity(new BlockPos(2, 1, 3));
+        if (TestPower.exists()) {
+            TestPower.plugIn(test.getLevel(), jammer.getBlockPos(), Direction.NORTH, 1, analyzer.getBlockPos());
+        }
+        antenna(test, jammer, 0, Registry.ANTENNA_WHIP.get(), new BlockPos(1, 1, 4));
+        // The channel of this test is far from those of the others.
+        WalkieSettings channel = new WalkieSettings(true, 20, 5, 1);
+        ServerPlayer a = player(test, 0.5, 4.5, Registry.WALKIE_UHF.toStack(), channel),
+                b = player(test, 4.5, 0.5, Registry.WALKIE_UHF.toStack(), channel);
+        jammer.tune(Band.UHF, new WalkieSettings(false, 20, 10, 0));
+        analyzer.tune(Band.UHF.mhz(20), 1);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(analyzer.line() != null, "analyser is dark"))
+                .thenExecute(() -> talk(a))
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    test.assertTrue(Walkies.state(b, Band.UHF).quality() > 90, "b: " + Walkies.state(b, Band.UHF));
+                    jammer.tune(Band.UHF, new WalkieSettings(true, 20, 10, 0));
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    test.assertTrue(Walkies.state(b, Band.UHF).quality() < 50, "jammed b: " + Walkies.state(b, Band.UHF));
+                    a.releaseUsingItem();
+                })
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    float[] dbm = analyzer.line().dbm();
+                    int best = 0;
+                    for (int i = 0; i < dbm.length; i++) {
+                        best = dbm[i] > dbm[best] ? i : best;
+                    }
+                    test.assertTrue(Math.abs(best - 80) <= 3 && dbm[best] > dbm[20] + 40, "peak at " + best + ": " + dbm[best] + " / " + dbm[20]);
+                    leave(a, b);
+                    jammer.tune(Band.UHF, new WalkieSettings(false, 20, 10, 0));
+                })
+                .thenSucceed();
+    }
+}

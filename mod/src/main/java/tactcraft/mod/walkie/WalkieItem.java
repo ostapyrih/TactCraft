@@ -45,10 +45,11 @@ public final class WalkieItem extends Item {
 
     public static int percent(ItemStack stack) { return (int) Math.ceil(100 * charge(stack) / CAPACITY); }
 
-    public String frequency(ItemStack stack) {
-        int channel = settings(stack).channel();
-        String mhz = String.format(Locale.ROOT, "%.3f MHz", band.mhz(channel));
-        return band == Band.CB ? "CH " + (channel + 1) + "  " + mhz : mhz;
+    public String frequency(ItemStack stack) { return frequency(band, settings(stack)); }
+
+    public static String frequency(Band band, WalkieSettings settings) {
+        String mhz = String.format(Locale.ROOT, "%.3f MHz", band.mhz(settings.channel()));
+        return band == Band.CB ? "CH " + (settings.channel() + 1) + "  " + mhz : settings.shift() ? mhz + " R" : mhz;
     }
 
     @Override

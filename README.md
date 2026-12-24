@@ -41,6 +41,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | <img src="docs/images/telephones.png" width="400" alt="A computer, a telephone exchange and two telephones"> | <img src="docs/images/programmer.png" width="400" alt="The programmer villager next to a software counter"> |
 | **Telephone lines over poles** | **Dot matrix printer** |
 | <img src="docs/images/poles.png" width="400" alt="Telephone poles from two exchanges to a house"> | <img src="docs/images/printer.png" width="400" alt="A printer next to a computer"> |
+| **Base station, repeater, analyser, jammer** | **The spectrum analyser** |
+| <img src="docs/images/stations.png" width="400" alt="Four radio devices on a table with antennas behind them"> | <img src="docs/images/analyzer.png" width="400" alt="Two signals on the screen of the analyser"> |
 
 ## Roadmap
 
@@ -56,7 +58,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📝 | Programming kit and Office floppies | ✅ done |
 | 🪟 | Vikna, a graphical shell for DOS | ✅ done |
 | 📻 | Walkie-talkies for CB, VHF and UHF with voice | ✅ done |
-| 📶 | Repeaters, base stations, spectrum analyser | planned |
+| 📶 | Repeaters, base stations, spectrum analyser, jammer | ✅ done |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
 | 🔧 | 8051 microcontrollers | planned |
@@ -76,8 +78,8 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 
 Optional mods:
 
-- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.6 is recommended; it needs at least one with sockets and plugs (API 1.1).
-- **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and the walkie-talkies. Without it telephones ring and connect, but nobody hears anything.
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.6 or newer is recommended, and from 0.7.1 its instruments show how hot a computer is; it needs at least one with sockets and plugs (API 1.1).
+- **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and all radios. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
 
@@ -171,6 +173,20 @@ The modem obeys the usual Hayes commands, so other DOS terminal programs that us
 | CB | 27 MHz, AM | 40 |
 | VHF | 144 to 146 MHz, FM, shared with radio modems | 81 |
 | UHF | 430 to 440 MHz, FM | 401 |
+
+**Base station.** A radio for the table with 25 W on VHF and UHF, 4 W on CB. Plug it in and connect an antenna with a coaxial cable, up to 32 blocks. Sneak and use it for its panel: the green lamp is the power, the red one changes the band. Hold the use key on it to talk. Everybody within 16 blocks hears it. A **wire antenna** is for CB, whips and Yagis are for VHF and UHF.
+
+**Repeater.** It hears a weak radio and sends it on with 25 W, so put it on a hill or a mast.
+
+1. Plug it in and connect two antennas: the first one receives, the second one sends.
+2. It sends on 145.600 MHz and listens on 145.000 MHz. Set your radio to 145.600 and press the middle lamp of its panel, so that the frequency shows `R`. Those who only listen do not need the lamp.
+3. To change it, connect a computer with a COM cable and start `TERM`. `FREQ 438.65` moves it, `SQL` and `TOT` set the squelch and the longest transmission, `HELP` lists the rest.
+
+It goes on working when nobody is near.
+
+**Spectrum analyser.** It shows who is on the air and how strong. The wheel changes the width, dragging moves it, and the mouse reads the frequency and the level. With a Yagi you can find where a signal comes from: turn the antenna and look where it is strongest. On a COM port `SCAN` and `PEAK` give the numbers to your programs.
+
+**Jammer.** Use switches it on and off, sneak and use opens its panel. On one channel it covers everything nearby, over 1 MHz it is weaker everywhere. The analyser shows it.
 
 **Printer.** Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
 

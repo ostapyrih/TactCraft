@@ -6,6 +6,8 @@ import tactcraft.mod.network.HandsetPayload;
 import tactcraft.mod.network.ModemSoundPayload;
 import tactcraft.mod.network.RadioPayload;
 import tactcraft.mod.network.ScreenPayload;
+import tactcraft.mod.network.SpectrumPayload;
+import tactcraft.mod.network.StationPayload;
 import tactcraft.mod.network.SoundPayload;
 
 /** The only client class common code may call, and only on the client. */
@@ -37,8 +39,17 @@ public final class ClientAccess {
         WalkieSound.receive(payload);
     }
 
+    public static void receiveStation(StationPayload payload) { WalkieSound.receive(payload); }
+
+    public static void receiveSpectrum(SpectrumPayload payload) { Spectra.receive(payload); }
+
+    /** The panel of a base station or a jammer. */
+    public static void openRadio(BlockPos pos) { Minecraft.getInstance().setScreen(new RadioScreen(new RadioControls.OnBlock(pos))); }
+
+    public static void openAnalyzer(BlockPos pos) { Minecraft.getInstance().setScreen(new AnalyzerScreen(pos)); }
+
     public static void openWalkie(boolean offHand) {
-        Minecraft.getInstance().setScreen(new WalkieScreen(offHand));
+        Minecraft.getInstance().setScreen(new RadioScreen(new RadioControls.InHand(offHand)));
     }
 
     public static void receiveModemSound(ModemSoundPayload payload) {

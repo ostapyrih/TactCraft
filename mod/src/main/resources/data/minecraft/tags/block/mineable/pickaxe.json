@@ -17,6 +17,11 @@
     "tactcraft:phone_wall",
     "tactcraft:phone_junction_box",
     "tactcraft:phone_distribution_box",
-    "tactcraft:phone_charger"
+    "tactcraft:phone_charger",
+    "tactcraft:antenna_wire",
+    "tactcraft:spectrum_analyzer",
+    "tactcraft:radio_base_station",
+    "tactcraft:repeater",
+    "tactcraft:jammer"
   ]
 }
