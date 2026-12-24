@@ -15,13 +15,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.CaseBack;
-import tactcraft.mod.block.CaseBack.Card;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.client.PartModels.Plug;
 
 /** Draws what the model of the case lacks: the second floppy drive, floppies that stick out, cards and their cables. */
 final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
@@ -44,13 +44,9 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             floppy(pose, buffers, 2.2, 7.95, 2.14, 2.43, front);
         }
         if (b != Drive.MISSING) {
-            box(pose, buffers, "xt_black", 9.6, 2.4, 0.2, 14, 2.72, 0.35, front);
-            box(pose, buffers, "xt_dark", 9.7, 1.45, 0.08, 11.2, 1.85, 0.35, front);
-            box(pose, buffers, b == Drive.LOADED ? "xt_orange" : "xt_dark", 12.4, 1.45, 0.08, 12.8, 1.8, 0.35, front);
+            PartModels.draw(b == Drive.LOADED ? PartModels.DRIVE_B_LOADED : PartModels.DRIVE_B, pose, buffers, front);
             if (b == Drive.EJECTED) {
                 floppy(pose, buffers, 9.9, 13.7, 2.44, 2.68, front);
-            } else if (b == Drive.LOADED) {
-                box(pose, buffers, "xt_disk", 9.9, 2.44, 0.1, 13.7, 2.68, 0.2, front);
             }
         }
         cards(computer, pose, buffers, LevelRenderer.getLightColor(computer.getLevel(),
@@ -61,18 +57,10 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     /** The brackets at the back: a port for each card that has one, a blank for each empty slot. */
     private static void cards(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers, int light) {
         for (int i = 0; i < CaseBack.CARDS; i++) {
-            Card card = computer.card(i);
-            AABB b = CaseBack.box(i);
-            double x = CaseBack.x(i), y = CaseBack.MIDDLE, wall = CaseBack.WALL, half = card.port();
-            box(pose, buffers, card == Card.NONE ? "tc_dark" : "tc_silver", b.minX, b.minY, wall, b.maxX, b.maxY, b.maxZ, light);
-            if (half > 0) {
-                box(pose, buffers, "tc_metal", x - 0.36, y - half, wall, x + 0.36, y + half, wall + 0.3, light);
-                box(pose, buffers, card == Card.SERIAL ? "tc_black" : "tc_blue", x - 0.22, y - half + 0.15, wall, x + 0.22,
-                        y + half - 0.15, wall + 0.34, light);
-            }
-            if (card == Card.CGA) {  // composite video for a television
-                box(pose, buffers, "tc_gold", x - 0.2, 1.05, wall, x + 0.2, 1.45, wall + 0.4, light);
-            }
+            pose.pushPose();
+            pose.translate((CaseBack.x(i) - CaseBack.x(0)) / 16, 0, 0);
+            PartModels.draw(PartModels.bracket(computer.card(i)), pose, buffers, light);
+            pose.popPose();
         }
     }
 
@@ -84,23 +72,23 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             SerialPeer.End end = computer.serial().cable(i);
             if (end == null || end.pos().compareTo(pos) < 0 && level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
                 if (end != null) {
-                    CableRenderer.plug(level, pos, pose, buffers, CaseBack.socket(facing(level, pos), i), back(level, pos), 0.028, 0.07);
+                    PartModels.plug(Plug.DB25, level, pos, pose, buffers, CaseBack.socket(facing(level, pos), i), back(level, pos), false);
                 }
                 continue;
             }
             Vec3 socket = CaseBack.socket(facing(level, pos), i);
             Direction back = back(level, pos);
-            CableRenderer.plug(level, pos, pose, buffers, socket, back, 0.028, 0.07);
+            PartModels.plug(Plug.DB25, level, pos, pose, buffers, socket, back, false);
             if (level.getBlockState(end.pos()).getBlock() instanceof PcCaseBlock) {
                 Vec3 other = Vec3.atLowerCornerOf(end.pos().subtract(pos));
                 Vec3 to = other.add(CaseBack.socket(facing(level, end.pos()), end.port()));
                 CableRenderer.hang(level, pos, pose, buffers, socket, back, to, back(level, end.pos()), 0.026, CABLE);
             } else if (level.getBlockState(end.pos()).getBlock() instanceof RadioModemBlock) {
-                Direction front = back(level, end.pos()).getOpposite();
+                Direction modemBack = back(level, end.pos());
                 Vec3 to = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(0.5, 2 / 16.0, 0.5)
-                        .add(CableRenderer.step(front, 6 / 16.0)).add(CableRenderer.step(front.getClockWise(), 3 / 16.0));
-                CableRenderer.hang(level, pos, pose, buffers, socket, back, to, front, 0.026, CABLE);
-                CableRenderer.plug(level, pos, pose, buffers, to, front, 0.12, 0.05);
+                        .add(CableRenderer.step(modemBack, 5 / 16.0)).add(CableRenderer.step(modemBack.getCounterClockWise(), 3 / 16.0));
+                CableRenderer.hang(level, pos, pose, buffers, socket, back, to, modemBack, 0.026, CABLE);
+                PartModels.plug(Plug.DB25, level, pos, pose, buffers, to, modemBack, true);
             }
         }
     }

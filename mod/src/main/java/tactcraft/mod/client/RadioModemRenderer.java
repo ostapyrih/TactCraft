@@ -18,7 +18,10 @@ final class RadioModemRenderer implements BlockEntityRenderer<RadioModemBlockEnt
             return;
         }
         Direction back = modem.getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite();
-        Vec3 from = new Vec3(0.5, 2 / 16.0, 0.5).add(CableRenderer.step(back, 5 / 16.0));
+        Vec3 from = new Vec3(0.5, 2 / 16.0, 0.5).add(CableRenderer.step(back, 5 / 16.0))
+                .add(CableRenderer.step(back.getClockWise(), 1.5 / 16));
+        PartModels.plug(PartModels.Plug.BNC, modem.getLevel(), modem.getBlockPos(), pose, buffers, from, back, false);
+        from = from.add(CableRenderer.step(back, 0.07));
         Vec3 to = Vec3.atLowerCornerOf(modem.antennaPos().subtract(modem.getBlockPos())).add(0.5, 0.06, 0.5);
         CableRenderer.draw(modem.getLevel(), modem.getBlockPos(), pose, buffers, from, to, CableRenderer.step(back, 0.2),
                 Math.min(0.6, 0.05 * from.distanceTo(to)), 0.022, 0xFF1E1E20);

@@ -23,6 +23,7 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioModemRenderer());
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
+        bus.addListener(PartModels::register);
         bus.addListener((RegisterGuiLayersEvent event) ->
                 event.registerAbove(VanillaGuiLayers.CROSSHAIR, TactCraft.id("case_front"), CaseHighlight::name));
         NeoForge.EVENT_BUS.addListener(CaseHighlight::outline);

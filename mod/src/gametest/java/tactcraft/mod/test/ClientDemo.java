@@ -119,7 +119,7 @@ public final class ClientDemo {
             case 24 -> when(true, 20, () -> {
                 mc.options.fov().set(30);
                 server(level -> level.getServer().getPlayerList().getPlayers().getFirst()
-                        .teleportTo(level, 0.75, -60, 4.3, 180, 22.5F));
+                        .teleportTo(level, 0.1, -60, 3.0, 180, 35F));
             });
             case 25 -> when(true, 20, () -> shoot("ports"));
             default -> mc.stop();

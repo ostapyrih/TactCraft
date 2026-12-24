@@ -1,0 +1,87 @@
+package tactcraft.mod.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.CaseBack.Card;
+
+/** Models of things that are not blocks: card brackets, plugs, the second drive. */
+final class PartModels {
+    static final ModelResourceLocation DRIVE_B = model("floppy_drive_b"), DRIVE_B_LOADED = model("floppy_drive_b_loaded");
+
+    /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
+    enum Plug {
+        DE9, DB25, DIN5, BNC;
+
+        private final ModelResourceLocation model = model("plug_" + name().toLowerCase(Locale.ROOT));
+    }
+
+    private PartModels() { }
+
+    private static ModelResourceLocation model(String name) {
+        return ModelResourceLocation.standalone(TactCraft.id("block/" + name));
+    }
+
+    private static final ModelResourceLocation BLANK = model("bracket_blank"), MDA = model("bracket_mda"), CGA = model("bracket_cga"),
+            SERIAL = model("bracket_serial"), FLOPPY = model("bracket_floppy"), MFM = model("bracket_mfm");
+
+    static void register(ModelEvent.RegisterAdditional event) {
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM).forEach(event::register);
+        for (Plug plug : Plug.values()) {
+            event.register(plug.model);
+        }
+    }
+
+    static ModelResourceLocation bracket(Card card) {
+        return switch (card) {
+            case NONE -> BLANK;
+            case MDA -> MDA;
+            case CGA -> CGA;
+            case SERIAL -> SERIAL;
+            case FLOPPY -> FLOPPY;
+            case DISK -> MFM;
+        };
+    }
+
+    static void draw(ModelResourceLocation id, PoseStack pose, MultiBufferSource buffers, int light) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.solidBlockSheet()), null,
+                mc.getModelManager().getModel(id), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.solid());
+    }
+
+    /**
+     * Draws a plug in a socket.
+     *
+     * @param at middle of the face of the socket, relative to the origin
+     * @param back where the cable leaves
+     * @param lying whether the socket is wider than high
+     */
+    static void plug(Plug plug, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back,
+                     boolean lying) {
+        int light = LevelRenderer.getLightColor(level, origin.offset(BlockPos.containing(at.add(CableRenderer.step(back, 0.1)))));
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(-back.toYRot()));
+        if (lying) {
+            pose.mulPose(Axis.ZP.rotationDegrees(90));
+        }
+        pose.translate(-0.5, -0.5, -0.5);
+        draw(plug.model, pose, buffers, light);
+        pose.popPose();
+    }
+}
