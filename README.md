@@ -48,7 +48,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | ⚡ | Mains power from VoltCraft, heat, cooling, UPS | ✅ done |
 | 📡 | Radio spectrum, COM ports, radio modems, antennas on masts, file transfer | ✅ done |
 | 📞 | Telephone exchange and telephones | ✅ done |
-| ☎️ | Telephone modem, COMM and BBS | ✅ done, in the next release |
+| ☎️ | Telephone modem, COMM and BBS | ✅ done |
 | 🖨️ | Payphone, printer on LPT | next |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
