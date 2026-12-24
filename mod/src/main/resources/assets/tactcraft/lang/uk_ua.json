@@ -219,5 +219,6 @@
   "message.tactcraft.trunk_connected": "Станції з'єднано",
   "message.tactcraft.lines_here": "Ліній тут: %s",
   "item.tactcraft.floppy_360k_dev": "Дискета «Програмування»",
+  "item.tactcraft.floppy_360k_vikna": "Дискета «Vikna»",
   "item.tactcraft.floppy_360k_office": "Дискета «Офіс»"
 }

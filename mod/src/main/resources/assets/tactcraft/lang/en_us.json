@@ -219,5 +219,6 @@
   "message.tactcraft.trunk_connected": "The exchanges are connected",
   "message.tactcraft.lines_here": "Lines here: %s",
   "item.tactcraft.floppy_360k_dev": "Programming Kit Floppy",
+  "item.tactcraft.floppy_360k_vikna": "Vikna Floppy",
   "item.tactcraft.floppy_360k_office": "Office Floppy"
 }

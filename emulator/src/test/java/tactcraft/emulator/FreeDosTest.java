@@ -77,6 +77,21 @@ class FreeDosTest {
             c.run(100);
             long perTick = (c.executed - before) / 100;
             assertTrue(perTick < Machine.XT_SPEED / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
+
+            // The graphical shell takes over after its floppy is installed.
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "vikna.img")), true));
+            c.type("cls\ra:\r");
+            c.await("A:\\>", 20);
+            c.type("install auto\r");
+            c.await("Vikna is installed", 60);
+            c.run(100);
+            c.restart();
+            c.machine.insertFloppy(0, null);
+            for (int i = 0; i < 60 * Machine.TICKS_PER_SECOND && !c.machine.frame().isGraphics(); i++) {
+                c.run(1);
+            }
+            assertTrue(c.machine.frame().isGraphics(), c.screen());
         }
     }
 

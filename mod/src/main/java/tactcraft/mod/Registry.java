@@ -166,6 +166,9 @@ public final class Registry {
             ITEMS.register("floppy_360k_dev", () -> new FloppyItem("software/dev", Firm.BORSHLAND, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_OFFICE =
             ITEMS.register("floppy_360k_office", () -> new FloppyItem("software/office", Firm.MIDSOFT, "made_by"));
+    /** The graphical shell. It opens programs from the other floppies and has none of its own. */
+    public static final DeferredItem<FloppyItem> FLOPPY_VIKNA =
+            ITEMS.register("floppy_360k_vikna", () -> new FloppyItem("software/vikna", Firm.MIDSOFT, "made_by"));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */

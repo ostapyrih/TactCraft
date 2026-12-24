@@ -49,3 +49,7 @@ build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/guess.
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt
+fonts=src/main/resources/tactcraft/emulator
+nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o "$work/disk/VIKNA.COM"
+cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
+build_floppy vikna MIDSOFTVIKN vikna/readme.txt vikna/install.bat vikna.asm vikna.icn

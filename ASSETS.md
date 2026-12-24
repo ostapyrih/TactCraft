@@ -95,7 +95,7 @@
 - [x] `textures/entity/zombie_villager/profession/programmer.png`: те саме для зомбі-селянина, пошарпане
 - [x] `software_counter`: блок «прилавок із софтом», М+Т: стійка з дискетами в коробках і касою. Без чужих логотипів
 - [x] Іконки дискет 16×16 за зразком `floppy_360k_freedos`: колір етикетки показує фірму, знак показує програму:
-  - MidSoft, синій: `floppy_360k_office` (аркуш); наявна `floppy_360k_freedos` лишається
+  - MidSoft, синій: `floppy_360k_office` (аркуш); `floppy_360k_vikna` (два вікна) поки заглушка від коду, за бажанням перемалювати; наявна `floppy_360k_freedos` лишається
   - Borshland, бордовий: `floppy_360k_dev` (фігурні дужки)
   - Dzvin Systems, жовтий: `floppy_360k_pbx` (слухавка)
   - Hayloft, зелений: `floppy_360k_comm` (модем), `floppy_360k_bbs` (дошка оголошень)

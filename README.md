@@ -54,6 +54,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🖨️ | Payphone, wall telephone, printer on LPT | ✅ done |
 | 🪵 | Telephone poles and boxes, joined exchanges | ✅ done |
 | 📝 | Programming kit and Office floppies | ✅ done |
+| 🪟 | Vikna, a graphical shell for DOS | ✅ done |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
@@ -168,6 +169,7 @@ follows the load and peaks while the hard disk spins up. A UPS goes into the cas
 
 - The **Programming Kit** floppy from a programmer of Borshland has an editor, the assembler [Tinyasm](https://github.com/nanochess/tinyasm), and examples: the smallest program, a game, and `SWITCH`, which runs a telephone exchange. Copy it to the hard disk, then `EDIT HELLO.ASM` and `BUILD HELLO`. Its `README.TXT` and `PC.TXT` tell the rest.
 - The **Office** floppy from MidSoft has the same editor and two forms to fill in. F1 shows the keys, F7 prints.
+- **Vikna** from MidSoft is a graphical shell: disks, folders and programs as pictures, copying, moving and deleting files, and a menu on F10. `INSTALL` copies it to the hard disk, `INSTALL AUTO` also starts it with the computer. It only opens other programs: `EDIT`, `COMM`, `BBS` and `PBX` appear on its desktop once you have copied them from their own floppies to `C:\FREEDOS`. A CGA card shows pictures, a green screen shows the same with characters.
 
 ### Heat
 
