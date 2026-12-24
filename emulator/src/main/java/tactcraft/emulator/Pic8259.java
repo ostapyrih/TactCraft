@@ -15,6 +15,11 @@ final class Pic8259 {
         requested |= 1 << irq;
     }
 
+    /** The line fell before the CPU answered. */
+    void cancel(int irq) {
+        requested &= ~(1 << irq);
+    }
+
     /** Whether an unmasked request outranks everything being serviced. */
     boolean isInterrupting() {
         int candidates = requested & ~masked;

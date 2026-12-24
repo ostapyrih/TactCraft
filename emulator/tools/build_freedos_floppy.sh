@@ -35,4 +35,5 @@ mcopy -i "$1" "$work/files/KERNEL.SYS" ::
 for file in "$work"/files/*; do
     [ "$(basename "$file")" = KERNEL.SYS ] || mcopy -i "$1" "$file" ::
 done
+"$(dirname "$0")/build_dos.sh" "$(realpath "$1")"
 mdir -i "$1" ::

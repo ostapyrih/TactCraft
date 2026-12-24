@@ -21,11 +21,16 @@ public final class RunningComputer {
     /** What the host can see from outside. */
     public record Output(ScreenFrame frame, double speakerHz, byte[] cmos, Activity activity) { }
 
+    /** What a serial port sent during one tick. */
+    public record Sent(IoPort port, List<SerialEvent> events) { }
+
     private final Machine machine;
     private final byte[] cmos;
     private final Executor workers;
     private final ConcurrentLinkedQueue<Command> commands = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<HeadMove> headMoves = new ConcurrentLinkedQueue<>();
+    private final List<IoPort> serialPorts;
+    private final ConcurrentLinkedQueue<Sent> serial = new ConcurrentLinkedQueue<>();
     private CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
     private volatile Output output;
     private long skippedTicks;
@@ -36,6 +41,7 @@ public final class RunningComputer {
         this.machine = machine;
         this.cmos = cmos;
         this.workers = workers;
+        this.serialPorts = machine.serialPorts();
         this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone(), Activity.IDLE);
     }
 
@@ -70,6 +76,18 @@ public final class RunningComputer {
         return taken;
     }
 
+    /** What the serial ports sent since the last call. The host must keep calling this. */
+    public List<Sent> takeSerial() {
+        if (serial.isEmpty()) {
+            return List.of();
+        }
+        List<Sent> taken = new ArrayList<>();
+        for (Sent sent; (sent = serial.poll()) != null; ) {
+            taken.add(sent);
+        }
+        return taken;
+    }
+
     public long skippedTicks() { return skippedTicks; }
 
     /** Whether an internal error stopped the machine. */
@@ -99,6 +117,12 @@ public final class RunningComputer {
         output = new Output(frame.sameAs(previous.frame()) ? previous.frame() : frame, machine.speakerHz(),
                 Arrays.equals(cmos, previous.cmos()) ? previous.cmos() : cmos.clone(), machine.activity());
         headMoves.addAll(machine.headMoves());
+        for (IoPort port : serialPorts) {
+            List<SerialEvent> events = machine.takeSerial(port);
+            if (!events.isEmpty()) {
+                serial.add(new Sent(port, events));
+            }
+        }
     }
 
     private void runCommands() {

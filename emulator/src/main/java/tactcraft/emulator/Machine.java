@@ -26,7 +26,7 @@ public final class Machine {
     /** Speed of a 4.77 MHz 8088, roughly. */
     public static final int XT_SPEED = 330_000;
     private static final int KEYBOARD_BUFFER = 64;
-    private static final int SAVE_FORMAT = 0x54430001;
+    private static final int SAVE_FORMAT = 0x54430002;
 
     /**
      * @param instructionsPerSecond CPU speed
@@ -34,18 +34,27 @@ public final class Machine {
      * @param video display adapter
      * @param floppyDrives up to two
      * @param hardDisks up to two
+     * @param ports serial and printer ports on expansion cards, each at most once
      * @param cmos 128 bytes of battery-backed settings, written by the machine
      * @param clock wall clock the guest sees until it sets its own time
      */
     public record Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
-                         List<Disk> hardDisks, byte[] cmos, Supplier<LocalDateTime> clock) {
+                         List<Disk> hardDisks, List<IoPort> ports, byte[] cmos, Supplier<LocalDateTime> clock) {
         public Config {
             if (instructionsPerSecond < 1000 || ramKib < 64 || ramKib > 640 || ramKib % 64 != 0
-                    || floppyDrives.size() > 2 || hardDisks.size() > 2 || cmos.length != 128) {
+                    || floppyDrives.size() > 2 || hardDisks.size() > 2 || cmos.length != 128
+                    || ports.stream().distinct().count() != ports.size()) {
                 throw new IllegalArgumentException("unsupported configuration");
             }
             floppyDrives = List.copyOf(floppyDrives);
             hardDisks = List.copyOf(hardDisks);
+            ports = List.copyOf(ports);
+        }
+
+        /** A computer without extra ports. */
+        public Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
+                      List<Disk> hardDisks, byte[] cmos, Supplier<LocalDateTime> clock) {
+            this(instructionsPerSecond, ramKib, video, floppyDrives, hardDisks, List.of(), cmos, clock);
         }
     }
 
@@ -62,6 +71,11 @@ public final class Machine {
     private final DiskController disks;
     private final DiskController.Drive[] floppies;
     private final Cpu8086 cpu;
+    private final Card[] cards;
+    /** The card at each address, or null. */
+    private final Card[] cardAt = new Card[0x400];
+    private int cardLines;
+    private long tickStart;
 
     private final ArrayDeque<Integer> keys = new ArrayDeque<>();
     private int scanCode;
@@ -88,6 +102,11 @@ public final class Machine {
                 .map(type -> new DiskController.Drive(type, null)).toArray(DiskController.Drive[]::new);
         disks = new DiskController(mem, floppies, config.hardDisks().stream()
                 .map(disk -> new DiskController.Drive(null, disk)).toArray(DiskController.Drive[]::new));
+        cards = config.ports().stream().map(port -> port.isSerial() ? new SerialPort(port) : new ParallelPort(port))
+                .toArray(Card[]::new);
+        for (Card card : cards) {
+            java.util.Arrays.fill(cardAt, card.port().base, card.port().base + card.port().size, card);
+        }
         cpu = new Cpu8086(mem, new Ports(), this::acknowledge);
     }
 
@@ -107,13 +126,13 @@ public final class Machine {
      * @return instructions actually executed, a measure of the host time used
      */
     public int runTick() {
-        long start = clock();
+        long start = tickStart = clock();
         long end = slots + speed / TICKS_PER_SECOND;
         int executed = 0;
         while (slots < end) {
             long now = clock();
             fireEvents(now);
-            long wait = Math.min(pit.nextTick(), disks.finished()) - now;
+            long wait = Math.min(nextCardEvent(), Math.min(pit.nextTick(), disks.finished())) - now;
             // Slots until the next event, rounded up; the division cannot overflow for sane waits.
             long limit = end - slots;
             if (wait < Pit8253.FREQUENCY) {
@@ -162,10 +181,13 @@ public final class Machine {
         scanCodeWaiting = false;
         systemControl = 0;
         disks.finish();
+        for (Card card : cards) {
+            card.reset(clock());
+        }
         mem.write8(0x472, 0);  // not a warm start
         mem.write8(0x473, 0);
         cpu.reset();
-        updateInterruptLine();
+        updateCardLines();
     }
 
     /** Puts a floppy in a drive, or takes it out when null. Returns what was there before. */
@@ -180,6 +202,31 @@ public final class Machine {
     }
 
     public List<Disk> hardDisks() { return hardDisks; }
+
+    // ---- Ports ----
+
+    private SerialPort serial(IoPort port) {
+        return cardAt[port.base] instanceof SerialPort serial ? serial : null;
+    }
+
+    public List<IoPort> serialPorts() {
+        return java.util.Arrays.stream(cards).map(Card::port).filter(IoPort::isSerial).toList();
+    }
+
+    /** What a serial port sent since the last call. Call it after every tick. */
+    public List<SerialEvent> takeSerial(IoPort port) { return serial(port).takeSent(tickStart); }
+
+    /** Hands over what the device at a serial port sent during one tick. */
+    public void receiveSerial(IoPort port, List<SerialEvent> events) { serial(port).receive(events, clock()); }
+
+    /** Makes a serial port send the state of its lines, for a device that has just been connected. */
+    public void announceLines(IoPort port) { serial(port).announceLines(clock()); }
+
+    /** Connects a device to a printer port. */
+    public void connect(IoPort port, ParallelDevice device) { ((ParallelPort) cardAt[port.base]).connect(device, clock()); }
+
+    /** What the eight data lines of a printer port carry. */
+    public int parallelData(IoPort port) { return ((ParallelPort) cardAt[port.base]).data(); }
 
     public ScreenFrame frame() { return video.frame(mem); }
 
@@ -213,6 +260,11 @@ public final class Machine {
             video.save(out);
             cmos.save(out);
             disks.save(out);
+            out.writeByte(cards.length);
+            for (Card card : cards) {
+                out.writeByte(card.port().ordinal());
+                card.save(out);
+            }
             mem.save(out);
             out.flush();
             compressed.finish();
@@ -241,7 +293,17 @@ public final class Machine {
         video.load(in);
         cmos.load(in);
         disks.load(in);
+        if (in.readUnsignedByte() != cards.length) {
+            throw new IOException("other cards");
+        }
+        for (Card card : cards) {
+            if (in.readUnsignedByte() != card.port().ordinal()) {
+                throw new IOException("other cards");
+            }
+            card.load(in);
+        }
         mem.load(in);
+        cardLines = cardLines();
         updateInterruptLine();
     }
 
@@ -262,6 +324,45 @@ public final class Machine {
             disks.finish();
             pic.request(DiskController.IRQ);
         }
+        for (Card card : cards) {
+            if (card.nextEvent() <= now) {
+                card.run(now);
+            }
+        }
+        updateCardLines();
+    }
+
+    private long nextCardEvent() {
+        long next = Card.NEVER;
+        for (Card card : cards) {
+            next = Math.min(next, card.nextEvent());
+        }
+        return next;
+    }
+
+    /** The interrupt lines that cards pull, as a mask. */
+    private int cardLines() {
+        int lines = 0;
+        for (Card card : cards) {
+            if (card.isInterrupting()) {
+                lines |= 1 << card.port().irq;
+            }
+        }
+        return lines;
+    }
+
+    /** The controller notices only the moment when a line rises, so cards that share one can hide each other. */
+    private void updateCardLines() {
+        int lines = cardLines();
+        for (int changed = lines ^ cardLines; changed != 0; changed &= changed - 1) {
+            int irq = Integer.numberOfTrailingZeros(changed);
+            if ((lines >> irq & 1) != 0) {
+                pic.request(irq);
+            } else {
+                pic.cancel(irq);
+            }
+        }
+        cardLines = lines;
         updateInterruptLine();
     }
 
@@ -291,6 +392,12 @@ public final class Machine {
             if (port >= DiskController.BASE && port < DiskController.BASE + 16) {
                 return disks.read(port - DiskController.BASE);
             }
+            Card card = cardAt[port];
+            if (card != null) {
+                int value = card.read(port - card.port().base, clock());
+                updateCardLines();
+                return value;
+            }
             return switch (port) {
                 case 0x20 -> pic.readCommand();
                 case 0x21 -> pic.readData();
@@ -308,6 +415,13 @@ public final class Machine {
             if (port >= DiskController.BASE && port < DiskController.BASE + 16) {
                 disks.write(port - DiskController.BASE, value, clock());
                 cpu.stop();  // the next event may have moved
+                return;
+            }
+            Card card = cardAt[port];
+            if (card != null) {
+                card.write(port - card.port().base, value, clock());
+                updateCardLines();
+                cpu.stop();
                 return;
             }
             switch (port) {

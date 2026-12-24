@@ -34,6 +34,8 @@ CMD_CHANGED equ 6
 BUSY        equ 0FFh
 
 ; ---- BIOS data area, segment 40h ----
+b_com       equ 0           ; four serial ports, then four printer ports
+b_lpt       equ 8
 b_equip     equ 10h
 b_memory    equ 13h
 b_shift     equ 17h
@@ -198,12 +200,14 @@ start:
     int 10h
     call clock_to_ticks
     call probe_drives
+    call probe_ports
     sti
 
     mov si, msg_banner
     call puts
     call memory_test
     call list_drives
+    call list_ports
     mov al, 1
     call beep
     mov si, msg_keys
@@ -372,6 +376,115 @@ probe_drives:               ; DS = 40h
     and cl, 7Fh
     mov [b_hdds], cl
     ret
+
+; Fills in the port addresses. An empty address reads 0FFh.
+probe_ports:                ; DS = 40h
+    push ds
+    pop es
+    mov si, serial_ports
+    mov di, b_com
+    xor bx, bx              ; BL = serial ports, BH = printer ports
+.serial:
+    cs lodsw
+    mov dx, ax
+    inc dx
+    inc dx
+    in al, dx               ; the upper bits of the interrupt register are always 0
+    test al, 0F8h
+    jnz .no_serial
+    sub dx, 2
+    mov ax, dx
+    stosw
+    inc bl
+.no_serial:
+    cmp si, serial_ports + 8
+    jb .serial
+    xor ax, ax
+.no_more_serial:
+    cmp di, b_lpt
+    jae .printer
+    stosw
+    jmp .no_more_serial
+.printer:
+    cs lodsw
+    mov dx, ax
+    mov al, 0AAh            ; the data register can be read back
+    out dx, al
+    in al, dx
+    cmp al, 0AAh
+    jne .no_printer
+    mov ax, dx
+    stosw
+    inc bh
+    add dx, 2
+    mov al, 0Ch             ; selected, no reset, no strobe
+    out dx, al
+.no_printer:
+    cmp si, printer_ports + 6
+    jb .printer
+    xor ax, ax
+.no_more_printers:
+    cmp di, b_equip
+    jae .count
+    stosw
+    jmp .no_more_printers
+.count:
+    mov al, bl
+    shl al, 1
+    mov cl, 6
+    shl bh, cl
+    or al, bh
+    or [b_equip+1], al
+    ret
+
+list_ports:
+    mov si, msg_serial
+    mov bx, b_com
+    call .list
+    mov si, msg_printer
+    mov bx, b_lpt
+.list:                      ; SI = name, BX = first of four addresses
+    mov cx, 4
+    cmp word [bx], 0
+    je .end
+    push si
+    mov si, msg_indent
+    call puts
+    pop si
+.next:
+    cmp word [bx], 0
+    je .line
+    push cx
+    push bx
+    push si
+    call puts
+    shr bx, 1
+    and bx, 3
+    mov ax, bx
+    inc ax
+    call print_digit
+    mov al, ' ' - '0'
+    call print_digit
+    pop si
+    pop bx
+    pop cx
+    inc bx
+    inc bx
+    loop .next
+.line:
+    call newline
+.end:
+    ret
+
+print_digit:                ; AL = 0 to 9
+    add al, '0'
+    mov ah, 0Eh
+    xor bx, bx
+    int 10h
+    ret
+
+serial_ports    dw 3F8h, 2F8h, 3E8h, 2E8h
+printer_ports   dw 3BCh, 378h, 278h
 
 ; DL = drive. Returns DX = DSK_TYPE port; the geometry ports are loaded.
 disk_info:
@@ -2321,13 +2434,210 @@ int12:
     pop ds
     iret
 
-int14:                      ; no serial port yet
-    mov ah, 80h
-    iret
+; ---- Serial ports ----
+; AH = 0 set up, 1 send, 2 receive, 3 status; DX = port. Returns AH = line status, bit 7 = timed out.
+int14:
+    ENTER_SERVICE
+    cmp dx, 4
+    jae .missing
+    mov bx, dx
+    shl bx, 1
+    mov dx, [bx+b_com]
+    test dx, dx
+    jz .missing
+    test ah, ah
+    jz .init
+    dec ah
+    jz .send
+    dec ah
+    jz .receive
+    dec ah
+    jz .status
+    jmp leave_service
+.missing:
+    mov byte [bp+f_ax+1], 80h
+    jmp leave_service
 
-int17:                      ; no printer yet
-    mov ah, 30h
-    iret
+.init:
+    mov bl, al
+    mov cl, 4
+    shr bl, cl
+    and bx, 0Eh
+    mov cx, [cs:bx+baud_divisors]
+    mov ah, al
+    add dx, 3
+    mov al, 80h
+    out dx, al
+    sub dx, 3
+    mov al, cl
+    out dx, al
+    inc dx
+    mov al, ch
+    out dx, al
+    inc dx
+    inc dx
+    mov al, ah
+    and al, 1Fh
+    out dx, al              ; length, stop bits, parity
+    dec dx
+    dec dx
+    xor al, al
+    out dx, al              ; no interrupts
+    dec dx
+    call serial_ready       ; DOS polls for characters without asking to receive
+.status:
+    add dx, 5
+    in al, dx
+    mov [bp+f_ax+1], al
+    inc dx
+    in al, dx
+    mov [bp+f_ax], al
+    jmp leave_service
+
+.send:
+    mov cl, al
+    call serial_ready
+    add dx, 6
+    mov ah, 30h             ; the other side is on and lets us send
+    call wait_port
+    jc .timeout
+    dec dx
+    mov ah, 20h             ; room for a character
+    call wait_port
+    jc .timeout
+    in al, dx
+    and al, 7Fh
+    mov [bp+f_ax+1], al
+    sub dx, 5
+    mov al, cl
+    out dx, al
+    jmp leave_service
+
+.receive:
+    call serial_ready
+    add dx, 6
+    mov ah, 20h             ; the other side is on
+    call wait_port
+    jc .timeout
+    dec dx
+    mov ah, 1
+    call wait_port          ; returns the status, whose errors a second read would miss
+    jc .timeout
+    and al, 1Eh
+    mov [bp+f_ax+1], al
+    sub dx, 5
+    in al, dx
+    mov [bp+f_ax], al
+    jmp leave_service
+
+.timeout:
+    add dx, 5
+    and dx, 3F8h
+    or dx, 5
+    in al, dx
+    or al, 80h
+    mov [bp+f_ax+1], al
+    jmp leave_service
+
+; Tells the other side that we are on and that it may send. DX = base, kept.
+serial_ready:
+    add dx, 4
+    in al, dx
+    or al, 3
+    out dx, al
+    sub dx, 4
+    ret
+
+; Waits up to two seconds until all bits AH of port DX are set. Returns AL = the port, CF set on timeout.
+wait_port:
+    push bx
+    push cx
+    mov bx, [b_ticks]
+.poll:
+    in al, dx
+    mov ch, al
+    and al, ah
+    cmp al, ah
+    je .ready
+    push ax
+    mov ax, [b_ticks]
+    sub ax, bx
+    cmp ax, 36
+    pop ax
+    jb .poll
+    stc
+    pop cx
+    pop bx
+    ret
+.ready:
+    mov al, ch
+    clc
+    pop cx
+    pop bx
+    ret
+
+baud_divisors dw 1047, 768, 384, 192, 96, 48, 24, 12
+
+; ---- Printers ----
+; AH = 0 print AL, 1 reset, 2 status; DX = port. Returns AH = status, bit 0 = timed out.
+int17:
+    ENTER_SERVICE
+    cmp dx, 3
+    jae .missing
+    mov bx, dx
+    shl bx, 1
+    mov dx, [bx+b_lpt]
+    test dx, dx
+    jz .missing
+    test ah, ah
+    jz .print
+    dec ah
+    jz .reset
+    dec ah
+    jz .status
+    jmp leave_service
+.missing:
+    mov byte [bp+f_ax+1], 30h
+    jmp leave_service
+.reset:
+    inc dx
+    inc dx
+    mov al, 8
+    out dx, al
+    mov cx, 1000
+    loop $
+    mov al, 0Ch
+    out dx, al
+    dec dx
+    dec dx
+.status:
+    inc dx
+    in al, dx
+    and al, 0F8h
+    xor al, 48h
+    mov [bp+f_ax+1], al
+    jmp leave_service
+.print:
+    out dx, al
+    inc dx
+    mov ah, 80h             ; not busy
+    call wait_port
+    jc .busy
+    inc dx
+    mov al, 0Dh             ; strobe
+    out dx, al
+    dec al
+    out dx, al
+    dec dx
+    dec dx
+    jmp .status
+.busy:
+    in al, dx
+    and al, 0F8h
+    xor al, 48h
+    or al, 1
+    mov [bp+f_ax+1], al
+    jmp leave_service
 
 int15:
     ENTER_SERVICE
@@ -2472,6 +2782,8 @@ msg_mb          db ' MB', 0
 msg_ok          db ' OK', 13, 10, 0
 msg_drives      db 13, 10, 'Drives:', 13, 10, 0
 msg_indent      db '  ', 0
+msg_serial      db 'COM', 0
+msg_printer     db 'LPT', 0
 msg_empty       db 'empty', 0
 msg_absent      db 'not installed', 0
 msg_keys        db 13, 10, 'Press F8 for the boot menu, DEL to enter setup', 13, 10, 0
