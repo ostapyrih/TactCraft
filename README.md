@@ -27,3 +27,6 @@
 ./gradlew :emulator:benchmark       # швидкість процесора
 emulator/tools/build_bios.sh        # перезібрати BIOS після змін, потрібен NASM
 ```
+
+Щоб випустити версію, зміни `mod_version` у `gradle.properties` і додай опис у `docs/releases/<версія>.md`. Після
+push у `main` GitHub Actions прожене тести й опублікує реліз.
