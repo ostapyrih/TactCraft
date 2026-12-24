@@ -71,6 +71,28 @@ class ExchangeTest {
     }
 
     @Test
+    void trunkCarriesCalls() {
+        exchange.hook(2, true);
+        answer();
+        assertEquals("ERR TRUNK", ask("CONNECT 3 T1"));
+        exchange.trunk(true);
+        assertEquals("TRUNK ON", answer());
+        assertEquals("ERR LINE", ask("CONNECT T1 3"));
+        assertEquals("ERR LINE", ask("CONNECT 3 T9"));
+        assertEquals("ERR LINE", ask("RING T1"));
+        assertEquals("ERR LINE", ask("TONE T1 DIAL"));
+        assertEquals("OK", ask("CONNECT 3 T2"));
+        assertEquals(2, exchange.lineOfChannel(1));
+        assertEquals("LINE 3 CONNECTED T2|OK", ask("STATUS"));
+        exchange.hook(4, true);
+        answer();
+        assertEquals("ERR CONNECTED", ask("CONNECT 5 T2"));
+        exchange.trunk(false);
+        assertEquals(-1, exchange.peer(2));
+        assertEquals("TRUNK OFF", answer());
+    }
+
+    @Test
     void refusesNonsense() {
         for (String line : new String[] {"RING", "RING 0", "RING 25", "RING -1", "RING 1 2", "CONNECT 1 1", "CONNECT 1", "TONE 99 BUSY"}) {
             assertEquals("ERR LINE", ask(line), line);

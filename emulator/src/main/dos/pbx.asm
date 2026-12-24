@@ -2,13 +2,16 @@
 ; The exchange only reports what happens on its lines, see EXCHANGE.TXT. Everything else is decided here,
 ; so change this program if you want your telephones to work in another way.
 ;
-; Usage: PBX [port 1-4]. Settings are commands in PBX.CFG, finished calls are written to PBX.LOG.
+; Usage: PBX [ports 1-4]. PBX 12 runs two exchanges, at COM1 and COM2, as one: lines 25 to 48 are those of
+; the second. A trunk cable between them carries calls from one to the other. Settings are commands in PBX.CFG, finished calls are written to PBX.LOG.
 ; Build with: nasm -f bin pbx.asm -o PBX.COM
 
 cpu 8086
 org 100h
 
-LINES       equ 24
+PER         equ 24          ; lines of an exchange
+LINES       equ 2 * PER
+CHANNELS    equ 8           ; of the trunk
 DIGITS      equ 8           ; room for a number: up to 7 digits and a zero
 
 ; What a line is doing
@@ -28,7 +31,7 @@ DEAD        equ 5           ; hears busy or error until the handset goes down
 %endmacro
 %macro TX 1                 ; to the exchange
     STRING si, %1
-    call tx_string
+    call tx_string          ; to the one that has line BX
 %endmacro
 %macro MSG 1+               ; to the message
     STRING si, %1
@@ -42,73 +45,127 @@ DEAD        equ 5           ; hears busy or error until the handset goes down
 section .text
 start:
     cld
-    mov si, 81h
-.argument:
-    lodsb
-    cmp al, ' '
-    je .argument
-    cmp al, 13
-    je .first
-    sub al, '1'
-    cmp al, 4
-    jb .port
-    mov dx, msg_usage
-    jmp fail
-.first:
-    xor al, al
-.port:
-    mov bl, al
-    add al, '1'
-    mov [msg_port], al
-    call find_port
-    jnc found
-    mov dx, msg_missing
-fail:
-    mov ah, 9
-    int 21h
-    mov ax, 4C01h
-    int 21h
-found:
     push cs
     pop es
     mov di, bss_start       ; memory is not empty when a program starts
     mov cx, bss_end - bss_start
     xor al, al
     rep stosb
+    mov byte [lines], PER
+    mov si, 81h
+    xor di, di
+.argument:
+    lodsb
+    cmp al, ' '
+    je .argument
+    cmp al, 13
+    je .end
+    sub al, '1'
+    mov dx, msg_usage
+    cmp al, 4
+    jae fail
+    cmp di, 4
+    jae fail
+    mov bl, al
+    call .find
+    jmp .argument
+.find:
+    mov al, bl
+    add al, '1'
+    mov [digits+di], al
+    call find_port
+    mov dx, msg_missing
+    jc fail
+    inc di
+    inc di
+    ret
+.end:
+    test di, di
+    jnz .found
+    xor bl, bl
+    call .find
+.found:
+    mov [slots], di
+    cmp di, 4
+    jne .one
+    mov byte [lines], LINES
+    mov ax, [irq]
+    cmp ax, [irq+2]
+    mov dx, msg_shared
+    je fail
+.one:
     mov dx, disk_error       ; DOS must not stop everything to ask about a protected disk
     mov ax, 2524h
     int 21h
-    mov dx, msg_hello
-    mov ah, 9
-    int 21h
     call load
+    MSG 'Dzvin PBX 1.1: exchange at'
+    xor di, di
+.open:
     call open_port
-    call prompt
+    mov [target], di
     mov al, 13              ; ends whatever was typed there before
     call tx
-    TX 'RESET'
+    STRING si, 'RESET'
+    call tx_plain
     call tx_end
+    MSG ' COM'
+    mov al, [digits+di]
+    call m_char
+    inc di
+    inc di
+    cmp di, [slots]
+    jb .open
+    MSG '. HELP lists the commands.'
+    call m_show
     call ticks
     mov [asked], ax
+    jmp main
+fail:
+    mov ah, 9
+    int 21h
+    mov ax, 4C01h
+    int 21h
 
 main:
+    xor bp, bp              ; whether something came
+    xor di, di
+.exchange:
+    mov [slot], di
     call receive
     jc .no_input
+    inc bp
+    push bp
     call from_exchange
-    jmp main
+    pop bp
 .no_input:
+    mov di, [slot]
+    inc di
+    inc di
+    cmp di, [slots]
+    jb .exchange
+    test bp, bp
+    jnz main
     mov ah, 1
     int 16h
     jnz .key
-    cmp byte [ready], 0
-    jne .wait
     call ticks
     sub ax, [asked]
     cmp ax, 55              ; three seconds
     jb .wait
-    mov byte [ready], 1     ; say it once
-    MSG 'No answer. Is the exchange connected and switched on?'
+    xor di, di
+.silent:
+    cmp byte [ready+di], 0
+    jne .next
+    mov byte [ready+di], 1  ; say it once
+    MSG 'No answer. Is the exchange connected and switched on? COM'
+    mov al, [digits+di]
+    call m_char
     call m_show
+.next:
+    inc di
+    inc di
+    cmp di, [slots]
+    jb .silent
 .wait:
     hlt                     ; until something happens
     jmp main
@@ -137,20 +194,26 @@ ticks:                      ; AX = low word of the BIOS clock
 from_exchange:              ; AL = character
     cmp al, 13
     je .done
+    mov si, [slot]
+    mov bx, [in_length+si]
+    mov di, in_line
+    test si, si
+    jz .first
+    mov di, in_line + 80
+.first:
     cmp al, 10
     je .line
-    mov di, [in_length]
-    cmp di, 78
+    cmp bx, 78
     jae .done
-    mov [in_line+di], al
-    inc word [in_length]
+    mov [di+bx], al
+    inc word [in_length+si]
 .done:
     ret
 .line:
-    mov di, [in_length]
-    mov byte [in_line+di], 0
-    mov word [in_length], 0
-    mov si, in_line
+    mov byte [di+bx], 0
+    mov word [in_length+si], 0
+    mov [news], di
+    mov si, di
     call word_
     jc .done
     IS 'OK'
@@ -165,22 +228,118 @@ from_exchange:              ; AL = character
     je is_ready
     IS 'ERR'
     je error
-    mov si, in_line         ; power and other news
+    IS 'TRUNK'
+    jne .news
+    call word_
+    IS 'ON'
+    mov al, 1
+    je .trunk
+    call trunk_lost
+    xor al, al
+.trunk:
+    mov di, [slot]
+    mov [trunk+di], al
+.news:                      ; power, broken cables and the like
+    call m_time
+    cmp word [slots], 2
+    je .text
+    MSG 'COM'
+    mov di, [slot]
+    mov al, [digits+di]
+    call m_char
+    MSG ' '
+.text:
+    mov si, [news]
     call m_string
+    call log
     jmp m_show
 
+m_char:                     ; adds AL
+    push di
+    mov di, [m_end]
+    stosb
+    mov [m_end], di
+    pop di
+    ret
+
+exchange_of:                ; DI = the slot of the exchange that has line BX
+    xor di, di
+    cmp bl, PER
+    jb .done
+    mov di, 2
+.done:
+    ret
+
 is_ready:                   ; it has just been switched on, or we have
-    mov byte [ready], 1
-    mov cx, LINES
-    mov di, state
-    xor al, al
-    rep stosb
-    mov cx, LINES*2
-    mov di, since
+    mov di, [slot]
+    mov byte [ready+di], 1
+    mov byte [trunk+di], 0
+    xor bx, bx
+.line:
+    call exchange_of
+    cmp di, [slot]
+    je .own
+    mov al, [state+bx]      ; a line of the other one that has to do with this one?
+    cmp al, CALLING
+    jb .next
+    cmp al, TALKING
+    ja .next
+    push bx
+    mov bl, [peer+bx]
+    call exchange_of
+    pop bx
+    cmp di, [slot]
+    jne .next
+    cmp al, RUNG
+    je .stop
+    call busy
+    jmp .forget
+.stop:
+    call stop_ringing
+.forget:
     xor ax, ax
-    rep stosw
+    jmp .since
+.own:
+    xor ax, ax
+    mov [state+bx], al
+    mov [channel+bx], al
+.since:
+    push bx
+    shl bx, 1
+    shl bx, 1
+    mov [since+bx], ax
+    mov [since+bx+2], ax
+    pop bx
+.next:
+    inc bx
+    cmp bx, LINES
+    jb .line
     MSG 'The exchange is ready.'
     jmp m_show
+
+trunk_lost:                 ; conversations over it are over
+    xor bx, bx
+.line:
+    cmp byte [channel+bx], 0
+    je .next
+    call busy
+    push bx
+    shl bx, 1
+    shl bx, 1
+    mov word [since+bx], 0
+    mov word [since+bx+2], 0
+    pop bx
+.next:
+    inc bx
+    cmp bx, LINES
+    jb .line
+    ret
+
+stop_ringing:
+    mov byte [state+bx], IDLE
+    TX 'STOP '
+    call tx_line
+    jmp tx_end
 
 error:
     call word_
@@ -189,7 +348,7 @@ error:
     je .links
 .show:
     MSG 'The exchange refused: '
-    mov si, in_line
+    mov si, [news]
     call m_string
     jmp m_show
 .links:                     ; all links are in use: nobody to talk through
@@ -213,7 +372,7 @@ error:
     ret
 
 off_hook:
-    call line_word
+    call own_line
     jc ignore
     cmp byte [state+bx], RUNG
     je answer
@@ -235,14 +394,29 @@ answer:
     MSG ' answers'
     call m_show
     mov [joining], bl
+    call exchange_of
+    mov ax, di
+    call other
+    mov byte [state+bx], TALKING
+    call exchange_of
+    cmp ax, di
+    jne .far
+    call other
     TX 'CONNECT '
     call tx_line
     mov al, ' '
     call tx
     call other
-    mov byte [state+bx], TALKING
     call tx_line
     call tx_end
+    jmp .time
+.far:                       ; the same channel of the trunk for both halves
+    call free_channel
+    call .half
+    call other
+    call .half
+    call other
+.time:
     push bx
     shl bx, 1
     shl bx, 1
@@ -256,9 +430,42 @@ answer:
     pop cx
     pop bx
     ret
+.half:                      ; AL = channel
+    mov [channel+bx], al
+    TX 'CONNECT '
+    call tx_line
+    push ax
+    mov al, ' '
+    call tx
+    mov al, 'T'
+    call tx
+    pop ax
+    push ax
+    add al, '0'
+    call tx
+    pop ax
+    jmp tx_end
+
+free_channel:               ; AL = a channel that no call uses. There are as many as links
+    mov al, 1
+.channel:
+    mov si, channel
+    mov cx, LINES
+.line:
+    cmp [si], al
+    je .taken
+    inc si
+    loop .line
+    ret
+.taken:
+    inc al
+    cmp al, CHANNELS
+    jbe .channel
+    mov al, CHANNELS        ; the exchange refuses, and both hear busy
+    ret
 
 digit:
-    call line_word
+    call own_line
     jc ignore
     cmp byte [state+bx], DIALLING
     jne ignore
@@ -302,6 +509,13 @@ wrong:
 
 busy:                       ; BX = line
     mov byte [state+bx], DEAD
+    cmp byte [channel+bx], 0
+    je .tone
+    mov byte [channel+bx], 0
+    TX 'RELEASE '
+    call tx_line
+    call tx_end
+.tone:
     TX 'TONE '
     call tx_line
     TX ' BUSY'
@@ -325,6 +539,24 @@ call_line:                  ; from BX to AL
     jb .direct
     mov al, ah              ; forwarded to nobody
 .direct:
+    push bx                 ; two exchanges need a trunk between them
+    call exchange_of
+    mov cx, di
+    mov bl, al
+    call exchange_of
+    pop bx
+    cmp cx, di
+    je .same
+    push di
+    mov di, cx
+    mov ch, [trunk+di]
+    pop di
+    and ch, [trunk+di]
+    jnz .same
+    MSG 'No trunk between the exchanges.'
+    call m_show
+    jmp busy
+.same:
     push bx
     mov ah, bl
     mov bl, al
@@ -362,8 +594,9 @@ call_line:                  ; from BX to AL
     jmp m_show
 
 on_hook:
-    call line_word
+    call own_line
     jc .done
+    mov byte [channel+bx], 0
     mov al, [state+bx]
     mov byte [state+bx], IDLE
     cmp al, TALKING
@@ -371,10 +604,7 @@ on_hook:
     cmp al, CALLING
     jne .done
     call other              ; gave up
-    mov byte [state+bx], IDLE
-    TX 'STOP '
-    call tx_line
-    call tx_end
+    call stop_ringing
     call other
     call m_time
     call m_number
@@ -457,7 +687,7 @@ find:                       ; SI = number. AL = its line, 0FEh if some number be
     mov dl, 0FEh
 .next:
     inc bx
-    cmp bx, LINES
+    cmp bl, [lines]
     jb .line
 .done:
     mov al, dl
@@ -526,6 +756,19 @@ same:                       ; ZF if token is the string at DI
     pop ax
     ret
 
+own_line:                   ; the same for the exchange that speaks, which counts its lines from 1
+    call line_word
+    jc .done
+    cmp bl, PER
+    cmc
+    jc .done
+    cmp word [slot], 0
+    je .done
+    add bl, PER
+    clc
+.done:
+    ret
+
 line_word:                  ; BX = line from the next word. Carry if it is not one
     call word_
     jc .done
@@ -540,6 +783,8 @@ line_word:                  ; BX = line from the next word. Carry if it is not o
     sub al, '0'
     cmp al, 9
     ja .bad
+    cmp bl, 9
+    ja .bad                 ; three digits are too many
     mov ah, al
     mov al, 10
     push ax
@@ -782,14 +1027,28 @@ print:
     ret
 
 exit:
+    xor di, di
+.close:
     call close_port
+    inc di
+    inc di
+    cmp di, [slots]
+    jb .close
     mov ax, 4C00h
     int 21h
 
-list:
+list:                       ; of one exchange, or else the first lines leave the screen
+    xor bx, bx
+    call word_
+    jc .start
+    IS '2'
+    jne .start
+    mov bl, PER
+.start:
     mov si, msg_table
     call print
-    xor bx, bx
+    mov cl, bl
+    add cl, PER
 .line:
     call number_of
     cmp byte [di], 0
@@ -829,7 +1088,7 @@ list:
     call newline
 .next:
     inc bx
-    cmp bx, LINES
+    cmp bl, cl
     jb .line
     mov word [m_end], message
     ret
@@ -876,6 +1135,19 @@ load:                       ; settings, or else numbers from 101 on
     call .run               ; the last line may have no end
     mov ah, 3Eh
     int 21h
+    mov bx, PER             ; a file from before there was a second exchange?
+    cmp byte [lines], PER
+    je .loaded
+.any:
+    call number_of
+    cmp byte [di], 0
+    jne .loaded
+    inc bx
+    cmp bx, LINES
+    jb .any
+    mov bx, PER
+    jmp .number
+.loaded:
     ret
 .run:
     mov di, [length]
@@ -899,18 +1171,28 @@ load:                       ; settings, or else numbers from 101 on
     ret
 .none:
     xor bx, bx
-.number:
-    mov di, numbers
-    call entry
+.number:                    ; 101 to 124 and 201 to 224
+    mov dl, '1'
     mov al, bl
+    cmp al, PER
+    jb .first
+    inc dx
+    sub al, PER
+.first:
     inc al
     aam                     ; AH = tens, AL = ones
     add ax, '00'
-    mov byte [di], '1'
-    mov [di+1], ah
-    mov [di+2], al
-    inc bx
-    cmp bx, LINES
+    xchg al, ah
+    mov [token], dl
+    mov [token+1], ax
+    mov byte [token+3], 0
+    call conflicts
+    jc .next
+    mov di, numbers
+    call store
+.next:
+    inc bl
+    cmp bl, [lines]
     jb .number
     ret
 
@@ -1216,13 +1498,21 @@ put:                        ; AL = character
 tx:                         ; AL = character
     push ax
     push dx
+    push di
+    mov di, [target]
     mov dl, al
     call send
+    pop di
     pop dx
     pop ax
     ret
 
-tx_string:                  ; SI
+tx_string:                  ; SI. What follows goes to the same exchange
+    push di
+    call exchange_of
+    mov [target], di
+    pop di
+tx_plain:
     push ax
 .char:
     lodsb
@@ -1237,6 +1527,10 @@ tx_string:                  ; SI
 tx_line:                    ; the number of line BX as the exchange counts
     push ax
     mov al, bl
+    cmp al, PER
+    jb .first
+    sub al, PER
+.first:
     inc al
     aam
     add ax, '00'
@@ -1254,17 +1548,17 @@ tx_end:
     pop ax
     ret
 
-%include "serial.inc"
+%include "serial2.inc"
 
 section .data
-msg_hello   db 'Dzvin PBX 1.0: exchange at COM'
-msg_port    db '1. HELP lists the commands.', 13, 10, '$'
 msg_missing db 'This computer has no such port.', 13, 10, '$'
-msg_usage   db 'PBX [1-4]: runs a telephone exchange at COM1 to COM4', 13, 10, '$'
+msg_usage   db 'PBX [1-4]: runs a telephone exchange at COM1 to COM4', 13, 10
+            db 'PBX 12:    runs two of them as one, at COM1 and COM2', 13, 10, '$'
+msg_shared  db 'COM1 and COM3, or COM2 and COM4, cannot work at the same time.', 13, 10, '$'
 msg_help    db 'NUM line number    gives a line its number. A dash instead takes it away', 13, 10
             db 'FWD number number  forwards calls. A dash instead of the second one stops it', 13, 10
             db 'BAR number         allows no calls from it. UNBAR number allows them again', 13, 10
-            db 'LIST               shows the lines', 13, 10
+            db 'LIST               shows the lines, LIST 2 those of the second exchange', 13, 10
             db 'SAVE               writes PBX.CFG', 13, 10
             db 'EXIT               goes back to DOS. Nobody can call then', 13, 10, 0
 msg_table   db 'Line  Number  Now       Calls', 13, 10, 0
@@ -1286,7 +1580,15 @@ m_end       dw message
 
 section .bss
 bss_start:
-ready       resb 1
+ready       resb 4          ; one in two bytes for each exchange, as are these
+trunk       resb 4
+digits      resb 4          ; of the port
+slot        resw 1          ; 0 or 2: the exchange that speaks
+slots       resw 1          ; 2 or 4
+target      resw 1          ; the exchange that we speak to
+lines       resb 1          ; PER or LINES
+news        resw 1          ; where the line from the exchange is
+channel     resb LINES      ; of the trunk, from 1, or 0
 asked       resw 1
 talks       resb 1          ; commands are typed, not read from the file
 failed      resb 1
@@ -1294,8 +1596,8 @@ no_log      resb 1
 joining     resb 1
 file        resw 1
 char        resb 1
-in_length   resw 1
-in_line     resb 80
+in_length   resw 2
+in_line     resb 160
 length      resw 1
 line        resb 42
 token       resb 12

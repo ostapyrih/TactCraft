@@ -14,6 +14,8 @@ public final class Exchange {
     public static final int LINES = 24;
     /** Conversations at the same time. */
     public static final int LINKS = 8;
+    /** Conversations that the trunk to another exchange carries. They need a link in both. */
+    public static final int CHANNELS = 8;
     private static final int LONGEST_COMMAND = 60;
     /** What waits for a computer that does not listen. The rest is lost. */
     private static final int MOST_OUTPUT = 4096;
@@ -21,8 +23,9 @@ public final class Exchange {
     private final boolean[] offHook = new boolean[LINES];
     private final boolean[] ringing = new boolean[LINES];
     private final Tone[] tones = new Tone[LINES];
-    /** The line on the other end of a link, or -1. */
-    private final int[] peers = new int[LINES];
+    /** What is on the other end of a link, or -1. Channels of the trunk come after the lines. */
+    private final int[] peers = new int[LINES + CHANNELS];
+    private boolean trunk;
     private final StringBuilder command = new StringBuilder();
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
 
@@ -45,6 +48,9 @@ public final class Exchange {
     private void reset() {
         release();
         say("READY " + LINES + " " + LINKS);
+        if (trunk) {
+            say("TRUNK ON");
+        }
         for (int line = 0; line < LINES; line++) {
             if (offHook[line]) {
                 say("OFFHOOK " + (line + 1));
@@ -80,8 +86,23 @@ public final class Exchange {
     /** What the handset plays; nothing during a conversation. */
     public Tone tone(int line) { return tones[line]; }
 
-    /** The line that this one talks to, or -1. */
+    /** The line that this one talks to, or -1. For a call over the trunk it is {@link #LINES} plus the channel. */
     public int peer(int line) { return peers[line]; }
+
+    /** The line that a channel of the trunk is linked to, or -1. */
+    public int lineOfChannel(int channel) { return peers[LINES + channel]; }
+
+    /** Tells whether another exchange is at the end of the trunk. Call it as often as you like. */
+    public void trunk(boolean connected) {
+        if (trunk == connected) {
+            return;
+        }
+        trunk = connected;
+        for (int i = LINES; i < peers.length; i++) {
+            disconnect(i);
+        }
+        say(connected ? "TRUNK ON" : "TRUNK OFF");
+    }
 
     public int busyLines() { return count(offHook); }
 
@@ -147,18 +168,18 @@ public final class Exchange {
                 for (int line = 0; line < LINES; line++) {
                     if (offHook[line] || ringing[line]) {
                         say("LINE " + (line + 1) + " " + (ringing[line] ? "RINGING" : peers[line] < 0 ? "OFFHOOK"
-                                : "CONNECTED " + (peers[line] + 1)));
+                                : "CONNECTED " + name(peers[line])));
                     }
                 }
                 return null;
             }
             case "HELP" -> {
-                say("RESET, STATUS, TONE line DIAL|RINGING|BUSY|ERROR|OFF, RING line, STOP line, CONNECT line line, RELEASE line");
+                say("RESET, STATUS, TONE line DIAL|RINGING|BUSY|ERROR|OFF, RING line, STOP line, CONNECT line line, CONNECT line Tchannel, RELEASE line");
                 return null;
             }
             case "RING", "STOP", "RELEASE" -> {
                 int line = arguments == 1 ? line(words[1]) : -1;
-                if (line < 0) {
+                if (line < 0 || line >= LINES) {
                     return "LINE";
                 }
                 if (words[0].equals("RELEASE")) {
@@ -175,8 +196,8 @@ public final class Exchange {
             case "TONE" -> {
                 int line = arguments == 2 ? line(words[1]) : -1;
                 Tone tone = arguments == 2 ? Tone.byName(words[2]) : null;
-                if (line < 0 || tone == null) {
-                    return line < 0 ? "LINE" : "TONE";
+                if (line < 0 || line >= LINES || tone == null) {
+                    return line >= 0 && line < LINES ? "TONE" : "LINE";
                 }
                 if (!offHook[line]) {
                     return "ONHOOK";
@@ -186,10 +207,13 @@ public final class Exchange {
             }
             case "CONNECT" -> {
                 int a = arguments == 2 ? line(words[1]) : -1, b = arguments == 2 ? line(words[2]) : -1;
-                if (a < 0 || b < 0 || a == b) {
+                if (a < 0 || a >= LINES || b < 0 || a == b) {
                     return "LINE";
                 }
-                if (!offHook[a] || !offHook[b]) {
+                if (b >= LINES && !trunk) {
+                    return "TRUNK";
+                }
+                if (!offHook[a] || b < LINES && !offHook[b]) {
                     return "ONHOOK";
                 }
                 if (peers[a] >= 0 || peers[b] >= 0) {
@@ -200,7 +224,10 @@ public final class Exchange {
                 }
                 peers[a] = b;
                 peers[b] = a;
-                tones[a] = tones[b] = Tone.OFF;
+                tones[a] = Tone.OFF;
+                if (b < LINES) {
+                    tones[b] = Tone.OFF;
+                }
                 return null;
             }
             default -> {
@@ -209,7 +236,14 @@ public final class Exchange {
         }
     }
 
+    private static String name(int end) { return end < LINES ? String.valueOf(end + 1) : "T" + (end - LINES + 1); }
+
+    /** A line, or a channel of the trunk such as T1. Returns -1 for anything else. */
     private static int line(String word) {
+        if (word.matches("T[1-9]")) {
+            int channel = word.charAt(1) - '1';
+            return channel < CHANNELS ? LINES + channel : -1;
+        }
         if (!word.matches("[0-9]{1,2}")) {
             return -1;
         }

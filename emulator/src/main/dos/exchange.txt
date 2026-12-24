@@ -16,12 +16,18 @@ THE EXCHANGE SAYS
                     free again and the other side hears nothing
   POWER BATTERY 80  the mains failed; what is left of the battery, percent
   POWER MAINS       the mains are back
+  TRUNK ON          another exchange is connected at the back. Also comes after
+                    READY. TRUNK OFF when it is gone; calls over it are lost
+  LINE 5 BROKEN     the cable of line 5 is cut somewhere on its way
+  LINE 5 REPAIRED   it is whole again
 
 YOU SAY             and get OK, or ERR with a reason
   TONE 3 DIAL       plays a tone to line 3: DIAL, RINGING, BUSY, ERROR or OFF
   RING 7            rings line 7 until it answers
   STOP 7            stops ringing
   CONNECT 3 7       links two lines. Both handsets must be lifted
+  CONNECT 3 T1      links a line with channel 1 of the trunk, T1 to T8. Tell the
+                    other exchange to use the same channel for its line
   RELEASE 3         takes the link of line 3 down
   STATUS            lists the lines that are in use as LINE 3 OFFHOOK,
                     LINE 7 RINGING or LINE 3 CONNECTED 7
@@ -35,6 +41,7 @@ ERRORS
   ONHOOK, OFFHOOK   the handset is not where it has to be for this
   CONNECTED         the line has a link already
   LINKS             all 8 links are in use
+  TRUNK             no other exchange is connected
   COMMAND           unknown command
 
 A CALL
@@ -45,3 +52,9 @@ A CALL
   OFFHOOK 7                 CONNECT 3 7
   ONHOOK 7                  TONE 3 BUSY
   ONHOOK 3
+
+A CALL TO ANOTHER EXCHANGE
+  Each exchange needs a serial port, of the same computer or of another one.
+  When line 3 of the first and line 7 of the second are lifted, say CONNECT 3 T1
+  to the first and CONNECT 7 T1 to the second. When one hangs up, the other one
+  keeps its half: RELEASE it and play BUSY. Such a call takes a link in both.
