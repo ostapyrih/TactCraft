@@ -6,11 +6,17 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -19,7 +25,7 @@ import tactcraft.mod.network.HandsetPayload;
 import tactcraft.telephone.Tone;
 
 /** A telephone and the player who holds its handset. The line feeds it, so it needs no mains. */
-public final class PhoneBlockEntity extends LineBlockEntity {
+public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
     /** The cord of the handset, in blocks. */
     private static final double CORD = 5;
     /** The bell rings one second in five. */
@@ -31,6 +37,7 @@ public final class PhoneBlockEntity extends LineBlockEntity {
     /** Nobody holds two handsets. */
     private static final Map<Player, PhoneBlockEntity> HOLDING = new WeakHashMap<>();
 
+    private final Line line = new Line(this);
     private UUID user;
     private Tone tone = Tone.OFF;
     private int ringTicks;
@@ -49,7 +56,10 @@ public final class PhoneBlockEntity extends LineBlockEntity {
 
     /** Lifted again at once, the line still counts as put down for a moment, so that the exchange notices. */
     @Override
-    boolean isOffHook() { return user != null && level.getGameTime() - hungUp >= HOOK_TICKS; }
+    public boolean isOffHook() { return user != null && level.getGameTime() - hungUp >= HOOK_TICKS; }
+
+    @Override
+    public Line link() { return line; }
 
     public boolean isHeldBy(Player player) { return player.getUUID().equals(user); }
 
@@ -123,15 +133,14 @@ public final class PhoneBlockEntity extends LineBlockEntity {
     }
 
     private void dialled(char key) {
-        ExchangeBlockEntity exchange = exchange();
+        ExchangeBlockEntity exchange = line.exchange();
         if (exchange != null) {
             exchange.digit(line(), key);
         }
     }
 
-    @Override
     void serverTick() {
-        super.serverTick();
+        line.check();
         if (user != null) {
             ServerPlayer player = player();
             if (player == null || !player.isAlive() || player.isSpectator()
@@ -141,7 +150,7 @@ public final class PhoneBlockEntity extends LineBlockEntity {
         } else if (getBlockState().getValue(PhoneBlock.OFF_HOOK)) {
             hangUp();  // the player was gone when the world was loaded
         }
-        ExchangeBlockEntity exchange = exchange();
+        ExchangeBlockEntity exchange = line.exchange();
         ring(exchange != null && exchange.isRinging(line()));
         if (user != null) {
             turnDial();
@@ -190,12 +199,14 @@ public final class PhoneBlockEntity extends LineBlockEntity {
         if (player == null) {
             return;
         }
-        Tone now = exchange == null ? Tone.OFF : exchange.tone(line());
+        LineDevice peer = exchange == null ? null : exchange.peer(line());
+        Tone now = exchange == null ? Tone.OFF : peer instanceof PhoneModemBlockEntity modem && modem.isWhistling() ? Tone.CARRIER
+                : exchange.tone(line());
         if (now != tone) {
             tone = now;
             tell(player, new HandsetPayload(true, tone, HandsetPayload.NO_KEY));
         }
-        UUID other = exchange != null && exchange.peer(line()) instanceof PhoneBlockEntity phone ? phone.user : null;
+        UUID other = peer instanceof PhoneBlockEntity phone ? phone.user : null;
         if (other == null) {
             Conversations.end(user);
         } else {
@@ -206,6 +217,28 @@ public final class PhoneBlockEntity extends LineBlockEntity {
         }
         talking = other != null;
     }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        line.save(tag);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        line.load(tag);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        line.save(tag);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     @Override
     public void setRemoved() {

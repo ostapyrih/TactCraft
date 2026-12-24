@@ -54,6 +54,8 @@ import tactcraft.mod.telephone.ExchangeBlock;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.PhoneBlock;
 import tactcraft.mod.telephone.PhoneBlockEntity;
+import tactcraft.mod.telephone.PhoneModemBlock;
+import tactcraft.mod.telephone.PhoneModemBlockEntity;
 
 /** Everything the mod adds to the game's registries. */
 public final class Registry {
@@ -90,6 +92,7 @@ public final class Registry {
     public static final DeferredBlock<KeyboardBlock> KEYBOARD_XT = block("keyboard_xt",
             () -> new KeyboardBlock(plastic()));
 
+    public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
             block("antenna_whip", () -> new AntennaBlock(metal(), false));
@@ -131,6 +134,10 @@ public final class Registry {
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem("freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_PBX =
             ITEMS.register("floppy_360k_pbx", () -> new FloppyItem("software/pbx", Firm.DZVIN, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_COMM =
+            ITEMS.register("floppy_360k_comm", () -> new FloppyItem("software/comm", Firm.HAYLOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_BBS =
+            ITEMS.register("floppy_360k_bbs", () -> new FloppyItem("software/bbs", Firm.HAYLOFT, "made_by"));
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
@@ -152,6 +159,8 @@ public final class Registry {
     public static final Supplier<BlockEntityType<KeyboardBlockEntity>> KEYBOARD_ENTITY = BLOCK_ENTITIES.register(
             "keyboard", () -> BlockEntityType.Builder.of(KeyboardBlockEntity::new, KEYBOARD_XT.get()).build(null));
 
+    public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
+            "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "radio_modem", () -> BlockEntityType.Builder.of(RadioModemBlockEntity::new, RADIO_MODEM.get()).build(null));
 
@@ -185,6 +194,9 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_HOOK_DOWN = sound("phone_hook_down");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_DIAL = sound("phone_dial");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PHONE_PULSE = sound("phone_pulse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM_RELAY = sound("modem_relay");
+    /** The speaker of a telephone modem; the client makes it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM = sound("modem");
     /** What the handset at one's ear plays; the client makes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_HANDSET = sound("handset");
     /** Everything a running computer does; the client mixes it. */

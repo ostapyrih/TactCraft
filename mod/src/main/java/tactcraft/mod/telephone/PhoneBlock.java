@@ -71,7 +71,7 @@ public final class PhoneBlock extends FacingBlock implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
-        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof PhoneBlockEntity phone && phone.disconnect()) {
+        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof PhoneBlockEntity phone && phone.link().disconnect()) {
             Cables.drop(level, pos, Registry.PHONE_CABLE);
         }
         super.onRemove(state, level, pos, next, moved);

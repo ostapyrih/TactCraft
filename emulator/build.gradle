@@ -31,12 +31,12 @@ tasks.register('freedosFloppy', Exec) {
     commandLine 'tools/build_freedos_floppy.sh', freedosImage.asFile.path
 }
 
-def pbxImage = rootProject.layout.projectDirectory.file('mod/src/main/resources/tactcraft/software/pbx.img')
+def software = rootProject.layout.projectDirectory.dir('mod/src/main/resources/tactcraft/software')
 
 test {
     systemProperty 'freedos.image', freedosImage.asFile.path
-    systemProperty 'pbx.image', pbxImage.asFile.path
-    inputs.file pbxImage
+    systemProperty 'software', software.asFile.path
+    inputs.dir software
     inputs.file freedosImage
     mustRunAfter 'freedosFloppy'
 }

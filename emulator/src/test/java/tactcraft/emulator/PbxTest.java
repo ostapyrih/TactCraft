@@ -24,7 +24,7 @@ class PbxTest {
     @BeforeEach
     void boot() throws Exception {
         MemoryDisk dos = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), true);
-        floppy = Files.readAllBytes(Path.of(System.getProperty("pbx.image")));
+        floppy = Files.readAllBytes(Path.of(System.getProperty("software"), "pbx.img"));
         MemoryDisk pbx = new MemoryDisk(FloppyType.F360K.geometry(), floppy, false);
         c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA,
                 List.of(FloppyType.F360K, FloppyType.F360K), List.of(), List.of(IoPort.COM1), new byte[128],
@@ -251,7 +251,7 @@ class PbxTest {
 
     @Test
     void theSourceOnTheFloppyIsTheProgram() throws Exception {
-        String image = new String(Files.readAllBytes(Path.of(System.getProperty("pbx.image"))), StandardCharsets.ISO_8859_1);
+        String image = new String(Files.readAllBytes(Path.of(System.getProperty("software"), "pbx.img")), StandardCharsets.ISO_8859_1);
         assertTrue(image.contains("PBX: runs a telephone exchange"));
         assertTrue(image.contains("FOR PROGRAMMERS"));
     }

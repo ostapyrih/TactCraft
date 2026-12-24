@@ -192,7 +192,16 @@ public final class ClientDemo {
                 mc.options.hideGui = true;
                 server(level -> stand(level, -1.4, 0.7, -3.6, 0, 22));
             });
-            case 108 -> when(true, 20, () -> shoot("telephones"));
+            case 108 -> when(true, 20, () -> {
+                shoot("telephones");
+                server(level -> stand(level, 1.5, -0.4, -1.4, 0, 38));
+            });
+            case 109 -> when(true, 20, () -> {
+                shoot("phone_modem");
+                mc.options.fov().set(30);
+                server(level -> stand(level, 0.9, 0.2, 2.2, 197, 47));
+            });
+            case 110 -> when(true, 20, () -> shoot("phone_modem_back"));
             default -> mc.stop();
         }
     }
@@ -230,11 +239,18 @@ public final class ClientDemo {
         SerialPeer.connect(pc.serial(), 3, exchange, 0);
         TestPower.connect(level, MONO.west(4), Direction.NORTH, at);
         pc.insertFloppy(level.getServer().getPlayerList().getPlayers().getFirst(), Registry.FLOPPY_FREEDOS.toStack(), -1);
+        TestComputer.put(pc, 11, Registry.CARD_SERIAL);
+        BlockPos modem = MONO.east();
+        level.setBlockAndUpdate(modem, Registry.PHONE_MODEM.get().defaultBlockState());
+        var device = (tactcraft.mod.telephone.PhoneModemBlockEntity) level.getBlockEntity(modem);
+        SerialPeer.connect(pc.serial(), 4, device, 0);
+        tactcraft.mod.telephone.Lines.connect(device, exchange, 2);
+        TestPower.connect(level, MONO.east(3), Direction.NORTH, modem);
         for (int i = 0; i < 2; i++) {
             BlockPos phone = PHONE.west(i);
             level.setBlockAndUpdate(phone.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
             level.setBlockAndUpdate(phone, (i == 0 ? Registry.PHONE_ROTARY : Registry.PHONE_DESK).get().defaultBlockState());
-            tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineBlockEntity) level.getBlockEntity(phone), exchange, i * 5);
+            tactcraft.mod.telephone.Lines.connect((tactcraft.mod.telephone.LineDevice) level.getBlockEntity(phone), exchange, i * 5);
         }
     }
 

@@ -20,16 +20,19 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredItem;
+import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseInventory;
+import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.telephone.Conversations;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.PhoneBlock;
 import tactcraft.mod.telephone.PhoneBlockEntity;
 import tactcraft.mod.telephone.PhoneKeys;
+import tactcraft.mod.telephone.PhoneModemBlockEntity;
 import tactcraft.telephone.Tone;
 
 @GameTestHolder(TactCraft.ID)
@@ -149,6 +152,125 @@ public final class PhoneTests {
                     leave(test, bohdan);
                 })
                 .thenWaitUntil(() -> test.assertBlockProperty(ComputerTests.POS.above(3), PhoneBlock.OFF_HOOK, false))
+                .thenSucceed();
+    }
+
+    private static PcCaseBlockEntity computer(ServerPlayer player, BlockPos at, DeferredItem<FloppyItem> software) {
+        PcCaseBlockEntity pc = TestComputer.build(player.level(), at, Direction.NORTH, false);
+        TestComputer.put(pc, 10, Registry.CARD_SERIAL);
+        pc.parts().setStackInSlot(9, ItemStack.EMPTY);
+        pc.parts().setStackInSlot(14, ItemStack.EMPTY);
+        TestComputer.put(pc, CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K);
+        pc.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        pc.insertFloppy(player, software.toStack(), 1);
+        return pc;
+    }
+
+    private static PhoneModemBlockEntity modem(ServerPlayer player, BlockPos pos, ExchangeBlockEntity exchange, int line) {
+        player.level().setBlockAndUpdate(pos, Registry.PHONE_MODEM.get().defaultBlockState());
+        PhoneModemBlockEntity modem = (PhoneModemBlockEntity) player.level().getBlockEntity(pos);
+        hold(player, Registry.PHONE_CABLE);
+        click(player, pos, Direction.UP, 0.2);
+        clickAt(player, exchange.getBlockPos(), Direction.NORTH, ExchangeSockets.socket(Direction.NORTH, line));
+        if (!player.getMainHandItem().isEmpty() || !pos.equals(exchange.device(line))) {
+            throw new IllegalStateException("no line " + line);
+        }
+        return modem;
+    }
+
+    private static void command(PhoneModemBlockEntity modem, String text) {
+        modem.receive(0, text.chars().mapToObj(c -> SerialEvent.data(0, c, 12, SerialEvent.FORMAT_8N1)).toList());
+    }
+
+    private static void startSecondDrive(PcCaseBlockEntity pc, String program) {
+        type(pc, "b");
+        type(pc, 0x2A, 0x27, 0xA7, 0xAA);  // a colon
+        type(pc, program + "\r");
+    }
+
+    /** COMM calls a modem that answers by itself. Then somebody calls it with a telephone and hears it whistle. */
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void computersCallEachOther(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS), upper = at.above(2);
+        ServerPlayer player = enter(test);
+        PcCaseBlockEntity pbx = computer(player, at, Registry.FLOPPY_PBX), comm = computer(player, upper, Registry.FLOPPY_COMM);
+        ExchangeBlockEntity exchange = exchange(player, at.west());
+        PhoneModemBlockEntity calling = modem(player, upper.west(), exchange, 0), answering = modem(player, at.west().above(3), exchange, 1);
+        PhoneBlockEntity desk = phone(player, at.west().above(), false, Direction.NORTH);
+        wire(player, desk, exchange, 2);
+        if (TestPower.exists()) {
+            TestPower.unplug(level, at, Direction.NORTH, 1);
+            TestPower.plugIn(level, at, Direction.NORTH, 1, exchange.getBlockPos());
+            TestPower.unplug(level, upper, Direction.NORTH, 1);
+            TestPower.plugIn(level, upper, Direction.NORTH, 1, calling.getBlockPos());
+            TestPower.connect(level, at.above(4), Direction.NORTH, answering.getBlockPos());
+        }
+        for (var end : new BlockPos[][] {{exchange.getBlockPos(), at}, {calling.getBlockPos(), upper}}) {
+            hold(player, Registry.SERIAL_CABLE);
+            click(player, end[0], Direction.SOUTH, 0.2);
+            click(player, end[1], Direction.SOUTH, 0.2);
+            test.assertTrue(player.getMainHandItem().isEmpty(), "no serial cable");
+        }
+
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(pbx.mains().isPresent() && comm.mains().isPresent() && exchange.isOn()
+                        && answering.linesFrom(0) != 0 && calling.linesFrom(0) != 0, "no power"))
+                .thenExecute(() -> {
+                    pbx.togglePower(player);
+                    comm.togglePower(player);
+                    command(answering, "ATS0=1\r");
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pbx, "Press any key");
+                    see(test, comm, "Press any key");
+                })
+                .thenExecute(() -> {
+                    type(pbx, 0x01, 0x81);
+                    type(comm, 0x01, 0x81);
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pbx, "A:\\>");
+                    see(test, comm, "A:\\>");
+                })
+                .thenExecute(() -> {
+                    startSecondDrive(pbx, "pbx");
+                    startSecondDrive(comm, "comm");
+                })
+                .thenWaitUntil(() -> {
+                    see(test, pbx, "The exchange is ready");
+                    see(test, comm, "OK");
+                })
+                .thenExecute(() -> type(comm, "atdt102\r"))
+                .thenWaitUntil(() -> see(test, comm, "CONNECT 9600"))
+                .thenExecute(() -> {
+                    test.assertTrue(answering.hasCarrier() && (answering.linesFrom(0) & SerialEvent.DCD) != 0, "no carrier");
+                    command(answering, "hello from afar");
+                })
+                .thenWaitUntil(() -> see(test, comm, "hello from afar"))
+                .thenExecute(() -> {
+                    emptyHand(player);
+                    hold(player, Registry.SCREWDRIVER);
+                    click(player, calling.getBlockPos(), Direction.UP, 0.2);
+                    test.assertTrue(calling.exchangePos() == null && calling.cable(0) != null, "the telephone cable comes off first");
+                })
+                .thenWaitUntil(() -> {
+                    see(test, comm, "NO CARRIER");
+                    test.assertFalse(answering.hasCarrier(), "the other one should notice");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    emptyHand(player);
+                    click(player, desk.getBlockPos(), Direction.UP, 0.4);
+                })
+                .thenWaitUntil(() -> test.assertTrue(desk.tone() == Tone.DIAL, "no dial tone"))
+                .thenExecute(() -> dial(player, desk, "102"))
+                .thenWaitUntil(() -> test.assertTrue(desk.tone() == Tone.CARRIER, "it should whistle"))
+                .thenExecute(() -> {
+                    level.destroyBlock(answering.getBlockPos(), false);
+                    test.assertTrue(exchange.device(1) == null, "the modem is gone");
+                    leave(test, player);
+                })
                 .thenSucceed();
     }
 

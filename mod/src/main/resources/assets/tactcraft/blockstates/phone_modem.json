@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "tactcraft:block/phone_modem"
+    },
+    "facing=north,on=true": {
+      "model": "tactcraft:block/phone_modem_on"
+    },
+    "facing=east,on=false": {
+      "model": "tactcraft:block/phone_modem",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "tactcraft:block/phone_modem_on",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "tactcraft:block/phone_modem",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "tactcraft:block/phone_modem_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "tactcraft:block/phone_modem",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "tactcraft:block/phone_modem_on",
+      "y": 270
+    }
+  }
+}

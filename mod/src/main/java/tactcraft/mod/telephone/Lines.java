@@ -21,7 +21,7 @@ public final class Lines {
      * @param socket the one of the exchange that was pointed at, or -1 for the first free one
      */
     static void useCable(Player player, ItemStack cable, BlockEntity clicked, int socket) {
-        if (clicked instanceof LineBlockEntity device && device.exchangePos() != null) {
+        if (clicked instanceof LineDevice device && device.exchangePos() != null) {
             Cables.say(player, "line_taken");
             return;
         }
@@ -33,7 +33,7 @@ public final class Lines {
             }
         }
         BlockEntity first = Cables.held(player);
-        LineBlockEntity device = clicked instanceof LineBlockEntity d ? d : first instanceof LineBlockEntity d ? d : null;
+        LineDevice device = clicked instanceof LineDevice d ? d : first instanceof LineDevice d ? d : null;
         ExchangeBlockEntity exchange = clicked instanceof ExchangeBlockEntity e ? e : first instanceof ExchangeBlockEntity e ? e : null;
         int line = clicked == exchange ? socket : exchange != null ? Cables.heldPort(player) : -1;
         if (device == null || exchange == null || device.exchangePos() != null || line < 0 || exchange.device(line) != null) {
@@ -52,14 +52,14 @@ public final class Lines {
     }
 
     /** Connects a device without a cable to a free line. */
-    public static void connect(LineBlockEntity device, ExchangeBlockEntity exchange, int line) {
+    public static void connect(LineDevice device, ExchangeBlockEntity exchange, int line) {
         exchange.setDevice(line, device.getBlockPos());
-        device.setLine(exchange.getBlockPos(), line);
+        device.link().set(exchange.getBlockPos(), line);
     }
 
-    static void unscrew(Player player, LineBlockEntity device) {
+    static void unscrew(Player player, LineDevice device) {
         BlockPos pos = device.getBlockPos();
-        if (device.disconnect()) {
+        if (device.link().disconnect()) {
             Cables.click(player.level(), pos, 0.8F);
             player.getInventory().placeItemBackInInventory(Registry.PHONE_CABLE.toStack());
         }

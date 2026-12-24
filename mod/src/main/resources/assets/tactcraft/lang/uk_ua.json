@@ -166,5 +166,17 @@
   "subtitles.tactcraft.phone_ring": "Дзвонить телефон",
   "subtitles.tactcraft.phone_hook_up": "Знято слухавку",
   "subtitles.tactcraft.phone_hook_down": "Покладено слухавку",
-  "subtitles.tactcraft.phone_dial": "Крутиться диск телефону"
+  "subtitles.tactcraft.phone_dial": "Крутиться диск телефону",
+  "block.tactcraft.phone_modem": "Телефонний модем",
+  "item.tactcraft.floppy_360k_comm": "Дискета COMM",
+  "item.tactcraft.floppy_360k_bbs": "Дискета BBS",
+  "message.tactcraft.phone_modem_off": "Модем без живлення",
+  "message.tactcraft.phone_modem_no_line": "Під'єднайте телефонний кабель від станції",
+  "message.tactcraft.phone_modem_no_computer": "Під'єднайте кабель COM до комп'ютера",
+  "message.tactcraft.phone_modem_connected": "З'єднано на %s біт/с",
+  "message.tactcraft.phone_modem_calling": "Дзвонить...",
+  "message.tactcraft.phone_modem_answers": "Готовий. Відповідає на дзвінки",
+  "message.tactcraft.phone_modem_ready": "Готовий",
+  "subtitles.tactcraft.modem_relay": "Модем клацає",
+  "subtitles.tactcraft.modem": "Модем свистить"
 }

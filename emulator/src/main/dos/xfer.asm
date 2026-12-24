@@ -1,6 +1,8 @@
 ; XFER: copies a file to another computer through a serial port, over a null modem cable or a radio modem.
-; Usage: XFER SEND file [port 1-4]
-;        XFER GET [port 1-4]
+; Usage: XFER SEND file [port 1-4] [/C] [/N]
+;        XFER GET [port 1-4] [/C] [/N]
+; /C stops when a telephone modem loses the carrier. /N is for programs that nobody watches: it waits for the other
+; computer two minutes and never replaces a file.
 ; Esc stops it. Build with emulator/tools/build_dos.sh.
 ;
 ; Everything travels in KISS frames, as a packet radio modem expects them. A cable carries the same frames from one
@@ -97,11 +99,35 @@ start_port:                 ; the port number at SI, if any
     mov bl, 0
     cmp al, 13
     je .chosen
+    cmp al, '/'
+    je .chosen
+    inc si
     sub al, '1'
     cmp al, 4
-    jae usage
+    jb .number
+    jmp usage
+.number:
     mov bl, al
 .chosen:
+    call skip_spaces
+    cmp al, 13
+    je .switches_done
+    inc si
+    cmp al, '/'
+    je .chosen
+    or al, 20h
+    cmp al, 'c'
+    jne .not_carrier
+    mov byte [needs_carrier], 1
+    jmp .chosen
+.not_carrier:
+    cmp al, 'n'
+    je .unattended
+    jmp usage
+.unattended:
+    mov byte [unattended], 1
+    jmp .chosen
+.switches_done:
     call find_port
     jnc .found
     mov dx, msg_no_port
@@ -180,7 +206,15 @@ send_file:
     call wait_frame
     jnc .hello_frame
     test al, al
-    jz .hello               ; nobody there yet
+    jnz .hello_stopped
+    cmp byte [unattended], 0
+    je .hello_again
+    inc byte [hellos]
+    cmp byte [hellos], 20
+    jae .hello_stopped
+.hello_again:
+    jmp .hello              ; nobody there yet
+.hello_stopped:
     jmp stopped
 .hello_frame:
     cmp al, 'X'
@@ -322,7 +356,13 @@ get_file:
     call wait_frame
     jnc .heard
     test al, al
-    jz .listen
+    jnz .listen_stopped
+    cmp byte [unattended], 0
+    je .listen
+    inc byte [hellos]
+    cmp byte [hellos], 2
+    jb .listen
+.listen_stopped:
     jmp stopped
 .heard:
     cmp al, 'H'
@@ -363,6 +403,11 @@ get_file:
     mov bx, ax
     mov ah, 3Eh
     int 21h
+    mov dx, msg_taken
+    cmp byte [unattended], 0
+    je .ask_person
+    jmp give_up
+.ask_person:
     mov dx, name
     call print_zero
     mov dx, msg_exists
@@ -667,6 +712,17 @@ wait_frame:
     stc
     ret
 .no_key:
+    cmp byte [needs_carrier], 0
+    je .patient
+    mov dx, [base]
+    add dx, 6
+    in al, dx
+    test al, 80h
+    jnz .patient
+    mov al, 1
+    stc
+    ret
+.patient:
     call clock
     sub ax, [timer_start]
     cmp ax, [timer]
@@ -876,6 +932,7 @@ msg_ready   db 'Ready to receive. Esc stops.', 13, 10, '$'
 msg_sending db 'Sending $'
 msg_getting db 'Receiving $'
 msg_exists  db ' exists. Overwrite (Y/N)? $'
+msg_taken   db 'There is a file with this name already.', 13, 10, '$'
 msg_of      db ' of $'
 msg_bytes   db ' bytes$'
 msg_done    db 13, 10, 'Done.', 13, 10, '$'
@@ -891,6 +948,9 @@ question    db 0
 any_session db 0
 unfinished  db 0            ; a file that would have to be deleted
 escaped     db 0
+needs_carrier db 0
+unattended  db 0
+hellos      db 0
 filled      dw 0
 path        times 128 db 0
 

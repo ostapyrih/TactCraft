@@ -2,9 +2,11 @@ package tactcraft.telephone;
 
 import java.util.Locale;
 
-/** What an exchange plays into a handset. European tones: 425 Hz, told apart by their rhythm. */
+/** What one hears in a handset. European tones of an exchange: 425 Hz, told apart by their rhythm. */
 public enum Tone {
-    OFF(0, 0), DIAL(1, 0), RINGING(1, 4), BUSY(0.5, 0.5), ERROR(0.2, 0.2);
+    OFF(0, 0), DIAL(1, 0), RINGING(1, 4), BUSY(0.5, 0.5), ERROR(0.2, 0.2),
+    /** Two modems meet. No exchange plays that. */
+    CARRIER(1, 0);
 
     public static final double HERTZ = 425;
 
@@ -21,7 +23,7 @@ public enum Tone {
     /** Returns null for an unknown name. */
     static Tone byName(String name) {
         for (Tone tone : values()) {
-            if (tone.name().equals(name.toUpperCase(Locale.ROOT))) {
+            if (tone != CARRIER && tone.name().equals(name.toUpperCase(Locale.ROOT))) {
                 return tone;
             }
         }

@@ -77,9 +77,9 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity {
     }
 
     /** The device of a line when its chunk is loaded, or null. */
-    private LineBlockEntity find(int line) {
+    private LineDevice find(int line) {
         BlockPos pos = devices[line];
-        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LineBlockEntity device
+        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LineDevice device
                 && worldPosition.equals(device.exchangePos()) && device.line() == line ? device : null;
     }
 
@@ -94,7 +94,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity {
     Tone tone(int line) { return on ? exchange.tone(line) : Tone.OFF; }
 
     /** The device that a line talks to, or null. */
-    LineBlockEntity peer(int line) {
+    LineDevice peer(int line) {
         int peer = on ? exchange.peer(line) : -1;
         return peer < 0 ? null : find(peer);
     }
@@ -119,7 +119,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity {
         takePower();
         if (on) {
             for (int line = 0; line < devices.length; line++) {
-                LineBlockEntity device = devices[line] == null ? null : find(line);
+                LineDevice device = devices[line] == null ? null : find(line);
                 exchange.hook(line, device != null && device.isOffHook());
             }
             send(exchange.takeOutput());
@@ -190,9 +190,9 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity {
     void unscrew(Player player, int socket, boolean back) {
         ItemStack part = ItemStack.EMPTY;
         if (socket >= 0 && devices[socket] != null) {
-            LineBlockEntity device = find(socket);
+            LineDevice device = find(socket);
             if (device != null) {
-                device.disconnect();
+                device.link().disconnect();
             } else {
                 setDevice(socket, null);
             }
@@ -212,9 +212,9 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity {
     void dismantle() {
         for (int line = 0; line < devices.length; line++) {
             if (devices[line] != null) {
-                LineBlockEntity device = find(line);
+                LineDevice device = find(line);
                 if (device != null) {
-                    device.disconnect();
+                    device.link().disconnect();
                 }
                 Cables.drop(level, worldPosition, Registry.PHONE_CABLE);
             }

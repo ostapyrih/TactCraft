@@ -1,0 +1,33 @@
+HAYLOFT TELEPHONE MODEM
+
+Connect it to a COM port, to a telephone exchange and to the mains.
+The computer talks to it at 9600 baud, 8 data bits, no parity, 1 stop bit.
+Commands begin with AT and end with Enter.
+
+  ATDT102     dial 102 with tones      ATDP102  with pulses
+              a comma waits two seconds: ATDT0,102
+  ATA         answer now
+  ATH         hang up
+  +++         back to commands during a call; pause a second before and after
+  ATO         return to the call
+  A/          repeat the last line
+
+  ATS0=1      answer after the first ring; ATS0=0 never answers
+  ATS7=50     seconds to wait for the other modem
+  ATS37=9     fastest speed: 3 for 300, 5 for 1200, 6 for 2400, 9 for 9600 bit/s
+  ATS0?       show a register
+  ATM0        silent speaker           ATM1     speaker on until connected
+  ATE0 ATE1   echo                     ATQ1     no answers
+  ATV0        answers as numbers       AT&D2    hang up when DTR goes off
+  AT&V        show the settings        AT&W     keep them
+  ATZ         back to the kept ones    AT&F     back to those of the factory
+
+Answers, with their numbers:
+  0 OK   1 CONNECT   2 RING   3 NO CARRIER   4 ERROR   5 CONNECT 1200
+  6 NO DIALTONE   7 BUSY   10 CONNECT 2400   12 CONNECT 9600
+
+DCD is on during a connection, RI when the telephone rings. CTS goes off when
+the modem has no room for more characters.
+
+The source of the programs is on this floppy. You may change it and pass it on.
+NASM builds it: nasm -f bin COMM.ASM -o COMM.COM

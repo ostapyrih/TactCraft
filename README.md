@@ -48,7 +48,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | ⚡ | Mains power from VoltCraft, heat, cooling, UPS | ✅ done |
 | 📡 | Radio spectrum, COM ports, radio modems, antennas on masts, file transfer | ✅ done |
 | 📞 | Telephone exchange and telephones | ✅ done |
-| ☎️ | Telephone modem and BBS, payphone, printer on LPT | next |
+| ☎️ | Telephone modem, COMM and BBS | ✅ done, in the next release |
+| 🖨️ | Payphone, printer on LPT | next |
 | 📻 | Walkie-talkies, repeaters, spectrum analyser | planned |
 | 🔌 | Ethernet and TCP/IP | planned |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
@@ -130,9 +131,19 @@ A 48 V battery in the exchange keeps it alive when the mains fail. Telephones ne
 
 **Write your own exchange.** The exchange talks in plain text lines such as `OFFHOOK 3` and `CONNECT 3 7`. The protocol is in [`exchange.txt`](emulator/src/main/dos/exchange.txt) and the source of PBX in [`pbx.asm`](emulator/src/main/dos/pbx.asm); both are also on the floppy.
 
+### Calling computers
+
+1. Place a **telephone modem**, plug it into the mains, connect it with a COM cable to a computer and with a telephone cable to the exchange. PBX has to run there.
+2. Buy the **COMM** floppy from a programmer of Hayloft and start `COMM`. Alt+D dials a number or a name from the telephone book, Alt+A adds to the book, Alt+S and Alt+R send and receive a file, Alt+H hangs up.
+3. On the other computer run COMM too and type `ATA` when it says `RING`, or let a **BBS** answer.
+
+**Run a bulletin board.** The BBS floppy is protected, so copy it first with `DISKCOPY` to a blank one, or copy its files to the hard disk. Start `BBS` there. Callers get a name and a password, leave messages, and upload and download files. Your greeting goes into `BBS.TXT`, files into the `FILES` directory. L logs you in at the computer itself.
+
+The modem obeys the usual Hayes commands, so other DOS terminal programs that use a COM port at 9600 baud should work as well. They are listed in [`modem.txt`](emulator/src/main/dos/modem.txt), and the sources of [COMM](emulator/src/main/dos/comm.asm) and [BBS](emulator/src/main/dos/bbs.asm) are on their floppies.
+
 ### Power
 
-With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the radio modem a flat one; both fit the common socket. When the power fails, memory is lost and disks stay.
+With VoltCraft every device has its own 230 V cord that reaches a socket up to 3 blocks away. Computers, monitors and exchanges have the common earthed plug, the modems flat ones; both fit the common socket. When the power fails, memory is lost and disks stay.
 
 The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
 follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.
@@ -150,7 +161,7 @@ You need Java 21. The code has four modules:
 |---|---|
 | [`emulator`](emulator) | processor, BIOS, disks, video, ports, DOS programs. Plain Java, no Minecraft |
 | [`radio`](radio) | radio: propagation, noise, interference, packets. Plain Java, no Minecraft |
-| [`telephone`](telephone) | the exchange, tones and the sound of a line. Plain Java, no Minecraft |
+| [`telephone`](telephone) | the exchange, the modem, tones and the sound of a line. Plain Java, no Minecraft |
 | [`mod`](mod) | blocks, items, screens, networking, saving |
 
 ```

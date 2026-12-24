@@ -23,6 +23,7 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new CableRenderer<>());
             event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioModemRenderer());
             event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new LineRenderer<>());
+            event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new LineRenderer<>());
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener(PartModels::register);
@@ -37,6 +38,7 @@ public final class ClientSetup {
             if (event.getLevel().isClientSide()) {
                 RemoteScreens.clear();
                 RemoteSounds.clear();
+                ModemSound.clear();
                 HandsetSound.receive(HandsetPayload.DOWN);
             }
         });

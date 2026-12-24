@@ -166,5 +166,17 @@
   "subtitles.tactcraft.phone_ring": "Telephone rings",
   "subtitles.tactcraft.phone_hook_up": "Handset lifted",
   "subtitles.tactcraft.phone_hook_down": "Handset put down",
-  "subtitles.tactcraft.phone_dial": "Telephone dial turns"
+  "subtitles.tactcraft.phone_dial": "Telephone dial turns",
+  "block.tactcraft.phone_modem": "Telephone Modem",
+  "item.tactcraft.floppy_360k_comm": "COMM floppy",
+  "item.tactcraft.floppy_360k_bbs": "BBS floppy",
+  "message.tactcraft.phone_modem_off": "The modem has no power",
+  "message.tactcraft.phone_modem_no_line": "Connect a telephone cable from an exchange",
+  "message.tactcraft.phone_modem_no_computer": "Connect a serial cable to a computer",
+  "message.tactcraft.phone_modem_connected": "Connected at %s bit/s",
+  "message.tactcraft.phone_modem_calling": "Calling...",
+  "message.tactcraft.phone_modem_answers": "Ready. Answers calls",
+  "message.tactcraft.phone_modem_ready": "Ready",
+  "subtitles.tactcraft.modem_relay": "Modem clicks",
+  "subtitles.tactcraft.modem": "Modem whistles"
 }

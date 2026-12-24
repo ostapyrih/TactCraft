@@ -12,14 +12,34 @@ for program in term xfer diskcopy; do
     mcopy -o -i "$image" "$work/$program.COM" ::
 done
 
-# The floppy with software for telephone exchanges
-pbx=../mod/src/main/resources/tactcraft/software/pbx.img
-mkdir -p "$(dirname "$pbx")"
-nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/pbx.asm -o "$work/PBX.COM"
-for text in src/main/dos/pbx.asm src/main/dos/serial.inc src/main/dos/exchange.txt; do
-    sed 's/$/\r/' "$text" > "$work/$(basename "$text" | tr a-z A-Z)"
-done
-touch -d '1990-05-14 12:00' "$work"/*
-rm -f "$pbx"
-mformat -C -f 360 -N 19900514 -v DZVIN_PBX -i "$pbx" ::
-mcopy -m -i "$pbx" "$work/PBX.COM" "$work/PBX.ASM" "$work/SERIAL.INC" "$work/EXCHANGE.TXT" ::
+software=../mod/src/main/resources/tactcraft/software
+mkdir -p "$software"
+
+# floppy image, volume name, text files...; the programs are the .COM files in $work/disk
+build_floppy() {
+    target=$software/$1.img
+    volume=$2
+    shift 2
+    for text; do
+        sed 's/$/\r/' "src/main/dos/$text" > "$work/disk/$(basename "$text" | tr a-z A-Z)"
+    done
+    touch -d '1990-05-14 12:00' "$work"/disk/*
+    rm -f "$target"
+    mformat -C -f 360 -N 19900514 -v "$volume" -i "$target" ::
+    mcopy -m -i "$target" "$work"/disk/* ::
+    rm "$work"/disk/*
+}
+
+assemble() {
+    nasm -Wall -Werror -i src/main/dos/ -f bin "src/main/dos/$1.asm" -o "$work/disk/$(echo "$1" | tr a-z A-Z).COM"
+}
+
+mkdir "$work/disk"
+assemble pbx
+build_floppy pbx DZVIN_PBX pbx.asm serial.inc exchange.txt
+assemble comm
+assemble xfer
+build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt
+assemble bbs
+assemble xfer
+build_floppy bbs HAYLOFT_BBS bbs.asm xfer.asm serial.inc modem.inc modem.txt bbs.txt

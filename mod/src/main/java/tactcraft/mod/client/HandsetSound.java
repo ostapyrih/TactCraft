@@ -1,8 +1,6 @@
 package tactcraft.mod.client;
 
-import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
-import javax.sound.sampled.AudioFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
@@ -10,7 +8,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.sounds.SoundSource;
-import org.lwjgl.BufferUtils;
 import tactcraft.mod.Registry;
 import tactcraft.mod.network.HandsetPayload;
 import tactcraft.telephone.HandsetTones;
@@ -49,26 +46,6 @@ final class HandsetSound extends AbstractSoundInstance {
 
     @Override
     public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean loop) {
-        return CompletableFuture.completedFuture(new Stream(tones));
-    }
-
-    private record Stream(HandsetTones tones) implements AudioStream {
-        private static final AudioFormat FORMAT = new AudioFormat(ComputerMixer.RATE, 16, 1, true, false);
-        private static final int PIECE = ComputerMixer.RATE * 6 / 100;
-
-        @Override
-        public AudioFormat getFormat() { return FORMAT; }
-
-        @Override
-        public ByteBuffer read(int size) {
-            ByteBuffer out = BufferUtils.createByteBuffer(PIECE * 2);
-            for (int i = 0; i < PIECE; i++) {
-                out.putShort((short) (tones.next() * Short.MAX_VALUE));
-            }
-            return out.flip();
-        }
-
-        @Override
-        public void close() { }
+        return CompletableFuture.completedFuture(new ToneStream(tones));
     }
 }

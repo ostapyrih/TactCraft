@@ -101,5 +101,21 @@
         "stream": true
       }
     ]
+  },
+  "modem_relay": {
+    "subtitle": "subtitles.tactcraft.modem_relay",
+    "sounds": [
+      "tactcraft:modem_relay"
+    ]
+  },
+  "modem": {
+    "subtitle": "subtitles.tactcraft.modem",
+    "sounds": [
+      {
+        "name": "tactcraft:modem_relay",
+        "stream": true,
+        "attenuation_distance": 12
+      }
+    ]
   }
 }
