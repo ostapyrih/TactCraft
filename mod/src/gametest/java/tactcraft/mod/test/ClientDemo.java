@@ -58,8 +58,9 @@ public final class ClientDemo {
                     server(ClientDemo::build);
                 }
             });
-            case 2 -> when(true, 60, () -> shoot("world"));
+            case 2 -> when(true, 60, () -> server(ClientDemo::switchOn));
             case 3 -> when(true, 5, () -> server(level -> {
+                mc.execute(() -> shoot("world"));
                 level.getServer().getPlayerList().getPlayers().getFirst().openMenu(computer(level, MONO), MONO);
             }));
             case 4 -> when(true, 20, () -> shoot("case"));
@@ -115,12 +116,17 @@ public final class ClientDemo {
     private static void build(ServerLevel level) {
         ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
         level.setDayTime(6000);
-        PcCaseBlockEntity mono = TestComputer.build(level, MONO, Direction.NORTH, false);
+        TestComputer.build(level, MONO, Direction.NORTH, false);
         PcCaseBlockEntity colour = TestComputer.build(level, COLOUR, Direction.NORTH, true);
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
-        mono.togglePower(player);
-        colour.togglePower(player);
         player.teleportTo(level, 1.5, -60, -2.2, 0, 22);
+    }
+
+    /** Later than {@link #build}, when the wires carry power. */
+    private static void switchOn(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        computer(level, MONO).togglePower(player);
+        computer(level, COLOUR).togglePower(player);
     }
 
     private static void shoot(String name) {

@@ -8,7 +8,8 @@ import tactcraft.mod.Registry;
 public final class HardwareCheck {
     /** Why a computer does not start. Some faults leave enough alive to beep. */
     public enum Fault {
-        NO_PSU(false), NO_BOARD(false), NO_CPU(false), NO_BIOS(false), NO_RAM(true), NO_VIDEO(true), TWO_VIDEO(true);
+        NO_PSU(false), NO_POWER(false), OVERLOAD(false), NO_BOARD(false), NO_CPU(false), NO_BIOS(false),
+        NO_RAM(true), NO_VIDEO(true), TWO_VIDEO(true);
 
         private final boolean beeps;
 
@@ -25,11 +26,16 @@ public final class HardwareCheck {
 
     private HardwareCheck() { }
 
-    public static Optional<Fault> check(CaseInventory parts) {
+    /** @param mains whether the outlet has voltage */
+    public static Optional<Fault> check(CaseInventory parts, boolean mains) {
         int videoCards = parts.count(Registry.CARD_MDA.get()) + parts.count(Registry.CARD_CGA.get());
         Fault fault = null;
         if (parts.count(Registry.PSU_XT_63W.get()) + parts.count(Registry.PSU_XT_130W.get()) == 0) {
             fault = Fault.NO_PSU;
+        } else if (!mains) {
+            fault = Fault.NO_POWER;
+        } else if (parts.load() > parts.capacity()) {
+            fault = Fault.OVERLOAD;
         } else if (parts.count(Registry.MOTHERBOARD_XT.get()) == 0) {
             fault = Fault.NO_BOARD;
         } else if (parts.count(Registry.CPU_8086.get()) == 0) {

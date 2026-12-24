@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -14,6 +15,7 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseInventory;
+import tactcraft.mod.computer.HardwareCheck;
 
 @GameTestHolder(TactCraft.ID)
 @PrefixGameTestTemplate(false)
@@ -27,6 +29,16 @@ public final class ComputerTests {
         return TestComputer.build(test.getLevel(), test.absolutePos(POS), Direction.NORTH, false);
     }
 
+    /** Presses the switch as soon as there is power. */
+    private static GameTestSequence switchOn(GameTestHelper test, PcCaseBlockEntity computer) {
+        return test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
+                    test.assertTrue(computer.isOn(), "should be on");
+                });
+    }
+
     private static void see(GameTestHelper test, PcCaseBlockEntity computer, String text) {
         test.assertTrue(TestComputer.text(computer).contains(text), "no \"" + text + "\" on the screen");
     }
@@ -34,14 +46,14 @@ public final class ComputerTests {
     @GameTest(template = "empty", timeoutTicks = PATIENCE)
     public static void bootsAndAsksForASystem(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);
-        computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
-        test.assertTrue(computer.isOn(), "should be on");
-        test.assertBlockProperty(POS, PcCaseBlock.ON, true);
-        test.succeedWhen(() -> {
-            see(test, computer, "640 KB OK");
-            see(test, computer, "Hard disk C:      20 MB");
-            see(test, computer, "No operating system");
-        });
+        switchOn(test, computer)
+                .thenExecute(() -> test.assertBlockProperty(POS, PcCaseBlock.ON, true))
+                .thenWaitUntil(() -> {
+                    see(test, computer, "640 KB OK");
+                    see(test, computer, "Hard disk C:      20 MB");
+                    see(test, computer, "No operating system");
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = PATIENCE)
@@ -50,15 +62,13 @@ public final class ComputerTests {
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
         computer.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack());
         test.assertBlockProperty(POS, PcCaseBlock.DISK, true);
-        computer.togglePower(player);
-        test.succeedWhen(() -> see(test, computer, "Step 1 of 3"));
+        switchOn(test, computer).thenWaitUntil(() -> see(test, computer, "Step 1 of 3")).thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = PATIENCE)
     public static void continuesAfterSleeping(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);
-        computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
-        test.startSequence()
+        switchOn(test, computer)
                 .thenWaitUntil(() -> see(test, computer, "Press F8"))
                 .thenExecute(() -> {
                     computer.key(F8);
@@ -80,9 +90,94 @@ public final class ComputerTests {
         for (int slot = 3; slot <= 6; slot++) {
             computer.parts().setStackInSlot(slot, ItemStack.EMPTY);
         }
-        computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
-        test.assertFalse(computer.isOn(), "should stay off");
-        test.succeed();
+        refuses(test, computer);
+    }
+
+    private static void refuses(GameTestHelper test, PcCaseBlockEntity computer) {
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
+                    test.assertFalse(computer.isOn(), "should stay off");
+                })
+                .thenSucceed();
+    }
+
+    /** As in 1983: the 63 W supply runs two floppy drives, but not a hard disk. */
+    @GameTest(template = "empty")
+    public static void refusesToOverloadThePowerSupply(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        CaseInventory parts = computer.parts();
+        parts.setStackInSlot(15, Registry.PSU_XT_63W.toStack());
+        test.assertTrue(HardwareCheck.check(parts, true).orElse(null) == HardwareCheck.Fault.OVERLOAD, "75 W from 63 W");
+        parts.setStackInSlot(9, ItemStack.EMPTY);
+        parts.setStackInSlot(14, ItemStack.EMPTY);
+        parts.setStackInSlot(CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K.toStack());
+        test.assertTrue(HardwareCheck.check(parts, true).isEmpty(), "two floppy drives fit, " + parts.load() + " W");
+        parts.setStackInSlot(14, Registry.HARD_DRIVE_20MB.toStack());
+        refuses(test, computer);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void powerCutLosesTheMemoryButNotTheParts(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        if (!TestPower.exists()) {
+            test.succeed();
+            return;
+        }
+        switchOn(test, computer)
+                .thenWaitUntil(() -> see(test, computer, "No operating system"))
+                .thenExecute(() -> {
+                    double watts = computer.mains().watts();
+                    test.assertTrue(Math.abs(watts - 75 / 0.7) < 2, "takes " + watts + " W");
+                    volts(test, 0);
+                })
+                .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "still on without power"))
+                .thenExecute(() -> {
+                    test.assertTrue(computer.frame() == null, "still running");
+                    test.assertFalse(computer.parts().getStackInSlot(14).isEmpty(), "the hard disk is gone");
+                    computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
+                    test.assertFalse(computer.isOn(), "no power, no computer");
+                    volts(test, 230);
+                })
+                .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
+                .thenExecute(() -> {
+                    test.assertFalse(computer.isOn(), "must not start by itself");
+                    computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL));
+                })
+                .thenWaitUntil(() -> see(test, computer, "640 KB OK"))
+                .thenSucceed();
+    }
+
+    /** The power fails while the chunk is unloaded: it must boot anew, not wake with its old memory. */
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void powerCutDuringSleepLosesTheMemory(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        if (!TestPower.exists()) {
+            test.succeed();
+            return;
+        }
+        switchOn(test, computer)
+                .thenWaitUntil(() -> see(test, computer, "Press F8"))
+                .thenExecute(() -> {
+                    computer.key(F8);
+                    computer.key(F8 | 0x80);
+                })
+                .thenWaitUntil(() -> see(test, computer, "4. Hard disk D:"))
+                .thenExecute(() -> {
+                    computer.sleep();
+                    volts(test, 0);
+                })
+                .thenWaitUntil(() -> test.assertFalse(computer.isOn(), "still waiting for power"))
+                .thenExecute(() -> volts(test, 230))
+                .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
+                .thenExecute(() -> computer.togglePower(test.makeMockPlayer(GameType.SURVIVAL)))
+                .thenWaitUntil(() -> see(test, computer, "No operating system"))
+                .thenSucceed();
+    }
+
+    private static void volts(GameTestHelper test, double volts) {
+        TestPower.setVolts(test.getLevel(), test.absolutePos(POS), Direction.NORTH, volts);
     }
 
     @GameTest(template = "empty")
