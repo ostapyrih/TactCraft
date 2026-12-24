@@ -1,0 +1,662 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "floppy_drive_b",
+  "model_identifier": "floppy_drive_b",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "drive bezel B lower",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20000",
+      "type": "cube",
+      "from": [
+        9.2,
+        1.05,
+        0.265
+      ],
+      "to": [
+        14.15,
+        1.55,
+        0.35
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11.55556,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "drive bezel B upper",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20001",
+      "type": "cube",
+      "from": [
+        9.2,
+        2.04,
+        0.265
+      ],
+      "to": [
+        14.15,
+        2.85,
+        0.35
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            7.2
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "drive bezel B left",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20002",
+      "type": "cube",
+      "from": [
+        9.2,
+        1.55,
+        0.265
+      ],
+      "to": [
+        13.4,
+        2.04,
+        0.35
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7.2,
+            13.57576,
+            11.55556
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "drive bezel B right",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20003",
+      "type": "cube",
+      "from": [
+        13.93,
+        1.55,
+        0.265
+      ],
+      "to": [
+        14.15,
+        2.04,
+        0.35
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.28889,
+            7.2,
+            16,
+            11.55556
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "drive slot B",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20004",
+      "type": "cube",
+      "from": [
+        9.6,
+        2.4,
+        0.12
+      ],
+      "to": [
+        14,
+        2.72,
+        0.265
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      }
+    },
+    {
+      "name": "drive eject lever B",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20005",
+      "type": "cube",
+      "from": [
+        9.7,
+        1.45,
+        0.08
+      ],
+      "to": [
+        11.2,
+        1.85,
+        0.265
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        }
+      }
+    },
+    {
+      "name": "drive LED B",
+      "uuid": "1f6cdb50-1f12-4f01-8b10-8fbd43a20006",
+      "type": "cube",
+      "from": [
+        12.4,
+        1.45,
+        0.08
+      ],
+      "to": [
+        12.8,
+        1.8,
+        0.265
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20000",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20001",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20002",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20003",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20004",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20005",
+    "1f6cdb50-1f12-4f01-8b10-8fbd43a20006"
+  ],
+  "textures": [
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/xt_dark_beige.png",
+      "name": "xt_dark_beige.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "0",
+      "uuid": "3d4c04a9-db39-4193-8d37-f1aed2ce2171",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABOElEQVR4nG1TbY7dMAicjiHWO+6epCfoOZED8e6P16HuapGiOLaB+SC//vz++KwqmBmqCiRhZgAA7QPA3rsfkth7AwC49+5L5+WqQmYCACKiE80MJPE8D67rAvE3lKTKmQl3R1XB3d/dSKy1sPfuPdMByYatC2bWsLWec/ZeF7jvGySRmRhjwMyw1mquoiKKa61uRiFQkGzY6vJ6vfo8Iv7BN4NJHACYc+IMFZAbEdEU1MCULNFOtZWs94lK9ChxTliCGhGN5rQ6MxsVNTw6lMLuDndHZrYuoiGHquqNIDM7WZZqPcbo4icNWcvv4sm253nayrXWf2OtqCqYRlZwxxith0JdRVfdI+L9LyhZ3DTvckffmdnJ931jzvm2kSTcvcVSsiw7kQilqPUknhA1uj8Vcndc19XrL60WIsu1QxTHAAAAAElFTkSuQmCC",
+      "mode": "bitmap",
+      "visible": true,
+      "render_mode": "default"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/xt_black.png",
+      "name": "xt_black.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "1",
+      "uuid": "c3eabc77-7024-4201-bf31-4e0f2f6e46e8",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGMUk5D4z0ABYKJE86gBowaMGjCYDAAAaSEBZfr8LtMAAAAASUVORK5CYII=",
+      "mode": "bitmap",
+      "visible": true,
+      "render_mode": "default"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/xt_dark.png",
+      "name": "xt_dark.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "2",
+      "uuid": "af619a70-37b4-4895-9f55-1e6c2a1cb3a8",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGM00Nf9z0ABYKJE86gBowaMGjCYDAAAhQkBq6EpMyIAAAAASUVORK5CYII=",
+      "mode": "bitmap",
+      "visible": true,
+      "render_mode": "default"
+    }
+  ]
+}
