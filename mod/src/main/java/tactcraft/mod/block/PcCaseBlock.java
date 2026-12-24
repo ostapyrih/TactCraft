@@ -67,6 +67,13 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         return SHAPES[state.getValue(FACING).get2DDataValue()];
     }
 
+    /**
+     * The light thread asks this. By default it would call getShape, which reads the block above, and reading
+     * blocks from that thread can freeze a server that is stopping.
+     */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) { return true; }
+
     private static boolean hitsMonitor(BlockPos pos, BlockHitResult hit) {
         return hit.getLocation().y - pos.getY() > HEIGHT / 16 + 1e-4;
     }
