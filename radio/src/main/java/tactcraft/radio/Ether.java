@@ -34,6 +34,7 @@ public final class Ether {
 
     private final Terrain terrain;
     private final double metresPerBlock;
+    private final double fadingPerBlock;
     private final SplittableRandom random;
     private final Map<Long, CachedPath> paths = new HashMap<>();
     private final Map<Mode, List<Receiver>> packetReceivers = new EnumMap<>(Mode.class);
@@ -46,12 +47,20 @@ public final class Ether {
     private long nextSweep = PATH_LIFETIME;
     private int nextSite;
 
-    public Ether(Terrain terrain, double metresPerBlock, long seed) {
+    /**
+     * @param fadingPer1000Blocks extra loss of waves along the ground, dB. Not physics: it keeps a flat world from
+     *         being one big room. Waves reflected by the sky are spared.
+     */
+    public Ether(Terrain terrain, double metresPerBlock, double fadingPer1000Blocks, long seed) {
         if (!(metresPerBlock > 0)) {
             throw new IllegalArgumentException("scale " + metresPerBlock);
         }
+        if (!(fadingPer1000Blocks >= 0)) {
+            throw new IllegalArgumentException("fading " + fadingPer1000Blocks);
+        }
         this.terrain = terrain;
         this.metresPerBlock = metresPerBlock;
+        this.fadingPerBlock = fadingPer1000Blocks / 1000;
         this.random = new SplittableRandom(seed);
     }
 
@@ -320,7 +329,8 @@ public final class Ether {
         Point from = t.site.position();
         Point to = site.position();
         double metres = Math.max(NEAREST, from.distance(to)) * metresPerBlock;
-        double free = 2 * Decibels.log(t.mhz * metres) - 27.6;
+        double fading = metres / metresPerBlock * fadingPerBlock;
+        double free = 2 * Decibels.log(t.mhz * metres) - 27.6 + fading;
         double sky = t.mhz > 30 ? Double.POSITIVE_INFINITY : conditions.skyLoss(t.mhz, metres / 1000);
         double most = t.powerDbm + t.antenna.bestGain(t.mhz) + antenna.bestGain(t.mhz);
         if (most - Math.min(free, sky) < least) {
@@ -333,7 +343,7 @@ public final class Ether {
             double surface = surfaceHeight(t.mhz);
             double a = Math.hypot(path.heightA() * metresPerBlock, surface);
             double b = Math.hypot(path.heightB() * metresPerBlock, surface);
-            ground = Math.max(free, 2 * Decibels.log(metres * metres / (a * b))) + path.obstacleDb();
+            ground = Math.max(free, 2 * Decibels.log(metres * metres / (a * b)) + fading) + path.obstacleDb();
         }
         double bearing = from.bearingTo(to);
         double gains = t.powerDbm + t.antenna.gain(t.mhz, bearing) + antenna.gain(t.mhz, bearing + 180);

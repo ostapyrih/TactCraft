@@ -13,7 +13,7 @@ class EtherTest {
     private static final double HAND = FlatWorld.GROUND + 1.6;
 
     private final FlatWorld world = new FlatWorld();
-    private Ether ether = new Ether(world, 10, 1);
+    private Ether ether = new Ether(world, 10, 0, 1);
 
     private Site site(double x, double z) { return ether.addSite(new Point(x, HAND, z)); }
 
@@ -50,8 +50,22 @@ class EtherTest {
     }
 
     @Test
+    void fadingShortensOnlyLongWaysAlongTheGround() {
+        double near = signal(site(0, 0), site(100, 0), VHF), far = signal(site(0, 0), site(3000, 0), VHF);
+        ether.setConditions(new Conditions(0, false));
+        talk(site(0, 0), Mode.SSB, 3.6, 50);
+        double sky = hear(site(100_000, 0), Mode.SSB, 3.6).signalDbm();
+        ether = new Ether(world, 10, 10, 1);
+        assertEquals(near - 1, signal(site(0, 0), site(100, 0), VHF), 0.01);
+        assertEquals(far - 30, signal(site(0, 0), site(3000, 0), VHF), 0.01);
+        ether.setConditions(new Conditions(0, false));
+        talk(site(0, 0), Mode.SSB, 3.6, 50);
+        assertEquals(sky, hear(site(100_000, 0), Mode.SSB, 3.6).signalDbm(), 0.1);
+    }
+
+    @Test
     void waysBackAndForthAreTheSame() {
-        Ether hills = new Ether(new FlatWorld(EtherTest::hills), 10, 1);
+        Ether hills = new Ether(new FlatWorld(EtherTest::hills), 10, 0, 1);
         SplittableRandom random = new SplittableRandom(5);
         for (int i = 0; i < 200; i++) {
             Point a = new Point(random.nextInt(2000), 0, random.nextInt(2000));
@@ -101,9 +115,9 @@ class EtherTest {
         double mast = 0;
         for (int i = 0; i < 2; i++) {
             double mhz = i == 0 ? CB : UHF;
-            ether = new Ether(world, 10, 1);
+            ether = new Ether(world, 10, 0, 1);
             double flat = signal(site(0, 0), site(1000, 0), mhz);
-            ether = new Ether(ridge, 10, 1);
+            ether = new Ether(ridge, 10, 0, 1);
             shade[i] = flat - signal(site(0, 0), site(1000, 0), mhz);
             mast = signal(site(0, 140, 0), site(1000, 140, 0), mhz) - (flat - shade[i]);
         }
@@ -397,7 +411,7 @@ class EtherTest {
 
     /** Share of packets that get through when this many are sent at random moments of 100 seconds. */
     private double delivered(int count) {
-        ether = new Ether(world, 10, 7);
+        ether = new Ether(world, 10, 0, 7);
         received.clear();
         modem(site(0, 0));
         SplittableRandom random = new SplittableRandom(count);

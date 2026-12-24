@@ -24,7 +24,7 @@ final class Benchmark {
     }
 
     private final SplittableRandom random = new SplittableRandom(1);
-    private final Ether ether = new Ether(new FlatWorld(Benchmark::height), 10, 1);
+    private final Ether ether = new Ether(new FlatWorld(Benchmark::height), 10, 10, 1);
 
     public static void main(String[] args) {
         for (int scale : new int[] {1, 1, 2, 4}) {  // the first round warms up the compiler

@@ -15,7 +15,7 @@ final class Waterfall {
     private static final long LINE = 400_000;
 
     public static void main(String[] args) throws Exception {
-        Ether ether = new Ether(new FlatWorld(EtherTest::hills), 10, 3);
+        Ether ether = new Ether(new FlatWorld(EtherTest::hills), 10, 10, 3);
         SplittableRandom random = new SplittableRandom(4);
         Site analyser = ether.addSite(new Point(0, 130, 0));
         Site near = ether.addSite(new Point(40, EtherTest.hills(40, 30) + 3, 30));
