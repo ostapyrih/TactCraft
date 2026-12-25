@@ -111,8 +111,9 @@ public final class RadioStationTests {
                     other.releaseUsingItem();
                 })
                 .thenIdle(5)
-                .thenExecuteFor(12, () -> use(near, station))
-                .thenExecute(() -> {
+                // The ether has a thread of its own, and ticks of a test server have no pauses: hold the key until the wave is there.
+                .thenWaitUntil(() -> {
+                    use(near, station);
                     test.assertTrue(station.state().talking(), "station does not talk");
                     test.assertTrue(hears(other, near, Band.CB, null), "the walkie-talkie does not hear the station");
                 })
