@@ -2,6 +2,7 @@ package tactcraft.mod.palmtop;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,9 @@ public class PalmtopItem extends BlockItem implements Rechargeable {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.tactcraft.palmtop").withStyle(ChatFormatting.GRAY));
+        if (stack.has(DataComponents.CONTAINER)) {
+            lines.add(Component.translatable("tooltip.tactcraft.with_card").withStyle(ChatFormatting.GRAY));
+        }
         lines.add(Component.translatable("tooltip.tactcraft.walkie_battery", Rechargeable.percent(stack)).withStyle(ChatFormatting.GRAY));
     }
 

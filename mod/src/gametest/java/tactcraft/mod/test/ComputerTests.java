@@ -561,7 +561,11 @@ public final class ComputerTests {
 
     static void type(ComputerHost computer, String text) {
         for (char c : text.toCharArray()) {
-            type(computer, KEYS.indexOf(c), KEYS.indexOf(c) | 0x80);
+            if (c == ':') {
+                type(computer, 0x2A, 0x27, 0xA7, 0xAA);
+            } else {
+                type(computer, KEYS.indexOf(c), KEYS.indexOf(c) | 0x80);
+            }
         }
     }
 

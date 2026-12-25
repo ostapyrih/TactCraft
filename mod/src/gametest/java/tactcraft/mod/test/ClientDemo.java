@@ -74,6 +74,7 @@ public final class ClientDemo {
                             case "stations" -> buildStations(level);
                             case "eras" -> buildEras(level);
                             case "palmtop" -> buildPalmtop(level);
+                            case "drives" -> buildDrives(level);
                             default -> build(level);
                         }
                     });
@@ -97,6 +98,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("drives")) {
+                    server(ClientDemo::buildDrives);
+                    step = 909;
                 } else if (SHOW.equals("palmtop")) {
                     server(ClientDemo::buildPalmtop);
                     step = 899;
@@ -259,6 +263,28 @@ public final class ClientDemo {
             });
             case 906 -> when(true, 30, () -> shoot("palmtop_screen"));
             case 907 -> when(true, 1, mc::stop);
+            case 910 -> when(true, 200, () -> {
+                mc.options.hideGui = true;
+                server(level -> ComputerTests.type(palmtop(level), "dir d:/w\r"));
+            });
+            case 911 -> when(true, 60, () -> shoot("drives"));
+            case 912 -> when(true, 1, () -> server(level -> at(level, -0.6, -59.7, 1.0, -75, 45)));
+            case 913 -> when(true, 30, () -> shoot("drives_card"));
+            case 914 -> when(true, 1, () -> {
+                mc.options.hideGui = false;
+                server(level -> {
+                    computer(level, READER_PC).togglePower(level.getServer().getPlayerList().getPlayers().getFirst());
+                    at(level, 4.4, -60.0, 4.0, 180, 53);
+                });
+            });
+            case 915 -> when(true, 60, () -> shoot("drives_reader"));
+            case 916 -> when(true, 1, () -> server(level -> at(level, 4.79, -60.0, 1.0, 0, 47)));
+            case 917 -> when(true, 30, () -> shoot("drives_monitor"));
+            case 918 -> when(true, 1, () -> server(level -> at(level, 4.85, -60.0, 0.9, 0, 54)));
+            case 919 -> when(true, 30, () -> shoot("drives_reset"));
+            case 920 -> when(true, 1, () -> server(level -> at(level, 7.74, -60.0, 1.0, 0, 54.7F)));
+            case 921 -> when(true, 30, () -> shoot("drives_analyzer"));
+            case 922 -> when(true, 1, mc::stop);
             case 500 -> when(true, 60, () -> server(level -> computer(level, MONO)
                     .togglePower(level.getServer().getPlayerList().getPlayers().getFirst())));
             case 501 -> when(true, 500, () -> server(level -> stand(level, -1.35, -0.1, -3.6, -27, 13)));
@@ -777,6 +803,43 @@ public final class ClientDemo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.teleportTo(level, 1.0, -59.4, -0.4, 8, 42);
+    }
+
+    private static void at(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
+        level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, x, y, z, yaw, pitch);
+    }
+
+    private static final BlockPos READER_PC = PALMTOP.offset(4, -1, 1);
+
+    /** A palmtop with a memory card and a portable drive, a computer with a card reader, and two spectrum analysers. */
+    private static void buildDrives(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        for (int x = -1; x <= 1; x++) {
+            level.setBlockAndUpdate(PALMTOP.offset(x, -1, 0), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        }
+        MobileTests.place(level, PALMTOP, Registry.PALMTOP, Direction.NORTH);
+        MobileTests.place(level, PALMTOP.east(), Registry.PORTABLE_DRIVE, Direction.NORTH);
+        PhoneTests.hold(player, Registry.SERIAL_CABLE);
+        ComputerTests.click(player, PALMTOP, Direction.UP, 0.2);
+        ComputerTests.click(player, PALMTOP.east(), Direction.UP, 0.1);
+        PhoneTests.hold(player, Registry.FLOPPY_PBX_720K);
+        ComputerTests.click(player, PALMTOP.east(), Direction.UP, 0.1);
+        PhoneTests.hold(player, Registry.MEMORY_CARD_512K);
+        ComputerTests.click(player, PALMTOP, Direction.UP, 0.2);
+        palmtop(level).togglePower(player);
+        BlockPos pc = READER_PC;
+        PcCaseBlockEntity computer = TestComputer.build(level, pc, Direction.NORTH, true);
+        TestComputer.put(computer, 10, Registry.CARD_MEMORY_READER);
+        PhoneTests.hold(player, Registry.MEMORY_CARD_1MB);
+        ComputerTests.click(player, pc, Direction.SOUTH, 0.2);
+        MobileTests.place(level, pc.east(3), Registry.ANALYZER, Direction.NORTH);
+        MobileTests.place(level, pc.east(4), Registry.ANALYZER, Direction.NORTH);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        ComputerTests.click(player, pc.east(4), Direction.NORTH, 11.9, 3);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        at(level, 1.0, -59.4, -0.4, 8, 42);
     }
 
     private static final BlockPos AT = new BlockPos(0, -60, 2), TOWER = AT.east(3);

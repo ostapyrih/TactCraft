@@ -37,6 +37,7 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
                        int light, int overlay) {
         cables(computer, pose, buffers);
         network(computer, pose, buffers);
+        memoryCard(computer, pose, buffers);
         Drive a = computer.drive(0), b = computer.drive(1);
         CaseType type = computer.type();
         var facing = computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
@@ -77,6 +78,17 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             pose.translate(-drawn.x, -drawn.y, -drawn.z);
             PartModels.draw(PartModels.bracket(computer.card(i)), pose, buffers, light);
             pose.popPose();
+        }
+    }
+
+    private static void memoryCard(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
+        for (int i = 0; computer.hasMemoryCard() && i < CaseBack.CARDS; i++) {
+            if (computer.card(i) == CaseBack.Card.READER) {
+                Direction back = back(computer.getBlockState());
+                PartModels.plug(Plug.MEMORY_CARD, computer.getLevel(), computer.getBlockPos(), pose, buffers,
+                        CaseBack.socket(computer.getBlockState(), i).subtract(CableRenderer.step(back, 0.02)), back, CaseBack.isLying(computer.type()));
+                return;
+            }
         }
     }
 

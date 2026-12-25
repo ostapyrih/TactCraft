@@ -143,6 +143,9 @@ public final class ComputerManager {
                     HardwareCheck.video(parts), drives, hardDisks,
                     HardwareCheck.ports(parts), cmos, LocalDateTime::now);
             Machine machine = wake(owner.computerId(), config, floppies);
+            if (HardwareCheck.hasCardReader(parts)) {
+                machine.insertCard(disks.open(parts.getStackInSlot(CaseInventory.MEMORY_CARD)));
+            }
             active.add(owner);
             return new RunningComputer(machine, cmos, workers);
         } catch (IOException | RuntimeException e) {
@@ -152,19 +155,22 @@ public final class ComputerManager {
         }
     }
 
-    /** A palmtop has no drives for disks, only the one in its memory. */
-    public RunningComputer startPalmtop(ComputerHost owner, ItemStack item, byte[] cmos) throws IOException {
+    /** A palmtop has a disk in its memory and a slot for a memory card, its drive A. */
+    public RunningComputer startPalmtop(ComputerHost owner, ItemStack item, ItemStack card, byte[] cmos) throws IOException {
         Disk disk = disks.open(item);
         if (disk == null) {
             throw new IOException("its disk is in use");
         }
+        List<Disk> cards = new ArrayList<>();
         try {
-            Machine machine = wake(owner.computerId(), new Machine.Config(Config.XT_SPEED.get(), 640, VideoCard.CGA, List.of(),
-                    List.of(disk), List.of(IoPort.COM1), cmos, LocalDateTime::now), List.of());
+            cards.add(disks.open(card));
+            Machine machine = wake(owner.computerId(), new Machine.Config(Config.XT_SPEED.get(), 640, VideoCard.CGA,
+                    List.of(FloppyType.CARD), List.of(disk), List.of(IoPort.COM1), cmos, LocalDateTime::now), cards);
             active.add(owner);
             return new RunningComputer(machine, cmos, workers);
         } catch (IOException | RuntimeException e) {
             closeAll(List.of(disk));
+            closeAll(cards);
             throw e;
         }
     }
@@ -221,6 +227,7 @@ public final class ComputerManager {
                 for (int i = 0; i < drives; i++) {
                     media.add(machine.insertFloppy(i, null));
                 }
+                media.add(machine.insertCard(null));
                 closeAll(media);
             }
         });

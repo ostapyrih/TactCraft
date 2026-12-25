@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
+import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
@@ -105,7 +106,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         if (monitor == null) {
             problem = "message.tactcraft.no_monitor";
         } else if (!monitor.getBlockState().getValue(MonitorBlock.LIT)) {
-            problem = "message.tactcraft.monitor_unplugged";
+            problem = monitor instanceof MonitorBlockEntity own && own.isSwitchedOff() ? "message.tactcraft.monitor_switched_off" : "message.tactcraft.monitor_unplugged";
         } else if (screen != null && ((MonitorBlock) monitor.getBlockState().getBlock()).signal() != screen.frame().card()) {
             problem = "message.tactcraft.wrong_monitor";
         } else {

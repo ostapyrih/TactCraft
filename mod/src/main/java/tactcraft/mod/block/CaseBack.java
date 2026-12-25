@@ -27,7 +27,7 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER;
 
         public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
 
@@ -48,7 +48,8 @@ public final class CaseBack {
                     : stack.is(Registry.CARD_NE1000.get()) ? ETHERNET : stack.is(Registry.CARD_EGA.get()) ? EGA
                     : stack.is(Registry.CARD_VGA.get()) ? VGA : stack.is(Registry.CARD_SERIAL_AT.get()) ? SERIAL_AT
                     : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE
-                    : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN : NONE;
+                    : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN
+                    : stack.is(Registry.CARD_MEMORY_READER.get()) ? READER : NONE;
         }
     }
 

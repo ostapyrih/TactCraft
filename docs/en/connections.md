@@ -23,6 +23,8 @@ One rule for everything: **click the first device with the cable, then the secon
 | {% include i.html id="repeater" %} | computer, only to set it up | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="spectrum_analyzer" %} | computer, if you like | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="palmtop_dos" %} | computer or modem | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="portable_floppy_drive" %} | palmtop or computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="memory_card_512k" %} | palmtop, or the slot at the back of a computer | by hand | | {% include i.html id="card_memory_reader" %} |
 | {% include i.html id="phone_charger" %} with a telephone | computer | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | computer | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
 | A computer in a [network](network.html) | the next computer | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} and a {% include i.html id="bnc_tee" %} on its port |

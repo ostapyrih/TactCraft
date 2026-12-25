@@ -144,6 +144,12 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (DeviceButton.at(level, hit) != null) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof MonitorBlockEntity monitor) {
+                monitor.toggle(player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         return KeyboardBlock.openTerminal(level, pos, player);
     }
 }

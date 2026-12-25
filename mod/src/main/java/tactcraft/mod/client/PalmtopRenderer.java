@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.palmtop.PalmtopBlock;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
@@ -16,6 +18,10 @@ final class PalmtopRenderer implements BlockEntityRenderer<PalmtopBlockEntity> {
     public void render(PalmtopBlockEntity palmtop, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         SerialCables.draw(palmtop, pose, buffers);
         BlockState state = palmtop.getBlockState();
+        if (palmtop.hasCard()) {
+            PartModels.plug(PartModels.Plug.MEMORY_CARD, palmtop.getLevel(), palmtop.getBlockPos(), pose, buffers,
+                    FacingBlock.turned(state.getValue(HorizontalDirectionalBlock.FACING), new Vec3(1.1, 0.75, 9.3)), PalmtopBlock.cardSide(state), true);
+        }
         RemoteScreens.RemoteScreen screen = RemoteScreens.get(palmtop.getBlockPos());
         if (screen == null || !state.getValue(PalmtopBlock.OPEN)) {
             return;

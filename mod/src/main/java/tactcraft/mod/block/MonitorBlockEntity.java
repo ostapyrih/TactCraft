@@ -3,7 +3,9 @@ package tactcraft.mod.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.ScreenFrame;
@@ -11,12 +13,13 @@ import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Registry;
 import tactcraft.mod.power.MainsPower;
 
-/** The electric side of a monitor: it has its own cord, and it goes on and off with its computer. */
+/** The electric side of a monitor: it has its own cord and its own switch. While that is on, it goes on and off with its computer. */
 public final class MonitorBlockEntity extends PeripheralBlockEntity implements MainsPower.Appliance {
     /** After a chunk loads, its power network needs a moment. A monitor that was on waits this long for it. */
     private static final int WAKE_PATIENCE = 100;
 
     private final MainsPower mains;
+    private boolean switchedOff;
     private boolean wanted;
     private boolean picture;
     private int ticksSinceLoad;
@@ -57,6 +60,19 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
     /** What it takes from the UPS of its computer while the mains are gone, W. */
     double batteryWatts() { return isLit() && !mains.isPresent() ? wattsWhenOn() : 0; }
 
+    /** Whether somebody has switched off just the monitor. */
+    public boolean isSwitchedOff() { return switchedOff; }
+
+    void toggle(Player player) {
+        switchedOff = !switchedOff;
+        mains.reset();
+        level.playSound(null, worldPosition, Registry.SOUND_POWER_SWITCH.get(), SoundSource.BLOCKS, 0.4F, 1.3F);
+        player.displayClientMessage(Component.translatable(switchedOff ? "message.tactcraft.monitor_off" : "message.tactcraft.monitor_on"), true);
+        update();
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
     void serverTick() {
         if (ticksSinceLoad < WAKE_PATIENCE) {
             ticksSinceLoad++;
@@ -65,8 +81,12 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
             return;
         }
         checkCable();
+        update();
+    }
+
+    private void update() {
         PcCaseBlockEntity computer = computer();
-        wanted = computer != null && computer.isOn();
+        wanted = !switchedOff && computer != null && computer.isOn();
         ScreenFrame frame = wanted ? computer.frame() : null;
         picture = frame != null && !frame.isBlank() && frame.card() == block().signal();
         boolean carriedOver = isLit() && wanted && (computer.isOnBattery() || ticksSinceLoad < WAKE_PATIENCE);
@@ -92,14 +112,23 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
     }
 
     @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putBoolean("switched_off", switchedOff);
+        return tag;
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putBoolean("switched_off", switchedOff);
         mains.save(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        switchedOff = tag.getBoolean("switched_off");
         mains.load(tag);
     }
 }

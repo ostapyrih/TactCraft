@@ -18,6 +18,7 @@ import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.client.PartModels.Plug;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
+import tactcraft.mod.palmtop.PortableDriveBlockEntity;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.PhoneModemBlockEntity;
@@ -52,7 +53,7 @@ final class SerialCables {
                 case ExchangeBlockEntity exchange -> new Socket(ExchangeSockets.serial(facing), facing.getOpposite(), Plug.DB25, true);
                 case SerialDeviceBlockEntity device when device.serialSocket() != null ->
                         new Socket(FacingBlock.turned(facing, device.serialSocket()), facing.getOpposite(),
-                                device instanceof ChargerBlockEntity ? Plug.DE9 : Plug.DB25, true);
+                                device instanceof ChargerBlockEntity || device instanceof PortableDriveBlockEntity ? Plug.DE9 : Plug.DB25, true);
                 default -> null;
             };
         }

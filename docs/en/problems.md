@@ -19,6 +19,7 @@ Find your message or problem. The search at the top looks here too.
 ## The screen is dark
 
 - **Not connected:** it needs a {% include i.html id="video_cable" %}.
+- **The monitor is switched off:** it has a power button of its own under the screen. Point at it and you see **Power**.
 - **The monitor has no power:** it needs a mains cord of its own, apart from the computer.
 - **The cord does not fit:** a computer and a monitor need the **earthed** cord and refuse the thin one.
 - **The monitor does not understand the video card:** green works only with MDA, colour only with CGA.
@@ -39,7 +40,7 @@ Find your message or problem. The search at the top looks here too.
 ## Typing does nothing
 
 - **No keyboard connected:** Shift + use with an empty hand on it, then click the case.
-- **The program hangs:** next to the screen there are **Ctrl+Alt+Del**, **Reset** and **Power**.
+- **The program hangs:** next to the screen there are **Ctrl+Alt+Del**, **Reset** and **Power**. There is a **Reset** button at the front of the case, too.
 
 ## The mouse does not move
 

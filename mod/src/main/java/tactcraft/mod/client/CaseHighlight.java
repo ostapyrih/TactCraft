@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseFront;
+import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
@@ -26,6 +27,13 @@ final class CaseHighlight {
     static void outline(RenderHighlightEvent.Block event) {
         var level = Minecraft.getInstance().level;
         BlockHitResult hit = event.getTarget();
+        DeviceButton button = level == null ? null : DeviceButton.at(level, hit);
+        if (button != null) {
+            LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
+                    button.box().move(button.pos()).move(event.getCamera().getPosition().reverse()), 1, 1, 0.6F, 0.9F);
+            event.setCanceled(true);
+            return;
+        }
         if (level == null || !(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
             return;
         }
@@ -47,7 +55,8 @@ final class CaseHighlight {
         if (mc.options.hideGui || mc.screen != null || mc.level == null || !(mc.hitResult instanceof BlockHitResult hit)) {
             return;
         }
-        Component text = label(mc.level, hit, CaseBack.at(mc.level, hit));
+        Component text = DeviceButton.at(mc.level, hit) != null ? Component.translatable("gui.tactcraft.power")
+                : label(mc.level, hit, CaseBack.at(mc.level, hit));
         if (text != null) {
             graphics.drawCenteredString(mc.font, text, graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 12, 0xFFFFFFFF);
         }
@@ -81,6 +90,7 @@ final class CaseHighlight {
                     : "gui.tactcraft.port_com_taken", computer.serial().number(port));
             case PARALLEL -> Component.translatable(computer.parallel().cable(port) == null ? "gui.tactcraft.port_lpt"
                     : "gui.tactcraft.port_lpt_taken", computer.parallel().number(port));
+            case READER -> Component.translatable(computer.hasMemoryCard() ? "gui.tactcraft.take_card" : "gui.tactcraft.card_slot");
             case WAVELAN -> Component.translatable("item.tactcraft.card_wavelan");
             case ETHERNET, NE2000 -> Component.translatable("gui.tactcraft.port_network", Component.translatable("message.tactcraft.network_"
                     + computer.network().state(port).name().toLowerCase(java.util.Locale.ROOT)));

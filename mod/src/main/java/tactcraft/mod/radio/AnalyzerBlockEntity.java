@@ -58,7 +58,9 @@ public final class AnalyzerBlockEntity extends RadioDeviceBlockEntity {
     }
 
     @Override
-    protected double demand() { return scan == null ? 5 : 45; }
+    protected double demand() { return !isSwitchedOn() ? 0 : scan == null ? 5 : 45; }
+
+    private boolean isSwitchedOn() { return getBlockState().getValue(AnalyzerBlock.ON); }
 
     /** The latest line, or null while it does not measure. */
     public Line line() { return shown; }
@@ -148,7 +150,7 @@ public final class AnalyzerBlockEntity extends RadioDeviceBlockEntity {
     protected void serverTick() {
         super.serverTick();
         boolean needed = cable(0) != null || level.players().stream().anyMatch(this::isWatching);
-        if (!needed || !mains().isPresent()) {
+        if (!needed || !isWorking()) {
             close();
         } else if (scan == null && isReady()) {
             Mount mount = mount(0);
@@ -179,7 +181,7 @@ public final class AnalyzerBlockEntity extends RadioDeviceBlockEntity {
     }
 
     @Override
-    protected boolean isWorking() { return mains().isPresent(); }
+    protected boolean isWorking() { return isSwitchedOn() && mains().isPresent(); }
 
     @Override
     protected void receive(byte[] characters) { send(console.receive(characters)); }

@@ -78,6 +78,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             if (level != null && !level.isClientSide) {
                 if (isFloppy(slot)) {
                     floppyChanged(slot);
+                } else if (slot == MEMORY_CARD) {
+                    memoryCardChanged();
                 }
                 updateState();
             }
@@ -104,6 +106,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
 
     /** What kind of drive is in each bay, or null. */
     private final FloppyType[] driveTypes = new FloppyType[CaseInventory.DRIVES];
+    private boolean cardInReader;
     private final CaseBack.Card[] cards = new CaseBack.Card[CaseBack.CARDS];
 
     private final SerialPorts serial = new SerialPorts(this);
@@ -227,6 +230,29 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             }
         }
         player.displayClientMessage(Component.translatable("message.tactcraft.no_free_drive"), true);
+    }
+
+    /** Puts a memory card into the reader. */
+    void insertMemoryCard(Player player, ItemStack stack) {
+        boolean free = parts.getStackInSlot(CaseInventory.MEMORY_CARD).isEmpty();
+        if (free && parts.isItemValid(CaseInventory.MEMORY_CARD, stack)) {
+            parts.setStackInSlot(CaseInventory.MEMORY_CARD, stack.split(1));
+        } else {
+            player.displayClientMessage(Component.translatable(free ? "message.tactcraft.no_card_reader" : "message.tactcraft.card_slot_taken"), true);
+        }
+    }
+
+    void takeMemoryCard(Player player) {
+        ItemStack card = parts.getStackInSlot(CaseInventory.MEMORY_CARD);
+        if (!card.isEmpty()) {
+            parts.setStackInSlot(CaseInventory.MEMORY_CARD, ItemStack.EMPTY);
+            player.getInventory().placeItemBackInInventory(card);
+        }
+    }
+
+    /** Whether a memory card sticks in the reader. */
+    public boolean hasMemoryCard() {
+        return level != null && level.isClientSide ? cardInReader : !parts.getStackInSlot(CaseInventory.MEMORY_CARD).isEmpty();
     }
 
     /** A key event from a player. Ignored without a keyboard, as is everything typed at a switched-off computer. */
@@ -505,6 +531,20 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         }
     }
 
+    private void memoryCardChanged() {
+        ItemStack stack = parts.getStackInSlot(CaseInventory.MEMORY_CARD);
+        DiskStore.identify(stack);
+        play(stack.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.3F);
+        if (computer != null) {
+            ItemStack medium = stack.copy();
+            DiskStore disks = ComputerManager.get().disks();
+            computer.submit(machine -> {
+                DiskStore.close(machine.insertCard(null));
+                machine.insertCard(disks.open(medium));
+            });
+        }
+    }
+
     // ---- The front, as players see it ----
 
     public CaseFront.Drive drive(int number) { return drives[number]; }
@@ -523,6 +563,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         CompoundTag tag = new CompoundTag();
         tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal(),
                 driveTypes[0] == null ? -1 : driveTypes[0].ordinal(), driveTypes[1] == null ? -1 : driveTypes[1].ordinal()});
+        tag.putBoolean("memory_card", hasMemoryCard());
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
         parallel.save(tag);
@@ -592,6 +633,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             changed |= now != cards[i];
             cards[i] = now;
         }
+        changed |= cardInReader != hasMemoryCard();
+        cardInReader = hasMemoryCard();
         BlockState state = getBlockState();
         // The model has only the first drive. The client draws the second one and floppies that stick out.
         BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, drives[0] == CaseFront.Drive.LOADED);
@@ -711,6 +754,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
                 driveTypes[i] = type < 0 ? null : FloppyType.values()[type];
             }
             network.load(tag);
+            cardInReader = tag.getBoolean("memory_card");
             int[] back = tag.getIntArray("back");
             for (int i = 0; i < CaseBack.CARDS; i++) {
                 cards[i] = CaseBack.Card.values()[back[i]];

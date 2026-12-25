@@ -8,7 +8,8 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 {% include chain.html c="spectrum_analyzer|coax_cable:32|antenna_yagi" %}
 
 1. Plug it in. It hears farther with an antenna, but works without one.
-2. Click it to open its screen.
+2. Its power button is green when it is on and red when it is off.
+3. Click it to open its screen.
 
 | Do this | What it does |
 |---|---|

@@ -26,7 +26,9 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS;
+        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS,
+        /** Not a plug, but it sits in its slot like one. */
+        MEMORY_CARD;
 
         private final ModelResourceLocation model = model("plug_" + name().toLowerCase(Locale.ROOT));
     }
@@ -41,11 +43,11 @@ final class PartModels {
             SERIAL = model("bracket_serial"), PLAIN = model("bracket_plain"),
             PARALLEL = model("bracket_parallel"), ETHERNET = model("bracket_ne1000"),
             EGA = model("bracket_ega"), VGA = model("bracket_vga"), SERIAL_AT = model("bracket_serial_at"),
-            NE2000 = model("bracket_ne2000"), WAVELAN = model("bracket_wavelan"),
+            NE2000 = model("bracket_ne2000"), WAVELAN = model("bracket_wavelan"), READER = model("bracket_card_reader"),
             TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, TEE, TERMINATOR).forEach(event::register);
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -65,6 +67,7 @@ final class PartModels {
             case ETHERNET -> ETHERNET;
             case NE2000 -> NE2000;
             case WAVELAN -> WAVELAN;
+            case READER -> READER;
         };
     }
 

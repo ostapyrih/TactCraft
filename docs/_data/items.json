@@ -99,6 +99,11 @@
   "uk": "Відеокарта MDA",
   "own": true
  },
+ "card_memory_reader": {
+  "en": "Memory Card Reader",
+  "uk": "Читач карток пам'яті",
+  "own": true
+ },
  "card_mfm_xt": {
   "en": "MFM Hard Disk Controller Card",
   "uk": "Контролер жорсткого диска MFM",
@@ -257,6 +262,11 @@
   "uk": "Дискета «Програмування»",
   "own": true
  },
+ "floppy_360k_drives": {
+  "en": "Drives Floppy",
+  "uk": "Дискета «Диски»",
+  "own": true
+ },
  "floppy_360k_freedos": {
   "en": "FreeDOS Installer Floppy",
   "uk": "Дискета-інсталятор FreeDOS",
@@ -305,6 +315,11 @@
  "floppy_720k_dev": {
   "en": "Programming Kit Floppy 3.5\"",
   "uk": "Дискета «Програмування» 3,5\"",
+  "own": true
+ },
+ "floppy_720k_drives": {
+  "en": "Drives Floppy 3.5\"",
+  "uk": "Дискета «Диски» 3,5\"",
   "own": true
  },
  "floppy_720k_freedos": {
@@ -458,6 +473,16 @@
  "mast_section": {
   "en": "Mast Section",
   "uk": "Секція щогли",
+  "own": true
+ },
+ "memory_card_1mb": {
+  "en": "1 MB Memory Card",
+  "uk": "Картка пам'яті 1 МБ",
+  "own": true
+ },
+ "memory_card_512k": {
+  "en": "512 KB Memory Card",
+  "uk": "Картка пам'яті 512 КБ",
   "own": true
  },
  "microwave_dish": {
@@ -679,6 +704,11 @@
  "piston": {
   "en": "Piston",
   "uk": "Поршень"
+ },
+ "portable_floppy_drive": {
+  "en": "Portable Floppy Drive",
+  "uk": "Портативний дисковод",
+  "own": true
  },
  "printer_dot_matrix": {
   "en": "Dot Matrix Printer",

@@ -188,7 +188,7 @@ The modem obeys the usual Hayes commands, so other DOS terminal programs that us
 3. Click the register with a SIM card, take the card into the other hand and sneak and use a GSM telephone. Telephones of the first generation and pagers are clicked on the register themselves.
 4. Use the telephone, switch it on with the green button and dial.
 
-A telephone in its charger works as a modem for a computer at the **data cable**, and the **palmtop** is a DOS computer that fits into a pocket. Together they send files and messages from anywhere with coverage. Two operators can agree on roaming, and a battery cabinet keeps a tower on when the mains fail.
+A telephone in its charger works as a modem for a computer at the **data cable**, and the **palmtop** is a DOS computer that fits into a pocket. **Memory cards**, a **portable floppy drive** and the drives of another computer over a serial cable bring programs to it. Together they send files and messages from anywhere with coverage. Two operators can agree on roaming, and a battery cabinet keeps a tower on when the mains fail.
 
 Neighbouring towers need different carriers (`CHAN` on the COM port of the cabinet). Microwave dishes carry the trunk where no cable can go. With a trunk to the telephone exchange, mobiles and landlines call each other. The [wiki](https://ostapyrih.github.io/TactCraft/en/mobile.html) has all the details.
 

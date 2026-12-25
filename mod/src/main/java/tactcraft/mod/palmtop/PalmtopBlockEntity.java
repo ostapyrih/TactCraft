@@ -2,6 +2,7 @@ package tactcraft.mod.palmtop;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,6 +48,9 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     private final SerialPorts serial = new SerialPorts(this);
     private final ScreenSender screen = new ScreenSender();
     private ItemStack item = Registry.PALMTOP_ITEM.toStack();
+    private ItemStack card = ItemStack.EMPTY;
+    /** On the client. */
+    private boolean cardShown;
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
     private RunningComputer computer;
@@ -72,6 +77,8 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     // ---- The item ----
 
     void setItem(ItemStack stack) {
+        card = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+        stack.remove(DataComponents.CONTAINER);
         item = stack;
         cmos = Arrays.copyOf(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getByteArray("cmos"), CMOS_SIZE);
         setChanged();
@@ -84,12 +91,37 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         ItemStack stack = item;
         if (!stack.isEmpty()) {
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putByteArray("cmos", cmos));
+            if (!card.isEmpty()) {
+                stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(card)));
+            }
         }
-        item = ItemStack.EMPTY;
+        item = card = ItemStack.EMPTY;
         return stack;
     }
 
     private double wanted() { return item.getItem() instanceof Rechargeable battery ? battery.wantedWatts(item) : 0; }
+
+    // ---- The memory card ----
+
+    public boolean hasCard() { return level.isClientSide ? cardShown : !card.isEmpty(); }
+
+    /** Puts another card into the slot, or none, and returns the one that was there. */
+    ItemStack swapCard(ItemStack next) {
+        ItemStack before = card;
+        card = next;
+        DiskStore.identify(card);
+        level.playSound(null, worldPosition, (next.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT).get(), SoundSource.BLOCKS, 0.3F, 1.3F);
+        if (computer != null) {
+            ItemStack medium = card.copy();
+            DiskStore disks = ComputerManager.get().disks();
+            computer.submit(machine -> {
+                DiskStore.close(machine.insertFloppy(0, null));
+                machine.insertFloppy(0, disks.open(medium));
+            });
+        }
+        cablesChanged();
+        return before;
+    }
 
     // ---- What players do ----
 
@@ -177,7 +209,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
             return;  // still writing files from last time
         }
         try {
-            computer = manager.startPalmtop(this, item, cmos.clone());
+            computer = manager.startPalmtop(this, item, card, cmos.clone());
             serial.started(computer);
             setChanged();
         } catch (IOException | RuntimeException e) {
@@ -196,7 +228,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     @Override
     public void sleep() {
         if (computer != null) {
-            ComputerManager.get().stop(this, computer, 0, true);
+            ComputerManager.get().stop(this, computer, 1, true);
             computer = null;
             serial.stopped();
         }
@@ -243,6 +275,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean("card_shown", hasCard());
         serial.save(tag);
         return tag;
     }
@@ -254,6 +287,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("item", item.saveOptional(registries));
+        tag.put("card", card.saveOptional(registries));
         tag.putByteArray("cmos", cmos);
         tag.putBoolean("on", on);
         serial.save(tag);
@@ -264,8 +298,10 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         serial.load(tag);
+        cardShown = tag.getBoolean("card_shown");
         if (tag.contains("item")) {
             item = ItemStack.parseOptional(registries, tag.getCompound("item"));
+            card = ItemStack.parseOptional(registries, tag.getCompound("card"));
             cmos = Arrays.copyOf(tag.getByteArray("cmos"), CMOS_SIZE);
             on = tag.getBoolean("on");
             mains.load(tag);

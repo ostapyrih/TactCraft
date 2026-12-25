@@ -46,7 +46,7 @@ public enum CaseFront {
         }
     }
 
-    /** Where one can click it, or null when this case has no such part. */
+    /** Where one can click it. */
     private AABB area(CaseType type, PcCaseBlockEntity computer) {
         if (type != CaseType.XT) {
             if (drive >= 0) {
@@ -56,8 +56,8 @@ public enum CaseFront {
             return outline(type, computer).inflate(0.15);
         }
         return switch (this) {
-            case POWER -> new AABB(13.9, 0.9, 0, 15.3, 2.3, 0);
-            case RESET -> null;
+            case POWER -> new AABB(14.05, 0.9, 0, 15.3, 2.4, 0);
+            case RESET -> new AABB(13.2, 1.3, 0, 14.05, 2.25, 0);
             case EJECT_A -> new AABB(6.2, 1.1, 0, 8.4, 2.0, 0);
             case EJECT_B -> new AABB(9.4, 1.1, 0, 11.6, 2.1, 0);
             case SLOT_A -> new AABB(1.3, 1.05, 0, 8.65, 3.8, 0);
@@ -76,7 +76,12 @@ public enum CaseFront {
                 case AT -> new AABB(13.4, 1.5, 0.05, 14.3, 2.55, 0.45);
                 case TOWER -> new AABB(10.5, 2, 0.25, 11.7, 3.4, 0.9);
             };
-            case RESET -> type == CaseType.AT ? new AABB(11.3, 1.55, 0, 12.1, 2.35, 0.45) : null;
+            // On an XT and a tower it is the button with a lamp in it.
+            case RESET -> switch (type) {
+                case XT -> new AABB(13.3, 1.45, -0.05, 14.03, 2.14, 0.4);
+                case AT -> new AABB(11.3, 1.55, 0, 12.1, 2.35, 0.45);
+                case TOWER -> new AABB(4.3, 2.25, 0.25, 5.1, 3.05, 0.9);
+            };
             case EJECT_A -> new AABB(6.4, 1.35, -0.05, 8.15, 1.95, 0.4);
             case EJECT_B -> new AABB(9.6, 1.35, -0.05, 11.3, 1.95, 0.4);
             case SLOT_A -> new AABB(1.6, 2.0, -0.05, 8.35, 2.58, 0.4);
@@ -97,9 +102,6 @@ public enum CaseFront {
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
         for (CaseFront part : values()) {
-            if (part == RESET && pcCase.type() != CaseType.AT) {
-                continue;
-            }
             AABB area = part.area(pcCase.type(), computer);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
                 Drive drive = part.drive < 0 ? null : computer.drive(part.drive);

@@ -23,6 +23,8 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | {% include i.html id="repeater" %} | комп'ютер, лише для налаштування | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="spectrum_analyzer" %} | комп'ютер, необов'язково | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="palmtop_dos" %} | комп'ютер або модем | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="portable_floppy_drive" %} | кишеньковий або звичайний комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="memory_card_512k" %} | кишеньковий або щілина ззаду комп'ютера | вставити рукою | | {% include i.html id="card_memory_reader" %} |
 | {% include i.html id="phone_charger" %} із телефоном | комп'ютер | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | комп'ютер | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
 | Комп'ютер у [мережі](network.html) | наступний комп'ютер | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} і {% include i.html id="bnc_tee" %} на її порту |

@@ -2075,6 +2075,74 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "memory_card_512k",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "ram_256k",
+     "iron_nugget",
+     "iron_nugget",
+     "ram_256k",
+     "iron_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "memory_card_1mb",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "ram_256k",
+     "iron_nugget",
+     "ram_256k",
+     "gold_nugget",
+     "ram_256k",
+     "iron_nugget",
+     "ram_256k",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_memory_reader",
+    "count": 1,
+    "grid": [
+     "gray_dye",
+     "iron_bars",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "portable_floppy_drive",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "floppy_drive_720k",
+     "copper_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  }

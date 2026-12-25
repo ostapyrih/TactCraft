@@ -2081,6 +2081,7 @@ known:
 %endif
             db 'MSC.COM', 0, 0, 0, 0, 0, 0, ICON_TOWER, 'Mobile net', 0, 0, 0
             db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
+            db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
 %ifdef POINTER
             db 'WORKGRP.COM', 0, 0, ICON_GROUP, 'Workgroups', 0, 0, 0
             db 'NOTEPAD.COM', 0, 0, ICON_NOTEPAD, 'Notepad', 0, 0, 0, 0, 0, 0

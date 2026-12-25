@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "kMk",
+  "kMk"
+ ],
+ "key": {
+  "k": {
+   "tag": "c:nuggets/iron"
+  },
+  "M": {
+   "item": "tactcraft:ram_256k"
+  }
+ },
+ "result": {
+  "id": "tactcraft:memory_card_512k",
+  "count": 1
+ }
+}

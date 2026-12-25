@@ -8,6 +8,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import tactcraft.emulator.Activity;
 import tactcraft.emulator.FloppyType;
 import tactcraft.mod.computer.Connector.Kind;
+import tactcraft.mod.Registry;
 
 /** What is inside a case: one item per connector, then the floppies in the drives. */
 public class CaseInventory extends ItemStackHandler {
@@ -21,7 +22,9 @@ public class CaseInventory extends ItemStackHandler {
     /** Added after the first release, hence behind the floppies: old worlds keep their slots. */
     public static final int FAN = FIRST_FLOPPY + DRIVES, UPS = FAN + 1;
     /** Three more card slots, since 0.4: an XT has eight. */
-    public static final int MORE_CARDS = UPS + 1, SIZE = MORE_CARDS + 3;
+    public static final int MORE_CARDS = UPS + 1;
+    /** What is in the slot of a memory card reader, since 0.12. It is not for the window: one puts it in from behind. */
+    public static final int MEMORY_CARD = MORE_CARDS + 3, SIZE = MEMORY_CARD + 1;
     private static final int LAST_ON_BOARD = CaseType.PLACES.lastIndexOf(Kind.CARD);
 
     /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
@@ -36,13 +39,14 @@ public class CaseInventory extends ItemStackHandler {
 
     public CaseType type() { return type; }
 
+    /** Not for the slots of floppies and the memory card. */
     static Kind kind(int slot) {
         return slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
     }
 
     /** Which of the eight cards is in a slot, or -1. */
-    static int cardPosition(int slot) {
-        return slot >= MORE_CARDS ? slot - MORE_CARDS + CARDS_IN_ROW : slot >= FIRST_CARD && slot < FIRST_CARD + CARDS_IN_ROW ? slot - FIRST_CARD : -1;
+    public static int cardPosition(int slot) {
+        return slot == MEMORY_CARD ? -1 : slot >= MORE_CARDS ? slot - MORE_CARDS + CARDS_IN_ROW : slot >= FIRST_CARD && slot < FIRST_CARD + CARDS_IN_ROW ? slot - FIRST_CARD : -1;
     }
 
     /** The inventory slot of a card. Three were added later, so they are not in one row. */
@@ -103,7 +107,7 @@ public class CaseInventory extends ItemStackHandler {
         }
     }
 
-    private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD || slot >= MORE_CARDS; }
+    private static boolean isOnBoard(int slot) { return slot >= 1 && slot <= LAST_ON_BOARD || slot >= MORE_CARDS && slot < MEMORY_CARD; }
 
     @Override
     public int getSlotLimit(int slot) { return 1; }
@@ -113,6 +117,9 @@ public class CaseInventory extends ItemStackHandler {
         if (isFloppy(slot)) {
             FloppyType drive = HardwareCheck.driveType(getStackInSlot(slot - FIRST_FLOPPY + FIRST_DRIVE));
             return drive != null && stack.getItem() instanceof FloppyItem floppy && drive.reads(floppy.type());
+        }
+        if (slot == MEMORY_CARD) {
+            return stack.getItem() instanceof MemoryCardItem && HardwareCheck.hasCardReader(this);
         }
         return stack.getItem() instanceof PartItem part && connector(slot).takes(part.connector())
                 && (!isOnBoard(slot) || !getStackInSlot(0).isEmpty());
@@ -126,7 +133,7 @@ public class CaseInventory extends ItemStackHandler {
         if (slot >= FIRST_DRIVE && slot < FIRST_DRIVE + DRIVES) {
             return getStackInSlot(slot - FIRST_DRIVE + FIRST_FLOPPY).isEmpty();
         }
-        return true;
+        return !getStackInSlot(slot).is(Registry.CARD_MEMORY_READER.get()) || getStackInSlot(MEMORY_CARD).isEmpty();
     }
 
     /** The most all parts together can take from the power supply, W. */

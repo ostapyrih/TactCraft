@@ -53,7 +53,7 @@ public final class CaseMenu extends AbstractContainerMenu {
         this.computer = computer;
         this.access = access;
         this.parts = parts;
-        for (int i = 0; i < CaseInventory.SIZE; i++) {
+        for (int i = 0; i < CaseInventory.MEMORY_CARD; i++) {
             addSlot(new PartSlot(parts, i));
         }
         for (int row = 0; row < 3; row++) {
@@ -114,9 +114,9 @@ public final class CaseMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        boolean moved = index < CaseInventory.SIZE
-                ? moveItemStackTo(stack, CaseInventory.SIZE, slots.size(), true)
-                : moveItemStackTo(stack, 0, CaseInventory.SIZE, false);
+        boolean moved = index < CaseInventory.MEMORY_CARD
+                ? moveItemStackTo(stack, CaseInventory.MEMORY_CARD, slots.size(), true)
+                : moveItemStackTo(stack, 0, CaseInventory.MEMORY_CARD, false);
         if (!moved) {
             return ItemStack.EMPTY;
         }

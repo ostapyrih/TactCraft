@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import tactcraft.mod.Registry;
 import tactcraft.mod.mobile.MobileItem;
 import tactcraft.mod.palmtop.PalmtopItem;
+import tactcraft.mod.palmtop.PortableDriveItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
 
@@ -42,6 +43,15 @@ final class VoltCraftItems {
     static PalmtopItem palmtop() { return new Palmtop(); }
 
     static final class Palmtop extends PalmtopItem implements Pack {
+        private final BuiltInBattery battery = Pack.of(this);
+
+        @Override
+        public BuiltInBattery builtInBattery() { return battery; }
+    }
+
+    static PortableDriveItem portableDrive() { return new Drive(); }
+
+    static final class Drive extends PortableDriveItem implements Pack {
         private final BuiltInBattery battery = Pack.of(this);
 
         @Override

@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import tactcraft.emulator.Disk;
 import tactcraft.emulator.DiskGeometry;
 import tactcraft.emulator.FileDisk;
+import tactcraft.emulator.MemoryCards;
 import tactcraft.emulator.MemoryDisk;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
@@ -28,7 +29,7 @@ public final class DiskStore {
     /** Gives a disk item its identity the first time it is used. Call on the server thread. */
     public static void identify(ItemStack stack) {
         boolean storesData = hardDisk(stack) != null || stack.getItem() instanceof FloppyItem floppy && floppy.image() == null
-                || stack.is(Registry.PALMTOP_ITEM.get());
+                || stack.is(Registry.PALMTOP_ITEM.get()) || stack.getItem() instanceof MemoryCardItem;
         if (storesData && !stack.has(Registry.DISK_ID.get())) {
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
         }
@@ -44,8 +45,12 @@ public final class DiskStore {
             return floppy.image() != null ? software(floppy) : open(stack, floppy.type().geometry());
         }
         if (stack.is(Registry.PALMTOP_ITEM.get())) {
-            installSystem(stack.get(Registry.DISK_ID.get()));
+            fillNew(stack, DiskStore::palmtopSystem);
             return open(stack, DiskGeometry.PALMTOP_2MB);
+        }
+        if (stack.getItem() instanceof MemoryCardItem card) {
+            fillNew(stack, () -> MemoryCards.formatted(card.geometry()));
+            return open(stack, card.geometry());
         }
         DiskGeometry geometry = hardDisk(stack);
         return geometry == null ? null : open(stack, geometry);
@@ -57,19 +62,28 @@ public final class DiskStore {
                 : stack.is(Registry.HARD_DRIVE_100MB.get()) ? DiskGeometry.HARD_DISK_100MB : null;
     }
 
-    /** A new palmtop comes with DOS. */
-    private void installSystem(UUID id) throws IOException {
+    private interface Contents {
+        byte[] get() throws IOException;
+    }
+
+    /** Some media are not empty when they are new. */
+    private void fillNew(ItemStack stack, Contents contents) throws IOException {
+        UUID id = stack.get(Registry.DISK_ID.get());
         Path image = id == null ? null : folder.resolve(id + ".img");
-        if (image == null || Files.exists(image)) {
-            return;
+        if (image != null && !Files.exists(image)) {
+            Path temporary = folder.resolve(id + ".tmp");
+            Files.write(temporary, contents.get());
+            Files.move(temporary, image);
         }
+    }
+
+    /** A new palmtop comes with DOS. */
+    private static byte[] palmtopSystem() throws IOException {
         try (InputStream in = DiskStore.class.getResourceAsStream("/tactcraft/freedos/palmtop.img")) {
             if (in == null) {
                 throw new IOException("this build has no disk image for the palmtop");
             }
-            Path temporary = folder.resolve(id + ".tmp");
-            Files.write(temporary, in.readAllBytes());
-            Files.move(temporary, image);
+            return in.readAllBytes();
         }
     }
 

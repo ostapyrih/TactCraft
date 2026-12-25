@@ -54,7 +54,7 @@ GROUPS = [
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
         phone_pole phone_pole_top phone_junction_box phone_distribution_box phone_cable_multi trunk_cable'''),
     ('mobile', 'Mobile network', 'Мобільна мережа', '''msc_rack hlr_rack bts_cabinet bts_carrier_module cell_antenna_omni cell_antenna_sector
-        mast_light microwave_dish battery_cabinet sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager phone_data_cable palmtop_dos'''),
+        mast_light microwave_dish battery_cabinet sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager phone_data_cable palmtop_dos memory_card_512k memory_card_1mb card_memory_reader portable_floppy_drive'''),
 ]
 
 

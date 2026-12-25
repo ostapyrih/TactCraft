@@ -2,6 +2,7 @@ package tactcraft.mod.palmtop;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -28,6 +29,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.computer.MemoryCardItem;
 
 /** A palmtop on a table. The lid is open while it works. */
 public final class PalmtopBlock extends FacingBlock implements EntityBlock {
@@ -53,6 +55,9 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(OPEN) ? OPEN_SHAPES : CLOSED_SHAPES)[state.getValue(FACING).get2DDataValue()];
     }
+
+    /** Where the slot for memory cards is, on the right of somebody who uses it. */
+    public static Direction cardSide(BlockState state) { return state.getValue(FACING).getCounterClockWise(); }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PalmtopBlockEntity(pos, state); }
@@ -87,11 +92,15 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean cable = stack.is(Registry.SERIAL_CABLE.get()) || stack.is(Registry.PHONE_DATA_CABLE.get());
-        if (!cable && !stack.is(Registry.SCREWDRIVER.get())) {
+        boolean card = stack.getItem() instanceof MemoryCardItem;
+        if (!cable && !card && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PalmtopBlockEntity palmtop) {
-            if (cable) {
+            if (card) {
+                ItemStack before = palmtop.swapCard(stack.split(1));
+                player.getInventory().placeItemBackInInventory(before);
+            } else if (cable) {
                 Cables.useSerialCable(player, stack, palmtop, -1);
             } else {
                 Cables.unscrewSerial(player, palmtop, 0);
@@ -100,9 +109,16 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Opens the lid and looks at the screen. When sneaking, puts the palmtop into the pocket. */
+    /** Opens the lid and looks at the screen, or takes the memory card out at its side. When sneaking, puts the palmtop into the pocket. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (hit.getDirection() == cardSide(state) && !player.isSecondaryUseActive() && player.getMainHandItem().isEmpty()
+                && level.getBlockEntity(pos) instanceof PalmtopBlockEntity palmtop && palmtop.hasCard()) {
+            if (!level.isClientSide) {
+                player.getInventory().placeItemBackInInventory(palmtop.swapCard(ItemStack.EMPTY));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level.isClientSide) {
             if (!player.isSecondaryUseActive()) {
                 ClientAccess.openTerminal(pos);

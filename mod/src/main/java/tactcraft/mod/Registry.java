@@ -32,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import tactcraft.emulator.DiskGeometry;
 import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.AntennaBlock;
@@ -52,6 +53,7 @@ import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
+import tactcraft.mod.computer.MemoryCardItem;
 import tactcraft.mod.computer.PartItem;
 import tactcraft.mod.mobile.DishBlock;
 import tactcraft.mod.mobile.DishBlockEntity;
@@ -68,6 +70,9 @@ import tactcraft.mod.computer.PowerUse;
 import tactcraft.mod.palmtop.PalmtopBlock;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 import tactcraft.mod.palmtop.PalmtopItem;
+import tactcraft.mod.palmtop.PortableDriveBlock;
+import tactcraft.mod.palmtop.PortableDriveBlockEntity;
+import tactcraft.mod.palmtop.PortableDriveItem;
 import tactcraft.mod.power.BatteryCabinetBlock;
 import tactcraft.mod.power.BatteryCabinetBlockEntity;
 import tactcraft.mod.power.MainsPower;
@@ -220,6 +225,9 @@ public final class Registry {
     /** Its item is not like those of other blocks: it has a battery. */
     public static final DeferredBlock<PalmtopBlock> PALMTOP = BLOCKS.register("palmtop_dos", () -> new PalmtopBlock(plastic().noLootTable()));
 
+    public static final DeferredBlock<PortableDriveBlock> PORTABLE_DRIVE =
+            BLOCKS.register("portable_floppy_drive", () -> new PortableDriveBlock(plastic().noLootTable()));
+
     /** The job site of programmers. */
     public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
             () -> new SoftwareCounterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)
@@ -240,6 +248,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> CARD_PARALLEL = part("card_parallel", Connector.ISA_8, PowerUse.constant(3));
     /** Ethernet, BNC at the back. */
     public static final DeferredItem<PartItem> CARD_NE1000 = part("card_ne1000", Connector.ISA_8, PowerUse.constant(5));
+    /** A slot for memory cards at the back. */
+    public static final DeferredItem<PartItem> CARD_MEMORY_READER = part("card_memory_reader", Connector.ISA_8, PowerUse.constant(2));
     public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, PowerUse.constant(9));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, PowerUse.between(3, 12));
@@ -338,7 +348,15 @@ public final class Registry {
             ITEMS.register("floppy_720k_net", () -> new FloppyItem(FloppyType.F720K, "software/net_720", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR_720K =
             ITEMS.register("floppy_720k_operator", () -> new FloppyItem(FloppyType.F720K, "software/operator_720", Firm.SOTA, "made_by"));
+    /** Drivers for memory cards and for drives at the other end of a serial cable. */
+    public static final DeferredItem<FloppyItem> FLOPPY_DRIVES =
+            ITEMS.register("floppy_360k_drives", () -> new FloppyItem(FloppyType.F360K, "software/drives", Firm.HAYLOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_DRIVES_720K =
+            ITEMS.register("floppy_720k_drives", () -> new FloppyItem(FloppyType.F720K, "software/drives_720", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<PalmtopItem> PALMTOP_ITEM = ITEMS.register("palmtop_dos", MainsPower::palmtop);
+    public static final DeferredItem<PortableDriveItem> PORTABLE_DRIVE_ITEM = ITEMS.register("portable_floppy_drive", MainsPower::portableDrive);
+    public static final DeferredItem<MemoryCardItem> MEMORY_CARD_512K = ITEMS.register("memory_card_512k", () -> new MemoryCardItem(DiskGeometry.CARD_512K));
+    public static final DeferredItem<MemoryCardItem> MEMORY_CARD_1MB = ITEMS.register("memory_card_1mb", () -> new MemoryCardItem(DiskGeometry.CARD_1MB));
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> MainsPower.walkie(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> MainsPower.walkie(Band.VHF));
     public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> MainsPower.walkie(Band.UHF));
@@ -436,6 +454,8 @@ public final class Registry {
 
     public static final Supplier<BlockEntityType<PalmtopBlockEntity>> PALMTOP_ENTITY = BLOCK_ENTITIES.register(
             "palmtop_dos", () -> BlockEntityType.Builder.of(PalmtopBlockEntity::new, PALMTOP.get()).build(null));
+    public static final Supplier<BlockEntityType<PortableDriveBlockEntity>> PORTABLE_DRIVE_ENTITY = BLOCK_ENTITIES.register(
+            "portable_floppy_drive", () -> BlockEntityType.Builder.of(PortableDriveBlockEntity::new, PORTABLE_DRIVE.get()).build(null));
     public static final Supplier<BlockEntityType<BatteryCabinetBlockEntity>> BATTERY_CABINET_ENTITY = BLOCK_ENTITIES.register(
             "battery_cabinet", () -> BlockEntityType.Builder.of(BatteryCabinetBlockEntity::new, BATTERY_CABINET.get()).build(null));
 

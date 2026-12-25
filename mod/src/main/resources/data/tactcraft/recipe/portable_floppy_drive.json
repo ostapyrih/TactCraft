@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CDC",
+  "IRI"
+ ],
+ "key": {
+  "C": {
+   "tag": "c:ingots/copper"
+  },
+  "D": {
+   "item": "tactcraft:floppy_drive_720k"
+  },
+  "I": {
+   "tag": "c:ingots/iron"
+  },
+  "R": {
+   "tag": "c:dusts/redstone"
+  }
+ },
+ "result": {
+  "id": "tactcraft:portable_floppy_drive",
+  "count": 1
+ }
+}

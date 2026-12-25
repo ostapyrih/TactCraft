@@ -17,8 +17,53 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 |---|---|
 | Battery | two rechargeable AA cells, enough for a few hours of work |
 | Charging | plug it in with a [flat cord](power.html). It does not fit into the charger |
-| It has no floppy drive | send files over a COM cable: `XFER` is on its disk, see [Computer to computer](files.html) |
-| You need `COMM` or `EDIT` | bring them from an ordinary computer in the same way |
+| How to bring programs | on a [memory card](#memory-cards), with the [portable floppy drive](#portable-floppy-drive) or [by cable from another computer](#the-drives-of-another-computer) |
+
+## Memory cards
+
+{% include i.html id="memory_card_512k" %} and {% include i.html id="memory_card_1mb" %} are small disks without cables. The files are on the card itself, so you can give it to somebody.
+
+- **Into a palmtop:** click it with the card. It is drive `A:` and needs no driver.
+- **Take it out:** click the side where the card sticks out, with an empty hand.
+
+**To write cards on a desktop computer:**
+
+1. Put a {% include i.html id="card_memory_reader" text="memory card reader" %} into the case. It fits an XT, a 286 and a 386.
+2. Click the slot at the back of the case with the card. An empty hand takes it out, even while the computer runs.
+3. Insert the {% include i.html id="floppy_360k_drives" %} and type `a:`, then `install card`. Once is enough.
+4. Restart. The card is a new drive. The computer tells its letter while it starts, usually `D:`.
+
+Now, for example, `copy c:\freedos\pbx.com d:`. Cards need no formatting.
+
+## Portable floppy drive
+
+{% include chain.html c="palmtop_dos|serial_cable:12|portable_floppy_drive" %}
+
+![A palmtop with a portable floppy drive and a memory card](../images/drives.png)
+
+The {% include i.html id="portable_floppy_drive" %} reads **3.5" floppies of 720 KB** and runs on its battery or a [thin cord](power.html).
+
+1. Click the drive with a {% include i.html id="serial_cable" text="serial cable" %}, then the palmtop.
+2. Click the drive with a floppy. An empty hand takes the floppy out, <kbd>Shift</kbd> and an empty hand take the drive along.
+3. On the palmtop it is drive `D:`. For example, `d:` and `install`.
+
+It is slower than a built-in drive, and no computer can start from it. For 5.25" floppies use the drives of another computer.
+
+## The drives of another computer
+
+1. Connect two computers with a serial cable.
+2. On the one that **lends** its drives, run `DRVLINK`. The computer does nothing else meanwhile, <kbd>Esc</kbd> stops it.
+3. The palmtop gets:
+
+| Drive | What it is |
+|---|---|
+| `D:` | the hard disk of the other computer |
+| `E:` | its drive A: |
+| `F:` | its drive B: |
+
+`DRVLINK` is on the {% include i.html id="floppy_360k_drives" %}, and palmtops have it already. A desktop computer that wants to see the drives of another one, or a portable drive, needs `install link` once, or `install link 2` for COM2.
+
+**A palmtop from before version 0.12?** It has no driver yet. Copy the Drives floppy to a card, insert the card and type `a:`, then `install link`.
 
 ## A telephone as a modem
 

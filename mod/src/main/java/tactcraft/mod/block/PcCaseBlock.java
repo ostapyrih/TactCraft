@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.FloppyItem;
+import tactcraft.mod.computer.MemoryCardItem;
 import tactcraft.mod.ethernet.NetworkCabling;
 
 /**
@@ -112,7 +113,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         boolean adapter = stack.is(Registry.ADAPTER.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
-        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !(stack.getItem() instanceof FloppyItem)) {
+        boolean card = stack.getItem() instanceof MemoryCardItem;
+        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -133,6 +135,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 } else {
                     NetworkCabling.use(player, stack, computer.network(), port);
                 }
+            } else if (card) {
+                computer.insertMemoryCard(player, stack);
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer, port);
             } else {
@@ -158,6 +162,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             }
             if (computer.network().isPort(port)) {
                 computer.network().describe(player, port);
+            } else if (port >= 0 && port < CaseBack.CARDS && computer.card(port) == CaseBack.Card.READER) {
+                computer.takeMemoryCard(player);
             } else {
                 computer.press(player, CaseFront.at(level, hit));
             }

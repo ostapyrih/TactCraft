@@ -120,6 +120,9 @@ public final class HardwareCheck {
         List<IoPort> ports = new ArrayList<>(serialPorts(parts));
         ports.addAll(first(PARALLEL, parts, card -> card == Card.PARALLEL));
         ports.addAll(networkPorts(parts));
+        if (has(parts, Card.READER)) {
+            ports.add(IoPort.CARD_READER);
+        }
         return ports;
     }
 
@@ -141,6 +144,8 @@ public final class HardwareCheck {
             case TOWER -> Card.IDE;
         });
     }
+
+    static boolean hasCardReader(CaseInventory parts) { return has(parts, Card.READER); }
 
     private static boolean has(CaseInventory parts, Card card) { return cards(parts).anyMatch(c -> c == card); }
 }

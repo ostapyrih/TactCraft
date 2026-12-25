@@ -30,6 +30,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, твоя дошка оголошень |
 | {% include i.html id="floppy_360k_operator" %} | Sota Telecom | 2 | 18 | `MSC` і `HLR` для [мобільної мережі](mobile.html) |
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [мережа](network.html): спільні файли, чат, міст по радіо |
+| {% include i.html id="floppy_360k_drives" %} | Hayloft | 2 | 6 | драйвери для [карток пам'яті, портативного дисковода](palmtop.html#картки-памяті) й дисків іншого комп'ютера |
 
 ## Яку дискету купити
 

@@ -87,6 +87,14 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
         }
     }
 
+    /** For a device with a speed of its own. */
+    protected void send(List<SerialEvent> events) {
+        SerialPeer computer = SerialPeer.at(level, cable);
+        if (computer != null && !events.isEmpty()) {
+            computer.receive(cable.port(), events);
+        }
+    }
+
     @Override
     public BlockPos position() { return worldPosition; }
 

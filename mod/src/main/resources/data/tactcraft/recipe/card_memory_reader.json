@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "XBG",
+  "CCN"
+ ],
+ "key": {
+  "X": {
+   "tag": "c:dyes/gray"
+  },
+  "B": {
+   "item": "minecraft:iron_bars"
+  },
+  "G": {
+   "tag": "c:dyes/green"
+  },
+  "C": {
+   "tag": "c:ingots/copper"
+  },
+  "N": {
+   "tag": "c:nuggets/gold"
+  }
+ },
+ "result": {
+  "id": "tactcraft:card_memory_reader",
+  "count": 1
+ }
+}
