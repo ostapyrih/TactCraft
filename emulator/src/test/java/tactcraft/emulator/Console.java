@@ -67,10 +67,10 @@ final class Console {
             return "";
         }
         StringBuilder text = new StringBuilder();
-        for (int row = 0; row < ScreenFrame.ROWS; row++) {
+        for (int row = 0; row < frame.rows(); row++) {
             StringBuilder line = new StringBuilder();
             for (int column = 0; column < frame.columns(); column++) {
-                int c = frame.data()[(row * frame.columns() + column) * 2] & 0xFF;
+                int c = frame.data()[frame.text() + (row * frame.columns() + column) * 2] & 0xFF;
                 line.append(c == 0 ? ' ' : c < 127 && c >= 32 ? (char) c : '#');
             }
             text.append(line.toString().stripTrailing()).append('\n');

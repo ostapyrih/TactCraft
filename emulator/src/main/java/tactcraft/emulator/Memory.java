@@ -15,9 +15,9 @@ import java.util.Arrays;
 public final class Memory {
     /** A display adapter that wants to see each access to its window, A0000 to BFFFF. */
     interface Window {
-        int read(int address);
+        int peek(int address);
 
-        void write(int address, int value);
+        void poke(int address, int value);
     }
 
     public static final int SIZE = 1 << 20;
@@ -118,7 +118,7 @@ public final class Memory {
 
     private int readSpecial(int address) {
         if (address >= 0 && address < SIZE) {
-            return window != null && address < 0xC0000 ? window.read(address) : data[address] & 0xFF;
+            return window != null && address < 0xC0000 ? window.peek(address) : data[address] & 0xFF;
         }
         int chunk = (address >>> CHUNK_SHIFT) - 16;
         if (chunk >= extended.length) {
@@ -140,7 +140,7 @@ public final class Memory {
     private void writeSpecial(int address, int value) {
         if (address >= 0 && address < SIZE) {
             if (window != null && address >= CONVENTIONAL && address < 0xC0000) {
-                window.write(address, value & 0xFF);
+                window.poke(address, value & 0xFF);
             } else if (writable[address >> PAGE_SHIFT]) {
                 data[address] = (byte) value;
             }

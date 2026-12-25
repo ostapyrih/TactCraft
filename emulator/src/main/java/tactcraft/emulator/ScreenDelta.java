@@ -62,23 +62,25 @@ public final class ScreenDelta {
     }
 
     private static void writeNumber(ByteArrayOutputStream out, int value) {
-        out.write(value & 0x7F | (value > 0x7F ? 0x80 : 0));
-        if (value > 0x7F) {
-            out.write(value >> 7);
+        while (value > 0x7F) {
+            out.write(value | 0x80);
+            value >>= 7;
         }
+        out.write(value);
     }
 
     private static int readNumber(byte[] data, int[] in) {
-        if (in[0] >= data.length) {
-            throw new IllegalArgumentException("malformed screen delta");
+        int value = 0;
+        for (int shift = 0; shift < 28; shift += 7) {
+            if (in[0] >= data.length) {
+                break;
+            }
+            int b = data[in[0]++];
+            value |= (b & 0x7F) << shift;
+            if (b >= 0) {
+                return value;
+            }
         }
-        int value = data[in[0]++];
-        if (value >= 0) {
-            return value;
-        }
-        if (in[0] >= data.length) {
-            throw new IllegalArgumentException("malformed screen delta");
-        }
-        return value & 0x7F | (data[in[0]++] & 0xFF) << 7;
+        throw new IllegalArgumentException("malformed screen delta");
     }
 }

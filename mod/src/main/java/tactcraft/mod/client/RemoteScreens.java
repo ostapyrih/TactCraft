@@ -18,7 +18,7 @@ import tactcraft.mod.palmtop.PalmtopBlock;
 final class RemoteScreens {
     private static final long BLINK_MILLIS = 266;
     private static final Map<BlockPos, RemoteScreen> SCREENS = new HashMap<>();
-    private static final int[] PIXELS = new int[ScreenRenderer.MAX_PIXELS];
+    private static int[] pixels = new int[720 * 400];
     private static final int[] GREYS = {0xFFA3B08A, 0xFF76836A, 0xFF4C584A, 0xFF1C2622};
     private static int nextTexture;
 
@@ -72,10 +72,11 @@ final class RemoteScreens {
         /** The texture with the current picture. Redrawn only when something changed. */
         ResourceLocation texture() {
             boolean blink = Util.getMillis() / BLINK_MILLIS % 2 == 0;
-            int width = ScreenRenderer.width(frame.card());
-            int height = ScreenRenderer.height(frame.card());
+            int width = frame.width();
+            int height = frame.height();
             int repeat = height < 300 ? 2 : 1;  // CGA pixels are tall; doubling the lines keeps their edges sharp
-            if (texture != null && drawn != null && drawn.card() != frame.card()) {
+            if (texture != null && (texture.getPixels().getWidth() != width
+                    || texture.getPixels().getHeight() != height * repeat)) {
                 close();
                 texture = null;
             }
@@ -86,11 +87,14 @@ final class RemoteScreens {
                 Minecraft.getInstance().getTextureManager().register(location, texture);
             }
             if (drawn != frame || drawnBlink != blink) {
-                ScreenRenderer.render(frame, blink, PIXELS);
+                if (pixels.length < width * height) {
+                    pixels = new int[width * height];
+                }
+                ScreenRenderer.render(frame, blink, pixels);
                 NativeImage image = texture.getPixels();
                 for (int y = 0; y < height * repeat; y++) {
                     for (int x = 0; x < width; x++) {
-                        int dot = PIXELS[y / repeat * width + x], argb = crystals ? crystal(dot) : dot;
+                        int dot = pixels[y / repeat * width + x], argb = crystals ? crystal(dot) : dot;
                         int abgr = argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF;
                         image.setPixelRGBA(x, y, abgr);
                     }

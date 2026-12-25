@@ -4,8 +4,8 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 
-/** Registers of the display adapter. The picture itself lives in main memory. */
-final class VideoAdapter {
+/** An MDA or CGA card: a few registers. The picture itself lives in main memory. */
+final class VideoAdapter implements DisplayAdapter {
     private static final int CLOCKS_PER_LINE = 76;
     private static final int LINES = 262;
     private static final int ROWS = 25;
@@ -20,7 +20,8 @@ final class VideoAdapter {
         this.card = card;
     }
 
-    int read(int port, long now) {
+    @Override
+    public int read(int port, long now) {
         return switch (port - card.ports) {
             case 1 -> crtcIndex >= 12 && crtcIndex < 18 ? crtc[crtcIndex] : 0xFF;
             case 6 -> status(now);
@@ -36,7 +37,8 @@ final class VideoAdapter {
         return 0xF0 | (blank ? 1 : 0) | (retrace ? 8 : 0);
     }
 
-    void write(int port, int value) {
+    @Override
+    public void write(int port, int value) {
         switch (port - card.ports) {
             case 0 -> crtcIndex = value & 31;
             case 1 -> {
@@ -50,8 +52,8 @@ final class VideoAdapter {
         }
     }
 
-    /** What the monitor shows right now. */
-    ScreenFrame frame(Memory mem) {
+    @Override
+    public ScreenFrame frame(Memory mem) {
         if ((mode & 8) == 0) {
             return ScreenFrame.blank(card);
         }
@@ -70,7 +72,8 @@ final class VideoAdapter {
         return new ScreenFrame(card, mode, palette, columns, visible ? cursor : -1, text);
     }
 
-    void save(DataOutput out) throws IOException {
+    @Override
+    public void save(DataOutput out) throws IOException {
         for (int value : crtc) {
             out.writeByte(value);
         }
@@ -79,7 +82,8 @@ final class VideoAdapter {
         out.writeByte(palette);
     }
 
-    void load(DataInput in) throws IOException {
+    @Override
+    public void load(DataInput in) throws IOException {
         for (int i = 0; i < crtc.length; i++) {
             crtc[i] = in.readUnsignedByte();
         }

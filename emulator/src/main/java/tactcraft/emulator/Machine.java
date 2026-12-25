@@ -81,7 +81,8 @@ public final class Machine {
     private final KeyboardController keyboard;
     private boolean processorReset;
     private final Pit8253 pit = new Pit8253();
-    private final VideoAdapter video;
+    private final VideoCard videoCard;
+    private final DisplayAdapter video;
     private final Cmos cmos;
     private final DiskController disks;
     private final DiskController.Drive[] floppies;
@@ -109,8 +110,15 @@ public final class Machine {
         // A board with one MiB moves what the ROMs and the screen hide to the end.
         mem = new Memory(config.ramKib() <= 640 ? 0 : config.ramKib() - (config.ramKib() <= 1024 ? 640 : 1024));
         mem.mapRam(0, ramSize);
-        video = new VideoAdapter(config.video());
-        mem.mapRam(video.card.memory, video.card.memorySize);
+        videoCard = config.video();
+        if (videoCard.hasPlanes()) {
+            VgaAdapter adapter = new VgaAdapter(videoCard == VideoCard.VGA);
+            video = adapter;
+            mem.setWindow(adapter);
+        } else {
+            video = new VideoAdapter(videoCard);
+            mem.mapRam(videoCard.memory, videoCard.memorySize);
+        }
         byte[] bios = loadBios();
         mem.load(0xF0000, bios);
         format = SAVE_FORMAT ^ java.util.Arrays.hashCode(bios) + config.processor().ordinal();
@@ -191,7 +199,7 @@ public final class Machine {
         for (int i = 0; i < 8; i++) {
             flipBit(random.nextInt(ramSize), random);
         }
-        flipBit(video.card.memory + random.nextInt(ScreenFrame.ROWS * 160), random);
+        flipBit(videoCard.memory + random.nextInt(ScreenFrame.ROWS * 160), random);
     }
 
     private void flipBit(int address, RandomGenerator random) {

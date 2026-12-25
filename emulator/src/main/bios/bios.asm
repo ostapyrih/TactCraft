@@ -71,6 +71,8 @@ b_break     equ 71h
 b_reset     equ 72h
 b_hstatus   equ 74h
 b_hdds      equ 75h
+b_rows      equ 84h         ; less one
+b_height    equ 85h         ; of a character
 b_return    equ 67h         ; where to go on after a reset
 b_bufstart  equ 80h
 b_bufend    equ 82h
@@ -83,6 +85,7 @@ p_only      equ 0B3h        ; boot only from this device, 0FEh = follow the boot
 p_video     equ 0BCh        ; segment of video memory: B800 with a CGA, B000 with an MDA
 p_fields    equ 0B4h        ; setup values: year month day hour minute boot1 boot2 boot3
 
+p_card      equ 0BFh        ; 0 = MDA or CGA, 1 = EGA, 2 = VGA
 p_at        equ 0BEh        ; 0 = XT, 2 = 80286, 3 = 80386
 p_mouse     equ 0C0h        ; far pointer to the program that wants to hear about the mouse
 p_mousedata equ 0C4h        ; the bytes of a packet
@@ -359,6 +362,20 @@ name_386  db '80386', 0
 msg_cpu   db ' CPU', 13, 10, 10, 0
 
 find_video:                 ; DS = 40h
+    call find_planes
+    jz .plain
+    mov word [p_video], 0B800h
+    mov word [b_crtc], 3D4h
+    mov word [87h], 0F960h
+    mov byte [89h], 0
+    mov byte [8Ah], 8
+    cmp byte [p_card], 2
+    jne .planes
+    mov byte [89h], 11h
+    mov byte [8Ah], 0Bh
+.planes:
+    ret
+.plain:
     push es
     mov bx, 0B800h
     mov dx, 3D4h
@@ -1967,12 +1984,12 @@ int16:
     jmp leave_service
 
 ; ==================================================================
-; INT 10h: video. Text modes; graphics modes are set but text is not drawn in them.
+; INT 10h: video. In the graphics modes of a CGA no text is drawn.
 ; ==================================================================
 int10:
     ENTER_SERVICE
     mov byte [p_polls], 0
-    cmp ah, 13h
+    cmp ah, 1Ah
     ja .done
     push bx
     mov bl, ah
@@ -1987,8 +2004,8 @@ int10:
 
 video_functions:
     dw v_set_mode, v_shape, v_set_cursor, v_get_cursor, v_none, v_page, v_scroll, v_scroll
-    dw v_read, v_write, v_write, v_palette, v_none, v_none, v_teletype, v_get_mode
-    dw v_none, v_none, v_none, v_string
+    dw v_read, v_write, v_write, v_palette, v_put_pixel, v_get_pixel, v_teletype, v_get_mode
+    dw v_colours, v_font, v_select, v_string, v_none, v_none, v_none, v_none, v_none, v_none, v_display
 
 v_none:
     ret
@@ -2003,6 +2020,10 @@ is_text:                    ; CF set in text modes. DS = 40h
     ret
 
 v_set_mode:
+    cmp byte [p_card], 0
+    je .plain
+    jmp vga_set_mode
+.plain:
     mov ah, al
     and al, 7Fh
     call is_mono
@@ -2056,7 +2077,8 @@ v_set_mode:
     mov word [b_cols], 40
     mov word [b_pagesize], 800h
 .wide:
-    mov byte [84h], 24
+    mov byte [b_rows], 24
+    mov byte [b_height], 8
     push ds
     pop es
     mov di, b_cursor
@@ -2092,6 +2114,22 @@ crtc:                       ; AL = register, AH = value
 
 v_shape:
     mov [b_shape], cx
+    cmp byte [p_card], 0
+    je .as_told
+    test ch, 20h
+    jnz .as_told
+    mov ah, [b_height]      ; programs count the eight lines of a CGA
+    sub ah, 9
+    jbe .as_told
+    cmp ch, 8
+    jae .as_told
+    cmp cl, 8
+    jae .as_told
+    add cl, ah
+    cmp ch, 4
+    jb .as_told
+    add ch, ah
+.as_told:
     mov al, 0Ah
     mov ah, ch
     call crtc
@@ -2114,8 +2152,11 @@ place_cursor:               ; show the cursor of the active page
     xor dh, dh
     add ax, dx
     mov bx, [b_pagestart]
+    call is_text
+    jae .graphics
     shr bx, 1
     add bx, ax
+.graphics:
     mov al, 0Eh
     mov ah, bh
     call crtc
@@ -2139,8 +2180,11 @@ v_page:
     xor ah, ah
     mul word [b_pagesize]
     mov [b_pagestart], ax
-    shr ax, 1
     mov bx, ax
+    call is_text
+    jae .graphics
+    shr bx, 1
+.graphics:
     mov al, 0Ch
     mov ah, bh
     call crtc
@@ -2158,6 +2202,10 @@ v_get_mode:
     ret
 
 v_palette:
+    cmp byte [p_card], 0
+    je .plain
+    jmp vga_palette
+.plain:
     mov al, [66h]
     test bh, bh
     jnz .palette
@@ -2191,16 +2239,20 @@ cell:
 v_scroll:                   ; AL lines, BH attribute, CX top left, DX bottom right
     call is_text
     jb .text
+    call can_draw
+    jc .graphics
     ret
+.graphics:
+    jmp g_scroll
 .text:
     cmp dl, [b_cols]
     jb .width_ok
     mov dl, [b_cols]
     dec dl
 .width_ok:
-    cmp dh, 25
-    jb .height_ok
-    mov dh, 24
+    cmp dh, [b_rows]
+    jbe .height_ok
+    mov dh, [b_rows]
 .height_ok:
     cmp dh, ch
     jb .done
@@ -2319,7 +2371,25 @@ v_read:
 
 v_write:                    ; 09h with attribute, 0Ah without
     call is_text
-    jae .done
+    jb .text
+    call can_draw
+    jnc .done
+    push bx
+    push ax
+    mov al, bh
+    xor ah, ah
+    mov si, ax
+    shl si, 1
+    pop ax
+    mov dx, [b_cursor+si]
+    pop bx
+.draw:
+    jcxz .done
+    call g_character
+    inc dl
+    dec cx
+    jmp .draw
+.text:
     push ax
     call cursor_cell
     pop ax
@@ -2338,7 +2408,7 @@ v_write:                    ; 09h with attribute, 0Ah without
 
 v_teletype:
     mov bh, [b_page]
-teletype:                   ; AL = character, BH = page
+teletype:                   ; AL = character, BH = page, BL = colour in graphics modes
     push ax
     push bx
     push dx
@@ -2355,7 +2425,18 @@ teletype:                   ; AL = character, BH = page
     cmp al, 7
     je .bell
     call is_text
-    jae .advance
+    jb .in_text
+    call can_draw
+    jnc .advance
+    push bx
+    shr bx, 1
+    mov bh, bl
+    mov si, sp
+    mov bl, [ss:si+4]
+    call g_character
+    pop bx
+    jmp .advance
+.in_text:
     push bx
     shr bx, 1
     mov bh, bl
@@ -2371,17 +2452,17 @@ teletype:                   ; AL = character, BH = page
     xor dl, dl
 .feed:
     inc dh
-    cmp dh, 25
-    jb .move
-    mov dh, 24
+    cmp dh, [b_rows]
+    jbe .move
+    mov dh, [b_rows]
     mov [b_cursor+bx], dx
     push bx
     push cx
     push dx
-    mov bh, 7               ; new line keeps the attribute of the last one
+    mov bh, 0               ; new line keeps the attribute of the last one
     call is_text
     jae .scroll
-    mov al, 24
+    mov al, [b_rows]
     mov cl, 0
     call cell
     mov di, ax
@@ -2389,7 +2470,7 @@ teletype:                   ; AL = character, BH = page
 .scroll:
     mov ax, 0601h
     xor cx, cx
-    mov dh, 24
+    mov dh, [b_rows]
     mov dl, [b_cols]
     dec dl
     call v_scroll
@@ -2473,6 +2554,8 @@ v_string:                   ; ES:BP string, CX length, DX position, BL attribute
     call place_cursor
 .done:
     ret
+
+%include "src/main/bios/vga.inc"
 
 ; ==================================================================
 ; INT 13h: disks

@@ -19,7 +19,7 @@ import tactcraft.emulator.VideoCard;
 public record ScreenPayload(BlockPos pos, ScreenFrame frame, int size, byte[] delta, boolean off)
         implements CustomPacketPayload {
     public static final Type<ScreenPayload> TYPE = new Type<>(tactcraft.mod.TactCraft.id("screen"));
-    private static final int MAX_SIZE = 16384;
+    private static final int MAX_SIZE = 1000 * 600 + 768;
     private static final byte[] NOTHING = new byte[0];
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ScreenPayload> CODEC =
@@ -50,8 +50,8 @@ public record ScreenPayload(BlockPos pos, ScreenFrame frame, int size, byte[] de
         out.writeBoolean(off);
         out.writeEnum(frame.card());
         out.writeByte(frame.mode());
-        out.writeByte(frame.palette());
-        out.writeByte(frame.columns());
+        out.writeVarInt(frame.palette());
+        out.writeVarInt(frame.columns());
         out.writeShort(frame.cursor());
         out.writeVarInt(size);
         out.writeByteArray(delta);
@@ -60,8 +60,8 @@ public record ScreenPayload(BlockPos pos, ScreenFrame frame, int size, byte[] de
     private static ScreenPayload read(RegistryFriendlyByteBuf in) {
         BlockPos pos = in.readBlockPos();
         boolean off = in.readBoolean();
-        ScreenFrame frame = new ScreenFrame(in.readEnum(VideoCard.class), in.readUnsignedByte(), in.readUnsignedByte(),
-                in.readUnsignedByte(), in.readShort(), NOTHING);
+        ScreenFrame frame = new ScreenFrame(in.readEnum(VideoCard.class), in.readUnsignedByte(), in.readVarInt(),
+                in.readVarInt(), in.readShort(), NOTHING);
         int size = in.readVarInt();
         if (size < 0 || size > MAX_SIZE) {
             throw new io.netty.handler.codec.DecoderException("bad screen size " + size);

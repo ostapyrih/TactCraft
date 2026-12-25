@@ -37,7 +37,7 @@ class ScreenTest {
 
     @Test
     void drawsTextCursorAndGraphics() {
-        int[] pixels = new int[ScreenRenderer.MAX_PIXELS];
+        int[] pixels = new int[720 * 350];
 
         byte[] text = new byte[4000];
         text[162] = (byte) 0xDD;

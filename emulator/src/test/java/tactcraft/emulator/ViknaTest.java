@@ -330,7 +330,7 @@ class ViknaTest {
 
     private int shot(String name) throws Exception {
         ScreenFrame frame = c.machine.frame();
-        int[] pixels = new int[ScreenRenderer.MAX_PIXELS];
+        int[] pixels = new int[frame.width() * frame.height()];
         ScreenRenderer.render(frame, true, pixels);
         BufferedImage image = new BufferedImage(640, 400, BufferedImage.TYPE_INT_RGB);
         int white = 0;

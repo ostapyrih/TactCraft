@@ -1,3 +1,3 @@
-font_8x8.bin (CGA) and font_8x14.bin (MDA): 256 glyphs of code page 437, one byte per row, leftmost pixel in
-the top bit. They come from the VGA8 and VGA14 fonts of the Debian package console-setup, whose copyright file
+font_8x8.bin (CGA), font_8x14.bin (MDA, EGA) and font_8x16.bin (VGA): 256 glyphs of code page 437, one byte per row, leftmost pixel in
+the top bit. They come from the VGA8, VGA14 and VGA16 fonts of the Debian package console-setup, whose copyright file
 declares all its console fonts public domain. Seven symbols it lacks were drawn for TactCraft.

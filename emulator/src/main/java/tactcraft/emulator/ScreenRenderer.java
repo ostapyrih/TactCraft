@@ -7,10 +7,9 @@ import java.util.Arrays;
 
 /**
  * Turns a frame into ARGB pixels, as many as the card really produced: 640x200 for CGA with its 8x8 characters,
- * 720x350 for MDA with its 9x14 ones.
+ * 720x350 for MDA with its 9x14 ones, and what the program chose for EGA and VGA.
  */
 public final class ScreenRenderer {
-    public static final int MAX_PIXELS = 720 * 350;
     private static final int CGA_WIDTH = 640, CGA_HEIGHT = 200;
     private static final int BLACK = 0xFF000000;
 
@@ -20,7 +19,8 @@ public final class ScreenRenderer {
     private static final int GREEN = 0xFF26C040, BRIGHT_GREEN = 0xFF7CFF92;
 
     /** Glyphs of code page 437: a byte per row, leftmost pixel in the top bit. */
-    private static final byte[] CGA_FONT = font("font_8x8.bin"), MDA_FONT = font("font_8x14.bin");
+    private static final byte[] CGA_FONT = font("font_8x8.bin"), MDA_FONT = font("font_8x14.bin"),
+            VGA_FONT = font("font_8x16.bin");
 
     private ScreenRenderer() { }
 
@@ -30,9 +30,8 @@ public final class ScreenRenderer {
     /** A row of a character of code page 437, leftmost pixel in the top bit. */
     public static int glyphRow(int code, int y) { return MDA_FONT[(code & 0xFF) * GLYPH_HEIGHT + y] & 0xFF; }
 
-    public static int width(VideoCard card) { return card == VideoCard.MDA ? 720 : CGA_WIDTH; }
-
-    public static int height(VideoCard card) { return card == VideoCard.MDA ? 350 : CGA_HEIGHT; }
+    /** What the BIOS loads for characters of this height, or null. */
+    static byte[] usualFont(int height) { return height == 8 ? CGA_FONT : height == 14 ? MDA_FONT : height == 16 ? VGA_FONT : null; }
 
     private static byte[] font(String name) {
         try (InputStream in = ScreenRenderer.class.getResourceAsStream(name)) {
@@ -42,10 +41,20 @@ public final class ScreenRenderer {
         }
     }
 
-    /** @param blink phase of the cursor and of blinking text */
+    /**
+     * @param blink phase of the cursor and of blinking text
+     * @param pixels at least width times height of the frame
+     */
     public static void render(ScreenFrame frame, boolean blink, int[] pixels) {
         if (frame.isBlank()) {
             Arrays.fill(pixels, BLACK);
+        } else if (frame.card().hasPlanes()) {
+            int[] colours = colours(frame);
+            if (frame.isGraphics()) {
+                renderPixels(frame, colours, pixels);
+            } else {
+                renderPlaneText(frame, colours, blink, pixels);
+            }
         } else if (frame.isGraphics()) {
             renderGraphics(frame, pixels);
         } else {
@@ -53,11 +62,76 @@ public final class ScreenRenderer {
         }
     }
 
+    private static int[] colours(ScreenFrame frame) {
+        byte[] data = frame.data();
+        int at = frame.isGraphics() ? 0 : 2;
+        int[] colours = new int[frame.isGraphics() && frame.palette() == 8 ? 256 : 16];
+        for (int i = 0; i < colours.length; i++) {
+            int c = 0xFF;
+            for (int part = 0; part < 3; part++) {
+                int six = data[at++] & 63;
+                c = c << 8 | six << 2 | six >> 4;
+            }
+            colours[i] = c;
+        }
+        return colours;
+    }
+
+    private static void renderPixels(ScreenFrame frame, int[] colours, int[] pixels) {
+        byte[] data = frame.data();
+        int count = frame.width() * frame.height();
+        if (colours.length == 256) {
+            for (int i = 0; i < count; i++) {
+                pixels[i] = colours[data[768 + i] & 0xFF];
+            }
+        } else {
+            for (int i = 0; i < count; i += 2) {
+                int two = data[48 + (i >> 1)];
+                pixels[i] = colours[two >> 4 & 15];
+                pixels[i + 1] = colours[two & 15];
+            }
+        }
+    }
+
+    private static void renderPlaneText(ScreenFrame frame, int[] colours, boolean blink, int[] pixels) {
+        byte[] data = frame.data();
+        int columns = frame.columns(), rows = frame.rows(), height = frame.palette() & 0xFF, width = frame.width();
+        int cellWidth = width / columns, text = frame.text(), first = frame.palette() >> 8 & 31, end = frame.palette() >> 16 & 31;
+        byte[] font = usualFont(height);
+        int fontAt = 0;
+        if ((data[0] & ScreenFrame.OWN_FONT) != 0) {
+            font = data;
+            fontAt = text + columns * rows * 2;
+        } else if (font == null) {
+            font = CGA_FONT;
+        }
+        boolean blinking = (frame.mode() & 0x20) != 0, joins = (data[0] & ScreenFrame.JOINED) != 0;
+        for (int cell = 0; cell < columns * rows; cell++) {
+            int code = data[text + cell * 2] & 0xFF, attribute = data[text + cell * 2 + 1] & 0xFF, back = attribute >> 4;
+            boolean hidden = blinking && back >= 8 && !blink, joined = joins && code >= 0xC0 && code <= 0xDF;
+            int ink = colours[attribute & 15], paper = colours[blinking ? back & 7 : back];
+            int origin = cell / columns * height * width + cell % columns * cellWidth;
+            for (int y = 0; y < height; y++) {
+                int glyph = fontAt + code * height + y;
+                int row = hidden || glyph >= font.length ? 0 : (font[glyph] & 0xFF) << 1;
+                if (joined) {
+                    row |= row >> 1 & 1;
+                }
+                if (blink && cell == frame.cursor() && y >= first && y <= end) {
+                    row = 0x1FF;
+                }
+                for (int x = 0; x < cellWidth; x++) {
+                    pixels[origin + y * width + x] = (row & 0x100 >> x) != 0 ? ink : paper;
+                }
+            }
+        }
+    }
+
     private static void renderText(ScreenFrame frame, boolean blink, int[] pixels) {
         byte[] data = frame.data();
         boolean mono = frame.card() == VideoCard.MDA;
         byte[] font = mono ? MDA_FONT : CGA_FONT;
-        int width = width(frame.card());
+        int width = frame.width();
         int cellWidth = width / frame.columns();
         int cellHeight = font.length / 256;
         int scale = 80 / frame.columns();
