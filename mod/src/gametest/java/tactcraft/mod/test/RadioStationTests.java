@@ -102,14 +102,13 @@ public final class RadioStationTests {
         test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(station.state().on(), "station is off"))
                 .thenExecute(() -> talk(other))
-                .thenIdle(10)
-                .thenExecute(() -> {
+                .thenWaitUntil(() -> {
                     RadioPayload state = station.state();
                     test.assertTrue(state.open() && state.quality() > 90, "station: " + state);
                     test.assertTrue(hears(near, other, Band.CB, station.getBlockPos()), "nobody hears the station");
                     test.assertFalse(hears(other, other, Band.CB, station.getBlockPos()), "the speaker hears an echo");
-                    other.releaseUsingItem();
                 })
+                .thenExecute(other::releaseUsingItem)
                 .thenIdle(5)
                 // The ether has a thread of its own, and ticks of a test server have no pauses: hold the key until the wave is there.
                 .thenWaitUntil(() -> {

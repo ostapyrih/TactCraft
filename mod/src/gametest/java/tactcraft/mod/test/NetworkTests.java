@@ -198,7 +198,7 @@ public final class NetworkTests {
                 .thenExecute(() -> type(a, "share\r"))
                 .thenWaitUntil(() -> see(test, a, "end the server"))
                 .thenExecute(() -> type(b, "ping "))  // the keyboard buffer has room for 15
-                .thenIdle(10)
+                .thenWaitUntil(() -> see(test, b, ">ping"))
                 .thenExecute(() -> type(b, "192.168.1.1\r"))
                 .thenWaitUntil(() -> see(test, b, "Replies received: 4"))
                 .thenExecute(breakIt)
@@ -206,7 +206,7 @@ public final class NetworkTests {
                 .thenExecute(() -> type(b, "cls\r"))
                 .thenWaitUntil(() -> test.assertFalse(TestComputer.text(b).contains("Replies"), "the screen should be clear"))
                 .thenExecute(() -> type(b, "ping "))
-                .thenIdle(20)
+                .thenWaitUntil(() -> see(test, b, ">ping"))
                 .thenExecute(() -> type(b, "192.168.1.1\r"))
                 .thenWaitUntil(() -> test.assertTrue(TestComputer.text(b).contains("Replies received: 0")
                         || TestComputer.text(b).contains("ARP"), "it should fail"))
