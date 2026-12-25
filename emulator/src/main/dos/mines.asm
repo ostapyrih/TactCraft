@@ -387,7 +387,7 @@ draw_place:                 ; DI, at DX
     mov ax, VK_PAPER*256+' '
     test bl, OPEN
     jnz .open
-    mov ah, VK_BUTTON+50h
+    mov ah, VK_GREY+50h
     test bl, FLAG
     jz .no_flag
     mov al, 10h             ; a pennant
@@ -429,7 +429,7 @@ draw_place:                 ; DI, at DX
     mov al, ' '
     mov [cells], ax
     mov [cells+4], ax
-    cmp ah, VK_BUTTON+50h
+    cmp ah, VK_GREY+50h
     jne .flat
     or byte [cells+1], 20h
     or byte [cells+5], 80h

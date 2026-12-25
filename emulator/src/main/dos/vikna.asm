@@ -20,11 +20,7 @@ org 100h
 %define PICTURES
 %define POINTER
 %define CELLS [cell_count]
-%if VERSION = 3
-MAX_CELLS   equ 80*30
-%else
-MAX_CELLS   equ 80*25
-%endif
+MAX_CELLS   equ 80*30       ; both versions have 30 rows with VGA
 CLOCK_AT    equ 62
 COLUMNS     equ 6           ; pictures in a row
 CELL_WIDTH  equ 13

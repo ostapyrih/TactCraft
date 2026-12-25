@@ -20,6 +20,8 @@ MSC [port]   HELP lists its commands. It writes MSC.LOG and MSC.CFG next to
              itself, so use a copy of this floppy or a hard disk:
              md c:\msc
              copy a:*.* c:\msc
+VMSC [port]  the same as MSC, with windows and a mouse, for MidSoft Vikna. Both
+             share MSC.CFG and MSC.LOG, so change over when you like.
 HLR [port]   a terminal to the register: LIST, NUM, BAR, UNBAR, DEL, NAME.
              Esc quits. A second serial port is not a must: the register can
              take the cable of the centre for a moment, or have its own

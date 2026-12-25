@@ -69,6 +69,17 @@ description: "Мережа Ethernet у TactCraft: карти, коаксіал, 
 
 У [Vikna](software.html#оболонки) усе це є в меню **Network**, вона сама спитає номер. Після `Start network` вона на мить закриється і відкриється знову: так вантажиться драйвер.
 
+**Vikna for Workgroups** ({% include i.html id="floppy_1200k_workgroups" %}) показує сусідів піктограмами:
+
+1. Встанови її командою `INSTALL` і ввімкни мережу через `Start network`.
+2. Відкрий **Workgroups** на кожному комп'ютері. За кілька секунд вони побачать один одного.
+3. Напиши повідомлення й натисни <kbd>Enter</kbd>: його отримають усі. Клацни комп'ютер, щоб писати лише йому.
+4. Два кліки по комп'ютеру показують файли з його `C:\SHARE`, їх можна скопіювати до себе.
+
+![Workgroups](../images/workgroups.png)
+
+Сусіда видно, лише поки Workgroups у нього відкрито. Комп'ютери без Vikna там не з'являться: для них є `SHARE`, `FTP` і `CHAT`.
+
 ## Дві мережі через радіо
 
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}

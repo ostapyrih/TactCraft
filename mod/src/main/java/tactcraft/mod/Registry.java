@@ -303,6 +303,15 @@ public final class Registry {
             ITEMS.register("floppy_1200k_vikna2", () -> new FloppyItem(FloppyType.F1200K, "software/vikna2", Firm.MIDSOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_VIKNA3 =
             ITEMS.register("floppy_1440k_vikna3", () -> new FloppyItem(FloppyType.F1440K, "software/vikna3", Firm.MIDSOFT, "made_by"));
+    /** Programs with windows, for Vikna only. */
+    public static final DeferredItem<FloppyItem> FLOPPY_FUN =
+            ITEMS.register("floppy_1200k_fun", () -> new FloppyItem(FloppyType.F1200K, "software/fun", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_FUN_720K =
+            ITEMS.register("floppy_720k_fun", () -> new FloppyItem(FloppyType.F720K, "software/fun_720", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_WORKGROUPS =
+            ITEMS.register("floppy_1200k_workgroups", () -> new FloppyItem(FloppyType.F1200K, "software/workgroups", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_WORKGROUPS_720K =
+            ITEMS.register("floppy_720k_workgroups", () -> new FloppyItem(FloppyType.F720K, "software/workgroups_720", Firm.MIDSOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_OTAMAN =
             ITEMS.register("floppy_360k_otaman", () -> new FloppyItem(FloppyType.F360K, "software/otaman", Firm.OTAMAN, "made_by"));
     /** A packet driver, TCP/IP programs and the gateway. */

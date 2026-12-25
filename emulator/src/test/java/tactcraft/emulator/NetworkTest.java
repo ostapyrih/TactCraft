@@ -243,6 +243,11 @@ class NetworkTest {
             }
         }).toList();
         cables.add(new ArrayList<>(all));
+        for (int i = 1; i <= 3; i++) {  // each driver has read the address of its own card
+            type(all.get(i - 1), "cls\rpkttool stats 0x60\r");
+            await(all.get(i - 1), "00:00:1B:01:02:0" + i, 20);
+            type(all.get(i - 1), "cls\r");
+        }
         type(all.get(0), "share\r");
         await(all.get(0), "to end the server", 60);
         for (Console client : all.subList(1, 3)) {

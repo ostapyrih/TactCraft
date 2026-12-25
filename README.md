@@ -239,6 +239,7 @@ follows the load and peaks while the hard disk spins up. A UPS goes into the cas
 - **Shells** show disks, folders and programs, and copy, move and delete files. They only start other programs, which come on their own floppies. `INSTALL` copies them to the hard disk, `INSTALL AUTO` also starts them with the computer.
   - **Otaman Commander** for an XT: two folders side by side, run with F1 to F10.
   - **Vikna 2.1** for a 286 and **Vikna 3.1** for a 386 with VGA: pictures, menus and a mouse. Start `MOUSE` before them.
+  - Programs with windows for Vikna: `VPBX`, `VMSC`, `VCOMM` and `VBBS` are on the same floppies as those for DOS and share their settings. The **Entertainment Pack** has a notepad, painting, solitaire and more, **Vikna for Workgroups** shows the other computers of a network.
 
 ### Heat
 

@@ -69,6 +69,17 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 
 [Vikna](software.html#shells) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded.
 
+**Vikna for Workgroups** ({% include i.html id="floppy_1200k_workgroups" %}) shows the other computers as icons:
+
+1. Install it with `INSTALL` and turn the network on with `Start network`.
+2. Open **Workgroups** on every computer. They see each other after a few seconds.
+3. Type a message and press <kbd>Enter</kbd>: everybody gets it. Click a computer to write only to that one.
+4. Two clicks on a computer show the files in its `C:\SHARE`, which you can copy.
+
+![Workgroups](../images/workgroups.png)
+
+A computer is there only while Workgroups is open on it. Computers without Vikna do not appear: they have `SHARE`, `FTP` and `CHAT`.
+
 ## Two networks by radio
 
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}

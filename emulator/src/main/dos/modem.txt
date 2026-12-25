@@ -31,3 +31,7 @@ the modem has no room for more characters.
 
 The source of the programs is on this floppy. You may change it and pass it on.
 NASM builds it: nasm -f bin COMM.ASM -o COMM.COM
+
+With a V in front of the name (VCOMM, VBBS) the program is for MidSoft Vikna,
+with windows and a mouse. It shares telephone book, users, messages and files
+with the one for DOS.

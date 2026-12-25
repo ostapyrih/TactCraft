@@ -22,6 +22,8 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | [оболонка](#оболонки) для XT, без миші |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
+| {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | блокнот, малювалка, калькулятор, годинник, пасьянс, сапер; [лише для Vikna](#програми-для-vikna) |
+| {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | сусідні комп'ютери піктограмами, їхні файли й чат; [лише для Vikna](#програми-для-vikna) |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, асемблер, приклади |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
@@ -31,7 +33,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 
 ## Яку дискету купити
 
-Майже кожна програма продається у двох видах за ту саму ціну. На дискетах 3,5" у назві так і написано.
+Майже кожна програма продається у двох видах за ту саму ціну. На дискетах 3,5" у назві так і написано. Дискети лише для Vikna бувають 5,25" на 1,2 МБ і 3,5" на 720 КБ.
 
 | Твій дисковод | Програми | Оболонка |
 |---|---|---|
@@ -79,3 +81,23 @@ copy a:edit.com c:\freedos
 ![Vikna 3.1](../images/vikna3.png)
 
 Оболонки лише **запускають** інші програми. `EDIT`, `COMM`, `BBS` і `PBX` купуй окремо та скопіюй у `C:\FREEDOS`, і вони з'являться в них. Для меню [мережі](network.html) потрібна дискета «Мережа», встановлена на диск командою `INSTALL`.
+
+## Програми для Vikna
+
+Вони мають власні вікна, кнопки й мишу. У звичайному DOS не запускаються: `This program requires MidSoft Vikna`.
+
+| Програма | На якій дискеті | Те саме для DOS | Спільні файли |
+|---|---|---|---|
+| `VPBX` | {% include i.html id="floppy_360k_pbx" %} | `PBX` | `PBX.CFG`, `PBX.LOG` |
+| `VMSC` | {% include i.html id="floppy_360k_operator" %} | `MSC` | `MSC.CFG`, `MSC.LOG` |
+| `VCOMM` | {% include i.html id="floppy_360k_comm" %} | `COMM` | телефонна книга `HAYCOMM.DIR` |
+| `VBBS` | {% include i.html id="floppy_360k_bbs" %} | `BBS` | користувачі, повідомлення, файли |
+| `WORKGRP` | {% include i.html id="floppy_1200k_workgroups" %} | | [про мережу](network.html#з-vikna) |
+| `NOTEPAD`, `PAINT`, `CALC`, `CLOCK`, `CARDS`, `MINES` | {% include i.html id="floppy_1200k_fun" %} | | |
+
+![PBX у Vikna](../images/vikna-pbx.png)
+
+- **Налаштування спільні.** Тримай обидві версії в одній папці, і все, що ти задав у `PBX`, буде й у `VPBX`, і навпаки. Щоб перейти на інший комп'ютер, скопіюй туди і файл налаштувань.
+- **Одночасно працює одна програма**, як і в DOS. Поки відкрито `VPBX`, комп'ютер зайнятий станцією.
+- **Entertainment Pack і Workgroups** встанови командою `INSTALL` з їхньої дискети. Малювалка потребує EGA або VGA.
+- **Своя програма з вікном:** на дискеті «Програмування» є приклад `WINDOW.ASM`. Напиши `BUILD WINDOW`, а тоді запусти його у Vikna.

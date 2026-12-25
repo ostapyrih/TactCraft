@@ -4,6 +4,11 @@ The exchange has 24 lines and 8 links, so 8 pairs can talk at the same time.
 It decides nothing: a program at its serial port does. PBX.COM is such a
 program and PBX.ASM is its source. Try the exchange by hand with TERM.
 
+TWO PROGRAMS ARE HERE
+  PBX.COM    for DOS, on any computer
+  VPBX.COM   with windows and a mouse, for MidSoft Vikna 2.1 and 3.1
+Both do the same and share PBX.CFG and PBX.LOG, so change over when you like.
+
 9600 baud, 8 data bits, no parity, 1 stop bit. Each message is a line of text.
 Lines are counted from 1 to 24.
 

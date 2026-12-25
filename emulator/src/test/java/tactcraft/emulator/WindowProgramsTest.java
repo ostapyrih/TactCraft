@@ -31,6 +31,12 @@ class WindowProgramsTest {
 
     /** Vikna on the desktop, with the floppy of the program in drive B. */
     private static Console boot(VideoCard card, String software) throws Exception {
+        Console c = bootDos(card, software);
+        c.type("a:vikna\r");
+        return c;
+    }
+
+    private static Console bootDos(VideoCard card, String software) throws Exception {
         Console c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, card,
                 List.of(FloppyType.F360K, FloppyType.F1200K), List.of(), List.of(IoPort.COM1), new byte[128],
                 () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
@@ -47,7 +53,6 @@ class WindowProgramsTest {
         c.machine.insertFloppy(1, floppy(FloppyType.F360K, software));
         c.type("set path=b:\\\r");
         c.run(20);
-        c.type("a:vikna\r");
         return c;
     }
 
@@ -255,6 +260,24 @@ class WindowProgramsTest {
         press(c, ESC);
         type(c, "y");
         see(c, "Disk A:");
+    }
+
+    /** The example for players, made with the assembler from its floppy. */
+    @Test
+    void ownWindow() throws Exception {
+        Console c = bootDos(VideoCard.EGA, "dev.img");
+        c.type("cls\rbuild window\r");
+        c.await("window.com is ready", 300);
+        c.type("a:vikna\r");
+        see(c, "Disk B:");
+        press(c, F2);
+        type(c, "window\r");
+        see(c, "Clicks so far: 0");
+        press(c, ENTER, ENTER);
+        see(c, "Clicks so far: 2");
+        shot(c, "window");
+        press(c, ESC);
+        see(c, "Disk B:");
     }
 
     // ---- Two computers with modems ----

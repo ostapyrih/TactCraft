@@ -35,6 +35,8 @@ final class EthernetCard implements Card {
     private int start, stop, boundary, current;
     private int sendPage, sendCount, sendStatus;
     private int remoteAddress, remoteCount;
+    /** Of a word that is just being read. */
+    private int highByte;
     private int receiveConfig, sendConfig, dataConfig, receiveStatus, missed;
     private final byte[] address = new byte[6], multicast = new byte[8];
     private long sendDone = NEVER;
@@ -215,11 +217,20 @@ final class EthernetCard implements Card {
             return 0xFF;
         }
         if (register >= 0x10) {
+            boolean words = port.isWide() && (dataConfig & 1) != 0;
+            if (words && (register & 1) != 0) {
+                return highByte;
+            }
             if (remoteOperation() != REMOTE_READ || remoteCount == 0) {
+                highByte = 0xFF;
                 return 0xFF;
             }
             int value = peek(remoteAddress);
             remoteStep();
+            if (words) {  // the chip fetches both, even when the processor wants only one
+                highByte = peek(remoteAddress);
+                remoteStep();
+            }
             return value;
         }
         if (register == 0) {

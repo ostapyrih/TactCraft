@@ -22,6 +22,8 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | a [shell](#shells) for an XT, without a mouse |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | a [shell](#shells) for a 286 and the mouse driver |
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | a [shell](#shells) for a 386 and the mouse driver |
+| {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | notepad, painting, calculator, clock, solitaire, minesweeper; [only for Vikna](#programs-for-vikna) |
+| {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | the other computers as icons, their files and chat; [only for Vikna](#programs-for-vikna) |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, an assembler, examples |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` for a telephone exchange |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` for calls with a modem, `XFER` |
@@ -31,7 +33,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 
 ## Which floppy to buy
 
-Almost every program is sold in two kinds at the same price. The names of 3.5" floppies say so.
+Almost every program is sold in two kinds at the same price. The names of 3.5" floppies say so. Floppies only for Vikna are 5.25" with 1.2 MB and 3.5" with 720 KB.
 
 | Your drive | Programs | Shell |
 |---|---|---|
@@ -79,3 +81,23 @@ A shell shows your files on the screen, so that you do not have to type commands
 ![Vikna 3.1](../images/vikna3.png)
 
 Shells only **start** other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, copy them to `C:\FREEDOS`, and they appear in them. The [network](network.html) menu needs the Network floppy, copied to the disk with its `INSTALL`.
+
+## Programs for Vikna
+
+They have windows, buttons and a mouse of their own. Plain DOS does not start them: `This program requires MidSoft Vikna`.
+
+| Program | On which floppy | The same for DOS | Shared files |
+|---|---|---|---|
+| `VPBX` | {% include i.html id="floppy_360k_pbx" %} | `PBX` | `PBX.CFG`, `PBX.LOG` |
+| `VMSC` | {% include i.html id="floppy_360k_operator" %} | `MSC` | `MSC.CFG`, `MSC.LOG` |
+| `VCOMM` | {% include i.html id="floppy_360k_comm" %} | `COMM` | the telephone book `HAYCOMM.DIR` |
+| `VBBS` | {% include i.html id="floppy_360k_bbs" %} | `BBS` | users, messages, files |
+| `WORKGRP` | {% include i.html id="floppy_1200k_workgroups" %} | | [about networks](network.html#with-vikna) |
+| `NOTEPAD`, `PAINT`, `CALC`, `CLOCK`, `CARDS`, `MINES` | {% include i.html id="floppy_1200k_fun" %} | | |
+
+![PBX in Vikna](../images/vikna-pbx.png)
+
+- **The settings are shared.** Keep both versions in one folder, and whatever you set in `PBX` is in `VPBX`, too, and the other way round. To move to another computer, copy the settings file with them.
+- **One program runs at a time**, as in DOS. While `VPBX` is open, the computer is busy with the exchange.
+- **Entertainment Pack and Workgroups** are installed with `INSTALL` from their floppy. Painting needs EGA or VGA.
+- **Your own program with a window:** the Programming floppy has the example `WINDOW.ASM`. Type `BUILD WINDOW`, then start it in Vikna.

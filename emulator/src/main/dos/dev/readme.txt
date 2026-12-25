@@ -19,6 +19,8 @@ On the floppy:
   TINYASM.EXE   the assembler, by Oscar Toledo G. (see LICENSE)
   BUILD.BAT     calls it
   HELLO.ASM     the smallest program
+  WINDOW.ASM    a window with buttons, for MidSoft Vikna
+  VIKNA.INC     what Vikna can do for your programs
   GUESS.ASM     a small game
   SWITCH.ASM    runs a telephone exchange at COM1
   COMPORT.INC   a serial port for your own programs

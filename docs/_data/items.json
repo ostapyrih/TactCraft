@@ -212,9 +212,19 @@
   "uk": "Порожня дискета 1,2 МБ",
   "own": true
  },
+ "floppy_1200k_fun": {
+  "en": "Entertainment Pack Floppy",
+  "uk": "Дискета «Entertainment Pack»",
+  "own": true
+ },
  "floppy_1200k_vikna2": {
   "en": "Vikna 2.1 Floppy",
   "uk": "Дискета «Vikna 2.1»",
+  "own": true
+ },
+ "floppy_1200k_workgroups": {
+  "en": "Vikna for Workgroups Floppy",
+  "uk": "Дискета «Vikna for Workgroups»",
   "own": true
  },
  "floppy_1440k_blank": {
@@ -302,6 +312,11 @@
   "uk": "Дискета-інсталятор FreeDOS 3,5\"",
   "own": true
  },
+ "floppy_720k_fun": {
+  "en": "Entertainment Pack Floppy 3.5\"",
+  "uk": "Дискета «Entertainment Pack» 3,5\"",
+  "own": true
+ },
  "floppy_720k_net": {
   "en": "Network Floppy 3.5\"",
   "uk": "Дискета «Мережа» 3,5\"",
@@ -320,6 +335,11 @@
  "floppy_720k_pbx": {
   "en": "PBX floppy 3.5\"",
   "uk": "Дискета PBX 3,5\"",
+  "own": true
+ },
+ "floppy_720k_workgroups": {
+  "en": "Vikna for Workgroups Floppy 3.5\"",
+  "uk": "Дискета «Vikna for Workgroups» 3,5\"",
   "own": true
  },
  "floppy_drive_1200k": {

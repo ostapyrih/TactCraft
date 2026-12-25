@@ -399,7 +399,7 @@ draw_pile:                  ; AL
     test cx, cx
     jnz .some
     push dx                 ; only where it would be
-    mov al, VK_DESK
+    mov al, VK_BACK
     mov si, corners
     call vk_print
     pop dx

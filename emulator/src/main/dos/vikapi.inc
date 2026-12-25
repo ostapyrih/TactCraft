@@ -3,10 +3,8 @@
 
 GUEST_INT   equ 63h
 
-begin_guest:                ; DX = path. Carry when it is an ordinary program. Keeps DX.
+is_guest:                   ; DX = path. Carry when it is an ordinary program. Keeps DX.
     push dx
-    mov byte [guest], 0
-    mov byte [painter+3], 0
     mov ax, 3D00h
     int 21h
     jc .done
@@ -22,8 +20,88 @@ begin_guest:                ; DX = path. Carry when it is an ordinary program. K
     mov di, api_name
     mov cx, 5
     repe cmpsb
+    je .done                ; without carry
     stc
-    jne .done
+.done:
+    pop dx
+    ret
+
+run_window:                 ; Runs what is in `line` if it has windows. Otherwise carry, and it is for the shell.
+    mov si, line
+    mov di, run_name
+    xor bl, bl              ; 1 a dot, 2 a folder
+.letter:
+    lodsb
+    cmp al, ' '
+    jbe .end
+    mov ah, 1
+    cmp al, '.'
+    je .mark
+    mov ah, 2
+    cmp al, '\'
+    je .mark
+    cmp al, ':'
+    jne .store
+.mark:
+    or bl, ah
+.store:
+    stosb
+    cmp di, run_name+RUN_NAME-5
+    jb .letter
+    stc
+    ret
+.end:
+    dec si
+    mov [run_rest], si
+    test bl, 1
+    jnz .named
+    mov ax, '.C'
+    stosw
+    mov ax, 'OM'
+    stosw
+.named:
+    mov byte [di], 0
+    mov si, run_name        ; as DOS does: here first, then in PATH
+    mov di, program
+    call add_text
+    mov byte [di], 0
+    mov dx, program
+    push bx
+    call is_guest
+    pop bx
+    jnc .run
+    test bl, 2
+    stc
+    jnz .done
+    mov si, run_name
+    mov di, program
+    call find_program
+    jc .done
+    mov dx, program
+    call is_guest
+    jc .done
+.run:
+    mov si, [run_rest]
+    mov di, tail+1
+    call add_text
+    mov byte [wait_after], 0
+    mov byte [di], 13
+    mov ax, di
+    sub ax, tail+1
+    mov [tail], al
+    mov dx, program
+    call run
+    call look_again
+    clc
+.done:
+    ret
+
+begin_guest:                ; DX = path. Carry when it is an ordinary program. Keeps DX.
+    mov byte [guest], 0
+    mov byte [painter+3], 0
+    push dx
+    call is_guest
+    jc .done
     mov byte [guest], 1
     mov word [button], 0
     push es
@@ -92,6 +170,10 @@ struc G_
 .cs         resw 1
 .flags      resw 1
 endstruc
+
+RUN_NAME    equ 80
+run_rest    dw 0
+run_name    times RUN_NAME db 0
 
 api:                        ; AH = what to do
     jmp short api_go

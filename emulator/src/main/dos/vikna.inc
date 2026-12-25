@@ -9,27 +9,29 @@
 
     db 0E9h                 ; a jump over the word by which Vikna knows such programs
     dw vk_start-vk_name
-vk_name db 'VIKNA'
+vk_name:    db "VIKNA"
 
-VK_PAPER    equ 0           ; styles of texts
-VK_INK      equ 1           ; what is chosen, titles
-VK_DESK     equ 4
-VK_STATUS   equ 6
-VK_BUTTON   equ 7
-VK_RED      equ 12          ; these are like paper on a screen without colours
-VK_GREEN    equ 13
-VK_CANVAS   equ 14          ; your program draws these cells, see vk_painter
-VK_BLUE     equ 15
-VK_UP       equ 0F0h        ; add it to a style for a cell that looks like a button
-VK_NOTHING  equ 1FFh        ; a click beside everything
+VK_PAPER:   equ 0           ; styles of texts
+VK_INK:     equ 1           ; what is chosen, titles
+VK_BACK:    equ 4
+VK_STATUS:  equ 6
+VK_GREY:  equ 7
+VK_RED:     equ 12          ; these are like paper on a screen without colours
+VK_GREEN:   equ 13
+VK_CANVAS:  equ 14          ; your program draws these cells, see vk_painter
+VK_BLUE:    equ 15
+VK_UP:      equ 0F0h        ; add it to a style for a cell that looks like a button
+VK_NOTHING: equ 1FFh        ; a click beside everything
 
 vk_start:
     cld
     mov ax, 3563h           ; is somebody at interrupt 63h?
     int 21h
-    cmp word [es:bx+2], 'VI'
+    db 26h                  ; es: (written so that Tinyasm understands it, too)
+    cmp word [bx+2], 4956h  ; 'VI'
     jne .no
-    cmp word [es:bx+4], 'KN'
+    db 26h
+    cmp word [bx+4], 4E4Bh  ; 'KN'
     jne .no
     push cs
     pop es
@@ -48,11 +50,11 @@ vk_start:
     int 21h
     mov ax, 4C01h
     int 21h
-vk_text     db 'This program requires MidSoft Vikna. Start it there.', 13, 10, '$'
-vk_version  db 0            ; 2 or 3
-vk_kind     db 0            ; 0 green screen, 1 CGA, 2 EGA, 3 VGA. Pictures and colours need 2 or more.
-vk_last_row db 0            ; 24, or 29 with VGA
-vk_height   dw 0            ; lines in a character
+vk_text:    db "This program requires MidSoft Vikna. Start it there.", 13, 10, "$"
+vk_version: db 0            ; 2 or 3
+vk_kind:    db 0            ; 0 green screen, 1 CGA, 2 EGA, 3 VGA. Pictures and colours need 2 or more.
+vk_last_row: db 0            ; 24, or 29 with VGA
+vk_height:  dw 0            ; lines in a character
 
 vk_desk:                    ; an empty screen
     mov ah, 1
@@ -114,7 +116,7 @@ vk_two:                     ; AL = 0 to 99 as two digits to ES:DI
     push ax
     aam
     xchg al, ah
-    add ax, '00'
+    add ax, 3030h
     stosw
     pop ax
     ret
@@ -145,7 +147,8 @@ vk_number:                  ; DX:AX as digits to ES:DI, then a zero there. DI = 
     add al, '0'
     stosb
     loop .show
-    mov byte [es:di], 0
+    db 26h
+    mov byte [di], 0
     pop si
     pop dx
     pop cx

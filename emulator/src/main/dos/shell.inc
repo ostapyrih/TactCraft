@@ -1116,6 +1116,10 @@ run_line:
     mov di, line
     call ask
     jc .done
+%ifdef POINTER
+    call run_window         ; the shell would start it without us
+    jnc .done
+%endif
     mov si, line
     call begin_command
     mov byte [wait_after], 1
