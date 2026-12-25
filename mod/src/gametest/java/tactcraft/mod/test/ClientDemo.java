@@ -213,7 +213,7 @@ public final class ClientDemo {
                 server(level -> ComputerTests.type(palmtop(level), "ati\r"));
             });
             case 902 -> when(true, 60, () -> shoot("palmtop"));
-            case 903 -> when(true, 10, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 5.2, -59.6, 0.2, 0, 24)));
+            case 903 -> when(true, 10, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 4.9, -60.1, 0.9, -8, 28)));
             case 904 -> when(true, 40, () -> shoot("cabinet"));
             case 905 -> when(true, 10, () -> {
                 mc.options.hideGui = false;
