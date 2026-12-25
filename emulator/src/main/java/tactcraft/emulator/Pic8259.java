@@ -4,11 +4,11 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 
-/** Interrupt controller: a single 8259A with fixed priorities, as in the IBM PC and XT. */
+/** Interrupt controller: an 8259A with fixed priorities. An XT has one, an AT two. */
 final class Pic8259 {
     private int requested, inService, masked = 0xFF, vectorBase;
     private int initStep;      // next ICW expected on the data port, 0 when initialised
-    private boolean needsIcw4;
+    private boolean needsIcw4, single;
     private boolean readInService;
 
     void request(int irq) {
@@ -26,6 +26,9 @@ final class Pic8259 {
         return candidates != 0
                 && (inService == 0 || Integer.numberOfTrailingZeros(candidates) < Integer.numberOfTrailingZeros(inService));
     }
+
+    /** Whether the vector is that of the line which leads to the second controller. */
+    boolean isCascade(int vector) { return vector == vectorBase + 2; }
 
     int acknowledge() {
         int candidates = requested & ~masked;
@@ -45,6 +48,7 @@ final class Pic8259 {
         out.writeByte(vectorBase);
         out.writeByte(initStep);
         out.writeBoolean(needsIcw4);
+        out.writeBoolean(single);
         out.writeBoolean(readInService);
     }
 
@@ -55,6 +59,7 @@ final class Pic8259 {
         vectorBase = in.readUnsignedByte();
         initStep = in.readUnsignedByte();
         needsIcw4 = in.readBoolean();
+        single = in.readBoolean();
         readInService = in.readBoolean();
     }
 
@@ -67,6 +72,7 @@ final class Pic8259 {
             requested = inService = masked = 0;
             readInService = false;
             needsIcw4 = (value & 1) != 0;
+            single = (value & 2) != 0;
             initStep = 2;
         } else if ((value & 0x08) != 0) {   // OCW3
             if ((value & 2) != 0) {
@@ -80,6 +86,8 @@ final class Pic8259 {
     void writeData(int value) {
         if (initStep == 2) {
             vectorBase = value & 0xF8;
+            initStep = !single ? 3 : needsIcw4 ? 4 : 0;
+        } else if (initStep == 3) {   // how the two are wired
             initStep = needsIcw4 ? 4 : 0;
         } else if (initStep == 4) {
             initStep = 0;

@@ -1,4 +1,5 @@
-; TactBIOS: the firmware of TactCraft computers. 64 KiB at F000:0000, 8086 code only.
+; TactBIOS: the firmware of TactCraft computers. 64 KiB at F000:0000. One image serves the XT, the 286 and
+; the 386, so code that every machine runs is for the 8086; [p_at] tells what else there is.
 ; Build with emulator/tools/build_bios.sh.
 
 cpu 8086
@@ -14,6 +15,17 @@ KBD_DATA    equ 60h
 KBD_CTRL    equ 61h
 CMOS_INDEX  equ 70h
 CMOS_DATA   equ 71h
+; AT only
+KBC         equ 64h
+SYS_CTRL    equ 92h         ; bit 1 opens address line 20
+PIC2_CMD    equ 0A0h
+PIC2_MASK   equ 0A1h
+CM_SHUTDOWN equ 0Fh         ; why the processor was reset
+CM_FLOPPIES equ 10h
+CM_EQUIP    equ 14h
+CM_BASE     equ 15h
+CM_EXTENDED equ 17h
+CM_EXT_POST equ 30h
 ; TactCraft disk controller, see DiskController.java
 DSK_DRIVE   equ 2C0h
 DSK_STATUS  equ 2C1h
@@ -59,8 +71,10 @@ b_break     equ 71h
 b_reset     equ 72h
 b_hstatus   equ 74h
 b_hdds      equ 75h
+b_return    equ 67h         ; where to go on after a reset
 b_bufstart  equ 80h
 b_bufend    equ 82h
+b_kbflags   equ 96h         ; bit 1: the last byte was E0h, bit 4: a keyboard with more than 84 keys
 ; private to this BIOS
 p_polls     equ 0B0h        ; empty keyboard polls during the current tick
 p_floppies  equ 0B1h
@@ -68,6 +82,11 @@ p_item      equ 0B2h
 p_only      equ 0B3h        ; boot only from this device, 0FEh = follow the boot order
 p_video     equ 0BCh        ; segment of video memory: B800 with a CGA, B000 with an MDA
 p_fields    equ 0B4h        ; setup values: year month day hour minute boot1 boot2 boot3
+
+p_at        equ 0BEh        ; 0 = XT, 2 = 80286, 3 = 80386
+p_mouse     equ 0C0h        ; far pointer to the program that wants to hear about the mouse
+p_mousedata equ 0C4h        ; the bytes of a packet
+p_mousecnt  equ 0C8h
 
 IDLE_POLLS  equ 12
 DEV_NONE    equ 0FFh
@@ -122,12 +141,42 @@ leave_service:
     pop ax
     iret
 
+%macro lss_return 0         ; DS = 40h
+    mov ss, [b_return+2]
+    mov sp, [b_return]
+%endmacro
+
 ; ==================================================================
 ; Power-on
 ; ==================================================================
 start:
     cli
     cld
+    mov al, CM_SHUTDOWN     ; a program may have reset the processor only to leave protected mode
+    out CMOS_INDEX, al
+    in al, CMOS_DATA
+    mov ah, al
+    mov al, CM_SHUTDOWN
+    out CMOS_INDEX, al
+    xor al, al
+    out CMOS_DATA, al
+    mov bx, 40h
+    mov ds, bx
+    cmp ah, 9
+    je .moved
+    cmp ah, 0Ah
+    je .resume
+    cmp ah, 5
+    jne .cold
+    mov al, 20h
+    out PIC2_CMD, al
+    out PIC_CMD, al
+.resume:
+    jmp far [b_return]
+.moved:
+    lss_return
+    jmp block_moved
+.cold:
     xor ax, ax
     mov ss, ax
     mov sp, 7C00h
@@ -169,6 +218,12 @@ start:
     mov word [b_tail], b_buffer
     mov byte [p_only], DEV_ANY
 
+    call find_processor
+    cmp byte [p_at], 0
+    je .one_controller
+    call init_at
+    jmp .controllers_ready
+.one_controller:
     mov al, 13h             ; interrupt controller: edge, single, vectors from 8
     out PIC_CMD, al
     mov al, 8
@@ -177,6 +232,7 @@ start:
     out PIC_MASK, al
     mov al, 0BCh            ; timer, keyboard and disk
     out PIC_MASK, al
+.controllers_ready:
     mov al, 36h             ; timer channel 0: 18.2 Hz
     out PIT_CTRL, al
     xor al, al
@@ -204,6 +260,13 @@ start:
     sti
 
     mov si, msg_banner
+    call puts
+    mov bl, [p_at]
+    xor bh, bh
+    shl bx, 1
+    mov si, [cs:cpu_names+bx]
+    call puts
+    mov si, msg_cpu
     call puts
     call memory_test
     call list_drives
@@ -241,6 +304,59 @@ start:
 .setup:
     call setup
     jmp 0FFFFh:0
+
+find_processor:             ; DS = 40h
+    xor ah, ah
+    in al, KBC
+    cmp al, 0FFh
+    je .done
+    mov ah, 2
+    pushf
+    mov bx, 7000h           ; the 286 does not keep these flags in real mode
+    push bx
+    popf
+    pushf
+    pop bx
+    popf
+    test bh, 70h
+    jz .done
+    inc ah
+.done:
+    mov [p_at], ah
+    ret
+
+init_at:                    ; DS = 40h
+    mov al, 11h             ; two interrupt controllers, the second on line 2 of the first
+    out PIC_CMD, al
+    out PIC2_CMD, al
+    mov al, 8
+    out PIC_MASK, al
+    mov al, 70h
+    out PIC2_MASK, al
+    mov al, 4
+    out PIC_MASK, al
+    mov al, 2
+    out PIC2_MASK, al
+    mov al, 1
+    out PIC_MASK, al
+    out PIC2_MASK, al
+    mov al, 0B8h            ; timer, keyboard, second controller and disk
+    out PIC_MASK, al
+    mov al, 0EFh            ; mouse
+    out PIC2_MASK, al
+    in al, KBD_DATA         ; keyboard controller: forget the past
+    mov al, 60h
+    out KBC, al
+    mov al, 65h             ; keys interrupt, the mouse sleeps
+    out KBD_DATA, al
+    mov byte [b_kbflags], 10h
+    ret
+
+cpu_names dw name_8086, name_8086, name_286, name_386
+name_8086 db '8086', 0
+name_286  db '80286', 0
+name_386  db '80386', 0
+msg_cpu   db ' CPU', 13, 10, 10, 0
 
 find_video:                 ; DS = 40h
     push es
@@ -331,8 +447,126 @@ memory_test:
 .done:
     pop ds
     mov [b_memory], cx
+    cmp byte [p_at], 0
+    je .ok
+    call extended_test
+    call store_settings
+.ok:
     mov si, msg_ok
     jmp puts
+
+; Counts extended memory, 64 KiB at a time. It is read before it is written: at power-on it is empty.
+extended_test:              ; DS = 40h
+    xor cx, cx              ; KiB
+    mov dl, 10h             ; 64 KiB bank
+.bank:
+    mov al, 0
+    call bank_word
+    cmp word [es:MOVE_WORD], -1
+    jne .there
+    mov word [es:MOVE_WORD], 0
+    mov al, 1
+    call bank_word
+    mov word [es:MOVE_WORD], 5555h
+    mov al, 0
+    call bank_word
+    cmp word [es:MOVE_WORD], 0
+    jne .end
+    dec word [es:MOVE_WORD] ; put back what was there
+    mov al, 1
+    call bank_word
+.there:
+    add cx, 64
+    push cx
+    push dx
+    mov si, msg_memory
+    call puts
+    mov ax, [b_memory]
+    call put_number
+    mov si, msg_extended
+    call puts
+    mov ax, cx
+    call put_number
+    mov si, msg_kb
+    call puts
+    pop dx
+    pop cx
+    inc dl
+    jnz .bank
+.end:
+    mov al, CM_EXTENDED
+    mov ah, cl
+    call cmos_set
+    mov al, CM_EXTENDED+1
+    mov ah, ch
+    call cmos_set
+    mov al, CM_EXT_POST
+    mov ah, cl
+    call cmos_set
+    mov al, CM_EXT_POST+1
+    mov ah, ch
+    jmp cmos_set
+
+MOVE_TABLE equ 600h         ; in segment 0, free during the start
+MOVE_WORD  equ 640h
+; DL = bank, AL = 0 to read its first word to 0:MOVE_WORD, 1 to write it. Returns ES = 0.
+bank_word:
+    push cx
+    push dx
+    xor cx, cx
+    mov es, cx
+    mov di, MOVE_TABLE
+    mov cl, 24
+    push ax
+    xor ax, ax
+    rep stosw
+    pop ax
+    mov si, MOVE_TABLE+10h  ; read: the bank is the source
+    mov di, MOVE_TABLE+18h
+    test al, al
+    jz .direction
+    xchg si, di
+.direction:
+    mov ax, 0FFFFh
+    mov [es:si], ax
+    mov [es:di], ax
+    mov word [es:di+2], MOVE_WORD
+    mov [es:si+4], dl
+    mov byte [es:si+5], 93h
+    mov byte [es:di+5], 93h
+    mov si, MOVE_TABLE
+    mov cx, 1
+    mov ah, 87h
+    int 15h
+    pop dx
+    pop cx
+    ret
+
+; What other programs look for in the battery-backed memory.
+store_settings:             ; DS = 40h
+    mov al, CM_BASE
+    mov ah, [b_memory]
+    call cmos_set
+    mov al, CM_BASE+1
+    mov ah, [b_memory+1]
+    call cmos_set
+    mov al, CM_EQUIP
+    mov ah, [b_equip]
+    call cmos_set
+    xor dl, dl
+    call disk_info
+    in al, dx
+    mov cl, 4
+    shl al, cl
+    push ax
+    mov dl, 1
+    call disk_info
+    in al, dx
+    pop bx
+    or al, bl
+    mov ah, al
+    mov al, CM_FLOPPIES
+    jmp cmos_set
 
 probe_drives:               ; DS = 40h
     mov word [b_equip], 0020h   ; 80x25 colour
@@ -1269,6 +1503,83 @@ irq_unused:
 int_unused:
     iret
 
+irq_unused_2:               ; lines 8 to 15
+    push ax
+    mov al, 20h
+    out PIC2_CMD, al
+    out PIC_CMD, al
+    pop ax
+    iret
+
+int71:                      ; line 9 is what the cards call line 2
+    push ax
+    mov al, 20h
+    out PIC2_CMD, al
+    pop ax
+    int 0Ah
+    iret
+
+int74:                      ; mouse
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push ds
+    push es
+    cld
+    mov ax, 40h
+    mov ds, ax
+    in al, KBC
+    and al, 21h
+    cmp al, 21h
+    jne .done
+    in al, KBD_DATA
+    mov bl, [p_mousecnt]
+    xor bh, bh
+    test bl, bl
+    jnz .store
+    test al, 8              ; the first byte always has this bit
+    jz .done
+.store:
+    mov [p_mousedata+bx], al
+    inc bx
+    mov [p_mousecnt], bl
+    cmp bl, 3
+    jb .done
+    mov byte [p_mousecnt], 0
+    mov ax, [p_mouse]
+    or ax, [p_mouse+2]
+    jz .done
+    xor ah, ah
+    mov al, [p_mousedata]
+    push ax
+    mov al, [p_mousedata+1]
+    push ax
+    mov al, [p_mousedata+2]
+    push ax
+    xor al, al
+    push ax
+    call far [p_mouse]
+    add sp, 8
+.done:
+    cli
+    mov al, 20h
+    out PIC2_CMD, al
+    out PIC_CMD, al
+    pop es
+    pop ds
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    iret
+
 int09:
     push ax
     push bx
@@ -1289,9 +1600,38 @@ int09:
     and al, 7Fh
     out KBD_CTRL, al
     mov al, ah
+    cmp byte [p_at], 0
+    je .accepted
+    mov ah, 4Fh             ; a program may change or swallow the key
+    stc
+    int 15h
+    jnc .swallowed
+.accepted:
     mov bl, [b_shift]
     cmp al, 0E0h
-    jae .done
+    jne .plain
+    or byte [b_kbflags], 2  ; the next key is one of those between the letters and the number pad
+.swallowed:
+    jmp .done
+.plain:
+    ja .swallowed
+    test byte [b_kbflags], 2
+    jz .one_byte
+    and byte [b_kbflags], 0FDh
+    mov ah, al
+    and ah, 7Fh
+    cmp ah, 2Ah             ; some send a false Shift along
+    je .swallowed
+    cmp ah, 36h
+    je .swallowed
+    cmp ah, 35h             ; the second /
+    jne .grey
+    and bl, 0FCh
+.grey:
+    cmp ah, 47h
+    jb .one_byte
+    and bl, 0DCh            ; arrows are arrows, whatever Num Lock says
+.one_byte:
     mov cx, 8               ; modifier keys
     mov si, modifiers
 .modifier:
@@ -1399,9 +1739,21 @@ int09:
     jmp .store
 .pad:
     cmp al, 54h
-    jae .done
+    jb .number_pad
+    add ah, 2Eh             ; F11 = 85h
+    cmp al, 57h
+    je .new_function
+    cmp al, 58h
+    je .new_function
+    jmp .done
+.new_function:
+    xor al, al
+    jmp .store
+.number_pad:
     sub al, 47h
-    jb .done
+    jae .on_pad
+    jmp .done
+.on_pad:
     mov bh, bl
     and bh, 20h             ; Num Lock
     test bl, 3
@@ -2640,11 +2992,33 @@ int17:
     jmp leave_service
 
 int15:
+    cmp ah, 4Fh
+    jne .service
+    stc                     ; the key stays as it is
+    retf 2
+.service:
     ENTER_SERVICE
     cmp ah, 86h
     je .wait
+    cmp byte [p_at], 0
+    je .unknown
+    cmp ah, 87h
+    je .move
+    cmp ah, 88h
+    je .extended
+    cmp ah, 24h
+    je .a20
+    cmp ah, 0C0h
+    je .table
+    cmp ah, 0C2h
+    je .mouse
+.unknown:
     mov ah, 86h             ; not supported, like an XT
     jmp leave_error
+.move:
+    jmp block_move
+.mouse:
+    jmp mouse_service
 .wait:                      ; CX:DX microseconds, rounded up to ticks
     mov ax, cx
     mov dx, 6
@@ -2661,6 +3035,271 @@ int15:
     je .same
     loop .tick
     jmp leave_ok
+.extended:
+    mov al, CM_EXT_POST+1
+    call cmos_get
+    mov ah, al
+    push ax
+    mov al, CM_EXT_POST
+    call cmos_get
+    pop bx
+    mov ah, bh
+    mov [bp+f_ax], ax
+    jmp leave_ok
+.a20:                       ; AL = 0 close, 1 open, 2 state, 3 how
+    mov byte [bp+f_ax+1], 0
+    cmp al, 1
+    ja .a20_state
+    shl al, 1
+    out SYS_CTRL, al
+    jmp leave_ok
+.a20_state:
+    cmp al, 2
+    jne .a20_how
+    in al, SYS_CTRL
+    shr al, 1
+    and al, 1
+    mov [bp+f_ax], al
+    jmp leave_ok
+.a20_how:
+    mov word [bp+f_bx], 3
+    jmp leave_ok
+.table:
+    mov byte [bp+f_ax+1], 0
+    mov word [bp+f_bx], system_table
+    mov [bp+f_es], cs
+    jmp leave_ok
+
+system_table:
+    dw 8
+    db 0FCh, 1, 0, 70h, 0, 0, 0, 0
+
+; Copies CX words. ES:SI = six descriptors: two for us, the source, the target, two for us.
+cpu 286
+block_move:
+    cli
+    in al, SYS_CTRL
+    push ax
+    or al, 2
+    and al, 0FEh
+    out SYS_CTRL, al
+    mov ax, es
+    mov dx, ax
+    shr dx, 12
+    shl ax, 4
+    add ax, si
+    adc dx, 0
+    mov word [es:si+8], 2Fh
+    mov [es:si+0Ah], ax
+    mov [es:si+0Ch], dx     ; the access byte does not matter here
+    mov word [es:si+20h], 0FFFFh
+    mov word [es:si+22h], 0
+    mov word [es:si+24h], 9B0Fh
+    mov word [es:si+26h], 0
+    mov ax, ss
+    mov dx, ax
+    shr dx, 12
+    shl ax, 4
+    mov word [es:si+28h], 0FFFFh
+    mov [es:si+2Ah], ax
+    mov dh, 93h
+    mov [es:si+2Ch], dx
+    mov word [es:si+2Eh], 0
+    mov [b_return], sp
+    mov [b_return+2], ss
+    mov bl, [p_at]
+    lgdt [es:si+8]
+    smsw ax
+    or al, 1
+    lmsw ax
+    jmp 20h:.protected
+.protected:
+    mov ax, 28h
+    mov ss, ax
+    mov ax, 10h
+    mov ds, ax
+    mov ax, 18h
+    mov es, ax
+    xor si, si
+    xor di, di
+    rep movsw
+    cmp bl, 3
+    je .386
+    mov al, CM_SHUTDOWN     ; only a reset gets a 286 out of protected mode
+    out CMOS_INDEX, al
+    mov al, 9
+    out CMOS_DATA, al
+    mov al, 0FEh
+    out KBC, al
+    hlt
+cpu 386
+.386:
+    mov ax, 28h             ; real mode keeps the limits
+    mov ds, ax
+    mov es, ax
+    mov eax, cr0
+    and al, 0FEh
+    mov cr0, eax
+    jmp 0F000h:.real
+.real:
+    mov ax, 40h
+    mov ds, ax
+    lss_return
+cpu 8086
+block_moved:                ; DS = 40h, the stack is back
+    pop ax
+    and al, 2
+    out SYS_CTRL, al
+    mov bp, sp
+    mov byte [bp+f_ax+1], 0
+    jmp leave_ok
+
+; INT 15h, AH = C2h: a mouse on its own port, AL = function
+mouse_service:
+    cmp al, 7
+    ja .bad
+    mov bl, al
+    mov bh, 0
+    shl bx, 1
+    jmp [cs:.functions+bx]
+.functions dw .enable, .reset, .rate, .resolution, .type, .init, .extended, .handler
+.bad:
+    mov ah, 1
+    jmp leave_error
+.failed:
+    mov ah, 3
+    jmp leave_error
+.ok:
+    mov byte [bp+f_ax+1], 0
+    jmp leave_ok
+.enable:
+    mov ah, 0F5h
+    cmp byte [bp+f_bx+1], 0
+    je .switch
+    mov ah, 0F4h
+.switch:
+    call .open
+    call mouse_send
+    pushf
+    call .close
+    popf
+    jc .failed
+    jmp .ok
+.init:
+.reset:
+    call .open
+    mov ah, 0FFh
+    call mouse_send
+    jc .shut
+    call mouse_byte
+    call mouse_byte
+    clc
+.shut:
+    pushf
+    call .close
+    popf
+    jc .failed
+    mov word [bp+f_bx], 00AAh
+    jmp .ok
+.rate:
+    mov bl, [bp+f_bx+1]
+    cmp bl, 6
+    ja .bad
+    xor bh, bh
+    mov bl, [cs:.rates+bx]
+    mov ah, 0F3h
+    jmp .pair
+.rates db 10, 20, 40, 60, 80, 100, 200
+.resolution:
+    mov bl, [bp+f_bx+1]
+    mov ah, 0E8h
+.pair:                      ; command AH with its data BL
+    call .open
+    call mouse_send
+    jc .shut_pair
+    mov ah, bl
+    call mouse_send
+.shut_pair:
+    pushf
+    call .close
+    popf
+    jc .failed
+    jmp .ok
+.type:
+    mov byte [bp+f_bx+1], 0
+    jmp .ok
+.extended:
+    mov al, [bp+f_bx+1]
+    cmp al, 0
+    je .status
+    cmp al, 2
+    ja .bad
+    mov ah, 0E5h            ; 1 = scaling 1:1, 2 = scaling 2:1
+    add ah, al
+    jmp .switch
+.status:
+    call .open
+    mov ah, 0E9h
+    call mouse_send
+    jc .shut_pair
+    call mouse_byte
+    mov [bp+f_bx], al
+    call mouse_byte
+    mov byte [bp+f_cx], al
+    call mouse_byte
+    mov [bp+f_dx], al
+    call .close
+    jmp .ok
+.handler:
+    cli
+    mov ax, [bp+f_bx]
+    mov [p_mouse], ax
+    mov ax, [bp+f_es]
+    mov [p_mouse+2], ax
+    jmp .ok
+.open:                      ; no interrupts from the keyboard controller while we talk to it
+    cli
+    mov byte [p_mousecnt], 0
+    mov al, 60h
+    out KBC, al
+    mov al, 54h             ; the keys wait
+    out KBD_DATA, al
+.drain:
+    in al, KBC
+    test al, 1
+    jz .open_done
+    in al, KBD_DATA
+    jmp .drain
+.open_done:
+    ret
+.close:
+    mov al, 60h
+    out KBC, al
+    mov al, 47h
+    out KBD_DATA, al
+    ret
+
+mouse_send:                 ; AH = byte. CF set when nobody answers
+    mov al, 0D4h
+    out KBC, al
+    mov al, ah
+    out KBD_DATA, al
+mouse_byte:                 ; returns AL
+    push cx
+    mov cx, 8000
+.wait:
+    in al, KBC
+    test al, 1
+    jnz .got
+    loop .wait
+    pop cx
+    stc
+    ret
+.got:
+    in al, KBD_DATA
+    pop cx
+    clc
+    ret
 
 int18:
     mov si, msg_no_system
@@ -2754,7 +3393,9 @@ vectors:
     dw 08h*4, int08, 09h*4, int09, 0Ah*4, irq_unused, 0Bh*4, irq_unused, 0Ch*4, irq_unused
     dw 0Dh*4, irq_unused, 0Eh*4, int0e, 0Fh*4, irq_unused, 10h*4, int10, 11h*4, int11
     dw 12h*4, int12, 13h*4, int13, 14h*4, int14, 15h*4, int15, 16h*4, int16, 17h*4, int17
-    dw 18h*4, int18, 19h*4, int19, 1Ah*4, int1a, 1Eh*4, diskette_table, 0FFFFh
+    dw 18h*4, int18, 19h*4, int19, 1Ah*4, int1a, 1Eh*4, diskette_table
+    dw 70h*4, irq_unused_2, 71h*4, int71, 72h*4, irq_unused_2, 73h*4, irq_unused_2, 74h*4, int74
+    dw 75h*4, irq_unused_2, 76h*4, irq_unused_2, 77h*4, irq_unused_2, 0FFFFh
 
 mode_control db 2Ch, 28h, 2Dh, 29h, 2Ah, 2Eh, 1Eh, 29h
 drive_formats dw 4F12h, 2709h, 4F0Fh, 4F09h    ; types 4, 1, 2, 3
@@ -2775,10 +3416,11 @@ keys_ctrl  db 03h, 0, 07h, 1Eh, 0Ch, 1Fh, 0Eh, 7Fh, 1Ah, 1Bh, 1Bh, 1Dh, 1Ch, 10,
 keys_pad   db '789-456+1230.'
 keys_ctrl_pad db 77h, 8Dh, 84h, 8Eh, 73h, 8Fh, 74h, 90h, 75h, 91h, 76h, 92h, 93h
 
-msg_banner      db 'TactBIOS v0.1', 13, 10, 'TactCraft Personal Computer, 8086 CPU', 13, 10, 10, 0
+msg_banner      db 'TactBIOS v0.2', 13, 10, 'TactCraft Personal Computer, ', 0
 msg_memory      db 13, 'Memory test: ', 0
 msg_kb          db ' KB', 0
 msg_mb          db ' MB', 0
+msg_extended    db ' + ', 0
 msg_ok          db ' OK', 13, 10, 0
 msg_drives      db 13, 10, 'Drives:', 13, 10, 0
 msg_indent      db '  ', 0

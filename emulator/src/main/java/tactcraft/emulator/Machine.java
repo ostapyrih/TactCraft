@@ -16,7 +16,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * An XT-class computer. Call {@link #runTick()} once per game tick: it simulates 1/20 s and never
+ * A computer of the XT or AT class. Call {@link #runTick()} once per game tick: it simulates 1/20 s and never
  * more than the configured number of instructions. A machine that waits costs next to nothing.
  *
  * <p>Not thread-safe. The host must hand over keys and disks on the thread that runs the machine.
@@ -25,12 +25,17 @@ public final class Machine {
     public static final int TICKS_PER_SECOND = 20;
     /** Speed of a 4.77 MHz 8088, roughly. */
     public static final int XT_SPEED = 330_000;
+    /** An 80286 at 8 MHz. */
+    public static final int AT_SPEED = 1_200_000;
+    /** An 80386DX at 20 MHz. */
+    public static final int SPEED_386 = 4_000_000;
     private static final int KEYBOARD_BUFFER = 64;
-    private static final int SAVE_FORMAT = 0x54430002;
+    private static final int SAVE_FORMAT = 0x54430003;
 
     /**
+     * @param processor also decides about the rest of the board
      * @param instructionsPerSecond CPU speed
-     * @param ramKib a multiple of 64, at most 640
+     * @param ramKib a multiple of 64. What does not fit below 640 KiB becomes extended memory
      * @param video display adapter
      * @param floppyDrives up to two
      * @param hardDisks up to two
@@ -38,10 +43,10 @@ public final class Machine {
      * @param cmos 128 bytes of battery-backed settings, written by the machine
      * @param clock wall clock the guest sees until it sets its own time
      */
-    public record Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
+    public record Config(Processor processor, int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
                          List<Disk> hardDisks, List<IoPort> ports, byte[] cmos, Supplier<LocalDateTime> clock) {
         public Config {
-            if (instructionsPerSecond < 1000 || ramKib < 64 || ramKib > 640 || ramKib % 64 != 0
+            if (instructionsPerSecond < 1000 || ramKib < 64 || ramKib > processor.maxRamKib || ramKib % 64 != 0
                     || floppyDrives.size() > 2 || hardDisks.size() > 2 || cmos.length != 128
                     || ports.stream().distinct().count() != ports.size()) {
                 throw new IllegalArgumentException("unsupported configuration");
@@ -51,7 +56,13 @@ public final class Machine {
             ports = List.copyOf(ports);
         }
 
-        /** A computer without extra ports. */
+        /** An XT. */
+        public Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
+                      List<Disk> hardDisks, List<IoPort> ports, byte[] cmos, Supplier<LocalDateTime> clock) {
+            this(Processor.I8086, instructionsPerSecond, ramKib, video, floppyDrives, hardDisks, ports, cmos, clock);
+        }
+
+        /** An XT without extra ports. */
         public Config(int instructionsPerSecond, int ramKib, VideoCard video, List<FloppyType> floppyDrives,
                       List<Disk> hardDisks, byte[] cmos, Supplier<LocalDateTime> clock) {
             this(instructionsPerSecond, ramKib, video, floppyDrives, hardDisks, List.of(), cmos, clock);
@@ -63,14 +74,18 @@ public final class Machine {
     /** A state saved with another BIOS would continue in the middle of the wrong code. */
     private final int format;
     private final List<Disk> hardDisks;
-    private final Memory mem = new Memory();
+    private final Memory mem;
     private final Pic8259 pic = new Pic8259();
+    /** Of an AT only: the second interrupt controller, and the one for the keyboard. */
+    private final Pic8259 secondPic;
+    private final KeyboardController keyboard;
+    private boolean processorReset;
     private final Pit8253 pit = new Pit8253();
     private final VideoAdapter video;
     private final Cmos cmos;
     private final DiskController disks;
     private final DiskController.Drive[] floppies;
-    private final Cpu8086 cpu;
+    private final Cpu cpu;
     private final Card[] cards;
     /** The card at each address, or null. */
     private final Card[] cardAt = new Card[0x400];
@@ -90,13 +105,15 @@ public final class Machine {
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
         hardDisks = config.hardDisks();
-        ramSize = config.ramKib() * 1024;
+        ramSize = Math.min(config.ramKib(), 640) * 1024;
+        // A board with one MiB moves what the ROMs and the screen hide to the end.
+        mem = new Memory(config.ramKib() <= 640 ? 0 : config.ramKib() - (config.ramKib() <= 1024 ? 640 : 1024));
         mem.mapRam(0, ramSize);
         video = new VideoAdapter(config.video());
         mem.mapRam(video.card.memory, video.card.memorySize);
         byte[] bios = loadBios();
         mem.load(0xF0000, bios);
-        format = SAVE_FORMAT ^ java.util.Arrays.hashCode(bios);
+        format = SAVE_FORMAT ^ java.util.Arrays.hashCode(bios) + config.processor().ordinal();
         cmos = new Cmos(config.clock(), config.cmos());
         floppies = config.floppyDrives().stream()
                 .map(type -> new DiskController.Drive(type, null)).toArray(DiskController.Drive[]::new);
@@ -106,7 +123,16 @@ public final class Machine {
         for (Card card : cards) {
             java.util.Arrays.fill(cardAt, card.port().base, card.port().base + card.port().size, card);
         }
-        cpu = new Cpu8086(mem, new Ports(), this::acknowledge);
+        if (config.processor().isAt()) {
+            secondPic = new Pic8259();
+            keyboard = new KeyboardController(new Wires());
+            cpu = new Cpu386(config.processor() == Processor.I80386, mem, new Ports(), this::acknowledge);
+            mem.load(0xFFFFE, new byte[] {(byte) 0xFC});  // the model byte says AT
+        } else {
+            secondPic = null;
+            keyboard = null;
+            cpu = new Cpu8086(mem, new Ports(), this::acknowledge);
+        }
     }
 
     private static Card card(IoPort port) {
@@ -136,6 +162,9 @@ public final class Machine {
             long now = clock();
             fireEvents(now);
             long wait = Math.min(nextCardEvent(), Math.min(pit.nextTick(), disks.finished())) - now;
+            if (keyboard != null) {
+                wait = Math.min(wait, keyboard.nextEvent() - now);
+            }
             // Slots until the next event, rounded up; the division cannot overflow for sane waits.
             long limit = end - slots;
             if (wait < Pit8253.FREQUENCY) {
@@ -143,6 +172,11 @@ public final class Machine {
             }
             int done = cpu.run((int) limit);
             executed += done;
+            if (processorReset || cpu.isShutDown()) {
+                processorReset = false;
+                cpu.reset();
+                done = Math.max(done, 1);
+            }
             slots += cpu.isHalted() ? limit : done;
         }
         activity = new Activity(Math.min(1, (double) executed / Math.max(1, speed / TICKS_PER_SECOND)),
@@ -170,11 +204,32 @@ public final class Machine {
     /** How the heads of the drives moved during the last tick. */
     public List<HeadMove> headMoves() { return headMoves; }
 
-    /** Queues a key event as an XT scan code; releases have bit 7 set. Dropped when the queue is full. */
+    /**
+     * Queues a key event as an XT scan code; releases have bit 7 set. Dropped when the queue is full.
+     * The keys that only later keyboards have begin with E0h, as an event of its own.
+     */
     public void key(int code) {
+        if (keyboard != null) {
+            keyboard.key(code, clock());
+            return;
+        }
         if (keys.size() < KEYBOARD_BUFFER) {
             keys.add(code);
             nextKey();
+        }
+    }
+
+    /** Plugs a mouse into the PS/2 port of a computer that has one, or takes it out. */
+    public void setMouse(boolean connected) {
+        if (keyboard != null) {
+            keyboard.setMouse(connected);
+        }
+    }
+
+    /** Moves the PS/2 mouse, right and down in counts. Buttons: 1 left, 2 right, 4 middle. */
+    public void moveMouse(int x, int y, int buttons) {
+        if (keyboard != null) {
+            keyboard.moveMouse(x, y, buttons, clock());
         }
     }
 
@@ -189,6 +244,12 @@ public final class Machine {
         }
         mem.write8(0x472, 0);  // not a warm start
         mem.write8(0x473, 0);
+        if (keyboard != null) {
+            keyboard.reset();
+            mem.setA20(false);
+            cmos.select(0x0F);
+            cmos.write(0);
+        }
         cpu.reset();
         updateCardLines();
     }
@@ -277,6 +338,10 @@ public final class Machine {
             out.writeByte(systemControl);
             cpu.save(out);
             pic.save(out);
+            if (keyboard != null) {
+                secondPic.save(out);
+                keyboard.save(out);
+            }
             pit.save(out);
             video.save(out);
             cmos.save(out);
@@ -310,6 +375,10 @@ public final class Machine {
         systemControl = in.readUnsignedByte();
         cpu.load(in);
         pic.load(in);
+        if (keyboard != null) {
+            secondPic.load(in);
+            keyboard.load(in);
+        }
         pit.load(in);
         video.load(in);
         cmos.load(in);
@@ -345,6 +414,9 @@ public final class Machine {
             disks.finish();
             pic.request(DiskController.IRQ);
         }
+        if (keyboard != null) {
+            keyboard.run(now);
+        }
         for (Card card : cards) {
             if (card.nextEvent() <= now) {
                 card.run(now);
@@ -366,8 +438,12 @@ public final class Machine {
         int lines = 0;
         for (Card card : cards) {
             if (card.isInterrupting()) {
-                lines |= 1 << card.port().irq;
+                // The second controller took line 2; what the slots call so leads to its line 9.
+                lines |= 1 << (secondPic != null && card.port().irq == 2 ? 9 : card.port().irq);
             }
+        }
+        if (keyboard != null) {
+            lines |= (keyboard.isKeyInterrupting() ? 1 << 1 : 0) | (keyboard.isMouseInterrupting() ? 1 << 12 : 0);
         }
         return lines;
     }
@@ -377,10 +453,11 @@ public final class Machine {
         int lines = cardLines();
         for (int changed = lines ^ cardLines; changed != 0; changed &= changed - 1) {
             int irq = Integer.numberOfTrailingZeros(changed);
+            Pic8259 target = irq < 8 ? pic : secondPic;
             if ((lines >> irq & 1) != 0) {
-                pic.request(irq);
+                target.request(irq & 7);
             } else {
-                pic.cancel(irq);
+                target.cancel(irq & 7);
             }
         }
         cardLines = lines;
@@ -388,11 +465,21 @@ public final class Machine {
     }
 
     private void updateInterruptLine() {
+        if (secondPic != null) {
+            if (secondPic.isInterrupting()) {
+                pic.request(2);
+            } else {
+                pic.cancel(2);
+            }
+        }
         cpu.setInterruptLine(pic.isInterrupting());
     }
 
     private int acknowledge() {
         int vector = pic.acknowledge();
+        if (secondPic != null && pic.isCascade(vector)) {
+            vector = secondPic.acknowledge();
+        }
         updateInterruptLine();
         return vector;
     }
@@ -406,7 +493,76 @@ public final class Machine {
         }
     }
 
+    private final class Wires implements KeyboardController.Wires {
+        @Override
+        public void setA20(boolean on) { mem.setA20(on); }
+
+        @Override
+        public boolean isA20() { return mem.isA20(); }
+
+        @Override
+        public void resetProcessor() {
+            processorReset = true;
+            cpu.stop();
+        }
+    }
+
     private final class Ports implements PortBus {
+        /** Ports that only an AT has. @return -1 when it is none of them */
+        private int readAt(int port) {
+            return switch (port) {
+                case 0x60 -> {
+                    int value = keyboard.readData(clock());
+                    updateCardLines();
+                    cpu.stop();
+                    yield value;
+                }
+                case 0x61 -> {
+                    // Bit 4 flips with each refresh of the memory, every 15 microseconds: programs wait by it.
+                    yield systemControl & 0x0F | (int) (clock() / 18 & 1) << 4;
+                }
+                case 0x64 -> keyboard.readStatus();
+                case 0x92 -> mem.isA20() ? 2 : 0;
+                case 0xA0 -> secondPic.readCommand();
+                case 0xA1 -> secondPic.readData();
+                default -> -1;
+            };
+        }
+
+        private boolean writeAt(int port, int value) {
+            switch (port) {
+                case 0x60, 0x64 -> {
+                    if (port == 0x60) {
+                        keyboard.writeData(value, clock());
+                    } else {
+                        keyboard.writeCommand(value, clock());
+                    }
+                    updateCardLines();
+                    cpu.stop();
+                }
+                case 0x61 -> systemControl = value & 0x0F;
+                case 0x92 -> {
+                    mem.setA20((value & 2) != 0);
+                    if ((value & 1) != 0) {
+                        processorReset = true;
+                        cpu.stop();
+                    }
+                }
+                case 0xA0, 0xA1 -> {
+                    if (port == 0xA0) {
+                        secondPic.writeCommand(value);
+                    } else {
+                        secondPic.writeData(value);
+                    }
+                    updateInterruptLine();
+                }
+                default -> {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         @Override
         public int in8(int port) {
             port &= 0x3FF;  // the XT decodes ten address lines
@@ -418,6 +574,12 @@ public final class Machine {
                 int value = card.read(port - card.port().base, clock());
                 updateCardLines();
                 return value;
+            }
+            if (keyboard != null) {
+                int value = readAt(port);
+                if (value >= 0) {
+                    return value;
+                }
             }
             return switch (port) {
                 case 0x20 -> pic.readCommand();
@@ -443,6 +605,9 @@ public final class Machine {
                 card.write(port - card.port().base, value, clock());
                 updateCardLines();
                 cpu.stop();
+                return;
+            }
+            if (keyboard != null && writeAt(port, value)) {
                 return;
             }
             switch (port) {

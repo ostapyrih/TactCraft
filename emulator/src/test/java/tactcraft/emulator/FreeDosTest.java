@@ -10,17 +10,25 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
-/** The whole story of a new XT: install FreeDOS from the floppy, then work from the hard disk. */
+/** The whole story of a new computer: install FreeDOS from the floppy, then work from the hard disk. */
 class FreeDosTest {
-    @Test
-    void installsFromOneFloppyAndBootsFromTheHardDisk(@TempDir Path folder) throws Exception {
+    @ParameterizedTest
+    @EnumSource(Processor.class)
+    void installsFromOneFloppyAndBootsFromTheHardDisk(Processor processor, @TempDir Path folder) throws Exception {
+        int speed = switch (processor) {
+            case I8086 -> Machine.XT_SPEED;
+            case I80286 -> Machine.AT_SPEED;
+            case I80386 -> Machine.SPEED_386;
+        };
         Path image = Path.of(System.getProperty("freedos.image"));
         MemoryDisk setup = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(image), true);
 
         try (FileDisk hardDisk = new FileDisk(DiskGeometry.HARD_DISK_20MB, folder.resolve("c.img"))) {
-            Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F360K),
-                    List.of(hardDisk), List.of(IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+            Console c = new Console(new Machine(new Machine.Config(processor, speed, processor.isAt() ? 2048 : 640, VideoCard.CGA,
+                    List.of(FloppyType.F360K), List.of(hardDisk), List.of(IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
             c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
             c.machine.setNetworkCable(IoPort.NET_FIRST, true);
             c.machine.insertFloppy(0, setup);
@@ -78,7 +86,7 @@ class FreeDosTest {
             long before = c.executed;
             c.run(100);
             long perTick = (c.executed - before) / 100;
-            assertTrue(perTick < Machine.XT_SPEED / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
+            assertTrue(perTick < speed / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
 
             // The network, from the hard disk and with a floppy that is write-protected
             c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
