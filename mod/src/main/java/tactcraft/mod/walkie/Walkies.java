@@ -197,7 +197,7 @@ public final class Walkies {
         private void drain(double wattHours) {
             used += wattHours;
             if (++ticks % DRAIN_INTERVAL == 0) {
-                Rechargeable.setCharge(stack, WalkieItem.charge(stack) - used);
+                Rechargeable.drain(stack, used, DRAIN_INTERVAL);
                 used = 0;
             }
         }

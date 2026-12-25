@@ -28,6 +28,7 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.telephone.Conversations;
+import tactcraft.mod.power.BatteryCabinetBlockEntity;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.PhoneBlock;
@@ -352,6 +353,45 @@ public final class PhoneTests {
                 .thenExecute(() -> {
                     level.destroyBlock(answering.getBlockPos(), false);
                     test.assertTrue(exchange.device(1) == null, "the modem is gone");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    /** The mains are gone: first our batteries in the cabinet beside it keep the exchange on, then a battery block of VoltCraft. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "batteryCabinet")
+    public static void batteryCabinetFeedsTheExchange(GameTestHelper test) {
+        ServerPlayer player = enter(test);
+        BlockPos at = test.absolutePos(new BlockPos(1, 1, 0)), cabinet = at.east();
+        ExchangeBlockEntity exchange = exchange(player, at);
+        BatteryCabinetBlockEntity battery = MobileTests.place(test.getLevel(), cabinet, Registry.BATTERY_CABINET, Direction.NORTH);
+        if (!TestPower.exists()) {
+            leave(test, player);
+            test.succeed();
+            return;
+        }
+        test.startSequence()
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    test.assertFalse(exchange.isOn(), "works without power");
+                    hold(player, Registry.EXCHANGE_BATTERY);
+                    click(player, cabinet, Direction.NORTH, 0.5);
+                    test.assertTrue(player.getMainHandItem().isEmpty() && battery.batteries() == 1, "the battery should go in");
+                })
+                .thenWaitUntil(() -> test.assertTrue(exchange.isOn(), "the cabinet gives nothing"))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    hold(player, Registry.SCREWDRIVER);
+                    click(player, cabinet, Direction.NORTH, 0.5);
+                    test.assertTrue(player.getInventory().countItem(Registry.EXCHANGE_BATTERY.get()) == 1 && battery.batteries() == 0, "the battery should be back");
+                })
+                .thenWaitUntil(() -> test.assertFalse(exchange.isOn(), "still on"))
+                .thenExecute(() -> TestPower.connectBattery(test.getLevel(), cabinet))
+                .thenWaitUntil(() -> test.assertTrue(exchange.isOn(), "the battery block gives nothing"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    test.assertTrue(exchange.isOn() && battery.mains().watts() > 5, "watts: " + battery.mains().watts());
+                    emptyHand(player);
                     leave(test, player);
                 })
                 .thenSucceed();

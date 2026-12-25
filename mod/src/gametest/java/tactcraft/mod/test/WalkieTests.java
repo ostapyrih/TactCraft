@@ -19,6 +19,7 @@ import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.ChargerBlockEntity;
 import tactcraft.mod.walkie.WalkieItem;
 import tactcraft.mod.walkie.WalkieSettings;
+import tactcraft.mod.walkie.Rechargeable;
 import tactcraft.mod.walkie.Walkies;
 
 /** Each test has its own batch: radios so close together disturb each other even on distant channels. */
@@ -50,6 +51,7 @@ public final class WalkieTests {
     public static void walkiesTalkOnTheirChannel(GameTestHelper test) {
         ServerPlayer a = player(test, 0, Registry.WALKIE_UHF, 311, 1), b = player(test, 2, Registry.WALKIE_UHF, 311, 1),
                 other = player(test, 4, Registry.WALKIE_UHF, 95, 0);
+        double full = WalkieItem.charge(b.getMainHandItem());
         test.startSequence()
                 .thenIdle(20)
                 .thenExecute(() -> {
@@ -83,7 +85,7 @@ public final class WalkieTests {
                 .thenIdle(50)
                 .thenExecute(() -> {
                     test.assertTrue(Walkies.state(a, Band.UHF).quality() < 60, "two at once: " + Walkies.state(a, Band.UHF));
-                    test.assertTrue(WalkieItem.charge(b.getMainHandItem()) < 6.999, "the battery does not drain");
+                    test.assertTrue(WalkieItem.charge(b.getMainHandItem()) < full - 0.001, "the battery does not drain");
                     b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     b.stopUsingItem();
                 })
@@ -102,13 +104,14 @@ public final class WalkieTests {
     public static void chargerFillsTheBattery(GameTestHelper test) {
         BlockPos pos = test.absolutePos(new BlockPos(2, 1, 2));
         ServerPlayer player = player(test, 1, Registry.WALKIE_CB, 0, 1);
-        player.getMainHandItem().set(Registry.UPS_CHARGE.get(), 0.0);
+        Rechargeable.drain(player.getMainHandItem(), 100, 72_000);
         test.getLevel().setBlockAndUpdate(pos, Registry.CHARGER.get().defaultBlockState());
         ChargerBlockEntity charger = (ChargerBlockEntity) test.getLevel().getBlockEntity(pos);
         TestPower.connect(test.getLevel(), pos, Direction.NORTH, pos);
         test.startSequence()
                 .thenIdle(5)
                 .thenExecute(() -> {
+                    test.assertTrue(WalkieItem.charge(player.getMainHandItem()) == 0, "not empty: " + WalkieItem.charge(player.getMainHandItem()));
                     test.assertTrue(Walkies.state(player, Band.CB) == null, "works without power");
                     talk(player);
                     test.assertFalse(player.isUsingItem(), "talks without power");

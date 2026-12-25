@@ -6,6 +6,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.mobile.MobileItem;
+import tactcraft.mod.walkie.Band;
+import tactcraft.mod.walkie.WalkieItem;
 
 /** The mains cord of a device. Without VoltCraft there is no electricity in the game and everything just runs. */
 public interface MainsPower {
@@ -50,6 +53,16 @@ public interface MainsPower {
     static MainsPower of(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
         return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet, celsius) : new FreePower();
     }
+
+    /** Terminals for 48 V from a battery. Nothing comes from them without VoltCraft. */
+    static MainsPower battery(BlockEntity owner, DoubleSupplier demand) {
+        return ELECTRICITY ? VoltCraftPower.battery(owner, demand) : new NoPower();
+    }
+
+    /** With VoltCraft its battery is one of that mod. */
+    static WalkieItem walkie(Band band) { return ELECTRICITY ? new VoltCraftItems.Walkie(band) : new WalkieItem(band); }
+
+    static MobileItem mobile(MobileItem.Model model) { return ELECTRICITY ? new VoltCraftItems.Mobile(model) : new MobileItem(model); }
 
     static void register(IEventBus bus) {
         if (ELECTRICITY) {

@@ -16,9 +16,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.client.ClientAccess;
 
 /** A walkie-talkie. Holding the use key talks, sneaking and using opens its settings. {@link Walkies} does the rest. */
-public final class WalkieItem extends Item implements Rechargeable {
-    /** Six nickel-cadmium cells and more, Wh. */
-    static final double CAPACITY = 7;
+public class WalkieItem extends Item implements Rechargeable {
     private static final int LONGEST = 72_000;
 
     private final Band band;
@@ -36,7 +34,10 @@ public final class WalkieItem extends Item implements Rechargeable {
     }
 
     @Override
-    public double capacity() { return CAPACITY; }
+    public int cells() { return 6; }
+
+    @Override
+    public double ampHours() { return 1; }
 
     public static double charge(ItemStack stack) { return Rechargeable.charge(stack); }
 
@@ -89,7 +90,7 @@ public final class WalkieItem extends Item implements Rechargeable {
     public boolean isBarVisible(ItemStack stack) { return percent(stack) < 100; }
 
     @Override
-    public int getBarWidth(ItemStack stack) { return (int) Math.round(13 * charge(stack) / CAPACITY); }
+    public int getBarWidth(ItemStack stack) { return (int) Math.round(13 * share(stack)); }
 
     @Override
     public int getBarColor(ItemStack stack) { return Rechargeable.barColor(stack); }

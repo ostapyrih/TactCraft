@@ -86,6 +86,7 @@ public final class Towers extends SavedData {
         private final BlockPos pos;
         private Settings settings;
         private Equipment equipment;
+        private boolean onBattery;
         private final List<CellSet> cells = new ArrayList<>();
 
         private Tower(BlockPos pos, Settings settings, Equipment equipment) {
@@ -99,6 +100,11 @@ public final class Towers extends SavedData {
         public Settings settings() { return settings; }
 
         Equipment equipment() { return equipment; }
+
+        /** Its mains have failed and batteries keep it on. */
+        boolean isOnBattery() { return onBattery; }
+
+        void setOnBattery(boolean on) { onBattery = on; }
 
         public boolean isWorking() { return !cells.isEmpty(); }
 

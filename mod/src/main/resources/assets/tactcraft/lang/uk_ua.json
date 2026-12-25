@@ -144,7 +144,7 @@
   "item.tactcraft.floppy_360k_pbx": "Дискета PBX",
   "item.tactcraft.phone_cable": "Телефонний кабель",
   "item.tactcraft.exchange_battery": "Батарея 48 В",
-  "tooltip.tactcraft.exchange_battery": "Заряд %s%%. Для телефонної станції",
+  "tooltip.tactcraft.exchange_battery": "Заряд %s%%. Для станції або батарейної шафи",
   "gui.tactcraft.line": "Лінія %s",
   "gui.tactcraft.line_taken": "Лінія %s, зайнято",
   "gui.tactcraft.pick_up": "Зняти слухавку",
@@ -363,5 +363,10 @@
   "gui.tactcraft.mobile_phase_lost": "Зв'язок зник",
   "gui.tactcraft.mobile_phase_ended": "Кінець",
   "subtitles.tactcraft.mobile_ring": "Дзвонить мобільний",
-  "subtitles.tactcraft.mobile_sms": "Прийшло повідомлення"
+  "subtitles.tactcraft.mobile_sms": "Прийшло повідомлення",
+  "block.tactcraft.battery_cabinet": "Батарейна шафа 48 В",
+  "message.tactcraft.cabinet_full": "Усі чотири місця зайняті",
+  "message.tactcraft.cabinet_empty": "Батарей немає. Встав батареї 48 В або підведи 48 В від батарейного блока до клем",
+  "message.tactcraft.cabinet_status": "Батарей: %s з %s, заряд %s%%",
+  "message.tactcraft.cabinet_wired": "На клемах є 48 В. Шафа віддає %4$s Вт"
 }

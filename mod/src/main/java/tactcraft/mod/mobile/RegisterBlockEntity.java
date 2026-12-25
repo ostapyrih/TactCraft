@@ -37,7 +37,7 @@ public final class RegisterBlockEntity extends RackBlockEntity {
     public HomeRegister home() { return home; }
 
     @Override
-    protected double demand() { return 220; }
+    double load() { return 220; }
 
     @Override
     void switched(boolean on) { }

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.Repeaters.Repeater;
 import tactcraft.mod.radio.Repeaters.Settings;
@@ -25,6 +26,7 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
             ON, OFF    switch it
             STATUS     how it is set and what it hears""".replace("\n", "\r\n");
 
+    private final Backup backup = new Backup(this);
     private final DeviceConsole console = new DeviceConsole(this::command);
 
     public RepeaterBlockEntity(BlockPos pos, BlockState state) {
@@ -35,7 +37,9 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
     public Repeater repeater() { return Repeaters.of((ServerLevel) level).at(worldPosition); }
 
     @Override
-    protected double demand() {
+    protected double demand() { return load() + backup.chargingWatts(); }
+
+    private double load() {
         if (!(level instanceof ServerLevel)) {
             return 0;
         }
@@ -57,7 +61,7 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
 
     private void set(Settings settings) {
         Repeater repeater = repeater();
-        boolean power = mains().isPresent() || !isSettled() && repeater.isPowered();
+        boolean power = backup.isPowered() || !isSettled() && repeater.isPowered();
         if (repeater.set(settings, look(0, repeater.input()), look(1, repeater.output()), power)) {
             Repeaters.of((ServerLevel) level).setDirty();
         }
@@ -66,6 +70,7 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
     @Override
     protected void serverTick() {
         super.serverTick();
+        backup.tick(mains().isPresent(), load());
         set(repeater().settings());
         boolean on = repeater().isWorking();
         if (getBlockState().getValue(SwitchedRadioBlock.ON) != on) {
@@ -80,7 +85,7 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
             set(s);
             Cables.click(level, worldPosition, s.on() ? 1.1F : 0.8F);
         }
-        String key = !s.on() ? "repeater_off" : !mains().isPresent() ? "radio_no_power" : freeSocket() >= 0 ? "repeater_antennas" : "repeater_status";
+        String key = !s.on() ? "repeater_off" : !backup.isPowered() ? "radio_no_power" : freeSocket() >= 0 ? "repeater_antennas" : "repeater_status";
         player.displayClientMessage(Component.translatable("message.tactcraft." + key, mhz(s.band().mhz(s.channel())),
                 mhz(s.band().inputMhz(s.channel()))), true);
     }
@@ -88,7 +93,7 @@ public final class RepeaterBlockEntity extends RadioDeviceBlockEntity {
     private static String mhz(double value) { return String.format(Locale.ROOT, "%.3f", value); }
 
     @Override
-    protected boolean isWorking() { return mains().isPresent(); }
+    protected boolean isWorking() { return backup.isPowered(); }
 
     @Override
     protected void receive(byte[] characters) { send(console.receive(characters)); }

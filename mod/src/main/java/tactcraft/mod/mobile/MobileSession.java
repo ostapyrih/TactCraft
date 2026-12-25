@@ -485,7 +485,7 @@ final class MobileSession {
     private void drain() {
         used += (cell != null ? model.talkWatts() : model.standbyWatts) / 72_000;
         if (ticks % DRAIN_INTERVAL == 0) {
-            Rechargeable.setCharge(stack, Rechargeable.charge(stack) - used);
+            Rechargeable.drain(stack, used, DRAIN_INTERVAL);
             used = 0;
         }
     }

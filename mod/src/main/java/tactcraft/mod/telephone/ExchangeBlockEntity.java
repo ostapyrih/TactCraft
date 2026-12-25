@@ -21,6 +21,7 @@ import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.mobile.Dishes;
 import tactcraft.mod.mobile.SwitchBlockEntity;
+import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.telephone.Exchange;
 import tactcraft.telephone.Tone;
@@ -54,6 +55,8 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
         super(Registry.EXCHANGE_ENTITY.get(), pos, state, new MainsPower.Inlet(12, 3, 15));
     }
 
+    private final Backup backup = new Backup(this);
+
     private double load() {
         return IDLE_WATTS + WATTS_PER_LINE * exchange.busyLines() + WATTS_PER_BELL * exchange.ringingLines();
     }
@@ -61,14 +64,14 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     private boolean isCharging() { return battery >= 0 && battery < ExchangeBatteryItem.CAPACITY; }
 
     @Override
-    protected double demand() { return load() + (isCharging() ? CHARGING_WATTS : 0); }
+    protected double demand() { return load() + (isCharging() ? CHARGING_WATTS : 0) + backup.chargingWatts(); }
 
     @Override
     protected boolean isWorking() { return on; }
 
     public boolean isOn() { return on; }
 
-    private int percent() { return (int) Math.ceil(100 * battery / ExchangeBatteryItem.CAPACITY); }
+    private int percent() { return backup.isOnBattery() ? backup.percent() : (int) Math.ceil(100 * battery / ExchangeBatteryItem.CAPACITY); }
 
     // ---- Lines ----
 
@@ -255,15 +258,15 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     }
 
     private void takePower() {
-        boolean mains = mains().isPresent();
+        boolean mains = mains().isPresent(), cabinet = backup.tick(mains, on ? load() : 0) && !mains;
         if (mains && isCharging()) {
             battery = Math.min(ExchangeBatteryItem.CAPACITY, battery + CHARGING_WATTS * CHARGING_EFFICIENCY * HOURS_PER_TICK);
             setChanged();
-        } else if (!mains && on && battery > 0) {
+        } else if (!mains && !cabinet && on && battery > 0) {
             battery = Math.max(0, battery - load() * HOURS_PER_TICK);
             setChanged();
         }
-        boolean powered = mains || battery > 0 && (on || ticksSinceLoad >= WAKE_PATIENCE);
+        boolean powered = mains || cabinet || battery > 0 && (on || ticksSinceLoad >= WAKE_PATIENCE);
         if (powered != on) {
             on = powered;
             onBattery = false;
@@ -289,7 +292,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
         long phones = Arrays.stream(devices).filter(Objects::nonNull).count();
         Component state = Component.translatable("message.tactcraft." + (cable(0) == null ? "exchange_no_computer" : "exchange_status"),
                 phones, Exchange.LINES);
-        return battery < 0 ? state
+        return battery < 0 && !onBattery ? state
                 : Component.translatable("message.tactcraft." + (onBattery ? "exchange_on_battery" : "exchange_battery"), state, percent());
     }
 
@@ -307,8 +310,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     }
 
     private ItemStack takeBattery() {
-        ItemStack stack = Registry.EXCHANGE_BATTERY.toStack();
-        stack.set(Registry.UPS_CHARGE.get(), battery);
+        ItemStack stack = ExchangeBatteryItem.withCharge(battery);
         battery = -1;
         setChanged();
         return stack;

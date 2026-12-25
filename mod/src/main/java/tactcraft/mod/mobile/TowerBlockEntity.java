@@ -21,6 +21,7 @@ import tactcraft.mod.block.Cables;
 import tactcraft.mod.mobile.Towers.Equipment;
 import tactcraft.mod.mobile.Towers.Settings;
 import tactcraft.mod.mobile.Towers.Tower;
+import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.CellSet;
 import tactcraft.mod.radio.DeviceConsole;
@@ -48,6 +49,7 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
     private final DeviceConsole console = new DeviceConsole(this::command);
     private BlockPos centre;
     private List<BlockPos> dishes = List.of();
+    private final Backup backup = new Backup(this);
     private int modules;
 
     public TowerBlockEntity(BlockPos pos, BlockState state) {
@@ -58,7 +60,9 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
     public Tower tower() { return Towers.of((ServerLevel) level).at(worldPosition); }
 
     @Override
-    protected double demand() {
+    protected double demand() { return load() + backup.chargingWatts(); }
+
+    private double load() {
         Tower tower = level instanceof ServerLevel server ? Towers.of(server).get(worldPosition) : null;
         if (tower == null) {
             return 0;
@@ -111,7 +115,7 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
             Optional<Mount> before = i < tower.equipment().antennas().size() ? tower.equipment().antennas().get(i) : Optional.empty();
             antennas.add(antenna == null ? Optional.empty() : level.isLoaded(antenna) ? Optional.ofNullable(mount(i)) : before);
         }
-        boolean power = mains().isPresent() || !isSettled() && tower.equipment().powered();
+        boolean power = backup.isPowered() || !isSettled() && tower.equipment().powered();
         Towers.of((ServerLevel) level).set(worldPosition, settings, new Equipment(List.copyOf(antennas), modules, power, Optional.ofNullable(centre), dishes));
     }
 
@@ -119,6 +123,8 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
     protected void serverTick() {
         super.serverTick();
         Tower tower = tower();
+        backup.tick(mains().isPresent(), load());
+        tower.setOnBattery(backup.isOnBattery());
         set(tower.settings());
         TowerBlock.Lamp lamp = !tower.equipment().powered() || !tower.settings().on() ? TowerBlock.Lamp.OFF
                 : tower.isWorking() && Dishes.areUp(level, dishes) ? TowerBlock.Lamp.ON : TowerBlock.Lamp.ALARM;
@@ -130,7 +136,7 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
     Component describe() {
         Tower tower = tower();
         Settings s = tower.settings();
-        String key = !mains().isPresent() ? "radio_no_power" : !s.on() ? "tower_off" : modules == 0 ? "tower_no_module"
+        String key = !backup.isPowered() ? "radio_no_power" : !s.on() ? "tower_off" : modules == 0 ? "tower_no_module"
                 : !tower.equipment().hasAntenna() ? "tower_no_antenna" : centre == null ? "tower_no_centre" : "tower_status";
         return Component.translatable("message.tactcraft." + key, s.gsm() ? "GSM" : "1G", s.channel(),
                 tower.busySlots(), tower.cells().stream().mapToInt(CellSet::capacity).sum());
@@ -180,7 +186,7 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
     // ---- The service port ----
 
     @Override
-    protected boolean isWorking() { return mains().isPresent(); }
+    protected boolean isWorking() { return backup.isPowered(); }
 
     @Override
     protected void receive(byte[] characters) { send(console.receive(characters)); }
@@ -217,6 +223,9 @@ public final class TowerBlockEntity extends RadioDeviceBlockEntity implements Tr
         s = tower.settings();
         StringBuilder out = new StringBuilder((s.gsm() ? "GSM" : "1G") + "  CHAN " + s.channel()
                 + String.format(Locale.ROOT, " (%.1f MHZ)", 935 + 0.2 * s.channel()) + "  POWER " + s.watts() + " W  MODULES " + modules);
+        if (backup.isOnBattery()) {
+            out.append("\r\nPOWER BATTERY ").append(backup.percent());
+        }
         int sector = 0;
         for (CellSet cell : tower.cells()) {
             out.append("\r\nSECTOR ").append(++sector).append("  ").append(cell.busySlots()).append(" OF ").append(cell.capacity()).append(" CHANNELS BUSY");

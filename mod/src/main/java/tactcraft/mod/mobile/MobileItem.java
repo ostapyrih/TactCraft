@@ -16,21 +16,24 @@ import tactcraft.mod.client.ClientAccess;
 import tactcraft.mod.walkie.Rechargeable;
 
 /** A mobile telephone or a pager. {@link Mobiles} does the rest. */
-public final class MobileItem extends Item implements Rechargeable {
+public class MobileItem extends Item implements Rechargeable {
     /** Power on the air is that of the antenna; GSM sends only an eighth of the time. */
     public enum Model {
-        BAG(false, 6, 3, 30, 1.2), BRICK(false, 1, 1, 6, 0.4), COMPACT(false, 1, 0, 7, 0.35), FLIP(false, 0.6, -1, 5, 0.25),
-        CANDYBAR(true, 2, 0, 6.5, 0.2), GSM_BRICK(true, 5, 1, 14, 0.3), PAGER(null, 0, -6, 3, 0.02);
+        // The nickel-cadmium batteries are about those of the Talkman, DynaTAC, Cityman, MicroTAC, Nokia 1011 and International 3200.
+        BAG(false, 6, 3, 10, 2.5, 1.2), BRICK(false, 1, 1, 6, 0.5, 0.4), COMPACT(false, 1, 0, 6, 0.8, 0.35), FLIP(false, 0.6, -1, 5, 0.5, 0.25),
+        CANDYBAR(true, 2, 0, 5, 0.9, 0.2), GSM_BRICK(true, 5, 1, 6, 1.8, 0.3), PAGER(null, 0, -6, 1, 0.7, 0.02);
 
         /** Null: understands every network. */
         final Boolean gsm;
-        final double watts, gain, capacity, standbyWatts;
+        final double watts, gain, ampHours, standbyWatts;
+        final int cells;
 
-        Model(Boolean gsm, double watts, double gain, double capacity, double standbyWatts) {
+        Model(Boolean gsm, double watts, double gain, int cells, double ampHours, double standbyWatts) {
             this.gsm = gsm;
             this.watts = watts;
             this.gain = gain;
-            this.capacity = capacity;
+            this.cells = cells;
+            this.ampHours = ampHours;
             this.standbyWatts = standbyWatts;
         }
 
@@ -51,7 +54,10 @@ public final class MobileItem extends Item implements Rechargeable {
     public Model model() { return model; }
 
     @Override
-    public double capacity() { return model.capacity; }
+    public int cells() { return model.cells; }
+
+    @Override
+    public double ampHours() { return model.ampHours; }
 
     public static Memory memory(ItemStack stack) { return stack.getOrDefault(Registry.MEMORY.get(), Memory.NEW); }
 
@@ -128,7 +134,7 @@ public final class MobileItem extends Item implements Rechargeable {
     public boolean isBarVisible(ItemStack stack) { return Rechargeable.percent(stack) < 100; }
 
     @Override
-    public int getBarWidth(ItemStack stack) { return (int) Math.round(13 * Rechargeable.charge(stack) / capacity()); }
+    public int getBarWidth(ItemStack stack) { return (int) Math.round(13 * share(stack)); }
 
     @Override
     public int getBarColor(ItemStack stack) { return Rechargeable.barColor(stack); }

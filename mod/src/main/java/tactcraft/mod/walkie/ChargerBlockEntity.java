@@ -17,7 +17,7 @@ import tactcraft.mod.power.MainsPower;
 
 /** A cradle that fills the battery of a walkie-talkie or a telephone in a quarter of an hour. */
 public final class ChargerBlockEntity extends BlockEntity implements MainsPower.Appliance {
-    private static final double IDLE_WATTS = 1, CHARGING_WATTS = 35, INTO_BATTERY = 28;
+    private static final double IDLE_WATTS = 1, EFFICIENCY = 0.8;
     private static final int INTERVAL = 20;
 
     private final MainsPower mains;
@@ -25,7 +25,7 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
 
     public ChargerBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.CHARGER_ENTITY.get(), pos, state);
-        mains = MainsPower.of(this, () -> isCharging() ? CHARGING_WATTS : IDLE_WATTS, new MainsPower.Inlet(5.5, 1.2, 12.6, MainsPower.Plug.FLAT));
+        mains = MainsPower.of(this, () -> IDLE_WATTS + wanted() / EFFICIENCY, new MainsPower.Inlet(5.5, 1.2, 12.6, MainsPower.Plug.FLAT));
     }
 
     @Override
@@ -33,7 +33,7 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
 
     public ItemStack content() { return content; }
 
-    private boolean isCharging() { return content.getItem() instanceof Rechargeable item && Rechargeable.charge(content) < item.capacity(); }
+    private double wanted() { return content.getItem() instanceof Rechargeable item ? item.wantedWatts(content) : 0; }
 
     /** Puts something else in and returns what was there. */
     public ItemStack swap(ItemStack next) {
@@ -45,8 +45,8 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
     }
 
     void serverTick() {
-        if (level.getGameTime() % INTERVAL == 0 && isCharging() && mains.isPresent()) {
-            Rechargeable.setCharge(content, Rechargeable.charge(content) + INTO_BATTERY * INTERVAL / 72_000);
+        if (level.getGameTime() % INTERVAL == 0 && wanted() > 0 && mains.isPresent()) {
+            ((Rechargeable) content.getItem()).fill(content, wanted(), INTERVAL);
             setChanged();
         }
     }

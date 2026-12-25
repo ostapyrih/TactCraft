@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.neoforged.fml.ModList;
 
 /** A 230 V outlet for the tests. Does nothing without VoltCraft. */
@@ -71,6 +72,9 @@ final class TestPower {
     static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {
         Outlet.unplug(level, computer, facing, outlet);
     }
+
+    /** A battery block of 48 V behind a battery cabinet that faces north. */
+    static void connectBattery(Level level, BlockPos cabinet) { Outlet.connectBattery(level, cabinet); }
 
     /** Whether players craft the cords, as since VoltCraft 0.8. */
     static boolean hasCords() { return exists() && Outlet.hasCords(); }
@@ -132,6 +136,17 @@ final class TestPower {
             generator.setVoltage(230);
             generator.setFrequency(50);
             generator.setEnabled(true);
+        }
+
+        /** Its plus is at the back, towards the cabinet. The minus goes round it and over the cabinet. */
+        static void connectBattery(Level level, BlockPos cabinet) {
+            level.setBlockAndUpdate(cabinet.south(2), VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4.defaultBlockState()
+                    .setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+            BlockPos up = cabinet.above(), side = up.east();
+            for (BlockPos pos : new BlockPos[] {cabinet.south(), up, side, side.south(), side.south(2), side.south(3), side.south(3).below(),
+                    cabinet.south(3)}) {
+                level.setBlockAndUpdate(pos, VoltcraftBlocks.CABLE_COPPER_BARE.defaultBlockState());
+            }
         }
 
         static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {

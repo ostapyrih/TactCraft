@@ -34,7 +34,7 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
     public MobileSwitch hardware() { return hardware; }
 
     @Override
-    protected double demand() { return 350 + 15 * hardware.calls(); }
+    double load() { return 350 + 15 * hardware.calls(); }
 
     // ---- What is connected ----
 
@@ -83,7 +83,8 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
             String kind = tower != null ? "TOWER" : block instanceof RegisterBlockEntity ? "HLR" : block instanceof ExchangeBlockEntity ? "EXCHANGE" : "OTHER";
             boolean on = tower != null ? tower.isWorking() : block instanceof RegisterBlockEntity rack ? rack.isOn()
                     : block instanceof ExchangeBlockEntity exchange && exchange.isOn();
-            lines.add("LINK " + (port + 1) + " " + kind + (on && Dishes.areUp(level, peer.dishes()) ? " ON" : " OFF"));
+            lines.add("LINK " + (port + 1) + " " + kind + (!on || !Dishes.areUp(level, peer.dishes()) ? " OFF"
+                    : tower != null && tower.isOnBattery() || block instanceof RackBlockEntity rack && rack.isOnBattery() ? " BATTERY" : " ON"));
         });
         return lines;
     }

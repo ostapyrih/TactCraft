@@ -59,6 +59,9 @@ import tactcraft.mod.mobile.SwitchBlockEntity;
 import tactcraft.mod.mobile.TowerBlock;
 import tactcraft.mod.mobile.TowerBlockEntity;
 import tactcraft.mod.computer.PowerUse;
+import tactcraft.mod.power.BatteryCabinetBlock;
+import tactcraft.mod.power.BatteryCabinetBlockEntity;
+import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.printer.PrintoutItem;
@@ -165,6 +168,9 @@ public final class Registry {
     public static final DeferredBlock<RackBlock> HLR_RACK = block("hlr_rack", () -> new RackBlock(metal(), RackBlock.Kind.REGISTER));
     public static final DeferredBlock<DishBlock> MICROWAVE_DISH = block("microwave_dish", () -> new DishBlock(metal()));
 
+    /** 48 V for the equipment beside it. */
+    public static final DeferredBlock<BatteryCabinetBlock> BATTERY_CABINET = block("battery_cabinet", () -> new BatteryCabinetBlock(metal()));
+
     public static final DeferredBlock<ExchangeBlock> PHONE_EXCHANGE = block("phone_exchange", () -> new ExchangeBlock(metal()));
     public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.ROTARY));
     public static final DeferredBlock<PhoneBlock> PHONE_DESK = block("phone_desk", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.DESK));
@@ -233,9 +239,9 @@ public final class Registry {
     /** Runs the switching centre of a mobile network. */
     public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR =
             ITEMS.register("floppy_360k_operator", () -> new FloppyItem("software/operator", Firm.SOTA, "made_by"));
-    public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> new WalkieItem(Band.CB));
-    public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> new WalkieItem(Band.VHF));
-    public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> new WalkieItem(Band.UHF));
+    public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> MainsPower.walkie(Band.CB));
+    public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> MainsPower.walkie(Band.VHF));
+    public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> MainsPower.walkie(Band.UHF));
     public static final DeferredItem<MobileItem> PHONE_BAG = mobile("phone_bag", MobileItem.Model.BAG);
     public static final DeferredItem<MobileItem> PHONE_BRICK = mobile("phone_brick", MobileItem.Model.BRICK);
     public static final DeferredItem<MobileItem> PHONE_COMPACT = mobile("phone_compact", MobileItem.Model.COMPACT);
@@ -313,6 +319,9 @@ public final class Registry {
             "hlr_rack", () -> BlockEntityType.Builder.of(RegisterBlockEntity::new, HLR_RACK.get()).build(null));
     public static final Supplier<BlockEntityType<DishBlockEntity>> DISH_ENTITY = BLOCK_ENTITIES.register(
             "microwave_dish", () -> BlockEntityType.Builder.of(DishBlockEntity::new, MICROWAVE_DISH.get()).build(null));
+
+    public static final Supplier<BlockEntityType<BatteryCabinetBlockEntity>> BATTERY_CABINET_ENTITY = BLOCK_ENTITIES.register(
+            "battery_cabinet", () -> BlockEntityType.Builder.of(BatteryCabinetBlockEntity::new, BATTERY_CABINET.get()).build(null));
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
@@ -408,7 +417,7 @@ public final class Registry {
         return block;
     }
 
-    private static DeferredItem<MobileItem> mobile(String name, MobileItem.Model model) { return ITEMS.register(name, () -> new MobileItem(model)); }
+    private static DeferredItem<MobileItem> mobile(String name, MobileItem.Model model) { return ITEMS.register(name, () -> MainsPower.mobile(model)); }
 
     private static DeferredItem<PartItem> part(String name, Connector connector, PowerUse use) {
         return ITEMS.register(name, () -> new PartItem(connector, use, 0));

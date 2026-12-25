@@ -4,6 +4,7 @@ import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.api.device.RelativeSide;
 import java.util.Arrays;
 import java.util.function.DoubleSupplier;
 import net.minecraft.nbt.CompoundTag;
@@ -46,6 +47,14 @@ final class VoltCraftPower implements MainsPower {
         }
         ElectricalDevice.Builder builder = VoltcraftApi.device(owner).input(spec);
         device = (celsius != null && TEMPERATURE ? builder.temperature(celsius) : builder).build();
+    }
+
+    private VoltCraftPower(ElectricalDevice device) { this.device = device; }
+
+    /** Plus at the back, minus on top. The range suits 15 lithium cells as well as four lead-acid batteries of 12 V. */
+    static VoltCraftPower battery(BlockEntity owner, DoubleSupplier demand) {
+        return new VoltCraftPower(VoltcraftApi.device(owner).input(InputSpec.constantPower(48, demand).dc().range(40, 60)
+                .terminals(RelativeSide.BACK, RelativeSide.TOP)).build());
     }
 
     /** Apart, so that older versions, which lack the class, never look for it. */
@@ -96,6 +105,7 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.MOBILE_SWITCH_ENTITY.get());
             registerDevice(event, Registry.HOME_REGISTER_ENTITY.get());
             registerDevice(event, Registry.DISH_ENTITY.get());
+            registerDevice(event, Registry.BATTERY_CABINET_ENTITY.get());
         });
         // Before VoltCraft, which looks only at the block that was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::mainsClick);

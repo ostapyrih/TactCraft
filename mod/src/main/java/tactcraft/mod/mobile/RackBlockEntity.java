@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
+import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.Lines;
@@ -44,6 +45,7 @@ abstract class RackBlockEntity extends SerialDeviceBlockEntity implements TrunkE
     private final Wires wires = new Wires();
     private final int trunks;
     final Map<Integer, Peer> peers = new TreeMap<>();
+    private final Backup backup = new Backup(this);
     private boolean on;
 
     RackBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int trunks) {
@@ -98,6 +100,14 @@ abstract class RackBlockEntity extends SerialDeviceBlockEntity implements TrunkE
 
     public boolean isPeer(BlockPos pos) { return peers.values().stream().anyMatch(peer -> peer.pos.equals(pos)); }
 
+    /** Without what the batteries take, W. */
+    abstract double load();
+
+    @Override
+    protected final double demand() { return load() + backup.chargingWatts(); }
+
+    final boolean isOnBattery() { return backup.isOnBattery(); }
+
     /** Power came or went. */
     abstract void switched(boolean on);
 
@@ -109,7 +119,7 @@ abstract class RackBlockEntity extends SerialDeviceBlockEntity implements TrunkE
         if (isCheckTime(this)) {
             checkSerial();
         }
-        if (on != mains().isPresent()) {
+        if (on != backup.tick(mains().isPresent(), load())) {
             on = !on;
             switched(on);
             level.setBlock(worldPosition, getBlockState().setValue(RackBlock.ON, on), Block.UPDATE_CLIENTS);

@@ -144,7 +144,7 @@
   "item.tactcraft.floppy_360k_pbx": "PBX floppy",
   "item.tactcraft.phone_cable": "Telephone cable",
   "item.tactcraft.exchange_battery": "48 V battery",
-  "tooltip.tactcraft.exchange_battery": "Charge %s%%. For a telephone exchange",
+  "tooltip.tactcraft.exchange_battery": "Charge %s%%. For an exchange or a battery cabinet",
   "gui.tactcraft.line": "Line %s",
   "gui.tactcraft.line_taken": "Line %s, taken",
   "gui.tactcraft.pick_up": "Pick up",
@@ -363,5 +363,10 @@
   "gui.tactcraft.mobile_phase_lost": "Signal lost",
   "gui.tactcraft.mobile_phase_ended": "Call ended",
   "subtitles.tactcraft.mobile_ring": "Mobile phone rings",
-  "subtitles.tactcraft.mobile_sms": "Message arrives"
+  "subtitles.tactcraft.mobile_sms": "Message arrives",
+  "block.tactcraft.battery_cabinet": "48 V Battery Cabinet",
+  "message.tactcraft.cabinet_full": "All four places are taken",
+  "message.tactcraft.cabinet_empty": "No batteries. Put 48 V batteries in, or bring 48 V from a battery block to the terminals",
+  "message.tactcraft.cabinet_status": "Batteries: %s of %s, charge %s%%",
+  "message.tactcraft.cabinet_wired": "48 V at the terminals. It gives %4$s W"
 }

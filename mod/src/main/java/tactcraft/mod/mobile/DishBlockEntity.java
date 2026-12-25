@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.Lines;
@@ -29,14 +30,16 @@ public final class DishBlockEntity extends BlockEntity implements WirePoint, Mai
     /** Cosine of the angle that the mount can still turn the dish to a side. */
     private static final double TURN = 0.4;
     private static final int WAKE_PATIENCE = 100;
+    private static final double WATTS = 35;
 
     private final Wires wires = new Wires();
     private final MainsPower mains;
+    private final Backup backup = new Backup(this);
     private int ticksSinceLoad;
 
     public DishBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.DISH_ENTITY.get(), pos, state);
-        mains = MainsPower.of(this, () -> 35, new MainsPower.Inlet(9.2, 0.7, 14.8, MainsPower.Plug.FLAT));
+        mains = MainsPower.of(this, () -> WATTS + backup.chargingWatts(), new MainsPower.Inlet(9.2, 0.7, 14.8, MainsPower.Plug.FLAT));
     }
 
     @Override
@@ -72,8 +75,9 @@ public final class DishBlockEntity extends BlockEntity implements WirePoint, Mai
         if (ticksSinceLoad < WAKE_PATIENCE) {
             ticksSinceLoad++;
         }
-        if (mains.isPresent() || ticksSinceLoad >= WAKE_PATIENCE) {
-            Dishes.of((ServerLevel) level).set(worldPosition, other(), mains.isPresent());
+        boolean power = backup.tick(mains.isPresent(), WATTS);
+        if (power || ticksSinceLoad >= WAKE_PATIENCE) {
+            Dishes.of((ServerLevel) level).set(worldPosition, other(), power);
         }
     }
 
@@ -113,7 +117,7 @@ public final class DishBlockEntity extends BlockEntity implements WirePoint, Mai
         if (other() == null) {
             return Component.translatable("message.tactcraft.dish_alone");
         }
-        if (!mains.isPresent()) {
+        if (!backup.isPowered()) {
             return Component.translatable("message.tactcraft.radio_no_power");
         }
         Double reserve = Dishes.of((ServerLevel) level).reserve((ServerLevel) level, worldPosition);

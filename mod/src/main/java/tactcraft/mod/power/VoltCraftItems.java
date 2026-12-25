@@ -1,0 +1,72 @@
+package tactcraft.mod.power;
+
+import com.ostapyrih.voltcraft.api.VoltcraftApi;
+import com.ostapyrih.voltcraft.api.item.BuiltInBattery;
+import com.ostapyrih.voltcraft.api.item.RechargeableItem;
+import net.minecraft.world.item.ItemStack;
+import tactcraft.mod.Registry;
+import tactcraft.mod.mobile.MobileItem;
+import tactcraft.mod.walkie.Band;
+import tactcraft.mod.walkie.WalkieItem;
+
+/**
+ * Radios and telephones whose battery is one of VoltCraft: it wears, freezes and loses its charge on the shelf, and every
+ * charger that knows that mod fills it. Loaded only when the mod is installed.
+ */
+final class VoltCraftItems {
+    private VoltCraftItems() { }
+
+    static final class Walkie extends WalkieItem implements Pack {
+        private final BuiltInBattery battery = Pack.of(this);
+
+        Walkie(Band band) { super(band); }
+
+        @Override
+        public BuiltInBattery builtInBattery() { return battery; }
+    }
+
+    static final class Mobile extends MobileItem implements Pack {
+        private final BuiltInBattery battery = Pack.of(this);
+
+        Mobile(Model model) { super(model); }
+
+        @Override
+        public BuiltInBattery builtInBattery() { return battery; }
+    }
+
+    /** Between the two interfaces. An item from before VoltCraft was installed uses up its old charge first. */
+    private interface Pack extends RechargeableItem, tactcraft.mod.walkie.Rechargeable {
+        static BuiltInBattery of(tactcraft.mod.walkie.Rechargeable item) {
+            return new BuiltInBattery(BuiltInBattery.Chemistry.NICD, item.ampHours(), item.cells());
+        }
+
+        private static boolean isOld(ItemStack stack) { return stack.has(Registry.UPS_CHARGE.get()); }
+
+        @Override
+        default double share(ItemStack stack) {
+            return isOld(stack) ? tactcraft.mod.walkie.Rechargeable.super.share(stack) : batteryCharge(stack);
+        }
+
+        @Override
+        default double wattHours(ItemStack stack) { return share(stack) * capacity() * (isOld(stack) ? 1 : batteryHealth(stack)); }
+
+        /** VoltCraft counts a day of use for an hour of play. That would empty a radio in minutes, so it is taken out here. */
+        @Override
+        default void use(ItemStack stack, double wattHours, int ticks) {
+            if (isOld(stack)) {
+                tactcraft.mod.walkie.Rechargeable.super.use(stack, wattHours, ticks);
+            } else {
+                drainBattery(stack, wattHours * 72_000 / ticks / VoltcraftApi.TIME_SCALE, ticks);
+            }
+        }
+
+        @Override
+        default double wantedWatts(ItemStack stack) { return isOld(stack) ? INTO_BATTERY : chargingWatts(stack); }
+
+        @Override
+        default void fill(ItemStack stack, double watts, int ticks) {
+            stack.remove(Registry.UPS_CHARGE.get());
+            chargeBattery(stack, watts, ticks);
+        }
+    }
+}
