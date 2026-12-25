@@ -52,10 +52,19 @@ build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/guess.
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt
+assemble oc
+build_floppy otaman OTAMAN_OC otaman/readme.txt otaman/install.bat oc.asm shell.inc
 fonts=src/main/resources/tactcraft/emulator
-nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o "$work/disk/VIKNA.COM"
-cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
-build_floppy vikna MIDSOFTVIKN vikna/readme.txt vikna/install.bat vikna.asm vikna.icn
+for version in 2 3; do
+    nasm -Wall -Werror -dVERSION=$version -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o "$work/disk/VIKNA.COM"
+    assemble mouse
+    if [ $version = 2 ]; then
+        cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
+        build_floppy vikna MIDSOFTVIK2 vikna2/readme.txt vikna/install.bat vikna.asm vikna.icn vikna16.icn shell.inc mouse.asm
+    else
+        build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
+    fi
+done
 assemble gate
 assemble netcard
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"

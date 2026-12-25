@@ -114,19 +114,52 @@ class FreeDosTest {
 
             // The graphical shell takes over after its floppy is installed.
             c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
-                    Files.readAllBytes(Path.of(System.getProperty("software"), "vikna.img")), true));
+                    Files.readAllBytes(Path.of(System.getProperty("software"), processor == Processor.I8086 ? "otaman.img" : "vikna.img")), true));
             c.type("cls\ra:\r");
             c.await("A:\\>", 20);
             c.type("install auto\r");
-            c.await("Vikna is installed", 60);
+            c.await("is installed", 60);
             c.run(100);
             c.restart();
             c.machine.insertFloppy(0, null);
+            if (processor == Processor.I8086) {
+                c.await("10Quit", 60);
+                return;
+            }
             for (int i = 0; i < 60 * Machine.TICKS_PER_SECOND && !c.machine.frame().isGraphics(); i++) {
                 c.run(1);
             }
             assertTrue(c.machine.frame().isGraphics(), c.screen());
         }
+    }
+
+    /** Each new size of floppies, in a drive of its own and with a file that is read back. */
+    @ParameterizedTest
+    @EnumSource(value = FloppyType.class, names = {"F1200K", "F720K", "F1440K"})
+    void formatsTheOtherFloppies(FloppyType type) throws Exception {
+        Console c = new Console(new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, 1024, VideoCard.VGA,
+                List.of(FloppyType.F1200K, type), List.of(), List.of(), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), true));
+        c.machine.insertFloppy(1, MemoryDisk.blank(type.geometry()));
+        c.await("Press any key", 60);
+        c.press(0x01);
+        c.await("A:\\>", 30);
+        c.type("format b: /u /v:DATA\r");
+        c.await("ENTER", 30);
+        c.press(0x1C);
+        c.await("Serial Number", 180);
+        c.run(100);
+        c.type("n\r");
+        c.run(40);
+        c.type("cls\rcopy command.com b:\r");
+        c.await("=>> b:command.com", 60);
+        c.type("cls\rb:\rdir\r");
+        c.await("COMMAND", 30);
+        c.await("bytes free", 30);
+        String[] words = c.screen().substring(0, c.screen().indexOf(" bytes free")).trim().split("\\s+");
+        long free = Long.parseLong(words[words.length - 1].replaceAll("[^0-9]", ""));
+        long size = type.geometry().totalBytes();
+        assertTrue(free > size - 120_000 && free < size, size + ":\n" + c.screen());
     }
 
     private static Console prompt(MemoryDisk setup, List<FloppyType> drives) {

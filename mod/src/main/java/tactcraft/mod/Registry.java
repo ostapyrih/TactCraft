@@ -301,6 +301,10 @@ public final class Registry {
     /** The graphical shell. It opens programs from the other floppies and has none of its own. */
     public static final DeferredItem<FloppyItem> FLOPPY_VIKNA =
             ITEMS.register("floppy_360k_vikna", () -> new FloppyItem("software/vikna", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_VIKNA3 =
+            ITEMS.register("floppy_360k_vikna3", () -> new FloppyItem("software/vikna3", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_OTAMAN =
+            ITEMS.register("floppy_360k_otaman", () -> new FloppyItem("software/otaman", Firm.OTAMAN, "made_by"));
     /** A packet driver, TCP/IP programs and the gateway. */
     public static final DeferredItem<FloppyItem> FLOPPY_NET =
             ITEMS.register("floppy_360k_net", () -> new FloppyItem("software/net", Firm.HAYLOFT, "made_by"));

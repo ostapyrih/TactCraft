@@ -11,7 +11,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-/** The graphical shell. Most of it is tested on a green screen, where the text can be read back. */
+/** The graphical shell. Most of it is tested on a green screen. */
 class ViknaTest {
     private static final int ESC = 0x01, ENTER = 0x1C, LEFT = 0x4B, RIGHT = 0x4D, UP = 0x48, DOWN = 0x50, HOME = 0x47, END = 0x4F,
             F2 = 0x3C, F4 = 0x3E, F5 = 0x3F, F6 = 0x40, F7 = 0x41, F8 = 0x42, F9 = 0x43, F10 = 0x44, ALT = 0x38;
@@ -20,7 +20,7 @@ class ViknaTest {
 
     /** @param office whether the editor has been copied from the Office floppy */
     private void boot(VideoCard card, boolean office) throws Exception {
-        c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 256, card, List.of(FloppyType.F360K, FloppyType.F360K),
+        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, card, List.of(FloppyType.F360K, FloppyType.F360K),
                 List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.insertFloppy(0, disk("freedos.image", ""));
         c.machine.insertFloppy(1, disk("software", "office.img"));
@@ -68,13 +68,13 @@ class ViknaTest {
         assertTrue(c.screen().contains("Disk A:") && c.screen().contains("Disk B:"), c.screen());
         keys(RIGHT, ENTER);
         see("INSTALL.BAT");
-        see("6 entries");
+        see("10 entries");
         assertTrue(c.screen().contains("B:\\"), c.screen());
 
         keys(F7);
         see("Name of the new folder?");
         c.type("GAMES\r");
-        see("7 entries");
+        see("11 entries");
         c.type("r");
         c.run(10);
         see("README.TXT  ");
@@ -113,11 +113,11 @@ class ViknaTest {
         gone("README.TXT");
         keys(F4);
         see("Line 1 ");  // the editor
-        see("MidSoft Vikna 1.0");
+        see("MidSoft Vikna 2.0");
         keys(ESC);
         see("2 entries");
         c.press(0x0E);  // Backspace
-        see("7 entries");
+        see("11 entries");
         see("GAMES   ");
         keys(F8);
         see("Delete it for good?");
@@ -140,11 +140,11 @@ class ViknaTest {
         c.type("copy vikna.com games\\deep\r");
         see("Press any key");
         keys(ENTER);
-        see("7 entries");
+        see("11 entries");
         keys(F5);  // and with what is in it
         see("Copy to which");
         c.type("more\r");
-        c.await("8 entries", 60);
+        c.await("12 entries", 60);
         c.type("m");
         keys(ENTER);
         see("NOTES.TXT");
@@ -154,13 +154,13 @@ class ViknaTest {
         c.press(0x0E);
         see("NOTES.TXT");
         c.press(0x0E);
-        see("8 entries");
+        see("12 entries");
         keys(F8);
         see("Delete it for good?");
         c.type("y");
         see("not empty");
         c.type("y");
-        c.await("7 entries", 60);
+        c.await("11 entries", 60);
         c.type("i");  // marks two files and copies both
         keys(0x39, 0x39);
         keys(F5);
@@ -257,7 +257,7 @@ class ViknaTest {
     /** The driver of the network card stays in memory, so Vikna leaves, lets DOS load it and comes back. */
     @Test
     void startsTheNetwork() throws Exception {
-        c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F360K),
+        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F360K),
                 List.of(), List.of(IoPort.COM1, IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
         c.machine.setNetworkCable(IoPort.NET_FIRST, true);
@@ -316,7 +316,7 @@ class ViknaTest {
         assertTrue(white > 640 * 200 / 3, "white pixels: " + white);
         long before = c.executed;
         c.run(100);
-        assertTrue(c.executed - before < 100 * Machine.XT_SPEED / 20 / 4, "instructions while idle: " + (c.executed - before));
+        assertTrue(c.executed - before < 100 * Machine.AT_SPEED / 20 / 4, "instructions while idle: " + (c.executed - before));
         keys(RIGHT, ENTER);
         c.run(60);
         shot("vikna_folder");
@@ -326,6 +326,249 @@ class ViknaTest {
         keys(ESC, F8);
         c.run(20);
         shot("vikna_question");
+    }
+
+    @Test
+    void otherComputersNeedOtherShells() throws Exception {
+        start(Processor.I8086, VideoCard.CGA, FloppyType.F360K, "vikna.img");
+        see("Otaman Commander");
+        see("B:\\>");
+        start(Processor.I80286, VideoCard.VGA, FloppyType.F360K, "vikna3.img");
+        see("needs a 386");
+        start(Processor.I80386, VideoCard.EGA, FloppyType.F360K, "vikna3.img");
+        see("needs a VGA card");
+        c.type("cls\rmouse\r");
+        see("there is no mouse");
+    }
+
+    /** A 286 with a mouse at COM1. */
+    @Test
+    void worksWithAMouseInColour() throws Exception {
+        start(Processor.I80286, VideoCard.EGA, FloppyType.F360K, "vikna.img", "mouse");
+        see("found one at a COM port");
+        c.type("mouse\r");
+        see("running already");
+        c.type("vikna\r");
+        draws("F10 Menu");
+        draws("Disk B:");
+        VgaTest.shot(c.machine.frame(), "vikna2_desktop");
+        c.run(20);
+        long before = c.executed;
+        c.run(100);
+        assertTrue(c.executed - before < 100 * Machine.AT_SPEED / 20 / 4, "instructions while idle: " + (c.executed - before));
+        useTheMouse("vikna2");
+    }
+
+    /** A 386 with a PS/2 mouse. */
+    @Test
+    void hasProgramManager() throws Exception {
+        start(Processor.I80386, VideoCard.VGA, FloppyType.F360K, "vikna3.img", "mouse");
+        see("PS/2 port");
+        c.type("vikna\r");
+        draws("Program Manager");
+        draws("Disk B:");
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), "vikna3_desktop");
+        useTheMouse("vikna3");
+    }
+
+    private void useTheMouse(String name) throws Exception {
+        click("Disk B:");
+        click("Disk B:");
+        draws("README.TXT");
+        click("README.TXT");
+        draws("14.05.1990");
+        VgaTest.shot(c.machine.frame(), name + "_folder");
+        click(" File ");
+        draws("New folder...");
+        VgaTest.shot(c.machine.frame(), name + "_menu");
+        click(" Help ");
+        draws("About Vikna");
+        click("About Vikna");
+        draws("The source is on the floppy");
+        VgaTest.shot(c.machine.frame(), name + "_about");
+        click("The source is on");
+        hides("The source is on the floppy");
+        click(" File ");
+        draws("New folder...");
+        click("free");  // beside the menu
+        hides("New folder...");
+        click(" File ");
+        draws("New folder...");
+        click("New folder...");
+        draws("Name of the new folder?");
+        c.type("games");
+        VgaTest.shot(c.machine.frame(), name + "_question");
+        click("OK (Enter)");
+        draws("GAMES");
+        click("GAMES");
+        pressKey(F8);
+        draws("Delete it for good?");
+        click("Yes (Y)");
+        hides("GAMES");
+        point(77 * 8 - 4, frameRow(1));
+        press();
+        draws("DOS prompt");
+        point(638, 5);  // at the edge
+        c.run(5);
+        VgaTest.shot(c.machine.frame(), name + "_edge");
+        point(600, 300);
+        c.run(5);
+        assertTrue(picture().contains("Disk B:"), picture());
+    }
+
+    private void pressKey(int key) { keys(key); }
+
+    // ---- The mouse ----
+
+    private boolean serial;
+    private int lines, mouseX, mouseY;
+
+    private void start(Processor processor, VideoCard card, FloppyType drive, String floppy, String... commands) throws Exception {
+        serial = processor == Processor.I80286;
+        lines = 0;
+        c = new Console(new Machine(new Machine.Config(processor, processor == Processor.I8086 ? Machine.XT_SPEED
+                : processor == Processor.I80286 ? Machine.AT_SPEED : Machine.SPEED_386, 640, card, List.of(drive, drive),
+                List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)))) {
+            @Override
+            void run(int count) {
+                for (int i = 0; i < count; i++) {
+                    super.run(1);
+                    speak();
+                }
+            }
+        };
+        c.machine.setMouse(processor == Processor.I80386 && commands.length > 0);
+        c.machine.insertFloppy(0, disk("freedos.image", ""));
+        c.machine.insertFloppy(1, disk("software", floppy));
+        c.await("Press any key", 60);
+        c.press(ESC);
+        c.await("A:\\>", 30);
+        c.type("b:\rcls\r");
+        c.await("B:\\>", 10);
+        c.type((commands.length > 0 ? commands[0] : "vikna") + "\r");
+    }
+
+    /** A Microsoft mouse says M when it gets current. */
+    private void speak() {
+        for (SerialEvent event : c.machine.takeSerial(IoPort.COM1)) {
+            if (event.kind() == SerialEvent.Kind.LINES) {
+                if (serial && (event.value() & SerialEvent.RTS) != 0 && (lines & SerialEvent.RTS) == 0) {
+                    c.machine.receiveSerial(IoPort.COM1, List.of(SerialEvent.data(0, 'M', 96, 2)));
+                }
+                lines = event.value();
+            }
+        }
+    }
+
+    private void move(int x, int y, int buttons) {
+        if (!serial) {
+            c.machine.moveMouse(x, y, buttons);
+        } else {
+            c.machine.receiveSerial(IoPort.COM1, List.of(
+                    SerialEvent.data(0, 0x40 | (buttons & 1) << 5 | (buttons & 2) << 3 | (y & 0xC0) >> 4 | (x & 0xC0) >> 6, 96, 2),
+                    SerialEvent.data(10000, x & 0x3F, 96, 2), SerialEvent.data(20000, y & 0x3F, 96, 2)));
+        }
+        c.run(2);
+    }
+
+    /** Goes to the corner first, so that the place is known. */
+    private void point(int x, int y) {
+        for (int i = 0; i < 8; i++) {
+            move(-100, -100, 0);
+        }
+        for (mouseX = mouseY = 0; mouseX < x || mouseY < y; ) {
+            int right = Math.min(100, x - mouseX), down = Math.min(100, y - mouseY);
+            move(right, down, 0);
+            mouseX += right;
+            mouseY += down;
+        }
+    }
+
+    private void press() {
+        move(0, 0, 1);
+        move(0, 0, 0);
+    }
+
+    private int letterHeight() { return c.machine.frame().height() == 480 ? 16 : 14; }
+
+    private int frameRow(int row) { return (row + 1) * letterHeight() - 2; }  // the arrow hides what is below it
+
+    private void click(String text) {
+        draws(text);
+        String[] rows = picture().split("\n");
+        for (int row = 0; row < rows.length; row++) {
+            int column = rows[row].indexOf(text);
+            if (column >= 0) {
+                int x = (column + text.length() / 2) * 8 + 4, y = frameRow(row);
+                if (x != mouseX || y != mouseY) {
+                    point(x, y);
+                }
+                press();
+                c.run(2);
+                return;
+            }
+        }
+    }
+
+    // ---- Reading the picture ----
+
+    private void draws(String text) {
+        for (int i = 0; i < 400 && !picture().contains(text); i++) {
+            c.run(1);
+        }
+        assertTrue(picture().contains(text), text + " is not in the picture:\n" + picture());
+    }
+
+    private void hides(String text) {
+        for (int i = 0; i < 400 && picture().contains(text); i++) {
+            c.run(1);
+        }
+        assertFalse(picture().contains(text), picture());
+    }
+
+    /** The text of a picture, whatever its colours. The lines around buttons and the arrow do not matter much. */
+    private String picture() {
+        ScreenFrame frame = c.machine.frame();
+        if (!frame.isGraphics() || !frame.isValid() || frame.isBlank()) {
+            return "";
+        }
+        int width = frame.width(), height = letterHeight();
+        int[] pixels = new int[width * frame.height()];
+        ScreenRenderer.render(frame, true, pixels);
+        byte[] font = font(height);
+        StringBuilder text = new StringBuilder();
+        for (int row = 0; row < frame.height() / height; row++) {
+            for (int column = 0; column < 80; column++) {
+                int best = ' ', least = 13;
+                int paper = pixels[(row * height + 1) * width + column * 8 + 6];
+                for (int letter = 32; letter < 127; letter++) {
+                    int wrong = 0;
+                    for (int y = 1; y < height - 1 && wrong < least; y++) {
+                        int seen = 0;
+                        for (int x = 1; x < 7; x++) {
+                            seen |= pixels[(row * height + y) * width + column * 8 + x] != paper ? 0x80 >> x : 0;
+                        }
+                        wrong += Integer.bitCount(seen ^ font[letter * height + y] & 0x7E);
+                    }
+                    if (wrong < least) {
+                        least = wrong;
+                        best = letter;
+                    }
+                }
+                text.append((char) best);
+            }
+            text.append('\n');
+        }
+        return text.toString();
+    }
+
+    private static byte[] font(int height) {
+        try (var in = Machine.class.getResourceAsStream("font_8x" + height + ".bin")) {
+            return in.readAllBytes();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private int shot(String name) throws Exception {

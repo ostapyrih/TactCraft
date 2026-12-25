@@ -17,6 +17,8 @@ public record Product(Supplier<? extends Item> item, Firm firm, int level, int e
             new Product(Registry.FLOPPY_FREEDOS, null, 1, 5),
             new Product(Registry.FLOPPY_OFFICE, Firm.MIDSOFT, 2, 7),
             new Product(Registry.FLOPPY_VIKNA, Firm.MIDSOFT, 3, 11),
+            new Product(Registry.FLOPPY_VIKNA3, Firm.MIDSOFT, 4, 16),
+            new Product(Registry.FLOPPY_OTAMAN, Firm.OTAMAN, 2, 8),
             new Product(Registry.FLOPPY_DEV, Firm.BORSHLAND, 2, 9),
             new Product(Registry.FLOPPY_PBX, Firm.DZVIN, 2, 12),
             new Product(Registry.FLOPPY_COMM, Firm.HAYLOFT, 2, 7),

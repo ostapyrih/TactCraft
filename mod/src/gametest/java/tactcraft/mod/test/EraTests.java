@@ -194,4 +194,38 @@ public final class EraTests {
         test.assertTrue(mouse.speak(0).isEmpty(), "no current");
         test.succeed();
     }
+
+    /** The real mouse, cable, port, driver and shell together. */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void mouseWorksInVikna(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test, CaseType.AT);
+        computer.parts().setStackInSlot(CaseInventory.HARD_DISK, ItemStack.EMPTY);
+        computer.parts().setStackInSlot(CaseInventory.FIRST_DRIVE + 1, ItemStack.EMPTY);
+        TestComputer.put(computer, CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_1200K);
+        BlockPos pos = test.absolutePos(POS), place = pos.north().west();
+        ServerPlayer player = ComputerTests.enter(test);
+        test.getLevel().setBlockAndUpdate(place, Registry.MOUSE_SERIAL.get().defaultBlockState());
+        click(player, place, pos);
+        test.assertTrue(computer.hasMouse(), "no mouse");
+        var mouse = (tactcraft.mod.block.SerialMouseBlockEntity) test.getLevel().getBlockEntity(place);
+        computer.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        computer.insertFloppy(player, Registry.FLOPPY_VIKNA.toStack(), 1);
+        int[] before = new int[1];
+        switchOn(test, computer)
+                .thenWaitUntil(() -> see(test, computer, "Press any key"))
+                .thenExecute(() -> ComputerTests.type(computer, 0x01, 0x81))
+                .thenWaitUntil(() -> see(test, computer, "A:\\>"))
+                .thenExecute(() -> PhoneTests.startSecondDrive(computer, "mouse"))
+                .thenWaitUntil(() -> see(test, computer, "found one at a COM port"))
+                .thenExecute(() -> PhoneTests.startSecondDrive(computer, "vikna"))
+                .thenWaitUntil(() -> test.assertTrue(computer.frame() != null && computer.frame().isGraphics(), "no picture: " + TestComputer.text(computer).replaceAll(" +", " ")))
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    before[0] = java.util.Arrays.hashCode(computer.frame().data());
+                    mouse.move(60, 40, 0);
+                })
+                .thenWaitUntil(() -> test.assertTrue(before[0] != java.util.Arrays.hashCode(computer.frame().data()), "the arrow did not move"))
+                .thenExecute(() -> ComputerTests.leave(test, player))
+                .thenSucceed();
+    }
 }

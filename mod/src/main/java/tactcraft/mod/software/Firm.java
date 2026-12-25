@@ -7,6 +7,7 @@ import net.minecraft.network.chat.MutableComponent;
 /** The made-up companies that publish software. Their names are not translated. */
 public enum Firm {
     MIDSOFT("MidSoft", 0x5C8DF0),
+    OTAMAN("Otaman Computing", 0xE05050),
     BORSHLAND("Borshland", 0xC0455E),
     DZVIN("Dzvin Systems", 0xE0C040),
     HAYLOFT("Hayloft", 0x5DB85D),

@@ -1,12 +1,22 @@
-MidSoft Vikna 1.0, a graphical shell for DOS
+MidSoft Vikna 2.0, a graphical shell for DOS
 ============================================
 
 VIKNA         starts it right from this floppy
 INSTALL       copies it to the hard disk, so that VIKNA works everywhere
 INSTALL AUTO  the same, and it starts together with the computer
+MOUSE         the driver for a mouse. Start it once, before VIKNA.
+              INSTALL AUTO does it for you
 
-The arrows choose, Enter opens, Esc returns to the desktop, F10 opens
-the menu and F1 shows all keys. There is no mouse.
+It needs a 286. An EGA or VGA card shows 16 colours, a CGA card two, and
+a green screen shows the same with characters. For an XT there is Otaman
+Commander, from Otaman Computing.
+
+Click a picture twice to open it. Without a mouse the arrows choose and
+Enter opens. Esc returns to the desktop, F10 opens the menu and F1 shows
+all keys.
+
+MOUSE finds a round PS/2 mouse, or one at COM1 or COM2. It takes the
+port for itself, so do not use a modem at the same one.
 
 Vikna only opens other programs. They come on their own floppies:
 
@@ -28,13 +38,10 @@ without XFER it cannot send files. To put any other program on the
 desktop, choose it in its folder and take "Add to desktop" from the
 File menu. The list is kept in VIKNA.INI next to VIKNA.COM.
 
-A CGA card shows pictures. With a green screen everything works the
-same way, but is made of characters.
-
 After changing a floppy press F9.
 
 If you no longer want Vikna to start by itself, take the last line out
 of C:\FDAUTO.BAT with EDIT and delete C:\FREEDOS\VIKNA.AUT.
 
-The source is in VIKNA.ASM and VIKNA.ICN. It is written for NASM, which
-is not on the programming floppy.
+The source is in VIKNA.ASM, SHELL.INC, MOUSE.ASM and the two files with
+pictures. It is written for NASM, which is not on the programming floppy.
