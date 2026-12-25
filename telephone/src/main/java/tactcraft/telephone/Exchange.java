@@ -20,6 +20,21 @@ public final class Exchange {
     /** What waits for a computer that does not listen. The rest is lost. */
     private static final int MOST_OUTPUT = 4096;
 
+    /** A mobile switch at the end of the trunk. It understands numbers, which another exchange does not. */
+    public interface Far {
+        /** Returns false when it has no room for the call. */
+        boolean dial(int channel, String caller, String digits);
+
+        /** A line answered a call from there. */
+        void connected(int channel);
+
+        /** @param why what a caller there should hear */
+        void released(int channel, MobileSwitch.News why);
+    }
+
+    private Far far;
+    /** Channels on which the far side waits for an answer. */
+    private final boolean[] incoming = new boolean[CHANNELS];
     private final boolean[] offHook = new boolean[LINES];
     private final boolean[] ringing = new boolean[LINES];
     private final Tone[] tones = new Tone[LINES];
@@ -40,6 +55,13 @@ public final class Exchange {
     }
 
     private void release() {
+        for (int channel = 0; channel < CHANNELS; channel++) {
+            boolean used = far != null && (incoming[channel] || peers[LINES + channel] >= 0);
+            incoming[channel] = false;
+            if (used) {
+                far.released(channel, MobileSwitch.News.BUSY);
+            }
+        }
         Arrays.fill(ringing, false);
         Arrays.fill(tones, Tone.OFF);
         Arrays.fill(peers, -1);
@@ -49,7 +71,7 @@ public final class Exchange {
         release();
         say("READY " + LINES + " " + LINKS);
         if (trunk) {
-            say("TRUNK ON");
+            say(far != null ? "TRUNK MOBILE" : "TRUNK ON");
         }
         for (int line = 0; line < LINES; line++) {
             if (offHook[line]) {
@@ -93,15 +115,60 @@ public final class Exchange {
     public int lineOfChannel(int channel) { return peers[LINES + channel]; }
 
     /** Tells whether another exchange is at the end of the trunk. Call it as often as you like. */
-    public void trunk(boolean connected) {
-        if (trunk == connected) {
+    public void trunk(boolean connected) { trunk(connected, null); }
+
+    /** @param other the mobile switch at the end, or null for another exchange */
+    public void trunk(boolean connected, Far other) {
+        if (trunk == connected && far == other) {
             return;
         }
-        trunk = connected;
-        for (int i = LINES; i < peers.length; i++) {
-            disconnect(i);
+        for (int channel = 0; channel < CHANNELS; channel++) {
+            disconnect(LINES + channel);
+            if (incoming[channel]) {
+                incoming[channel] = false;
+                say("GONE " + (channel + 1));
+            }
         }
-        say(connected ? "TRUNK ON" : "TRUNK OFF");
+        trunk = connected;
+        far = connected ? other : null;
+        say(!connected ? "TRUNK OFF" : far != null ? "TRUNK MOBILE" : "TRUNK ON");
+    }
+
+    private int freeChannel() {
+        for (int channel = 0; channel < CHANNELS; channel++) {
+            if (peers[LINES + channel] < 0 && !incoming[channel]) {
+                return channel;
+            }
+        }
+        return -1;
+    }
+
+    /** The mobile switch calls a number here. Returns the channel, or -1 when none is free. */
+    int incoming(String number, String caller) {
+        int channel = links() < LINKS ? freeChannel() : -1;
+        if (channel >= 0) {
+            incoming[channel] = true;
+            say("INCOMING " + (channel + 1) + " " + number + " " + caller);
+        }
+        return channel;
+    }
+
+    /** What became of a call over the trunk. */
+    void farSays(int channel, MobileSwitch.News news) {
+        int line = peers[LINES + channel];
+        if (news == MobileSwitch.News.RINGING || news == MobileSwitch.News.TALKING) {
+            if (line >= 0) {
+                say("MOBILE " + (line + 1) + (news == MobileSwitch.News.RINGING ? " RINGING" : " ANSWER"));
+            }
+            return;
+        }
+        if (incoming[channel]) {
+            incoming[channel] = false;
+            say("GONE " + (channel + 1));
+        } else if (line >= 0) {
+            peers[line] = peers[LINES + channel] = -1;
+            say("MOBILE " + (line + 1) + " " + (news == MobileSwitch.News.ABSENT ? "BUSY" : news));
+        }
     }
 
     public int busyLines() { return count(offHook); }
@@ -120,8 +187,12 @@ public final class Exchange {
 
     private void disconnect(int line) {
         if (peers[line] >= 0) {
+            int channel = Math.max(line, peers[line]) - LINES;
             peers[peers[line]] = -1;
             peers[line] = -1;
+            if (channel >= 0 && far != null) {
+                far.released(channel, MobileSwitch.News.END);
+            }
         }
     }
 
@@ -174,7 +245,7 @@ public final class Exchange {
                 return null;
             }
             case "HELP" -> {
-                say("RESET, STATUS, TONE line DIAL|RINGING|BUSY|ERROR|OFF, RING line, STOP line, CONNECT line line, CONNECT line Tchannel, RELEASE line");
+                say("RESET, STATUS, TONE line DIAL|RINGING|BUSY|ERROR|OFF, RING line, STOP line, CONNECT line line, CONNECT line Tchannel, RELEASE line, DIAL line number caller, REFUSE channel BUSY|ERROR");
                 return null;
             }
             case "RING", "STOP", "RELEASE" -> {
@@ -191,6 +262,42 @@ public final class Exchange {
                 } else {
                     ringing[line] = true;
                 }
+                return null;
+            }
+            case "DIAL" -> {
+                int line = arguments == 3 ? line(words[1]) : -1;
+                if (line < 0 || line >= LINES) {
+                    return "LINE";
+                }
+                if (far == null) {
+                    return "TRUNK";
+                }
+                if (!offHook[line]) {
+                    return "ONHOOK";
+                }
+                if (peers[line] >= 0) {
+                    return "CONNECTED";
+                }
+                int channel = links() < LINKS ? freeChannel() : -1;
+                if (channel >= 0) {
+                    peers[line] = LINES + channel;
+                    peers[LINES + channel] = line;
+                }
+                if (channel < 0 || !far.dial(channel, words[3], words[2])) {
+                    if (channel >= 0) {
+                        peers[line] = peers[LINES + channel] = -1;
+                    }
+                    say("MOBILE " + (line + 1) + " BUSY");
+                }
+                return null;
+            }
+            case "REFUSE" -> {
+                int channel = arguments == 2 && words[1].matches("[1-8]") ? words[1].charAt(0) - '1' : -1;
+                if (channel < 0 || !incoming[channel]) {
+                    return "TRUNK";
+                }
+                incoming[channel] = false;
+                far.released(channel, words[2].equals("BUSY") ? MobileSwitch.News.BUSY : MobileSwitch.News.ERROR);
                 return null;
             }
             case "TONE" -> {
@@ -219,6 +326,9 @@ public final class Exchange {
                 if (peers[a] >= 0 || peers[b] >= 0) {
                     return "CONNECTED";
                 }
+                if (b >= LINES && far != null && !incoming[b - LINES]) {
+                    return "TRUNK";
+                }
                 if (links() >= LINKS) {
                     return "LINKS";
                 }
@@ -227,6 +337,9 @@ public final class Exchange {
                 tones[a] = Tone.OFF;
                 if (b < LINES) {
                     tones[b] = Tone.OFF;
+                } else if (far != null) {
+                    incoming[b - LINES] = false;
+                    far.connected(b - LINES);
                 }
                 return null;
             }

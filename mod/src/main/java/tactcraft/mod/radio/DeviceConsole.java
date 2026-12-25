@@ -5,16 +5,16 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /** The command line that radio devices offer on their serial port. It repeats what is typed and answers whole lines. */
-final class DeviceConsole {
+public final class DeviceConsole {
     private static final int LONGEST = 60;
 
     private final Function<String[], String> commands;
     private final StringBuilder line = new StringBuilder();
 
     /** @param commands gets the words of a line in capitals and returns the answer, or null when it does not know the command */
-    DeviceConsole(Function<String[], String> commands) { this.commands = commands; }
+    public DeviceConsole(Function<String[], String> commands) { this.commands = commands; }
 
-    byte[] receive(byte[] characters) {
+    public byte[] receive(byte[] characters) {
         StringBuilder out = new StringBuilder();
         for (byte b : characters) {
             char c = (char) (b & 0xFF);
@@ -39,7 +39,7 @@ final class DeviceConsole {
     }
 
     /** The number at a place in the line, or NaN. */
-    static double number(String[] words, int index) {
+    public static double number(String[] words, int index) {
         try {
             return index < words.length ? Double.parseDouble(words[index]) : Double.NaN;
         } catch (NumberFormatException e) {

@@ -83,7 +83,7 @@ public final class RadioStationTests {
     }
 
     /** Types a line at the serial port of a device. What it answers goes to the computer; this only shows that it obeys. */
-    private static void type(RadioDeviceBlockEntity device, String line) {
+    static void type(RadioDeviceBlockEntity device, String line) {
         List<SerialEvent> events = new ArrayList<>();
         for (byte b : (line + "\r").getBytes(StandardCharsets.US_ASCII)) {
             events.add(SerialEvent.data(0, b, 12, SerialEvent.FORMAT_8N1));

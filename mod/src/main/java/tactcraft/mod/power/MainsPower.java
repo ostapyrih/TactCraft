@@ -21,8 +21,8 @@ public interface MainsPower {
         public Inlet(double x, double y, double z) { this(x, y, z, Plug.EARTHED); }
     }
 
-    /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. */
-    enum Plug { FLAT, EARTHED }
+    /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. THREE_PHASE is the red one, 11 kW. */
+    enum Plug { FLAT, EARTHED, THREE_PHASE }
 
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();

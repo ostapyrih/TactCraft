@@ -1,1 +1,12 @@
-{"parent":"tactcraft:block/phone_gsm_brick_on"}
+{
+  "parent": "tactcraft:block/phone_gsm_brick_on",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/phone_gsm_brick_on"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/phone_gsm_brick_icon"
+    }
+  }
+}

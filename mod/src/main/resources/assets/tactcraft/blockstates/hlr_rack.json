@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "tactcraft:block/hlr_rack"
+    },
+    "facing=north,on=true": {
+      "model": "tactcraft:block/hlr_rack_on"
+    },
+    "facing=east,on=false": {
+      "model": "tactcraft:block/hlr_rack",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "tactcraft:block/hlr_rack_on",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "tactcraft:block/hlr_rack",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "tactcraft:block/hlr_rack_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "tactcraft:block/hlr_rack",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "tactcraft:block/hlr_rack_on",
+      "y": 270
+    }
+  }
+}

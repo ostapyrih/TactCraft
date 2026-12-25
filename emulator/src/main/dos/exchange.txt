@@ -18,6 +18,7 @@ THE EXCHANGE SAYS
   POWER MAINS       the mains are back
   TRUNK ON          another exchange is connected at the back. Also comes after
                     READY. TRUNK OFF when it is gone; calls over it are lost
+  TRUNK MOBILE      a mobile switching centre is connected at the back instead
   LINE 5 BROKEN     the cable of line 5 is cut somewhere on its way
   LINE 5 REPAIRED   it is whole again
 
@@ -29,6 +30,8 @@ YOU SAY             and get OK, or ERR with a reason
   CONNECT 3 T1      links a line with channel 1 of the trunk, T1 to T8. Tell the
                     other exchange to use the same channel for its line
   RELEASE 3         takes the link of line 3 down
+  DIAL 3 5001 101   calls the mobile number 5001 for line 3, whose number is 101
+  REFUSE 2 BUSY     refuses a mobile call on channel 2: BUSY or ERROR
   STATUS            lists the lines that are in use as LINE 3 OFFHOOK,
                     LINE 7 RINGING or LINE 3 CONNECTED 7
   RESET             drops everything, then says READY and OFFHOOK for each
@@ -58,3 +61,14 @@ A CALL TO ANOTHER EXCHANGE
   When line 3 of the first and line 7 of the second are lifted, say CONNECT 3 T1
   to the first and CONNECT 7 T1 to the second. When one hangs up, the other one
   keeps its half: RELEASE it and play BUSY. Such a call takes a link in both.
+
+CALLS TO A MOBILE NETWORK
+  They need TRUNK MOBILE. DIAL 3 5001 101 is followed by one or more of
+    MOBILE 3 RINGING, MOBILE 3 ANSWER, and at the end by
+    MOBILE 3 BUSY, MOBILE 3 ERROR, MOBILE 3 PAGED or MOBILE 3 END
+  The line has its link from DIAL on. You play the tones.
+
+CALLS FROM A MOBILE NETWORK
+  INCOMING 2 101 5001       5001 calls 101 on channel 2.  RING 1
+  OFFHOOK 1                 CONNECT 1 T2
+  GONE 2                    5001 gave up before that.  STOP 1

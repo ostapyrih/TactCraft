@@ -142,5 +142,31 @@
       "tactcraft:printer_feed_1",
       "tactcraft:printer_feed_2"
     ]
+  },
+  "mobile_ring": {
+    "subtitle": "subtitles.tactcraft.mobile_ring",
+    "sounds": [
+      {
+        "name": "tactcraft:ups_beep",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "mobile_sms": {
+    "subtitle": "subtitles.tactcraft.mobile_sms",
+    "sounds": [
+      {
+        "name": "tactcraft:pc_beep",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "mobile_key": {
+    "subtitle": "subtitles.tactcraft.key",
+    "sounds": [
+      "tactcraft:key_press_1",
+      "tactcraft:key_press_2",
+      "tactcraft:key_press_3"
+    ]
   }
 }

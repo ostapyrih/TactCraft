@@ -13,6 +13,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.mobile.Mobiles;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
 import tactcraft.mod.radio.TunableRadio;
 import tactcraft.mod.walkie.WalkieItem;
@@ -21,7 +22,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("8");
+        PayloadRegistrar registrar = event.registrar("9");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -33,6 +34,8 @@ public final class Network {
         registrar.playToClient(RadioPayload.TYPE, RadioPayload.CODEC, (payload, context) -> ClientAccess.receiveRadio(payload));
         registrar.playToClient(StationPayload.TYPE, StationPayload.CODEC, (payload, context) -> ClientAccess.receiveStation(payload));
         registrar.playToClient(SpectrumPayload.TYPE, SpectrumPayload.CODEC, (payload, context) -> ClientAccess.receiveSpectrum(payload));
+        registrar.playToClient(MobilePayload.TYPE, MobilePayload.CODEC, (payload, context) -> payload.remember());
+        registrar.playToServer(MobileActionPayload.TYPE, MobileActionPayload.CODEC, (payload, context) -> Mobiles.act(context.player(), payload));
         registrar.playToServer(StationTunePayload.TYPE, StationTunePayload.CODEC, (payload, context) -> {
             if (reach(payload.pos(), context) instanceof TunableRadio radio) {
                 radio.tune(payload.band(), payload.settings());

@@ -245,6 +245,13 @@ class ViknaTest {
         see("Press any key to return");
         keys(ENTER);
         see("Exchange");
+        c.machine.insertFloppy(1, disk("software", "operator.img"));
+        keys(F2);
+        see("What should DOS do?");
+        c.type("copy b:msc.com a:\r");
+        see("Press any key to return");
+        keys(ENTER);
+        see("Mobile net");
     }
 
     /** The driver of the network card stays in memory, so Vikna leaves, lets DOS load it and comes back. */

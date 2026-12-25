@@ -48,6 +48,9 @@ public final class ClientAccess {
 
     public static void openAnalyzer(BlockPos pos) { Minecraft.getInstance().setScreen(new AnalyzerScreen(pos)); }
 
+    /** The keys and the display of the mobile telephone in a hand. */
+    public static void openMobile(boolean offHand) { Minecraft.getInstance().setScreen(new MobileScreen(offHand)); }
+
     public static void openWalkie(boolean offHand) {
         Minecraft.getInstance().setScreen(new RadioScreen(new RadioControls.InHand(offHand)));
     }

@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tactcraft.mod.client.ClientSetup;
 import tactcraft.mod.computer.ComputerManager;
+import tactcraft.mod.mobile.Mobiles;
+import tactcraft.mod.mobile.Towers;
 import tactcraft.mod.network.Network;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.Airwaves;
@@ -31,6 +33,8 @@ public final class TactCraft {
         Airwaves.register();
         Repeaters.register();
         Walkies.register();
+        Towers.register();
+        Mobiles.register();
         Programmer.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);

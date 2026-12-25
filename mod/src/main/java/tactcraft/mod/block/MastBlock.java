@@ -23,6 +23,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
+import tactcraft.mod.mobile.DishBlock;
+import tactcraft.mod.mobile.MastLightBlock;
 
 /** A lattice mast. More sections, an antenna and its cable go to the top from wherever the mast is clicked. */
 public final class MastBlock extends Block {
@@ -69,12 +71,16 @@ public final class MastBlock extends Block {
                                               InteractionHand hand, BlockHitResult hit) {
         boolean coax = stack.is(Registry.COAX_CABLE.get());
         if (!coax && !(stack.getItem() instanceof BlockItem block
-                && (block.getBlock() instanceof MastBlock || block.getBlock() instanceof AntennaBlock))) {
+                && (block.getBlock() instanceof MastBlock || block.getBlock() instanceof AntennaBlock
+                || block.getBlock() instanceof DishBlock || block.getBlock() instanceof MastLightBlock))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         BlockPos top = pos;
         while (level.getBlockState(top).getBlock() instanceof MastBlock) {
             top = top.above();
+        }
+        if (stack.is(Registry.MAST_LIGHT.asItem()) && level.getBlockState(top).getBlock() instanceof AntennaBlock) {
+            top = top.above();  // the lamp goes above everything
         }
         if (!coax) {
             BlockPlaceContext here = new BlockPlaceContext(new UseOnContext(player, hand, hit));

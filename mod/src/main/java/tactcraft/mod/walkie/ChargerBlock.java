@@ -54,7 +54,7 @@ public final class ChargerBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof WalkieItem)) {
+        if (!(stack.getItem() instanceof Rechargeable)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ChargerBlockEntity charger) {

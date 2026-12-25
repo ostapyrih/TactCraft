@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CP",
+    "UB",
+    "R "
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "tag": "c:glass_panes"
+    },
+    "U": {
+      "tag": "c:gems/amethyst"
+    },
+    "B": {
+      "item": "minecraft:stone_button"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:phone_gsm_candybar",
+    "count": 1
+  }
+}

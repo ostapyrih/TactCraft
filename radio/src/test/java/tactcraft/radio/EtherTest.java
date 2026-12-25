@@ -321,6 +321,28 @@ class EtherTest {
         assertTrue(down > 0.95);
     }
 
+    @Test
+    void cellChannelsStayInTheBandAndApart() {
+        for (boolean gsm : new boolean[] {true, false}) {
+            List<Double> used = new ArrayList<>();
+            for (int slot = 0; slot < 5 * CellChannel.SLOTS; slot++) {
+                CellChannel channel = CellChannel.of(gsm, 122, slot);  // goes round the end of the band
+                assertTrue(channel.uplink() > 890 && channel.uplink() < 915, "" + channel);
+                assertEquals(45, channel.downlink() - channel.uplink(), 1e-9);
+                used.add(channel.uplink());
+            }
+            assertEquals(gsm ? 5 : 40, used.stream().distinct().count());
+        }
+    }
+
+    @Test
+    void aHillBreaksALinkOfDishes() {
+        ether = new Ether(new FlatWorld((x, z) -> x > 900 && x < 1100 ? 120 : FlatWorld.GROUND), 10, 0, 1);
+        double open = ether.linkLoss(site(0, 84, 0), site(0, 84, 2000), 7000);
+        assertEquals(92.4 + 20 * Math.log10(20 * 7), open, 1.5);  // free space
+        assertTrue(ether.linkLoss(site(0, 84, 0), site(2000, 84, 0), 7000) > open + 25);
+    }
+
     // ---- Packets ----
 
     private final List<Object> received = new ArrayList<>();

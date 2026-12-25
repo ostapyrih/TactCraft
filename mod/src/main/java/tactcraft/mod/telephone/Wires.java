@@ -23,7 +23,7 @@ public final class Wires {
 
     void remove(int port) { cables.remove(port); }
 
-    void save(CompoundTag tag) {
+    public void save(CompoundTag tag) {
         ListTag list = new ListTag();
         cables.forEach((port, cable) -> {
             CompoundTag entry = new CompoundTag();
@@ -37,7 +37,7 @@ public final class Wires {
     }
 
     /** Returns false for blocks from before there were poles. */
-    boolean load(CompoundTag tag) {
+    public boolean load(CompoundTag tag) {
         cables.clear();
         for (Tag element : tag.getList("wires", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;

@@ -1,1 +1,20 @@
-{"parent":"tactcraft:block/phone_compact"}
+{
+  "parent": "tactcraft:block/phone_compact",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/phone_compact"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/phone_compact_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tactcraft:on": 1
+      },
+      "model": "tactcraft:item/phone_compact_on"
+    }
+  ]
+}

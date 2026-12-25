@@ -55,6 +55,12 @@ public final class Cables {
 
     private static void hold(Player player, BlockPos pos) { hold(player, pos, -1); }
 
+    /** Where the player started something, also when that place is not loaded any more; null when they did not. */
+    public static BlockPos heldPos(Player player) {
+        Held held = HELD.get(player);
+        return held != null && held.dimension() == player.level().dimension() ? held.pos() : null;
+    }
+
     /** The port there that was pointed at, or -1. */
     public static int heldPort(Player player) { return HELD.containsKey(player) ? HELD.get(player).port : -1; }
 
@@ -225,7 +231,8 @@ public final class Cables {
         boolean toAntenna = level.getBlockState(clicked).getBlock() instanceof AntennaBlock;
         BlockPos antenna = toAntenna ? clicked : first, radio = toAntenna ? first : clicked;
         if (antenna == null || radio == null || !(level.getBlockState(antenna).getBlock() instanceof AntennaBlock)
-                || !(level.getBlockEntity(radio) instanceof RadioDeviceBlockEntity device)) {
+                || !(level.getBlockEntity(radio) instanceof RadioDeviceBlockEntity device)
+                || !device.takes(((AntennaBlock) level.getBlockState(antenna).getBlock()).kind())) {
             hold(player, clicked);
             click(level, clicked, 1);
             say(player, toAntenna ? "cable_to_radio" : "cable_to_antenna");

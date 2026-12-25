@@ -1,7 +1,9 @@
 package tactcraft.mod.telephone;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -17,12 +19,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
+import tactcraft.mod.mobile.Dishes;
+import tactcraft.mod.mobile.SwitchBlockEntity;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.telephone.Exchange;
 import tactcraft.telephone.Tone;
 
 /** Connects an {@link Exchange} to its telephones, its computer, the mains and its battery. */
-public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implements WirePoint {
+public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implements TrunkEnd {
     /** The port at the back that goes to another exchange. The others are the lines. */
     public static final int TRUNK = Exchange.LINES;
     private static final double IDLE_WATTS = 40, WATTS_PER_LINE = 3, WATTS_PER_BELL = 8, CHARGING_WATTS = 40, CHARGING_EFFICIENCY = 0.85;
@@ -37,6 +41,8 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     private final boolean[] broken = new boolean[Exchange.LINES];
     /** The exchange at the other end of the trunk, or null. */
     private BlockPos trunk;
+    /** Radio links on the way there. */
+    private List<BlockPos> dishes = List.of();
     /** Wh, or less than 0 without a battery. */
     private double battery = -1;
     private boolean on;
@@ -121,15 +127,42 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     @Override
     public void wiresChanged() { changed(); }
 
-    void setTrunk(BlockPos other) {
+    @Override
+    public boolean isTrunk(int port) { return port == TRUNK; }
+
+    @Override
+    public void setPeer(int port, BlockPos other, List<BlockPos> through) {
         trunk = other;
+        dishes = List.copyOf(through);
         changed();
+    }
+
+    /** The mobile network at the trunk when it works, or null. */
+    private SwitchBlockEntity mobile() {
+        return trunk != null && level.isLoaded(trunk) && level.getBlockEntity(trunk) instanceof SwitchBlockEntity found && found.isOn()
+                && found.isPeer(worldPosition) && Dishes.areUp(level, dishes) ? found : null;
+    }
+
+    /** Hardware of the exchange, for the mobile network. */
+    public Exchange hardware() { return exchange; }
+
+    /** The player at the telephone of a line, or null. */
+    public UUID userOn(int channel) {
+        int line = exchange.lineOfChannel(channel);
+        return line >= 0 && find(line) instanceof PhoneBlockEntity phone ? phone.user() : null;
+    }
+
+    /** The player with a mobile telephone that a line talks to, or null. */
+    UUID mobileUser(int line) {
+        int peer = on ? exchange.peer(line) : -1;
+        SwitchBlockEntity mobile = peer < Exchange.LINES ? null : mobile();
+        return mobile == null ? null : mobile.userOn(peer - Exchange.LINES);
     }
 
     /** The exchange at the other end of the trunk when it works, or null. */
     private ExchangeBlockEntity other() {
         return trunk != null && level.isLoaded(trunk) && level.getBlockEntity(trunk) instanceof ExchangeBlockEntity other && other.on
-                && worldPosition.equals(other.trunk) ? other : null;
+                && worldPosition.equals(other.trunk) && Dishes.areUp(level, dishes) ? other : null;
     }
 
     /** A pole on the way is gone, or somebody has cut the cable there. */
@@ -181,6 +214,10 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
     /** Whether a line is linked to another one, here or over the trunk. */
     boolean isConnected(int line) {
         int peer = on ? exchange.peer(line) : -1;
+        SwitchBlockEntity mobile = peer < Exchange.LINES ? null : mobile();
+        if (mobile != null) {
+            return mobile.hardware().subscriber(peer - Exchange.LINES) != null;
+        }
         ExchangeBlockEntity other = peer < Exchange.LINES ? null : other();
         return peer >= 0 && (peer < Exchange.LINES || other != null && other.exchange.lineOfChannel(peer - Exchange.LINES) >= 0);
     }
@@ -204,7 +241,8 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
         }
         takePower();
         if (on) {
-            exchange.trunk(other() != null);
+            SwitchBlockEntity mobile = mobile();
+            exchange.trunk(mobile != null || other() != null, mobile == null ? null : mobile.hardware());
             if (exchange.busyLines() > 0) {
                 Lines.wake(level, trunk);
             }
@@ -323,6 +361,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
         wires.save(tag);
         if (trunk != null) {
             tag.put("trunk", NbtUtils.writeBlockPos(trunk));
+            tag.putLongArray("dishes", dishes.stream().map(BlockPos::asLong).toList());
         }
     }
 
@@ -343,6 +382,7 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
             }
         }
         trunk = NbtUtils.readBlockPos(tag, "trunk").orElse(null);
+        dishes = Arrays.stream(tag.getLongArray("dishes")).mapToObj(BlockPos::of).toList();
         if (!wires.load(tag)) {  // from before there were poles
             for (int line = 0; line < devices.length; line++) {
                 if (devices[line] != null) {

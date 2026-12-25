@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,lamp=off,open=false": {
+      "model": "tactcraft:block/bts_cabinet"
+    },
+    "facing=north,lamp=off,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open"
+    },
+    "facing=north,lamp=on,open=false": {
+      "model": "tactcraft:block/bts_cabinet_on"
+    },
+    "facing=north,lamp=on,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_on"
+    },
+    "facing=north,lamp=alarm,open=false": {
+      "model": "tactcraft:block/bts_cabinet_alarm"
+    },
+    "facing=north,lamp=alarm,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_alarm"
+    },
+    "facing=east,lamp=off,open=false": {
+      "model": "tactcraft:block/bts_cabinet",
+      "y": 90
+    },
+    "facing=east,lamp=off,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open",
+      "y": 90
+    },
+    "facing=east,lamp=on,open=false": {
+      "model": "tactcraft:block/bts_cabinet_on",
+      "y": 90
+    },
+    "facing=east,lamp=on,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_on",
+      "y": 90
+    },
+    "facing=east,lamp=alarm,open=false": {
+      "model": "tactcraft:block/bts_cabinet_alarm",
+      "y": 90
+    },
+    "facing=east,lamp=alarm,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_alarm",
+      "y": 90
+    },
+    "facing=south,lamp=off,open=false": {
+      "model": "tactcraft:block/bts_cabinet",
+      "y": 180
+    },
+    "facing=south,lamp=off,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open",
+      "y": 180
+    },
+    "facing=south,lamp=on,open=false": {
+      "model": "tactcraft:block/bts_cabinet_on",
+      "y": 180
+    },
+    "facing=south,lamp=on,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_on",
+      "y": 180
+    },
+    "facing=south,lamp=alarm,open=false": {
+      "model": "tactcraft:block/bts_cabinet_alarm",
+      "y": 180
+    },
+    "facing=south,lamp=alarm,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_alarm",
+      "y": 180
+    },
+    "facing=west,lamp=off,open=false": {
+      "model": "tactcraft:block/bts_cabinet",
+      "y": 270
+    },
+    "facing=west,lamp=off,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open",
+      "y": 270
+    },
+    "facing=west,lamp=on,open=false": {
+      "model": "tactcraft:block/bts_cabinet_on",
+      "y": 270
+    },
+    "facing=west,lamp=on,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_on",
+      "y": 270
+    },
+    "facing=west,lamp=alarm,open=false": {
+      "model": "tactcraft:block/bts_cabinet_alarm",
+      "y": 270
+    },
+    "facing=west,lamp=alarm,open=true": {
+      "model": "tactcraft:block/bts_cabinet_open_alarm",
+      "y": 270
+    }
+  }
+}

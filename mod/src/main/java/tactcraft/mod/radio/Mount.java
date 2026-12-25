@@ -19,8 +19,10 @@ import tactcraft.radio.Point;
 public record Mount(BlockPos pos, AntennaBlock.Kind kind, Direction facing, double cable) {
     /** Thin cable on 145 MHz, dB per block. */
     private static final double LOSS = 0.15;
+    /** How much less the thick cable of cell antennas loses. */
+    private static final double THICK = 0.25;
 
-    static final Codec<Mount> CODEC = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<Mount> CODEC = RecordCodecBuilder.create(i -> i.group(
             BlockPos.CODEC.fieldOf("pos").forGetter(Mount::pos),
             AntennaBlock.Kind.CODEC.fieldOf("kind").forGetter(Mount::kind),
             Direction.CODEC.fieldOf("facing").forGetter(Mount::facing),
@@ -33,7 +35,7 @@ public record Mount(BlockPos pos, AntennaBlock.Kind kind, Direction facing, doub
                 ? new Mount(antenna.immutable(), block.kind(), state.getValue(HorizontalDirectionalBlock.FACING), Math.sqrt(antenna.distSqr(radio))) : null;
     }
 
-    public Antenna antenna(double mhz) { return kind.antenna(facing, mhz, LOSS * cable * Math.sqrt(mhz / 145)); }
+    public Antenna antenna(double mhz) { return kind.antenna(facing, mhz, (kind.isCell() ? THICK : 1) * LOSS * cable * Math.sqrt(mhz / 145)); }
 
     public Point point() { return Airwaves.point(pos); }
 }

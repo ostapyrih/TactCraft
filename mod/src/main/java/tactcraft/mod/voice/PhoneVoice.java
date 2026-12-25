@@ -9,6 +9,7 @@ import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import tactcraft.mod.TactCraft;
 import net.minecraft.core.BlockPos;
 import tactcraft.mod.network.RadioPayload;
@@ -67,7 +68,8 @@ public final class PhoneVoice implements VoicechatPlugin {
         }
         UUID id = speaker.getPlayer().getUuid(), listener = Conversations.listener(id);
         VoicechatConnection other = listener == null ? null : event.getVoicechat().getConnectionOf(listener);
-        if (other != null) {
+        // A bad radio link swallows pieces of the speech.
+        if (other != null && ThreadLocalRandom.current().nextDouble() < Conversations.quality(id, listener)) {
             event.getVoicechat().sendStaticSoundPacketTo(other, event.getPacket().staticSoundPacketBuilder()
                     .channelId(new UUID(CHANNEL, id.getLeastSignificantBits())).build());
         }

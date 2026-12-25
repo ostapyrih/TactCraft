@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "tactcraft:block/msc_rack"
+    },
+    "facing=north,on=true": {
+      "model": "tactcraft:block/msc_rack_on"
+    },
+    "facing=east,on=false": {
+      "model": "tactcraft:block/msc_rack",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "tactcraft:block/msc_rack_on",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "tactcraft:block/msc_rack",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "tactcraft:block/msc_rack_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "tactcraft:block/msc_rack",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "tactcraft:block/msc_rack_on",
+      "y": 270
+    }
+  }
+}

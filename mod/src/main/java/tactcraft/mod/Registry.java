@@ -47,6 +47,17 @@ import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.computer.PartItem;
+import tactcraft.mod.mobile.DishBlock;
+import tactcraft.mod.mobile.DishBlockEntity;
+import tactcraft.mod.mobile.MastLightBlock;
+import tactcraft.mod.mobile.Memory;
+import tactcraft.mod.mobile.MobileItem;
+import tactcraft.mod.mobile.RackBlock;
+import tactcraft.mod.mobile.RegisterBlockEntity;
+import tactcraft.mod.mobile.Subscription;
+import tactcraft.mod.mobile.SwitchBlockEntity;
+import tactcraft.mod.mobile.TowerBlock;
+import tactcraft.mod.mobile.TowerBlockEntity;
 import tactcraft.mod.computer.PowerUse;
 import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.printer.PrinterBlockEntity;
@@ -106,6 +117,14 @@ public final class Registry {
     public static final Supplier<DataComponentType<WalkieSettings>> WALKIE = COMPONENTS.registerComponentType("walkie",
             b -> b.persistent(WalkieSettings.CODEC).networkSynchronized(WalkieSettings.STREAM_CODEC));
 
+    /** Who a SIM card or a mobile telephone is for the network. */
+    public static final Supplier<DataComponentType<Subscription>> SUBSCRIPTION = COMPONENTS.registerComponentType("subscription",
+            b -> b.persistent(Subscription.CODEC).networkSynchronized(Subscription.STREAM_CODEC));
+
+    /** Messages and names in a mobile telephone. */
+    public static final Supplier<DataComponentType<Memory>> MEMORY = COMPONENTS.registerComponentType("mobile_memory",
+            b -> b.persistent(Memory.CODEC).networkSynchronized(Memory.STREAM_CODEC));
+
     /** What a printout says, sheet by sheet. */
     public static final Supplier<DataComponentType<List<String>>> PRINTED_PAGES = COMPONENTS.registerComponentType("printed_pages",
             b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
@@ -134,6 +153,17 @@ public final class Registry {
             block("jammer", () -> new SwitchedRadioBlock(metal(), SwitchedRadioBlock.Kind.JAMMER));
     public static final DeferredBlock<AnalyzerBlock> ANALYZER = block("spectrum_analyzer", () -> new AnalyzerBlock(metal()));
     public static final DeferredBlock<MastBlock> MAST_SECTION = block("mast_section", () -> new MastBlock(metal()));
+
+    /** The cabinet of a tower of a mobile network. */
+    public static final DeferredBlock<TowerBlock> BTS_CABINET = block("bts_cabinet", () -> new TowerBlock(metal()));
+    public static final DeferredBlock<AntennaBlock> CELL_ANTENNA_OMNI =
+            block("cell_antenna_omni", () -> new AntennaBlock(metal(), AntennaBlock.Kind.CELL_OMNI));
+    public static final DeferredBlock<AntennaBlock> CELL_ANTENNA_SECTOR =
+            block("cell_antenna_sector", () -> new AntennaBlock(metal(), AntennaBlock.Kind.CELL_SECTOR));
+    public static final DeferredBlock<MastLightBlock> MAST_LIGHT = block("mast_light", () -> new MastLightBlock(metal().lightLevel(state -> 6)));
+    public static final DeferredBlock<RackBlock> MSC_RACK = block("msc_rack", () -> new RackBlock(metal(), RackBlock.Kind.SWITCH));
+    public static final DeferredBlock<RackBlock> HLR_RACK = block("hlr_rack", () -> new RackBlock(metal(), RackBlock.Kind.REGISTER));
+    public static final DeferredBlock<DishBlock> MICROWAVE_DISH = block("microwave_dish", () -> new DishBlock(metal()));
 
     public static final DeferredBlock<ExchangeBlock> PHONE_EXCHANGE = block("phone_exchange", () -> new ExchangeBlock(metal()));
     public static final DeferredBlock<PhoneBlock> PHONE_ROTARY = block("phone_rotary", () -> new PhoneBlock(plastic(), PhoneBlock.Kind.ROTARY));
@@ -200,9 +230,22 @@ public final class Registry {
     /** A packet driver, TCP/IP programs and the gateway. */
     public static final DeferredItem<FloppyItem> FLOPPY_NET =
             ITEMS.register("floppy_360k_net", () -> new FloppyItem("software/net", Firm.HAYLOFT, "made_by"));
+    /** Runs the switching centre of a mobile network. */
+    public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR =
+            ITEMS.register("floppy_360k_operator", () -> new FloppyItem("software/operator", Firm.SOTA, "made_by"));
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> new WalkieItem(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> new WalkieItem(Band.VHF));
     public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> new WalkieItem(Band.UHF));
+    public static final DeferredItem<MobileItem> PHONE_BAG = mobile("phone_bag", MobileItem.Model.BAG);
+    public static final DeferredItem<MobileItem> PHONE_BRICK = mobile("phone_brick", MobileItem.Model.BRICK);
+    public static final DeferredItem<MobileItem> PHONE_COMPACT = mobile("phone_compact", MobileItem.Model.COMPACT);
+    public static final DeferredItem<MobileItem> PHONE_FLIP = mobile("phone_flip", MobileItem.Model.FLIP);
+    public static final DeferredItem<MobileItem> PHONE_GSM_CANDYBAR = mobile("phone_gsm_candybar", MobileItem.Model.CANDYBAR);
+    public static final DeferredItem<MobileItem> PHONE_GSM_BRICK = mobile("phone_gsm_brick", MobileItem.Model.GSM_BRICK);
+    public static final DeferredItem<MobileItem> PAGER = mobile("pager", MobileItem.Model.PAGER);
+    public static final DeferredItem<MobileItem.SimCardItem> SIM_CARD = ITEMS.register("sim_card", MobileItem.SimCardItem::new);
+    /** Eight channels for a tower. */
+    public static final DeferredItem<Item> BTS_CARRIER_MODULE = ITEMS.registerSimpleItem("bts_carrier_module");
     /** For the nine-pin DE-9 port that MDA and CGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
@@ -262,6 +305,15 @@ public final class Registry {
     public static final Supplier<BlockEntityType<ChargerBlockEntity>> CHARGER_ENTITY = BLOCK_ENTITIES.register(
             "phone_charger", () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, CHARGER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<TowerBlockEntity>> TOWER_ENTITY = BLOCK_ENTITIES.register(
+            "bts_cabinet", () -> BlockEntityType.Builder.of(TowerBlockEntity::new, BTS_CABINET.get()).build(null));
+    public static final Supplier<BlockEntityType<SwitchBlockEntity>> MOBILE_SWITCH_ENTITY = BLOCK_ENTITIES.register(
+            "msc_rack", () -> BlockEntityType.Builder.of(SwitchBlockEntity::new, MSC_RACK.get()).build(null));
+    public static final Supplier<BlockEntityType<RegisterBlockEntity>> HOME_REGISTER_ENTITY = BLOCK_ENTITIES.register(
+            "hlr_rack", () -> BlockEntityType.Builder.of(RegisterBlockEntity::new, HLR_RACK.get()).build(null));
+    public static final Supplier<BlockEntityType<DishBlockEntity>> DISH_ENTITY = BLOCK_ENTITIES.register(
+            "microwave_dish", () -> BlockEntityType.Builder.of(DishBlockEntity::new, MICROWAVE_DISH.get()).build(null));
+
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
 
@@ -292,6 +344,9 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_HEAD = sound("printer_head");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_RETURN = sound("printer_return");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_FEED = sound("printer_feed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_RING = sound("mobile_ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_SMS = sound("mobile_sms");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_KEY = sound("mobile_key");
     /** The speaker of a telephone modem; the client makes it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MODEM = sound("modem");
     /** The loudspeaker of a walkie-talkie; the client makes it. */
@@ -312,6 +367,11 @@ public final class Registry {
     }
 
     private Registry() { }
+
+    /** All mobile telephones and the pager. */
+    public static List<MobileItem> mobiles() {
+        return List.of(PHONE_BAG.get(), PHONE_BRICK.get(), PHONE_COMPACT.get(), PHONE_FLIP.get(), PHONE_GSM_CANDYBAR.get(), PHONE_GSM_BRICK.get(), PAGER.get());
+    }
 
     static void register(IEventBus bus) {
         COMPONENTS.register(bus);
@@ -347,6 +407,8 @@ public final class Registry {
         ITEMS.registerSimpleBlockItem(block);
         return block;
     }
+
+    private static DeferredItem<MobileItem> mobile(String name, MobileItem.Model model) { return ITEMS.register(name, () -> new MobileItem(model)); }
 
     private static DeferredItem<PartItem> part(String name, Connector connector, PowerUse use) {
         return ITEMS.register(name, () -> new PartItem(connector, use, 0));

@@ -332,7 +332,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             tone = now;
             tell(player, new HandsetPayload(true, tone, HandsetPayload.NO_KEY));
         }
-        UUID other = peer instanceof PhoneBlockEntity phone ? phone.user : null;
+        UUID other = peer instanceof PhoneBlockEntity phone ? phone.user : exchange == null ? null : exchange.mobileUser(line());
         if (other == null) {
             Conversations.end(user);
         } else {

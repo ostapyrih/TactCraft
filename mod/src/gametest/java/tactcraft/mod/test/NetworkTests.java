@@ -191,9 +191,11 @@ public final class NetworkTests {
                     put(player, Registry.SCREWDRIVER, posA, PORT);  // the cable: it went on last
                     put(player, Registry.SCREWDRIVER, posA, PORT);
                     test.assertTrue(state(b) == State.OPEN, "the line should be open");
-                    type(b, "cls\r");
-                    type(b, "ping ");
                 })
+                .thenIdle(20)
+                .thenExecute(() -> type(b, "cls\r"))
+                .thenWaitUntil(() -> test.assertFalse(TestComputer.text(b).contains("Replies"), "the screen should be clear"))
+                .thenExecute(() -> type(b, "ping "))
                 .thenIdle(20)
                 .thenExecute(() -> type(b, "192.168.1.1\r"))
                 .thenWaitUntil(() -> test.assertTrue(TestComputer.text(b).contains("Replies received: 0")

@@ -1,5 +1,6 @@
 package tactcraft.mod.telephone;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import tactcraft.mod.Config;
+import tactcraft.mod.mobile.DishBlockEntity;
 import tactcraft.mod.block.Cables;
 
 /**
@@ -29,12 +31,12 @@ public final class Lines {
     private static final TicketType<BlockPos> TICKET = TicketType.create("tactcraft_telephone", Comparator.comparing((BlockPos p) -> (Vec3i) p), TICKET_TICKS);
 
     /** The end of a line. */
-    private record Terminal(WirePoint point, int port, int core) { }
+    private record Terminal(WirePoint point, int port, int core, List<BlockPos> dishes) { }
 
     private Lines() { }
 
     /** Keeps an exchange running, although nobody is near it. Call it every tick while somebody needs it. */
-    static void wake(Level level, BlockPos exchange) {
+    public static void wake(Level level, BlockPos exchange) {
         if (exchange != null && level instanceof ServerLevel server && level.getGameTime() % WAKE_INTERVAL == 0
                 && Config.TELEPHONES_LOAD_CHUNKS.get()) {
             server.getChunkSource().addRegionTicket(TICKET, new ChunkPos(exchange), 3, exchange);
@@ -54,9 +56,13 @@ public final class Lines {
 
     /** Where a core ends when one goes into a point through a port, or null when it is open. */
     private static Terminal end(WirePoint point, int port, int core) {
+        List<BlockPos> dishes = new ArrayList<>();
         for (int i = 0; i < MOST_CABLES; i++) {
             if (point.isTerminal()) {
-                return new Terminal(point, port, core);
+                return new Terminal(point, port, core, dishes);
+            }
+            if (point instanceof DishBlockEntity) {
+                dishes.add(point.getBlockPos());
             }
             WirePoint.Core on = point.through(port, core);
             WirePoint next = on == null ? null : far(point, on.port());
@@ -86,9 +92,11 @@ public final class Lines {
             device.link().set(exchange.getBlockPos(), b.port + b.core);
         } else if (b.point instanceof LineDevice) {
             join(b, a);
-        } else if (a.point instanceof ExchangeBlockEntity one && b.point instanceof ExchangeBlockEntity two) {
-            one.setTrunk(two.getBlockPos());
-            two.setTrunk(one.getBlockPos());
+        } else if (a.point instanceof TrunkEnd one && b.point instanceof TrunkEnd two) {
+            List<BlockPos> dishes = new ArrayList<>(a.dishes);
+            dishes.addAll(b.dishes);
+            one.setPeer(a.port, two.getBlockPos(), dishes);
+            two.setPeer(b.port, one.getBlockPos(), dishes);
         }
     }
 
@@ -99,8 +107,8 @@ public final class Lines {
             }
             if (end.point instanceof LineDevice device) {
                 device.link().set(null, 0);
-            } else if (end.point instanceof ExchangeBlockEntity exchange && end.port == ExchangeBlockEntity.TRUNK) {
-                exchange.setTrunk(null);
+            } else if (end.point instanceof TrunkEnd trunk && trunk.isTrunk(end.port)) {
+                trunk.setPeer(end.port, null, List.of());
             } else if (end.point instanceof ExchangeBlockEntity exchange) {
                 exchange.setDevice(end.port + end.core, null);
                 exchange.setBroken(end.port + end.core, broken);
@@ -116,8 +124,9 @@ public final class Lines {
     private static boolean fits(Wire wire, WirePoint a, int from, WirePoint b, int to) {
         for (int core = 0; core < wire.cores; core++) {
             Terminal one = end(a, from, core), two = end(b, to, core);
-            if (one != null && two != null && (one.point == two.point || (wire == Wire.TRUNK) == (one.point instanceof LineDevice
-                    || two.point instanceof LineDevice) || wire != Wire.TRUNK && one.point instanceof LineDevice == two.point instanceof LineDevice)) {
+            if (one != null && two != null && (one.point == two.point || wire.isTrunk() == (one.point instanceof LineDevice
+                    || two.point instanceof LineDevice) || wire.isTrunk() && !((TrunkEnd) one.point).talksTo((TrunkEnd) two.point)
+                    || !wire.isTrunk() && one.point instanceof LineDevice == two.point instanceof LineDevice)) {
                 return false;
             }
         }
@@ -146,7 +155,7 @@ public final class Lines {
      * @param broken whether the exchange should report the fault
      * @return the cable, or nothing if there is none
      */
-    static ItemStack disconnect(WirePoint point, int port, boolean broken) {
+    public static ItemStack disconnect(WirePoint point, int port, boolean broken) {
         Wires.Cable cable = point.wires().get(port);
         if (cable == null) {
             return ItemStack.EMPTY;
@@ -165,10 +174,22 @@ public final class Lines {
     }
 
     /** The block is broken: all its cables fall out. */
-    static void dismantle(WirePoint point) {
+    public static void dismantle(WirePoint point) {
         for (int port : List.copyOf(point.wires().all().keySet())) {
-            Block.popResource(point.getLevel(), point.getBlockPos(), disconnect(point, port, !point.isTerminal()));
+            ItemStack cable = disconnect(point, port, !point.isTerminal());
+            if (!cable.isEmpty()) {
+                Block.popResource(point.getLevel(), point.getBlockPos(), cable);
+            }
         }
+    }
+
+    /** Turns two dishes to each other. Returns false when that joins things that do not belong together. */
+    public static boolean link(DishBlockEntity a, DishBlockEntity b) {
+        if (!fits(Wire.AIR, a, DishBlockEntity.AIR, b, DishBlockEntity.AIR)) {
+            return false;
+        }
+        connect(Wire.AIR, a, DishBlockEntity.AIR, b, DishBlockEntity.AIR);
+        return true;
     }
 
     // ---- Players ----
@@ -179,7 +200,7 @@ public final class Lines {
      *
      * @param pointed the port under the cross-hair, or -1
      */
-    static void useCable(Player player, ItemStack stack, WirePoint clicked, int pointed) {
+    public static void useCable(Player player, ItemStack stack, WirePoint clicked, int pointed) {
         Wire wire = Wire.of(stack);
         int from = Cables.heldPort(player);
         WirePoint first = Cables.held(player) instanceof WirePoint held && held != clicked && from >= 0
@@ -191,7 +212,7 @@ public final class Lines {
         } else if (first == null || !fits(wire, first, from, clicked, to)) {
             Cables.hold(player, clicked.getBlockPos(), to);
             Cables.click(player.level(), clicked.getBlockPos(), 1);
-            Cables.say(player, wire == Wire.TRUNK ? "cable_to_other_exchange" : clicked instanceof LineDevice ? "cable_to_exchange"
+            Cables.say(player, wire == Wire.TRUNK ? "cable_to_trunk" : clicked instanceof LineDevice ? "cable_to_exchange"
                     : clicked instanceof ExchangeBlockEntity ? wire == Wire.MULTI ? "cable_to_box" : "cable_to_phone" : "cable_goes_on");
         } else if (isLong(first, clicked)) {
             Cables.say(player, "cable_short");
@@ -203,7 +224,7 @@ public final class Lines {
             Cables.release(player);
             if (one != null && two != null) {
                 Terminal line = one.point instanceof ExchangeBlockEntity ? one : two;
-                player.displayClientMessage(line.port == ExchangeBlockEntity.TRUNK ? Component.translatable("message.tactcraft.trunk_connected")
+                player.displayClientMessage(wire == Wire.TRUNK ? ((TrunkEnd) one.point).connectedTo((TrunkEnd) two.point)
                         : Component.translatable("message.tactcraft.line_connected", line.port + line.core + 1), true);
             } else {
                 int next = clicked.next(to);
@@ -216,7 +237,7 @@ public final class Lines {
     }
 
     /** Gives the player a cable that was taken off. Returns false when there was none. */
-    static boolean unscrew(Player player, WirePoint point, int port) {
+    public static boolean unscrew(Player player, WirePoint point, int port) {
         ItemStack cable = disconnect(point, port, !point.isTerminal());
         if (cable.isEmpty()) {
             return false;

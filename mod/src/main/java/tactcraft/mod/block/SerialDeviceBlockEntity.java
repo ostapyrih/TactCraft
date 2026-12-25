@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.power.MainsPower;
 
@@ -30,6 +31,9 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
         super(type, pos, state);
         mains = MainsPower.of(this, this::demand, inlet);
     }
+
+    /** Where the serial port is in pixels of the model that faces north; null when somebody else draws the cable. */
+    public Vec3 serialSocket() { return null; }
 
     /** What it takes from the mains, W. */
     protected abstract double demand();

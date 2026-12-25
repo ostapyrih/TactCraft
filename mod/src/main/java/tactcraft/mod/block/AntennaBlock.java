@@ -26,7 +26,8 @@ import tactcraft.radio.Antenna;
 /** An antenna. A beam points where its builder looked. Whips and beams work on VHF and UHF, a wire on short wave and CB. */
 public final class AntennaBlock extends FacingBlock {
     public enum Kind implements StringRepresentable {
-        WHIP(2, new Vec3(8, 0.55, 10.4)), BEAM(9, new Vec3(8, 1, 9.6)), WIRE(2, new Vec3(8, 12.65, 8.6));
+        WHIP(2, new Vec3(8, 0.55, 10.4)), BEAM(9, new Vec3(8, 1, 9.6)), WIRE(2, new Vec3(8, 12.65, 8.6)),
+        CELL_OMNI(9, new Vec3(8, 1, 9.5)), CELL_SECTOR(15, new Vec3(8, 1.4, 10.5));
 
         public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
@@ -38,11 +39,14 @@ public final class AntennaBlock extends FacingBlock {
             this.socket = socket;
         }
 
+        /** Whether it is made for the towers of mobile networks. */
+        public boolean isCell() { return this == CELL_OMNI || this == CELL_SECTOR; }
+
         /** An antenna of this kind, cut for the band that the frequency is in. */
         public Antenna antenna(Direction facing, double mhz, double cableLossDb) {
-            double cut = this == WIRE ? 27.2 : mhz > 300 ? 435 : 145;
+            double cut = isCell() ? 925 : this == WIRE ? 27.2 : mhz > 300 ? 435 : 145;
             double azimuth = facing.getOpposite().toYRot() + 180;
-            return this == BEAM ? Antenna.beam(gain - cableLossDb, cut, azimuth, 60) : Antenna.whip(gain - cableLossDb, cut);
+            return this == BEAM || this == CELL_SECTOR ? Antenna.beam(gain - cableLossDb, cut, azimuth, this == BEAM ? 60 : 65) : Antenna.whip(gain - cableLossDb, cut);
         }
 
         @Override
@@ -50,7 +54,8 @@ public final class AntennaBlock extends FacingBlock {
     }
 
     private static final Map<Kind, VoxelShape[]> SHAPES = Map.of(Kind.WHIP, shapes(5.8, 0, 5.8, 10.2, 16, 10.2),
-            Kind.BEAM, shapes(2.1, 0, 0.7, 13.9, 9.7, 15.3), Kind.WIRE, shapes(0.6, 0, 7.3, 15.4, 13.7, 8.7));
+            Kind.BEAM, shapes(2.1, 0, 0.7, 13.9, 9.7, 15.3), Kind.WIRE, shapes(0.6, 0, 7.3, 15.4, 13.7, 8.7),
+            Kind.CELL_OMNI, shapes(6, 0, 6, 10, 16, 10), Kind.CELL_SECTOR, shapes(5, 0, 5, 11, 16, 11));
     private static final MapCodec<AntennaBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             propertiesCodec(), Kind.CODEC.fieldOf("kind").forGetter(b -> b.kind)).apply(i, AntennaBlock::new));
 

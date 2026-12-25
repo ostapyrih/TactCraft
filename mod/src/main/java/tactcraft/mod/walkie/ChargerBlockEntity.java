@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.mod.Registry;
 import tactcraft.mod.power.MainsPower;
 
-/** A cradle that fills the battery of a walkie-talkie in a quarter of an hour. */
+/** A cradle that fills the battery of a walkie-talkie or a telephone in a quarter of an hour. */
 public final class ChargerBlockEntity extends BlockEntity implements MainsPower.Appliance {
     private static final double IDLE_WATTS = 1, CHARGING_WATTS = 35, INTO_BATTERY = 28;
     private static final int INTERVAL = 20;
@@ -33,7 +33,7 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
 
     public ItemStack content() { return content; }
 
-    private boolean isCharging() { return !content.isEmpty() && WalkieItem.charge(content) < WalkieItem.CAPACITY; }
+    private boolean isCharging() { return content.getItem() instanceof Rechargeable item && Rechargeable.charge(content) < item.capacity(); }
 
     /** Puts something else in and returns what was there. */
     public ItemStack swap(ItemStack next) {
@@ -46,7 +46,7 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
 
     void serverTick() {
         if (level.getGameTime() % INTERVAL == 0 && isCharging() && mains.isPresent()) {
-            WalkieItem.setCharge(content, WalkieItem.charge(content) + INTO_BATTERY * INTERVAL / 72_000);
+            Rechargeable.setCharge(content, Rechargeable.charge(content) + INTO_BATTERY * INTERVAL / 72_000);
             setChanged();
         }
     }
@@ -54,7 +54,7 @@ public final class ChargerBlockEntity extends BlockEntity implements MainsPower.
     void tell(Player player) {
         player.displayClientMessage(content.isEmpty() ? Component.translatable("message.tactcraft.charger_empty")
                 : Component.translatable(mains.isPresent() ? "message.tactcraft.charger_charging" : "message.tactcraft.charger_off",
-                        WalkieItem.percent(content)), true);
+                        Rechargeable.percent(content)), true);
     }
 
     @Override

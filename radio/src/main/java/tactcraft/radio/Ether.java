@@ -357,6 +357,12 @@ public final class Ether {
         return power < Decibels.toMilliwatts(least) ? 0 : power;
     }
 
+    /** Loss of a straight radio link between two dishes, dB, with everything in its way. */
+    public double linkLoss(Site a, Site b, double mhz) {
+        double metres = Math.max(NEAREST, a.position().distance(b.position())) * metresPerBlock;
+        return 2 * Decibels.log(mhz * metres) - 27.6 + metres / metresPerBlock * fadingPerBlock + path(a, b, mhz).obstacleDb();
+    }
+
     /** Long waves follow the ground as if the antenna were at least this high, metres. */
     private static double surfaceHeight(double mhz) {
         double wave = 299.792458 / mhz;

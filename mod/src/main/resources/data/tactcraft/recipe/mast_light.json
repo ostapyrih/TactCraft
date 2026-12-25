@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "T",
+    "I"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:red_stained_glass_pane"
+    },
+    "T": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "tactcraft:mast_light",
+    "count": 1
+  }
+}

@@ -16,7 +16,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.client.ClientAccess;
 
 /** A walkie-talkie. Holding the use key talks, sneaking and using opens its settings. {@link Walkies} does the rest. */
-public final class WalkieItem extends Item {
+public final class WalkieItem extends Item implements Rechargeable {
     /** Six nickel-cadmium cells and more, Wh. */
     static final double CAPACITY = 7;
     private static final int LONGEST = 72_000;
@@ -35,15 +35,12 @@ public final class WalkieItem extends Item {
         return settings == null ? WalkieSettings.usual(band) : settings.within(band);
     }
 
-    public static double charge(ItemStack stack) {
-        return Math.clamp(stack.getOrDefault(Registry.UPS_CHARGE.get(), CAPACITY), 0, CAPACITY);
-    }
+    @Override
+    public double capacity() { return CAPACITY; }
 
-    static void setCharge(ItemStack stack, double wattHours) {
-        stack.set(Registry.UPS_CHARGE.get(), Math.clamp(wattHours, 0, CAPACITY));
-    }
+    public static double charge(ItemStack stack) { return Rechargeable.charge(stack); }
 
-    public static int percent(ItemStack stack) { return (int) Math.ceil(100 * charge(stack) / CAPACITY); }
+    public static int percent(ItemStack stack) { return Rechargeable.percent(stack); }
 
     public String frequency(ItemStack stack) { return frequency(band, settings(stack)); }
 
@@ -95,5 +92,5 @@ public final class WalkieItem extends Item {
     public int getBarWidth(ItemStack stack) { return (int) Math.round(13 * charge(stack) / CAPACITY); }
 
     @Override
-    public int getBarColor(ItemStack stack) { return charge(stack) > CAPACITY / 5 ? 0x5DB85D : 0xE84C3C; }
+    public int getBarColor(ItemStack stack) { return Rechargeable.barColor(stack); }
 }

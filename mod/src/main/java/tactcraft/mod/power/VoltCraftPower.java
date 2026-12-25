@@ -54,12 +54,17 @@ final class VoltCraftPower implements MainsPower {
             return spec.plug(switch (plug) {
                 case FLAT -> PlugType.EURO;
                 case EARTHED -> PlugType.SCHUKO;
+                case THREE_PHASE -> PlugType.CEE_16;
             });
         }
 
         /** A small device does not mind a thick cord, but a metal case needs the earth. */
         static InputSpec cord(InputSpec spec, Plug plug) {
-            return plug == Plug.FLAT ? spec.plug(PlugType.EURO, PlugType.SCHUKO) : spec.plug(PlugType.SCHUKO);
+            return switch (plug) {
+                case FLAT -> spec.plug(PlugType.EURO, PlugType.SCHUKO);
+                case EARTHED -> spec.plug(PlugType.SCHUKO);
+                case THREE_PHASE -> spec.plug(PlugType.CEE_16);
+            };
         }
     }
 
@@ -87,6 +92,10 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.REPEATER_ENTITY.get());
             registerDevice(event, Registry.JAMMER_ENTITY.get());
             registerDevice(event, Registry.ANALYZER_ENTITY.get());
+            registerDevice(event, Registry.TOWER_ENTITY.get());
+            registerDevice(event, Registry.MOBILE_SWITCH_ENTITY.get());
+            registerDevice(event, Registry.HOME_REGISTER_ENTITY.get());
+            registerDevice(event, Registry.DISH_ENTITY.get());
         });
         // Before VoltCraft, which looks only at the block that was clicked.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PcCaseBlock::mainsClick);

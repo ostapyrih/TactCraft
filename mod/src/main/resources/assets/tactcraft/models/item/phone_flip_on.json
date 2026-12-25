@@ -1,1 +1,12 @@
-{"parent":"tactcraft:block/phone_flip_on"}
+{
+  "parent": "tactcraft:block/phone_flip_open_on",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/phone_flip_open_on"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/phone_flip_icon"
+    }
+  }
+}

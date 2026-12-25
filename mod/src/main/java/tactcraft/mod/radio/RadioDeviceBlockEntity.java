@@ -53,6 +53,7 @@ public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity {
 
     public List<Vec3> sockets() { return sockets; }
 
+    @Override
     public Vec3 serialSocket() { return serial; }
 
     @Override
@@ -60,6 +61,9 @@ public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity {
 
     /** Position of an antenna, or null. */
     public BlockPos antennaPos(int socket) { return antennas[socket]; }
+
+    /** Whether an antenna of this kind makes sense here. */
+    public boolean takes(AntennaBlock.Kind kind) { return !kind.isCell(); }
 
     /** The first socket without a cable, or -1. */
     public int freeSocket() {

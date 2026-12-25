@@ -1,1 +1,12 @@
-{"parent":"tactcraft:block/phone_bag_on"}
+{
+  "parent": "tactcraft:block/phone_bag_on",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tactcraft:block/phone_bag_on"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tactcraft:item/phone_bag_icon"
+    }
+  }
+}

@@ -3,7 +3,9 @@
 ; so change this program if you want your telephones to work in another way.
 ;
 ; Usage: PBX [ports 1-4]. PBX 12 runs two exchanges, at COM1 and COM2, as one: lines 25 to 48 are those of
-; the second. A trunk cable between them carries calls from one to the other. Settings are commands in PBX.CFG, finished calls are written to PBX.LOG.
+; the second. When the trunk goes to a mobile network, numbers of four digits that begin with 5 belong to it.
+; Otherwise a trunk cable between them carries calls from one to the other. Settings are commands in PBX.CFG,
+; finished calls are written to PBX.LOG.
 ; Build with: nasm -f bin pbx.asm -o PBX.COM
 
 cpu 8086
@@ -20,28 +22,16 @@ DIALLING    equ 1
 CALLING     equ 2           ; hears that the other telephone rings
 RUNG        equ 3           ; rings itself
 TALKING     equ 4
+MOBILE      equ 6           ; with a mobile telephone: waits for it, or talks
+MOBILE_RUNG equ 7           ; rings, because a mobile telephone calls
+MOBILE_DIGITS equ 4
 DEAD        equ 5           ; hears busy or error until the handset goes down
 
-; A string that the code next to it uses
-%macro STRING 2+            ; register, text
-    [section .data]
-%%s: db %2, 0
-    __SECT__
-    mov %1, %%s
-%endmacro
+%include "strings.inc"
 %macro TX 1                 ; to the exchange
     STRING si, %1
     call tx_string          ; to the one that has line BX
 %endmacro
-%macro MSG 1+               ; to the message
-    STRING si, %1
-    call m_string
-%endmacro
-%macro IS 1                 ; ZF if the word is this
-    STRING di, %1
-    call same
-%endmacro
-
 section .text
 start:
     cld
@@ -98,7 +88,7 @@ start:
     mov ax, 2524h
     int 21h
     call load
-    MSG 'Dzvin PBX 1.1: exchange at'
+    MSG 'Dzvin PBX 1.2: exchange at'
     xor di, di
 .open:
     call open_port
@@ -175,20 +165,6 @@ main:
     call typed
     jmp main
 
-disk_error:                 ; DOS puts the old handler back when we end
-    mov al, 3               ; fail
-    iret
-
-ticks:                      ; AX = low word of the BIOS clock
-    push cx
-    push dx
-    xor ah, ah
-    int 1Ah
-    mov ax, dx
-    pop dx
-    pop cx
-    ret
-
 ; ---- Messages from the exchange ----
 
 from_exchange:              ; AL = character
@@ -228,9 +204,25 @@ from_exchange:              ; AL = character
     je is_ready
     IS 'ERR'
     je error
+    IS 'MOBILE'
+    je mobile_news
+    IS 'INCOMING'
+    je mobile_calls
+    IS 'GONE'
+    je mobile_gone
     IS 'TRUNK'
     jne .news
     call word_
+    mov di, [slot]
+    mov byte [mobile+di], 0
+    IS 'MOBILE'
+    jne .exchange
+    mov di, [slot]
+    mov byte [mobile+di], 1
+    call trunk_lost
+    xor al, al
+    jmp .trunk
+.exchange:
     IS 'ON'
     mov al, 1
     je .trunk
@@ -254,14 +246,6 @@ from_exchange:              ; AL = character
     call log
     jmp m_show
 
-m_char:                     ; adds AL
-    push di
-    mov di, [m_end]
-    stosb
-    mov [m_end], di
-    pop di
-    ret
-
 exchange_of:                ; DI = the slot of the exchange that has line BX
     xor di, di
     cmp bl, PER
@@ -274,6 +258,7 @@ is_ready:                   ; it has just been switched on, or we have
     mov di, [slot]
     mov byte [ready+di], 1
     mov byte [trunk+di], 0
+    mov byte [mobile+di], 0
     xor bx, bx
 .line:
     call exchange_of
@@ -320,9 +305,28 @@ is_ready:                   ; it has just been switched on, or we have
 trunk_lost:                 ; conversations over it are over
     xor bx, bx
 .line:
+    mov al, [state+bx]
+    cmp al, MOBILE_RUNG
+    je .ends
+    cmp al, MOBILE
+    je .ends
     cmp byte [channel+bx], 0
     je .next
+.ends:
+    push di
+    call exchange_of
+    cmp al, MOBILE
+    jb .busy
+    cmp di, [slot]
+    jne .other
+    cmp al, MOBILE_RUNG
+    jne .busy
+    call stop_ringing
+    jmp .other
+.busy:
     call busy
+.other:
+    pop di
     push bx
     shl bx, 1
     shl bx, 1
@@ -376,6 +380,8 @@ off_hook:
     jc ignore
     cmp byte [state+bx], RUNG
     je answer
+    cmp byte [state+bx], MOBILE_RUNG
+    je mobile_answer
     mov byte [state+bx], DIALLING
     mov byte [count+bx], 0
     call number_of
@@ -500,6 +506,18 @@ digit:
     cmp al, 0FEh            ; the beginning of some number
     je ignore
     jb call_line
+    push di
+    call exchange_of
+    cmp byte [mobile+di], 0
+    pop di
+    je wrong
+    mov al, [prefix]
+    cmp [di], al
+    jne wrong
+    cmp byte [count+bx], MOBILE_DIGITS
+    jb ignore
+    cmp byte [barred+bx], 0
+    je call_mobile
 wrong:
     mov byte [state+bx], DEAD
     TX 'TONE '
@@ -601,6 +619,8 @@ on_hook:
     mov byte [state+bx], IDLE
     cmp al, TALKING
     je .talked
+    cmp al, MOBILE
+    je mobile_over
     cmp al, CALLING
     jne .done
     call other              ; gave up
@@ -633,7 +653,12 @@ on_hook:
     call other
     call m_number
     pop bx
+    push bx
+    shl bx, 1
+    shl bx, 1
+    add bx, since
     call m_duration
+    pop bx
     call log
     call m_show
 .done:
@@ -642,6 +667,218 @@ on_hook:
 other:                      ; BX = the line that BX is connected with
     mov bl, [peer+bx]
     ret
+
+; ---- Calls to and from a mobile network ----
+
+m_distant:                  ; adds the mobile number that line BX talks to
+    push si
+    push di
+    mov di, distant
+    call entry
+    mov si, di
+    call m_string
+    pop di
+    pop si
+    ret
+
+call_mobile:                ; SI = DI = what line BX has dialled
+    mov byte [state+bx], MOBILE
+    mov byte [peer+bx], 0
+    push si
+    mov si, di
+    call word_              ; to token
+    mov di, distant
+    call store
+    pop si
+    TX 'DIAL '
+    call tx_line
+    mov al, ' '
+    call tx
+    mov si, token
+    call tx_plain
+    mov al, ' '
+    call tx
+    call number_of
+    mov si, di
+    call tx_plain
+    call tx_end
+    call m_number
+    MSG ' calls '
+    call m_distant
+    jmp m_show
+
+mobile_news:                ; MOBILE line RINGING, ANSWER, BUSY, ERROR, PAGED or END
+    call own_line
+    jc .done
+    cmp byte [state+bx], MOBILE
+    jne .done
+    call word_
+    IS 'RINGING'
+    je .rings
+    IS 'ANSWER'
+    je .answers
+    IS 'ERROR'
+    je wrong
+    IS 'PAGED'
+    jne .ends
+    call m_distant
+    MSG ' is a pager and has your number now'
+    call m_show
+.ends:
+    call mobile_over
+    jmp busy
+.rings:
+    TX 'TONE '
+    call tx_line
+    TX ' RINGING'
+    jmp tx_end
+.answers:
+    TX 'TONE '
+    call tx_line
+    TX ' OFF'
+    call tx_end
+    call m_distant
+    MSG ' answers'
+    call m_show
+mobile_begins:
+    push bx
+    shl bx, 1
+    shl bx, 1
+    push cx
+    push dx
+    xor ah, ah
+    int 1Ah
+    mov [since+bx], dx
+    mov [since+bx+2], cx
+    pop dx
+    pop cx
+    pop bx
+mobile_news.done:
+    ret
+
+mobile_calls:               ; INCOMING channel number caller
+    call line_word
+    jc .done
+    mov [joining], bl
+    call known_word
+    mov dl, 'E'             ; error
+    jc .refuse
+    push bx                 ; it has to be a line of this exchange
+    call exchange_of
+    pop bx
+    cmp di, [slot]
+    jne .refuse
+    mov dl, 'B'             ; busy
+    cmp byte [state+bx], IDLE
+    jne .refuse
+    call number_word
+    jc .refuse
+    mov di, distant
+    call store
+    mov byte [state+bx], MOBILE_RUNG
+    mov al, [joining]
+    inc al
+    mov [peer+bx], al
+    TX 'RING '
+    call tx_line
+    call tx_end
+    call m_distant
+    MSG ' calls '
+    call m_number
+    jmp m_show
+.refuse:
+    mov di, [slot]
+    mov [target], di
+    STRING si, 'REFUSE '
+    call tx_plain
+    mov al, [joining]
+    add al, '1'
+    call tx
+    STRING si, ' ERROR'
+    cmp dl, 'E'
+    je .why
+    STRING si, ' BUSY'
+.why:
+    call tx_plain
+    call tx_end
+.done:
+    ret
+
+mobile_answer:              ; the telephone at line BX was lifted
+    mov byte [state+bx], MOBILE
+    TX 'CONNECT '
+    call tx_line
+    mov al, ' '
+    call tx
+    mov al, 'T'
+    call tx
+    mov al, [peer+bx]
+    add al, '0'
+    call tx
+    call tx_end
+    call m_number
+    MSG ' answers'
+    call m_show
+    jmp mobile_begins
+
+mobile_gone:                ; GONE channel: the mobile telephone gave up
+    call line_word
+    jc .done
+    mov al, bl
+    inc al
+    xor bx, bx
+.line:
+    cmp byte [state+bx], MOBILE_RUNG
+    jne .next
+    cmp [peer+bx], al
+    jne .next
+    call exchange_of
+    cmp di, [slot]
+    jne .next
+    call stop_ringing
+    call m_time
+    call m_distant
+    MSG ' -> '
+    call m_number
+    MSG ' no answer'
+    call log
+    call m_show
+.next:
+    inc bx
+    cmp bx, LINES
+    jb .line
+.done:
+    ret
+
+mobile_over:                ; the call of line BX has ended: to the log
+    call m_time
+    cmp byte [peer+bx], 0
+    jne .came
+    call m_number
+    MSG ' -> '
+    call m_distant
+    jmp .length
+.came:
+    call m_distant
+    MSG ' -> '
+    call m_number
+.length:
+    push bx
+    shl bx, 1
+    shl bx, 1
+    add bx, since
+    mov ax, [bx]
+    or ax, [bx+2]
+    jz .silent
+    call m_duration
+    pop bx
+    call log
+    jmp m_show
+.silent:
+    pop bx
+    MSG ' no answer'
+    call log
+    jmp m_show
 
 ; ---- Numbers ----
 
@@ -695,65 +932,6 @@ find:                       ; SI = number. AL = its line, 0FEh if some number be
     pop dx
     pop cx
     pop bx
-    ret
-
-; ---- Words ----
-
-word_:                      ; the next word at SI, in capitals, in token. Carry if there is none
-    push ax
-    push cx
-    push di
-.space:
-    lodsb
-    cmp al, ' '
-    je .space
-    cmp al, 9
-    je .space
-    mov di, token
-    mov cx, 11
-.letter:
-    cmp al, ' '
-    jbe .end
-    cmp al, 'a'
-    jb .capital
-    cmp al, 'z'
-    ja .capital
-    sub al, 32
-.capital:
-    jcxz .skip
-    stosb
-    dec cx
-.skip:
-    lodsb
-    jmp .letter
-.end:
-    dec si                  ; the zero at the end stays
-    mov byte [di], 0
-    cmp byte [token], 0
-    pop di
-    pop cx
-    pop ax
-    jne .some
-    stc
-    ret
-.some:
-    clc
-    ret
-
-same:                       ; ZF if token is the string at DI
-    push ax
-    push si
-    mov si, token
-.compare:
-    lodsb
-    cmp al, [di]
-    jne .done
-    inc di
-    test al, al
-    jnz .compare
-.done:
-    pop si
-    pop ax
     ret
 
 own_line:                   ; the same for the exchange that speaks, which counts its lines from 1
@@ -910,40 +1088,6 @@ store:                      ; token to the table at DI, line BX
 
 ; ---- Commands ----
 
-typed:                      ; AL = character
-    mov di, [length]
-    cmp al, 8
-    je .back
-    cmp al, 13
-    je .enter
-    cmp al, ' '
-    jb .done
-    cmp di, 40
-    jae .done
-    mov [line+di], al
-    inc word [length]
-    jmp put
-.back:
-    test di, di
-    jz .done
-    dec word [length]
-    call put
-    mov al, ' '
-    call put
-    mov al, 8
-    jmp put
-.enter:
-    mov byte [line+di], 0
-    mov word [length], 0
-    call newline
-    mov si, line
-    mov byte [talks], 1
-    call command
-    mov byte [talks], 0
-    jmp prompt
-.done:
-    ret
-
 command:                    ; SI = text
     call word_
     jc .done
@@ -957,6 +1101,8 @@ command:                    ; SI = text
     je .bar
     IS 'UNBAR'
     je .unbar
+    IS 'MOB'
+    je .mob
     IS 'LIST'
     je list
     IS 'SAVE'
@@ -1004,6 +1150,12 @@ command:                    ; SI = text
     call known_word
     jc .unknown
     mov byte [barred+bx], 0
+    jmp .ok
+.mob:
+    call number_word
+    jc .bad
+    mov al, [token]
+    mov [prefix], al
 .ok:
     mov si, msg_ok
     jmp say
@@ -1012,19 +1164,6 @@ command:                    ; SI = text
     jmp say
 .unknown:
     mov si, msg_unknown
-
-say:                        ; prints SI, except while settings are read
-    cmp byte [talks], 0
-    jne print
-    ret
-print:
-    lodsb
-    test al, al
-    jz .done
-    call put
-    jmp print
-.done:
-    ret
 
 exit:
     xor di, di
@@ -1161,6 +1300,8 @@ load:                       ; settings, or else numbers from 101 on
     je .good
     cmp al, 'F'
     je .good
+    cmp al, 'M'
+    je .good
     cmp al, 'B'
     jne .skip
 .good:
@@ -1242,6 +1383,14 @@ save:
     inc bx
     cmp bx, LINES
     jb .more
+    MSG 'MOB '
+    mov al, [prefix]
+    test al, al
+    jnz .prefix
+    mov al, '-'
+.prefix:
+    call m_char
+    call m_write
     mov bx, [file]
     mov ah, 3Eh
     int 21h
@@ -1254,91 +1403,6 @@ save:
     mov si, msg_failed
     jmp print
 
-m_write:                    ; the message as a line of the file
-    push si
-    MSG {13, 10}
-    pop si
-    call m_close
-    push bx
-    push cx
-    push dx
-    mov dx, message
-    mov cx, [m_end]
-    sub cx, dx
-    mov bx, [file]
-    mov ah, 40h
-    int 21h
-    jc .bad
-    cmp ax, cx
-    je .good
-.bad:
-    mov byte [failed], 1
-.good:
-    pop dx
-    pop cx
-    pop bx
-    mov word [m_end], message
-    ret
-
-log:                        ; adds the message to the log and keeps it
-    push ax
-    push bx
-    push cx
-    push dx
-    mov ax, 3D01h
-    mov dx, log_name
-    int 21h
-    jnc .open
-    mov ah, 3Ch
-    xor cx, cx
-    mov dx, log_name
-    int 21h
-    jnc .open
-    cmp byte [no_log], 0    ; say it once
-    jne .done
-    mov byte [no_log], 1
-    call m_show
-    MSG 'The disk is protected or full, so there is no PBX.LOG.'
-    jmp .done
-.open:
-    mov bx, ax
-    mov [file], ax
-    mov ax, 4202h           ; to the end
-    xor cx, cx
-    xor dx, dx
-    int 21h
-    mov dx, [m_end]
-    call m_write
-    mov [m_end], dx
-    mov ah, 3Eh
-    int 21h
-.done:
-    pop dx
-    pop cx
-    pop bx
-    pop ax
-    ret
-
-; ---- A message is put together first and shown as a whole ----
-
-m_string:                   ; adds SI
-    push ax
-    push si
-    push di
-    mov di, [m_end]
-.char:
-    lodsb
-    test al, al
-    jz .done
-    stosb
-    jmp .char
-.done:
-    mov [m_end], di
-    pop di
-    pop si
-    pop ax
-    ret
-
 m_number:                   ; adds the number of line BX
     push si
     push di
@@ -1347,150 +1411,6 @@ m_number:                   ; adds the number of line BX
     call m_string
     pop di
     pop si
-    ret
-
-m_two:                      ; adds AL as two digits
-    push ax
-    push di
-    aam
-    add ax, '00'
-    xchg al, ah
-    mov di, [m_end]
-    stosw
-    mov [m_end], di
-    pop di
-    pop ax
-    ret
-
-m_time:                     ; adds month, day and time
-    push ax
-    push cx
-    push dx
-    mov ah, 2Ah
-    int 21h
-    mov al, dh
-    call m_two
-    MSG '-'
-    mov al, dl
-    call m_two
-    MSG ' '
-    mov ah, 2Ch
-    int 21h
-    mov al, ch
-    call m_two
-    MSG ':'
-    mov al, cl
-    call m_two
-    MSG '  '
-    pop dx
-    pop cx
-    pop ax
-    ret
-
-m_duration:                 ; adds the length of the call that line BX made, and forgets when it began
-    push ax
-    push bx
-    push cx
-    push dx
-    shl bx, 1
-    shl bx, 1
-    xor ah, ah
-    int 1Ah
-    sub dx, [since+bx]
-    sbb cx, [since+bx+2]
-    jnc .same_day
-    add dx, 00B0h           ; 1800B0h ticks in a day
-    adc cx, 0018h
-.same_day:
-    mov word [since+bx], 0
-    mov word [since+bx+2], 0
-    mov ax, dx
-    mov dx, cx
-    mov bx, 1092            ; ticks in a minute
-    div bx
-    push dx
-    MSG '  '
-    cmp ax, 99
-    jbe .minutes
-    mov ax, 99
-.minutes:
-    call m_two
-    MSG ':'
-    pop ax
-    mov bx, 10
-    mul bx
-    mov bx, 183
-    div bx
-    call m_two
-    pop dx
-    pop cx
-    pop bx
-    pop ax
-    ret
-
-m_close:
-    push di
-    mov di, [m_end]
-    mov byte [di], 0
-    pop di
-    ret
-
-m_show:                     ; prints the message above the command that is being typed
-    push ax
-    push cx
-    push si
-    call m_close
-    mov al, 13
-    call put
-    mov cx, [length]
-    add cx, 2
-.clear:
-    mov al, ' '
-    call put
-    loop .clear
-    mov al, 13
-    call put
-    mov si, message
-    call print
-    call newline
-    mov word [m_end], message
-    call prompt
-    pop si
-    pop cx
-    pop ax
-    ret
-
-prompt:
-    push ax
-    push si
-    push di
-    mov al, '>'
-    call put
-    mov al, ' '
-    call put
-    mov di, [length]
-    mov byte [line+di], 0
-    mov si, line
-    call print
-    pop di
-    pop si
-    pop ax
-    ret
-
-newline:
-    mov al, 13
-    call put
-    mov al, 10
-put:                        ; AL = character
-    push ax
-    push bx
-    push bp
-    mov ah, 0Eh
-    mov bx, 7
-    int 10h
-    pop bp
-    pop bx
-    pop ax
     ret
 
 ; ---- To the exchange ----
@@ -1548,6 +1468,7 @@ tx_end:
     pop ax
     ret
 
+%include "console.inc"
 %include "serial2.inc"
 
 section .data
@@ -1558,6 +1479,7 @@ msg_shared  db 'COM1 and COM3, or COM2 and COM4, cannot work at the same time.',
 msg_help    db 'NUM line number    gives a line its number. A dash instead takes it away', 13, 10
             db 'FWD number number  forwards calls. A dash instead of the second one stops it', 13, 10
             db 'BAR number         allows no calls from it. UNBAR number allows them again', 13, 10
+            db 'MOB digit          what numbers of the mobile network begin with, 5 by default', 13, 10
             db 'LIST               shows the lines, LIST 2 those of the second exchange', 13, 10
             db 'SAVE               writes PBX.CFG', 13, 10
             db 'EXIT               goes back to DOS. Nobody can call then', 13, 10, 0
@@ -1567,21 +1489,25 @@ msg_taken   db 'Another number is the same or begins alike.', 13, 10, 0
 msg_unknown db 'No line has this number.', 13, 10, 0
 msg_saved   db 'Saved.', 13, 10, 0
 msg_failed  db 'Cannot write PBX.CFG. Is the disk protected or full?', 13, 10, 0
-states      dw s_idle, s_dialling, s_calling, s_rung, s_talking, s_dead
+states      dw s_idle, s_dialling, s_calling, s_rung, s_talking, s_dead, s_mobile, s_rung
 s_idle      db '-', 0
 s_dialling  db 'dialling', 0
 s_calling   db 'calling', 0
 s_rung      db 'rings', 0
 s_talking   db 'talks', 0
 s_dead      db 'off hook', 0
+s_mobile    db 'mobile', 0
+prefix      db '5'
 config_name db 'PBX.CFG', 0
 log_name    db 'PBX.LOG', 0
+msg_no_log  db 'The disk is protected or full, so there is no PBX.LOG.', 0
 m_end       dw message
 
 section .bss
 bss_start:
 ready       resb 4          ; one in two bytes for each exchange, as are these
 trunk       resb 4
+mobile      resb 4
 digits      resb 4          ; of the port
 slot        resw 1          ; 0 or 2: the exchange that speaks
 slots       resw 1          ; 2 or 4
@@ -1609,5 +1535,6 @@ since       resd LINES      ; when a conversation began, for the one who called
 numbers     resb LINES * DIGITS
 forwards    resb LINES * DIGITS
 dialled     resb LINES * DIGITS
+distant     resb LINES * DIGITS
 message     resb 120
 bss_end:

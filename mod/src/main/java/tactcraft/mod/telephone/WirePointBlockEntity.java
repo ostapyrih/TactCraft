@@ -80,7 +80,7 @@ public final class WirePointBlockEntity extends BlockEntity implements WirePoint
             return true;
         }
         WirePoint other = Lines.terminal(this, port);
-        return other != null && other != from && (wires.get(port).wire() == Wire.TRUNK || other instanceof LineDevice != from instanceof LineDevice);
+        return other != null && other != from && (wires.get(port).wire().isTrunk() || other instanceof LineDevice != from instanceof LineDevice);
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/cell_antenna_sector"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/cell_antenna_sector",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/cell_antenna_sector",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/cell_antenna_sector",
+      "y": 270
+    }
+  }
+}

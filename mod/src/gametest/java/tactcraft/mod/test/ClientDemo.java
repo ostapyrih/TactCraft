@@ -76,6 +76,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("network")) {
                     server(ClientDemo::buildNetwork);
                     step = 599;
+                } else if (SHOW.equals("mobile")) {
+                    server(ClientDemo::buildMobile);
+                    step = 699;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -266,6 +269,49 @@ public final class ClientDemo {
             });
             case 609 -> when(true, 20, () -> {
                 shoot("coax");
+                mc.stop();
+            });
+            case 700 -> when(true, 60, () -> { });
+            case 701 -> when(true, 20, () -> {
+                shoot("mobile_network");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 1, -58.6, 6.2, 180, 22));
+            });
+            case 702 -> when(true, 20, () -> {
+                shoot("mobile_back");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, -3.5, -54.5, -3.5, 330, -5));
+            });
+            case 703 -> when(true, 20, () -> {
+                shoot("mobile_tower");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 6, -60, -4.5, 0, 12));
+            });
+            case 704 -> when(true, 20, () -> {
+                shoot("mobile_hand");
+                ClientAccess.openMobile(false);
+            });
+            case 705 -> when(true, 100, () -> {
+                shoot("mobile_off");
+                mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            });
+            case 706 -> when(true, 10, () -> {
+                shoot("mobile_home");
+                mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            });
+            case 707 -> when(true, 10, () -> {
+                shoot("mobile_menu");
+                mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0);
+                mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            });
+            case 708 -> when(true, 10, () -> {
+                shoot("mobile_texts");
+                mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            });
+            case 709 -> when(true, 10, () -> {
+                shoot("mobile_text");
+                mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+                "Привіт! Буду за годину.".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+            });
+            case 710 -> when(true, 10, () -> {
+                shoot("mobile_write");
                 mc.stop();
             });
             case 300 -> when(true, 60, () -> { });
@@ -518,6 +564,52 @@ public final class ClientDemo {
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    /** From the left as one sees them: register, switching centre, cabinet with its mast, a dish. */
+    private static void buildMobile(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        BlockPos at = new BlockPos(0, -60, 2), mast = at.offset(-3, 0, 2);
+        MobileTests.place(level, at.east(), Registry.HLR_RACK, Direction.NORTH);
+        MobileTests.place(level, at, Registry.MSC_RACK, Direction.NORTH);
+        tactcraft.mod.mobile.TowerBlockEntity tower = MobileTests.place(level, at.west(), Registry.BTS_CABINET, Direction.NORTH);
+        for (int i = 0; i < 7; i++) {
+            level.setBlockAndUpdate(mast.above(i), Registry.MAST_SECTION.get().defaultBlockState());
+        }
+        for (int i = 0; i < 7; i++) {
+            level.setBlockAndUpdate(mast.above(i), net.minecraft.world.level.block.Block.updateFromNeighbourShapes(level.getBlockState(mast.above(i)), level, mast.above(i)));
+        }
+        level.setBlockAndUpdate(mast.above(7), Registry.CELL_ANTENNA_OMNI.get().defaultBlockState());
+        for (int i = 0; i < 3; i++) {
+            BlockPos post = at.offset(-6 - i, 0, 2);
+            level.setBlockAndUpdate(post, net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+            MobileTests.place(level, post.above(), i == 0 ? Registry.CELL_ANTENNA_SECTOR : i == 1 ? Registry.MICROWAVE_DISH : Registry.CELL_ANTENNA_SECTOR, Direction.NORTH);
+        }
+        level.setBlockAndUpdate(at.offset(-9, 0, 2), Registry.MAST_LIGHT.get().defaultBlockState());
+        tower.connectAntenna(0, mast.above(7));
+        tower.connectAntenna(1, at.offset(-6, 1, 2));
+        TestPower.connectTower(level, at.offset(0, 0, 2), at.west(), at, at.east());
+        MobileTests.trunk(player, at, at.east());
+        MobileTests.trunk(player, at, at.west());
+        PhoneTests.hold(player, Registry.BTS_CARRIER_MODULE);
+        ComputerTests.click(player, at.west(), Direction.NORTH, 0.5);
+        var phones = java.util.List.of(Registry.PHONE_BAG, Registry.PHONE_BRICK, Registry.PHONE_COMPACT, Registry.PHONE_FLIP, Registry.PHONE_GSM_BRICK, Registry.PAGER);
+        for (int i = 0; i < phones.size(); i++) {
+            BlockPos pos = new BlockPos(9 - i, -59, 0);
+            level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(pos, Registry.CHARGER.get().defaultBlockState());
+            ((tactcraft.mod.walkie.ChargerBlockEntity) level.getBlockEntity(pos)).swap(phones.get(i).toStack());
+        }
+        var home = ((tactcraft.mod.mobile.RegisterBlockEntity) level.getBlockEntity(at.east())).home();
+        var card = home.issue(tactcraft.telephone.HomeRegister.Kind.SIM);
+        var phone = Registry.PHONE_GSM_CANDYBAR.toStack();
+        phone.set(Registry.SUBSCRIPTION.get(), new tactcraft.mod.mobile.Subscription(card.id(), card.number()));
+        phone.set(Registry.MEMORY.get(), new tactcraft.mod.mobile.Memory(false,
+                java.util.List.of(new tactcraft.mod.mobile.Memory.Text("5002", "The tower on the hill is ready. Bring the coax and two dishes.", false)),
+                java.util.List.of(new tactcraft.mod.mobile.Memory.Entry("Bohdan", "5002"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, phone);
+        player.teleportTo(level, -1.5, -60, -4.5, 0, 0);
     }
 
     private static final BlockPos STATION = new BlockPos(0, -59, 2);

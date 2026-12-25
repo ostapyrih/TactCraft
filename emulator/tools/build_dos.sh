@@ -36,7 +36,10 @@ assemble() {
 
 mkdir "$work/disk"
 assemble pbx
-build_floppy pbx DZVIN_PBX pbx.asm serial2.inc exchange.txt
+build_floppy pbx DZVIN_PBX pbx.asm strings.inc console.inc serial2.inc exchange.txt
+assemble msc
+assemble term
+build_floppy operator SOTATELECOM operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm strings.inc console.inc serial2.inc
 assemble comm
 assemble xfer
 build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt

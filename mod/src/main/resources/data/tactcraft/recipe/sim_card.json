@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WG"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_dye"
+    },
+    "G": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:sim_card",
+    "count": 2
+  }
+}

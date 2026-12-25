@@ -29,7 +29,7 @@ public final class ExchangeSockets {
     }
 
     /** From pixels of a model that faces north to blocks from the corner. */
-    static Vec3 place(Direction facing, double x, double y, double z) {
+    public static Vec3 place(Direction facing, double x, double y, double z) {
         Direction right = facing.getClockWise(), back = facing.getOpposite();
         double side = (x - 8) / 16, depth = (z - 8) / 16;
         return new Vec3(0.5 + right.getStepX() * side + back.getStepX() * depth, y / 16,

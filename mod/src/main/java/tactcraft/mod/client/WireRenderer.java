@@ -32,7 +32,7 @@ final class WireRenderer<T extends BlockEntity & WirePoint> implements BlockEnti
     @Override
     public void render(T point, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         point.wires().all().forEach((port, cable) -> {
-            if (point.getBlockPos().compareTo(cable.pos()) < 0 && point.getLevel().getBlockEntity(cable.pos()) instanceof WirePoint far) {
+            if (cable.wire() != Wire.AIR && point.getBlockPos().compareTo(cable.pos()) < 0 && point.getLevel().getBlockEntity(cable.pos()) instanceof WirePoint far) {
                 draw(point, port, far, cable, pose, buffers);
             }
         });
@@ -87,7 +87,7 @@ final class WireRenderer<T extends BlockEntity & WirePoint> implements BlockEnti
     public AABB getRenderBoundingBox(T point) {
         AABB box = new AABB(point.getBlockPos());
         for (Wires.Cable cable : point.wires().all().values()) {
-            box = box.minmax(new AABB(cable.pos()));
+            box = cable.wire() == Wire.AIR ? box : box.minmax(new AABB(cable.pos()));
         }
         return box.inflate(0.5).expandTowards(0, -1.5, 0);
     }

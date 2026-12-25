@@ -2903,6 +2903,7 @@ known       db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0,
             db 'COMM.COM', 0, 0, 0, 0, 0, ICON_PHONE, 'Modem calls', 0, 0
             db 'BBS.COM', 0, 0, 0, 0, 0, 0, ICON_BOARD, 'BBS', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             db 'PBX.COM', 0, 0, 0, 0, 0, 0, ICON_EXCHANGE, 'Exchange', 0, 0, 0, 0, 0
+            db 'MSC.COM', 0, 0, 0, 0, 0, 0, ICON_TOWER, 'Mobile net', 0, 0, 0
             db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
 .end:
 

@@ -68,14 +68,16 @@ public final class Airwaves {
     private final LevelTerrain terrain;
     private final List<Station> stations = new ArrayList<>();
     private final List<Placed> placed = new ArrayList<>();
-    private final Queue<Runnable> tasks = new ConcurrentLinkedQueue<>();
+    final Queue<Runnable> tasks = new ConcurrentLinkedQueue<>();
     private final AtomicInteger ticksToDo = new AtomicInteger();
 
     // Only the radio thread touches these.
-    private final Ether ether;
+    final Ether ether;
     private final SplittableRandom random = new SplittableRandom();
     private final List<Station> working = new ArrayList<>();
     private final List<Placed> workingPlaced = new ArrayList<>();
+    /** Those of the towers. */
+    final List<CellSet> cells = new ArrayList<>();
     private long time;
     private boolean failed;
 
@@ -135,7 +137,7 @@ public final class Airwaves {
     }
 
     /** Where the feed of an antenna on this block is. */
-    static Point point(BlockPos pos) { return new Point(pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5); }
+    public static Point point(BlockPos pos) { return new Point(pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5); }
 
     /** @param antenna null when the radio has none; it is then at the position of the radio itself */
     public Station open(BlockPos pos, Antenna antenna, double watts, Settings settings, boolean kiss) {
@@ -161,7 +163,7 @@ public final class Airwaves {
 
     public Scan openScan(Point at) { return open(new Scan(at)); }
 
-    private <T extends Placed> T open(T device) {
+    <T extends Placed> T open(T device) {
         placed.add(device);
         tasks.add(() -> {
             device.site = ether.addSite(device.position);
@@ -170,6 +172,19 @@ public final class Airwaves {
         });
         return device;
     }
+
+    /** A sector of a tower. */
+    public CellSet openCell(Point at, Antenna antenna, boolean gsm, int channel, int carriers, double watts, Object owner) {
+        return open(new CellSet(this, at, antenna, gsm, channel, carriers, watts, owner));
+    }
+
+    /** @param gsm which cells it understands, or null for all */
+    public MobileSet openMobile(Point at, Antenna antenna, Boolean gsm, double watts) {
+        return open(new MobileSet(this, at, antenna, gsm, watts));
+    }
+
+    /** Watches a radio link between two dishes. */
+    public DishLink openLink(Point from, Point to) { return open(new DishLink(this, from, to)); }
 
     private void tick() {
         if (stations.isEmpty() && placed.isEmpty() && tasks.isEmpty()) {
@@ -220,7 +235,7 @@ public final class Airwaves {
         /** Only the radio thread touches it. */
         Site site;
 
-        private Placed(Point position) { this.position = position; }
+        Placed(Point position) { this.position = position; }
 
         private boolean isNear(BlockPos pos) {
             return Math.hypot(position.x() - pos.getX(), position.z() - pos.getZ()) < NEAR * 1.5;

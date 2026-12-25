@@ -6,6 +6,7 @@ import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
@@ -58,6 +59,13 @@ final class TestPower {
 
     static void plugIn(Level level, BlockPos computer, Direction facing, int outlet, BlockPos device) {
         Outlet.plugIn(level, computer, facing, outlet, device);
+    }
+
+    /** A generator with three phases. The first device gets the red plug, the others common ones. */
+    static void connectTower(Level level, BlockPos generator, BlockPos tower, BlockPos... others) {
+        if (exists()) {
+            Outlet.connectTower(level, generator, tower, others);
+        }
     }
 
     static void unplug(Level level, BlockPos computer, Direction facing, int outlet) {
@@ -130,6 +138,19 @@ final class TestPower {
             String problem = plugIn((ServerLevel) level, socket(level, computer, facing), outlet, device);
             if (problem != null) {
                 throw new IllegalStateException("The plug does not go in: " + problem);
+            }
+        }
+
+        static void connectTower(Level level, BlockPos pos, BlockPos tower, BlockPos... others) {
+            level.setBlockAndUpdate(pos, VoltcraftBlocks.GENERATOR_THREE_PHASE.defaultBlockState());
+            ThreePhaseGeneratorBlockEntity generator = (ThreePhaseGeneratorBlockEntity) level.getBlockEntity(pos);
+            generator.addFuel(100_000);
+            generator.engine().start();
+            for (int i = 0; i <= others.length; i++) {
+                String problem = plugIn((ServerLevel) level, generator, i == 0 ? 1 : 2 * i - 2, i == 0 ? tower : others[i - 1]);
+                if (problem != null) {
+                    throw new IllegalStateException("The plug does not go into the generator: " + problem);
+                }
             }
         }
 

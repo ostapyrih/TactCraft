@@ -1,0 +1,52 @@
+SOTA TELECOM SWITCHING CENTRE - FOR PROGRAMMERS
+
+The centre connects up to 16 calls. It decides nothing: a program at its serial
+port does. MSC.COM is such a program and MSC.ASM is its source. Try the centre
+by hand with TERM.
+
+9600 baud, 8 data bits, no parity, 1 stop bit. Each message is a line of text.
+Calls and messages have numbers from 1 to 99.
+
+THE CENTRE SAYS
+  READY 16             it has been switched on or reset; nobody is connected
+  LINK 1 TOWER ON      what is at trunk socket 1: TOWER, HLR (the register),
+                       EXCHANGE or OTHER. OFF when it is gone or has no power
+  CALL 7 5001 5002     5001 dialled 5002. A caller of the telephone exchange
+                       has a T in front: CALL 8 T103 5002
+  ANSWER 7             the one who was rung answers; they talk
+  END 7                somebody hung up, or the radio lost them
+  SMS 9 5001 5002      5001 has sent a message to 5002
+  HOME 5002 ON         answers FIND. ON, OFF (not reachable), BARRED, PAGER or
+                       NONE (no such subscriber)
+
+YOU SAY                and get OK, or ERR with a reason
+  RING 7 5002          rings a subscriber for call 7
+  OUT 7 103            rings line 103 of the telephone exchange for call 7
+  TONE 7 BUSY          ends a call that nobody has taken: BUSY, ERROR, ABSENT
+                       or PAGED
+  SEND 9               passes the message on. It waits in the register until its
+                       receiver can be reached
+  DROP 9               throws the message away
+  FIND 5002            asks the register
+  STATUS               lists the links and the calls
+  RESET                drops everything, then says READY
+  HELP                 lists these commands
+
+ERRORS
+  CALL, SMS            no call or message with this number waits for you
+  NUMBER               no such subscriber
+  ABSENT               switched off, without coverage or barred
+  BUSY                 talks already, or no way into the exchange is free
+  CELL                 its tower has no free channel
+  PAGER                it is a pager. It shows the number of the caller now
+  HLR                  the register does not answer
+  TRUNK                no telephone exchange is connected
+  NOTEXT, FULL         the receiver cannot take messages, or has too many
+
+A call that you ignore for ten seconds ends with ERROR.
+
+A CALL
+  CALL 7 5001 5002          RING 7 5002
+  OK
+  ANSWER 7
+  END 7
