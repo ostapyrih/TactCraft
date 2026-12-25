@@ -21,26 +21,26 @@ public final class ClientSetup {
 
     public static void register(IEventBus bus) {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
-            event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new MonitorRenderer());
-            event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new CableRenderer<>());
-            event.registerBlockEntityRenderer(Registry.MOUSE_ENTITY.get(), context -> new CableRenderer<>());
-            event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new RadioDeviceRenderer<>());
-            event.registerBlockEntityRenderer(Registry.BASE_STATION_ENTITY.get(), context -> new RadioDeviceRenderer<>());
-            event.registerBlockEntityRenderer(Registry.REPEATER_ENTITY.get(), context -> new RadioDeviceRenderer<>());
-            event.registerBlockEntityRenderer(Registry.JAMMER_ENTITY.get(), context -> new RadioDeviceRenderer<>());
-            event.registerBlockEntityRenderer(Registry.ANALYZER_ENTITY.get(), context -> new AnalyzerRenderer());
-            event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.EXCHANGE_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.WIRE_POINT_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.TOWER_ENTITY.get(), context -> new TowerRenderer());
-            event.registerBlockEntityRenderer(Registry.MOBILE_SWITCH_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.HOME_REGISTER_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.DISH_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.HUB_ENTITY.get(), context -> new NetworkRenderer());
-            event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new WireRenderer<>());
-            event.registerBlockEntityRenderer(Registry.CHARGER_ENTITY.get(), ChargerRenderer::new);
-            event.registerBlockEntityRenderer(Registry.PALMTOP_ENTITY.get(), context -> new PalmtopRenderer());
-            event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
+            event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new PresentOnly<>(new MonitorRenderer()));
+            event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.MOUSE_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.BASE_STATION_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.REPEATER_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.JAMMER_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.ANALYZER_ENTITY.get(), context -> new PresentOnly<>(new AnalyzerRenderer()));
+            event.registerBlockEntityRenderer(Registry.PHONE_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.EXCHANGE_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.WIRE_POINT_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.TOWER_ENTITY.get(), context -> new PresentOnly<>(new TowerRenderer()));
+            event.registerBlockEntityRenderer(Registry.MOBILE_SWITCH_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.HOME_REGISTER_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.DISH_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.HUB_ENTITY.get(), context -> new PresentOnly<>(new NetworkRenderer()));
+            event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new PresentOnly<>(new WireRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.CHARGER_ENTITY.get(), context -> new PresentOnly<>(new ChargerRenderer(context)));
+            event.registerBlockEntityRenderer(Registry.PALMTOP_ENTITY.get(), context -> new PresentOnly<>(new PalmtopRenderer()));
+            event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new PresentOnly<>(new CaseRenderer()));
         });
         bus.addListener(PartModels::register);
         bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {

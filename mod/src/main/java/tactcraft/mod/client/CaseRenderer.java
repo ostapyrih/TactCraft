@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.FloppyType;
@@ -79,10 +80,6 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         }
     }
 
-    private static boolean isLying(Level level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase && CaseBack.isLying(pcCase.type());
-    }
-
     private static void network(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
         for (int port = 0; port < CaseBack.CARDS; port++) {
             Coax.Tee tee = computer.network().tee(port);
@@ -101,10 +98,10 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             BlockPos printer = computer.parallel().cable(i);
             if (printer != null && level.getBlockState(printer).getBlock() instanceof PrinterBlock) {
                 Vec3 socket = CaseBack.socket(computer.getBlockState(), i);
-                Direction back = back(level, pos), printerBack = back(level, printer);
+                Direction back = back(computer.getBlockState()), printerBack = back(level.getBlockState(printer));
                 Vec3 to = Vec3.atLowerCornerOf(printer.subtract(pos)).add(0.5, 2.2 / 16, 0.5)
                         .add(CableRenderer.step(printerBack, 6.5 / 16)).add(CableRenderer.step(printerBack.getCounterClockWise(), 3 / 16.0));
-                PartModels.plug(Plug.DB25, level, pos, pose, buffers, socket, back, isLying(level, pos));
+                PartModels.plug(Plug.DB25, level, pos, pose, buffers, socket, back, CaseBack.isLying(computer.type()));
                 CableRenderer.hang(level, pos, pose, buffers, socket, back, to, printerBack, 0.032, CABLE);
                 PartModels.plug(Plug.CENTRONICS, level, pos, pose, buffers, to, printerBack, true);
             }
@@ -112,11 +109,8 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         SerialCables.draw(computer, pose, buffers);
     }
 
-    private static Direction facing(Level level, BlockPos pos) {
-        return level.getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING);
-    }
-
-    private static Direction back(Level level, BlockPos pos) { return facing(level, pos).getOpposite(); }
+    /** Of a state that the caller knows. The world may have air there already when the computer is drawn for the last time. */
+    private static Direction back(BlockState state) { return state.getValue(HorizontalDirectionalBlock.FACING).getOpposite(); }
 
     @Override
     public AABB getRenderBoundingBox(PcCaseBlockEntity computer) { return new AABB(computer.getBlockPos()).inflate(computer.network().hasCables() ? Coax.LONGEST_CABLE + 1 : 13); }

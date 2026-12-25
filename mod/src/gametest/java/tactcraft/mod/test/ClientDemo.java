@@ -61,6 +61,23 @@ public final class ClientDemo {
                 if (resumed) {
                     ClientAccess.openTerminal(COLOUR);
                     step = 7;  // continue with step 8
+                } else if (SHOW.startsWith("break_")) {
+                    server(level -> {
+                        switch (SHOW.substring(6)) {
+                            case "phones" -> buildPhones(level);
+                            case "printer" -> {
+                                buildPhones(level);
+                                buildPrinter(level);
+                            }
+                            case "network" -> buildNetwork(level);
+                            case "mobile" -> buildMobile(level);
+                            case "stations" -> buildStations(level);
+                            case "eras" -> buildEras(level);
+                            case "palmtop" -> buildPalmtop(level);
+                            default -> build(level);
+                        }
+                    });
+                    step = 1099;
                 } else if (SHOW.equals("phones")) {
                     server(ClientDemo::buildPhones);
                     step = 99;
@@ -93,6 +110,24 @@ public final class ClientDemo {
                     server(ClientDemo::build);
                 }
             });
+            case 1100 -> when(true, 60, () -> {
+                server(ClientDemo::switchOnAll);
+                mc.options.renderDistance().set(6);
+            });
+            case 1101 -> when(true, 100, () -> server(level -> toBreak = devices(level)));
+            case 1102 -> when(true, 4, () -> {
+                shoot("break");
+                server(ClientDemo::breakNext);
+            });
+            case 1103 -> when(true, 3, () -> {
+                if (toBreak == null || !toBreak.isEmpty()) {
+                    server(ClientDemo::breakNext);
+                    step = 1102;
+                } else {
+                    System.out.println("BROKEN: everything, and the game still runs");
+                }
+            });
+            case 1104 -> when(true, 20, mc::stop);
             case 2 -> when(true, 60, () -> server(ClientDemo::switchOn));
             case 3 -> when(true, 5, () -> server(level -> {
                 mc.execute(() -> shoot("world"));
@@ -510,6 +545,42 @@ public final class ClientDemo {
 
     /** Draws a large prompt on a green screen: a boot sector, so that the computer itself shows it. */
     private static final String PROMPT = "fc31c08ed8b401b90020cd10b800b08ec031ffb9d007b82007f3abbe507cbf4201bd0500adb7045789c2b30d50b82007d1e27303b8db0fb90600f3abfecb75ed585f81c7a000fecf75dd4d75d7f4ebfd0060001800060018f061";
+
+    // ---- Breaking everything while somebody looks: a game must not crash when it draws what has just gone ----
+
+    private static volatile java.util.List<BlockPos> toBreak;
+
+    private static java.util.List<BlockPos> devices(ServerLevel level) {
+        java.util.List<BlockPos> found = new java.util.concurrent.CopyOnWriteArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(MONO.offset(-24, -3, -24), MONO.offset(24, 24, 24))) {
+            if (level.getBlockEntity(pos) != null && net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getKey(level.getBlockState(pos).getBlock()).getNamespace().equals("tactcraft")) {
+                found.add(pos.immutable());
+            }
+        }
+        System.out.println("BREAKING " + found.size());
+        return found;
+    }
+
+    private static void switchOnAll(ServerLevel level) {
+        for (BlockPos pos : devices(level)) {
+            if (level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
+                computer.togglePower(level.getServer().getPlayerList().getPlayers().getFirst());
+            }
+        }
+    }
+
+    private static void breakNext(ServerLevel level) {
+        if (toBreak.isEmpty()) {
+            return;
+        }
+        BlockPos pos = SHOW.equals("break_printer") ? toBreak.removeLast() : toBreak.removeFirst();  // the computer before its printer
+        System.out.println("BREAK " + level.getBlockState(pos).getBlock() + " " + pos);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        player.teleportTo(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 4.5, 180, 20);
+        level.destroyBlock(pos, true, player);
+    }
+
 
     /** One computer on a wooden floor, for the icon of the mod. */
     private static void buildLogo(ServerLevel level) {

@@ -69,6 +69,9 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
     static void tee(Level level, Node node, Coax.Tee tee, PoseStack pose, MultiBufferSource buffers) {
         BlockPos pos = node.pos();
         Socket here = Socket.of(level, node, false);
+        if (here == null) {
+            return;  // just broken
+        }
         PartModels.tee(level, pos, pose, buffers, here.at, here.out, here.lying);
         for (int side = 0; side < Coax.SIDES; side++) {
             Coax.Side on = tee.side(side);
@@ -101,6 +104,9 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
                 continue;
             }
             Socket here = Socket.of(level, hub.node(i), true), there = Socket.of(level, other, true);
+            if (here == null) {
+                return;
+            }
             PartModels.plug(Plug.RJ45, level, pos, pose, buffers, here.at, here.out, false);
             if (there != null && level.getBlockState(other.pos()).getBlock() instanceof HubBlock && isDrawnBy(other, hub.node(i))) {
                 continue;
