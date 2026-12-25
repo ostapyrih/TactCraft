@@ -40,6 +40,14 @@ Find your message or problem. The search at the top looks here too.
 - **No keyboard connected:** Shift + use with an empty hand on it, then click the case.
 - **The program hangs:** next to the screen there are **Ctrl+Alt+Del**, **Reset** and **Power**.
 
+## The mouse does not move
+
+1. Is it connected? <kbd>Shift</kbd> + empty hand on the mouse, then click the case.
+2. Is `MOUSE` running? It should say that it found one.
+3. Have you clicked the screen? Only then does the mouse control the computer.
+
+`Vikna 2 needs a 286` on an XT: that one has [Otaman Commander](software.html#shells).
+
 ## The COM port is silent
 
 1. Is there a {% include i.html id="card_serial" %} in the computer? Two computers need one each.

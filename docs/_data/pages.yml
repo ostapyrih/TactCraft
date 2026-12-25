@@ -8,6 +8,7 @@
 - title: {uk: "Комп'ютер", en: Computer}
   pages:
     - {id: parts, uk: Деталі корпуса, en: Parts in the case}
+    - {id: newer-computers, uk: "286, 386 і миша", en: "286, 386 and the mouse"}
     - {id: power, uk: Струм і нагрів, en: Power and heat}
     - {id: software, uk: Дискети й програми, en: Floppies and programs}
     - {id: dos, uk: Як користуватися DOS, en: Using DOS}

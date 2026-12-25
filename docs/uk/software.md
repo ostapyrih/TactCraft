@@ -19,7 +19,9 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_blank" %} | усі | 1 | 1 | для своїх файлів, її можна й скрафтити |
 | {% include i.html id="floppy_360k_freedos" %} | усі | 1 | 5 | система DOS, `TERM`, `XFER`, `DISKCOPY` |
 | {% include i.html id="floppy_360k_office" %} | MidSoft | 2 | 7 | редактор `EDIT` із друком, зразки листа й прайсу |
-| {% include i.html id="floppy_360k_vikna" %} | MidSoft | 3 | 11 | графічна оболонка |
+| {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | [оболонка](#оболонки) для XT, без миші |
+| {% include i.html id="floppy_360k_vikna" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |
+| {% include i.html id="floppy_360k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, асемблер, приклади |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
@@ -43,10 +45,24 @@ copy a:edit.com c:\freedos
 
 Напиши `DISKCOPY` і міняй дискети, коли попросить. Із двома дисководами: `DISKCOPY B:`. Копія не захищена від запису, її можна подарувати чи продати.
 
-## Vikna
+## Оболонки
 
-`INSTALL` на її дискеті ставить оболонку на диск, `INSTALL AUTO` ще й запускає її разом із комп'ютером. Стрілки вибирають, <kbd>Enter</kbd> відкриває, <kbd>F10</kbd> меню, <kbd>F1</kbd> підказка. Миші немає.
+Оболонка показує файли на екрані, щоб не друкувати команди. Для кожного комп'ютера своя:
 
-Vikna лише запускає інші програми. `EDIT`, `COMM`, `BBS` і `PBX` купуй окремо та скопіюй у `C:\FREEDOS`, і вони з'являться на її столі.
+| Комп'ютер | Оболонка | Керування | Команда |
+|---|---|---|---|
+| XT, кишеньковий | **Otaman Commander** | клавіші | `OC` |
+| 286 | **Vikna 2** | миша або клавіші | `VIKNA` |
+| 386 з VGA | **Vikna 3** | миша або клавіші | `VIKNA` |
 
-Меню **Network** керує [мережею](network.html). Для нього потрібна дискета «Мережа», встановлена на диск командою `INSTALL`.
+`INSTALL` на дискеті ставить її на диск, `INSTALL AUTO` ще й запускає разом із комп'ютером.
+
+**Otaman Commander:** дві панелі поруч. <kbd>Tab</kbd> переходить на іншу, <kbd>Enter</kbd> відкриває, <kbd>F5</kbd> копіює на другу панель, <kbd>Ins</kbd> позначає файли, <kbd>F2</kbd> показує програми й мережу. Усі клавіші підписані внизу, а те, що ти друкуєш, іде командою в DOS.
+
+![Otaman Commander](../images/otaman.png)
+
+**Vikna:** два кліки відкривають, меню вгорі, <kbd>F1</kbd> підказка. Для миші спершу запусти `MOUSE` з тієї ж дискети, `INSTALL AUTO` робить це сам. Без миші працюють стрілки, <kbd>Enter</kbd> і <kbd>F10</kbd>.
+
+![Vikna 3](../images/vikna3.png)
+
+Оболонки лише **запускають** інші програми. `EDIT`, `COMM`, `BBS` і `PBX` купуй окремо та скопіюй у `C:\FREEDOS`, і вони з'являться в них. Для меню [мережі](network.html) потрібна дискета «Мережа», встановлена на диск командою `INSTALL`.

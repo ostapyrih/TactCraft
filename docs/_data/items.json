@@ -257,14 +257,24 @@
   "uk": "Дискета «Оператор»",
   "own": true
  },
+ "floppy_360k_otaman": {
+  "en": "Otaman Commander Floppy",
+  "uk": "Дискета «Otaman Commander»",
+  "own": true
+ },
  "floppy_360k_pbx": {
   "en": "PBX floppy",
   "uk": "Дискета PBX",
   "own": true
  },
  "floppy_360k_vikna": {
-  "en": "Vikna Floppy",
-  "uk": "Дискета «Vikna»",
+  "en": "Vikna 2 Floppy",
+  "uk": "Дискета «Vikna 2»",
+  "own": true
+ },
+ "floppy_360k_vikna3": {
+  "en": "Vikna 3 Floppy",
+  "uk": "Дискета «Vikna 3»",
   "own": true
  },
  "floppy_720k_blank": {

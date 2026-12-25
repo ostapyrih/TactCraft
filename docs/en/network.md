@@ -20,6 +20,25 @@ The line is a **chain** without rings or branches: up to 185 blocks and 30 compu
 > The antenna cable does not fit here, it is a different coax.
 {: .warn}
 
+## Through a hub
+
+{% include chain.html c="pc_case_at|network_utp_cable:100|network_hub|network_utp_cable:100|pc_case_tower" %}
+
+![A hub with cables from two computers](../images/hub.png)
+
+{% include i.html id="card_ne2000" %} for the 286 and the 386 also has a socket for **twisted pair**. T-pieces and terminators are not needed then:
+
+1. Place {% include i.html id="network_hub" %} and plug it into the mains.
+2. Click the card with {% include i.html id="network_utp_cable" text="twisted pair" %}, then the hub. A cable reaches **100 blocks**.
+
+When one cable breaks, the others keep working. Hubs can be joined, at most **four** in a row and without loops. A hub also has a port for coaxial cable, which joins an old line to a new one.
+
+## Without cables
+
+{% include i.html id="card_wavelan" %} joins computers by radio at 915 MHz. There is nothing to plug in, just put a card into each. Distance and walls make the signal weaker; a click on the card with an empty hand says whether it hears anybody. Radios and a jammer can disturb it.
+
+The commands are the same for all cards: `NET` finds out which one there is.
+
 ## Start the network
 
 1. Buy the {% include i.html id="floppy_360k_net" text="Network floppy" %} from a programmer of Hayloft, level 3.
@@ -48,7 +67,7 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 
 ## With Vikna
 
-[Vikna](software.html#vikna) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded.
+[Vikna](software.html#shells) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded.
 
 ## Two networks by radio
 

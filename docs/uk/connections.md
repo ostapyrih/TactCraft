@@ -10,6 +10,12 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | {% include i.html id="monitor_mono" %} | комп'ютер | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
 | {% include i.html id="monitor_color" %} | комп'ютер | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
 | {% include i.html id="keyboard_xt" %} | комп'ютер | свій шнур, сама | 3 | нічого |
+| {% include i.html id="keyboard_at" %} | 286, 386 | свій шнур, сама | 3 | нічого |
+| {% include i.html id="keyboard_ps2" %} | 386 | свій шнур, сама | 3 | нічого |
+| {% include i.html id="mouse_ps2" %} | 386 | свій шнур, Shift + порожня рука | 3 | нічого |
+| {% include i.html id="mouse_serial" %} | комп'ютер | свій шнур, Shift + порожня рука | 3 | {% include i.html id="card_serial_at" %} |
+| {% include i.html id="monitor_ega" %} | комп'ютер | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_ega" %} |
+| {% include i.html id="monitor_vga" %} | комп'ютер | {% include i.html id="vga_cable" %} | 4 | {% include i.html id="card_vga" %} |
 | Інший комп'ютер | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} в обох |
 | {% include i.html id="radio_modem" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="phone_modem" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
@@ -20,6 +26,7 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | {% include i.html id="phone_charger" %} із телефоном | комп'ютер | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | комп'ютер | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
 | Комп'ютер у [мережі](network.html) | наступний комп'ютер | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} і {% include i.html id="bnc_tee" %} на її порту |
+| Комп'ютер із {% include i.html id="card_ne2000" %} | {% include i.html id="network_hub" %} | {% include i.html id="network_utp_cable" %} | 100 | {% include i.html id="card_ne2000" %} |
 | Антена або її щогла | радіопристрій | {% include i.html id="coax_cable" %} | 32 | |
 | Телефон, таксофон, телефонний модем | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 на проміжок | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 на проміжок | |

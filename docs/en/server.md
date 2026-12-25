@@ -12,6 +12,8 @@ Install the **same version** on the server and for every player.
 | `workerThreads` | 2 | threads that run the computers |
 | `maxRunningComputers` | 64 | how many computers may run at once |
 | `xtSpeed` | 330000 | instructions per second. Less is easier for the server |
+| `atSpeed` | 1200000 | the same for a 286 |
+| `speed386` | 4000000 | the same for a 386, which costs the server most |
 | `overheating` | true | whether computers overheat |
 | `radioMetresPerBlock` | 10 | more makes radio ranges shorter |
 | `radioFadingPer1000Blocks` | 10 | extra loss with distance. 0 is pure physics and gives huge ranges |

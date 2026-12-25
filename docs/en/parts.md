@@ -1,7 +1,7 @@
 ---
 description: "Parts of an XT computer in TactCraft: what is required, where it goes and what it consumes."
 ---
-For now the mod has computers of the **XT** generation. Every part has its own connector, so it cannot go into a wrong place. The 286 and 386 come later.
+This is about computers of the **XT** generation. Every part has its own connector, so it cannot go into a wrong place. The **286 and 386** have [their own page](newer-computers.html).
 
 ## What it needs to start
 

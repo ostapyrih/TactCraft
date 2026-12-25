@@ -44,6 +44,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | <img src="docs/images/poles.png" width="400" alt="Telephone poles from two exchanges to a house"> | <img src="docs/images/printer.png" width="400" alt="A printer next to a computer"> |
 | **Base station, repeater, analyser, jammer** | **The spectrum analyser** |
 | <img src="docs/images/stations.png" width="400" alt="Four radio devices on a table with antennas behind them"> | <img src="docs/images/analyzer.png" width="400" alt="Two signals on the screen of the analyser"> |
+| **A 386 and a 286** | **Vikna 3 on a 386** |
+| <img src="docs/images/eras.png" width="400" alt="A 386 tower and a 286 with keyboards and mice"> | <img src="docs/images/vikna3.png" width="400" alt="A menu of the graphical shell"> |
 | **Your own mobile network** | **SMS on a GSM telephone** |
 | <img src="docs/images/towers.png" width="400" alt="A tower with its cabinet and the racks of the operator"> | <img src="docs/images/mobile.png" width="400" alt="A message on the screen of a mobile telephone"> |
 
@@ -65,7 +67,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🔌 | Ethernet and TCP/IP over coaxial cable and radio | ✅ done |
 | 📱 | Towers, 1G and GSM, mobile telephones, pagers, SMS | ✅ done |
 | 📟 | DOS palmtop, data calls by mobile telephone, roaming, battery cabinet | ✅ done |
-| 🖥️ | 286, 386, VGA | planned |
+| 🖥️ | 286 and 386, EGA and VGA, mice, hubs, wireless network, Otaman Commander and Vikna 2 and 3 | ✅ done |
 | 🗄️ | Servers, SCSI | planned |
 | 📺 | FM radio and television with studios and towers | later |
 | 🎮 | Game consoles and cartridges | later |
@@ -234,7 +236,9 @@ follows the load and peaks while the hard disk spins up. A UPS goes into the cas
 
 - The **Programming Kit** floppy from a programmer of Borshland has an editor, the assembler [Tinyasm](https://github.com/nanochess/tinyasm), and examples: the smallest program, a game, and `SWITCH`, which runs a telephone exchange. Copy it to the hard disk, then `EDIT HELLO.ASM` and `BUILD HELLO`. Its `README.TXT` and `PC.TXT` tell the rest.
 - The **Office** floppy from MidSoft has the same editor and two forms to fill in. F1 shows the keys, F7 prints.
-- **Vikna** from MidSoft is a graphical shell: disks, folders and programs as pictures, copying, moving and deleting files, and a menu on F10. `INSTALL` copies it to the hard disk, `INSTALL AUTO` also starts it with the computer. It only opens other programs: `EDIT`, `COMM`, `BBS` and `PBX` appear on its desktop once you have copied them from their own floppies to `C:\FREEDOS`. A CGA card shows pictures, a green screen shows the same with characters.
+- **Shells** show disks, folders and programs, and copy, move and delete files. They only start other programs, which come on their own floppies. `INSTALL` copies them to the hard disk, `INSTALL AUTO` also starts them with the computer.
+  - **Otaman Commander** for an XT: two folders side by side, run with F1 to F10.
+  - **Vikna 2** for a 286 and **Vikna 3** for a 386 with VGA: pictures, menus and a mouse. Start `MOUSE` before them.
 
 ### Heat
 

@@ -10,6 +10,12 @@ One rule for everything: **click the first device with the cable, then the secon
 | {% include i.html id="monitor_mono" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
 | {% include i.html id="monitor_color" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
 | {% include i.html id="keyboard_xt" %} | computer | its own cord, by itself | 3 | nothing |
+| {% include i.html id="keyboard_at" %} | 286, 386 | its own cord, by itself | 3 | nothing |
+| {% include i.html id="keyboard_ps2" %} | 386 | its own cord, by itself | 3 | nothing |
+| {% include i.html id="mouse_ps2" %} | 386 | its own cord, Shift + empty hand | 3 | nothing |
+| {% include i.html id="mouse_serial" %} | computer | its own cord, Shift + empty hand | 3 | {% include i.html id="card_serial_at" %} |
+| {% include i.html id="monitor_ega" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_ega" %} |
+| {% include i.html id="monitor_vga" %} | computer | {% include i.html id="vga_cable" %} | 4 | {% include i.html id="card_vga" %} |
 | Another computer | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} in both |
 | {% include i.html id="radio_modem" %} | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="phone_modem" %} | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
@@ -20,6 +26,7 @@ One rule for everything: **click the first device with the cable, then the secon
 | {% include i.html id="phone_charger" %} with a telephone | computer | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | computer | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
 | A computer in a [network](network.html) | the next computer | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} and a {% include i.html id="bnc_tee" %} on its port |
+| A computer with {% include i.html id="card_ne2000" %} | {% include i.html id="network_hub" %} | {% include i.html id="network_utp_cable" %} | 100 | {% include i.html id="card_ne2000" %} |
 | Antenna or its mast | radio device | {% include i.html id="coax_cable" %} | 32 | |
 | Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |

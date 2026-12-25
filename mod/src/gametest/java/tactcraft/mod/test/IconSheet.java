@@ -21,7 +21,8 @@ final class IconSheet extends Screen {
             "diamond", "glowstone_dust", "glass_pane", "redstone_block", "iron_block", "copper_block", "comparator", "note_block", "piston",
             "stone_button", "paper", "book", "dried_kelp", "sugar", "stick", "brick", "oak_log", "oak_planks", "emerald",
             "black_dye", "blue_dye", "green_dye", "lime_dye", "gray_dye", "white_dye", "red_dye",
-            "amethyst_shard", "chest", "leather", "lightning_rod", "red_stained_glass_pane");
+            "amethyst_shard", "chest", "leather", "lightning_rod", "red_stained_glass_pane",
+            "yellow_dye", "purple_dye", "cyan_dye", "slime_ball", "iron_bars", "ender_pearl");
 
     private final int background;
     private final List<ResourceLocation> items = new ArrayList<>();

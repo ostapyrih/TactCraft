@@ -19,7 +19,9 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_blank" %} | all | 1 | 1 | for your files; can be crafted too |
 | {% include i.html id="floppy_360k_freedos" %} | all | 1 | 5 | the system DOS, `TERM`, `XFER`, `DISKCOPY` |
 | {% include i.html id="floppy_360k_office" %} | MidSoft | 2 | 7 | the editor `EDIT` with printing, a sample letter and price list |
-| {% include i.html id="floppy_360k_vikna" %} | MidSoft | 3 | 11 | a graphical shell |
+| {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | a [shell](#shells) for an XT, without a mouse |
+| {% include i.html id="floppy_360k_vikna" %} | MidSoft | 3 | 11 | a [shell](#shells) for a 286 and the mouse driver |
+| {% include i.html id="floppy_360k_vikna3" %} | MidSoft | 4 | 16 | a [shell](#shells) for a 386 and the mouse driver |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, an assembler, examples |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` for a telephone exchange |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` for calls with a modem, `XFER` |
@@ -43,10 +45,24 @@ After an update of the mod the programs on your disk **stay as old as they were*
 
 Type `DISKCOPY` and swap the floppies when it asks. With two drives: `DISKCOPY B:`. The copy is not protected, and you may give it away or sell it.
 
-## Vikna
+## Shells
 
-`INSTALL` on its floppy copies the shell to the disk, `INSTALL AUTO` also starts it with the computer. The arrows choose, <kbd>Enter</kbd> opens, <kbd>F10</kbd> is the menu, <kbd>F1</kbd> helps. There is no mouse.
+A shell shows your files on the screen, so that you do not have to type commands. Each computer has its own:
 
-Vikna only starts other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, copy them to `C:\FREEDOS`, and they appear on its desktop.
+| Computer | Shell | Controls | Command |
+|---|---|---|---|
+| XT, palmtop | **Otaman Commander** | keys | `OC` |
+| 286 | **Vikna 2** | mouse or keys | `VIKNA` |
+| 386 with VGA | **Vikna 3** | mouse or keys | `VIKNA` |
 
-The **Network** menu runs the [network](network.html). It needs the Network floppy, copied to the disk with its `INSTALL`.
+`INSTALL` on its floppy copies it to the disk, `INSTALL AUTO` also starts it with the computer.
+
+**Otaman Commander:** two folders side by side. <kbd>Tab</kbd> goes to the other one, <kbd>Enter</kbd> opens, <kbd>F5</kbd> copies to the other side, <kbd>Ins</kbd> marks files, <kbd>F2</kbd> shows programs and the network. The bottom line names all the keys, and what you type is a command for DOS.
+
+![Otaman Commander](../images/otaman.png)
+
+**Vikna:** two clicks open, menus are at the top, <kbd>F1</kbd> helps. For the mouse start `MOUSE` from the same floppy first; `INSTALL AUTO` does it for you. Without a mouse use the arrows, <kbd>Enter</kbd> and <kbd>F10</kbd>.
+
+![Vikna 3](../images/vikna3.png)
+
+Shells only **start** other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, copy them to `C:\FREEDOS`, and they appear in them. The [network](network.html) menu needs the Network floppy, copied to the disk with its `INSTALL`.

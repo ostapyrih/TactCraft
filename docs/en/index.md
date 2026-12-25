@@ -5,6 +5,7 @@ TactCraft adds real computers: you build them from parts, install DOS, and conne
 
 <ul class="goals">
 <li><a href="first-computer.html"><img src="../images/items/pc_case_xt.png" alt=""><span>Build a computer<small>from crafting to DOS on the disk</small></span></a></li>
+<li><a href="newer-computers.html"><img src="../images/items/pc_case_tower.png" alt=""><span>Build a 286 or 386<small>mouse, colours, more memory</small></span></a></li>
 <li><a href="connections.html"><img src="../images/items/video_cable.png" alt=""><span>See what goes where<small>all cables, ports and lengths</small></span></a></li>
 <li><a href="problems.html"><img src="../images/items/screwdriver.png" alt=""><span>Fix something<small>what a message means and what to do</small></span></a></li>
 <li><a href="recipes.html"><img src="../images/items/motherboard_xt.png" alt=""><span>Find a recipe<small>everything you can craft</small></span></a></li>
