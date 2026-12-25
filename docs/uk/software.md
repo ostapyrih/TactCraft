@@ -20,14 +20,25 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_freedos" %} | усі | 1 | 5 | система DOS, `TERM`, `XFER`, `DISKCOPY` |
 | {% include i.html id="floppy_360k_office" %} | MidSoft | 2 | 7 | редактор `EDIT` із друком, зразки листа й прайсу |
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | [оболонка](#оболонки) для XT, без миші |
-| {% include i.html id="floppy_360k_vikna" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |
-| {% include i.html id="floppy_360k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
+| {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |
+| {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, асемблер, приклади |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, твоя дошка оголошень |
 | {% include i.html id="floppy_360k_operator" %} | Sota Telecom | 2 | 18 | `MSC` і `HLR` для [мобільної мережі](mobile.html) |
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [мережа](network.html): спільні файли, чат, міст по радіо |
+
+## Яку дискету купити
+
+Майже кожна програма продається у двох видах за ту саму ціну. На дискетах 3,5" у назві так і написано.
+
+| Твій дисковод | Програми | Оболонка |
+|---|---|---|
+| 5,25" 360 КБ (XT) | 5,25" | {% include i.html id="floppy_360k_otaman" %} |
+| 5,25" 1,2 МБ (286) | 5,25" | {% include i.html id="floppy_1200k_vikna2" %} |
+| 3,5" 720 КБ (286) | 3,5" | потрібен ще дисковод 1,2 МБ |
+| 3,5" 1,44 МБ (386) | 3,5" | {% include i.html id="floppy_1440k_vikna3" %} |
 
 ## Перенести програму на жорсткий диск
 
@@ -43,7 +54,7 @@ copy a:edit.com c:\freedos
 
 ## Скопіювати дискету
 
-Напиши `DISKCOPY` і міняй дискети, коли попросить. Із двома дисководами: `DISKCOPY B:`. Копія не захищена від запису, її можна подарувати чи продати.
+Напиши `DISKCOPY` і міняй дискети, коли попросить. Із двома дисководами: `DISKCOPY B:`. Обидві дискети мають бути одного розміру, а велику він копіює кількома частинами. Копія не захищена від запису, її можна подарувати чи продати.
 
 ## Оболонки
 
@@ -52,8 +63,8 @@ copy a:edit.com c:\freedos
 | Комп'ютер | Оболонка | Керування | Команда |
 |---|---|---|---|
 | XT, кишеньковий | **Otaman Commander** | клавіші | `OC` |
-| 286 | **Vikna 2** | миша або клавіші | `VIKNA` |
-| 386 з VGA | **Vikna 3** | миша або клавіші | `VIKNA` |
+| 286 | **Vikna 2.1** | миша або клавіші | `VIKNA` |
+| 386 з VGA | **Vikna 3.1** | миша або клавіші | `VIKNA` |
 
 `INSTALL` на дискеті ставить її на диск, `INSTALL AUTO` ще й запускає разом із комп'ютером.
 
@@ -63,6 +74,8 @@ copy a:edit.com c:\freedos
 
 **Vikna:** два кліки відкривають, меню вгорі, <kbd>F1</kbd> підказка. Для миші спершу запусти `MOUSE` з тієї ж дискети, `INSTALL AUTO` робить це сам. Без миші працюють стрілки, <kbd>Enter</kbd> і <kbd>F10</kbd>.
 
-![Vikna 3](../images/vikna3.png)
+![Заставка Vikna 3.1](../images/vikna3-start.png)
+
+![Vikna 3.1](../images/vikna3.png)
 
 Оболонки лише **запускають** інші програми. `EDIT`, `COMM`, `BBS` і `PBX` купуй окремо та скопіюй у `C:\FREEDOS`, і вони з'являться в них. Для меню [мережі](network.html) потрібна дискета «Мережа», встановлена на диск командою `INSTALL`.

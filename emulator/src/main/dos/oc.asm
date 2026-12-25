@@ -8,6 +8,7 @@ org 100h
 
 %define SELF 'Otaman'
 %define SELF_NAME 'OC'
+%define LEAVING 'Leave Otaman and go to DOS?'
 %define TWO_FOLDERS
 COLUMNS     equ 1
 CELLS       equ 2000

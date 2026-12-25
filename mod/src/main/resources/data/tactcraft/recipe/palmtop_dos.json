@@ -13,9 +13,14 @@
     "P": {
       "tag": "c:glass_panes"
     },
-    "F": {
-      "item": "tactcraft:floppy_360k_freedos"
-    },
+    "F": [
+      {
+        "item": "tactcraft:floppy_360k_freedos"
+      },
+      {
+        "item": "tactcraft:floppy_720k_freedos"
+      }
+    ],
     "C": {
       "item": "tactcraft:cpu_8086"
     },

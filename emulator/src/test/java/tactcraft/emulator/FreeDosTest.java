@@ -18,17 +18,22 @@ class FreeDosTest {
     @ParameterizedTest
     @EnumSource(Processor.class)
     void installsFromOneFloppyAndBootsFromTheHardDisk(Processor processor, @TempDir Path folder) throws Exception {
+        // The floppies that are sold for each computer. The 386 has only a 3.5" drive.
+        boolean small = processor == Processor.I80386;
+        FloppyType drive = small ? FloppyType.F1440K : processor.isAt() ? FloppyType.F1200K : FloppyType.F360K;
+        FloppyType size = small ? FloppyType.F720K : FloppyType.F360K;
+        String suffix = small ? "_720.img" : ".img";
         int speed = switch (processor) {
             case I8086 -> Machine.XT_SPEED;
             case I80286 -> Machine.AT_SPEED;
             case I80386 -> Machine.SPEED_386;
         };
-        Path image = Path.of(System.getProperty("freedos.image"));
-        MemoryDisk setup = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(image), true);
+        Path image = Path.of(System.getProperty("freedos.image").replace(".img", suffix));
+        MemoryDisk setup = new MemoryDisk(size.geometry(), Files.readAllBytes(image), true);
 
         try (FileDisk hardDisk = new FileDisk(DiskGeometry.HARD_DISK_20MB, folder.resolve("c.img"))) {
-            Console c = new Console(new Machine(new Machine.Config(processor, speed, processor.isAt() ? 2048 : 640, VideoCard.CGA,
-                    List.of(FloppyType.F360K), List.of(hardDisk), List.of(IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+            Console c = new Console(new Machine(new Machine.Config(processor, speed, processor.isAt() ? 2048 : 640, small ? VideoCard.VGA : VideoCard.CGA,
+                    List.of(drive), List.of(hardDisk), List.of(IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
             c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
             c.machine.setNetworkCable(IoPort.NET_FIRST, true);
             c.machine.insertFloppy(0, setup);
@@ -62,13 +67,13 @@ class FreeDosTest {
             c.await("12-24-1990", 10);
 
             // The floppy drive: swapping disks is noticed, write protection is honoured.
-            MemoryDisk blank = MemoryDisk.blank(FloppyType.F360K.geometry());
+            MemoryDisk blank = MemoryDisk.blank(drive.geometry());
             c.machine.insertFloppy(0, blank);
             c.type("cls\r");
             c.type("format a: /q /u /v:DATA\r");
             c.await("ENTER", 30);
             c.press(0x1C);
-            c.await("Serial Number", 60);
+            c.await("Serial Number", 180);
             c.run(100);
             c.type("n\r");
             c.run(40);
@@ -89,8 +94,8 @@ class FreeDosTest {
             assertTrue(perTick < speed / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
 
             // The network, from the hard disk and with a floppy that is write-protected
-            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
-                    Files.readAllBytes(Path.of(System.getProperty("software"), "net.img")), true));
+            c.machine.insertFloppy(0, new MemoryDisk(size.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "net" + suffix)), true));
             c.type("cls\ra:\r");
             c.await("A:\\>", 20);
             c.type("install\r");
@@ -113,8 +118,8 @@ class FreeDosTest {
             c.await("2 dir(s)", 20);
 
             // The graphical shell takes over after its floppy is installed.
-            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
-                    Files.readAllBytes(Path.of(System.getProperty("software"), processor == Processor.I8086 ? "otaman.img" : "vikna.img")), true));
+            c.machine.insertFloppy(0, new MemoryDisk(drive.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), small ? "vikna3.img" : processor.isAt() ? "vikna2.img" : "otaman.img")), true));
             c.type("cls\ra:\r");
             c.await("A:\\>", 20);
             c.type("install auto\r");
@@ -204,5 +209,49 @@ class FreeDosTest {
         c.press(0x1C);
         c.await("Copy complete", 120);
         assertArrayEquals(image, two.image());
+    }
+
+    /** With one drive. A floppy that does not fit into the memory is copied in parts. */
+    @ParameterizedTest
+    @EnumSource(value = FloppyType.class, names = {"F1200K", "F720K", "F1440K"})
+    void diskcopyKnowsEverySize(FloppyType type) throws Exception {
+        String folder = System.getProperty("software"), freedos = System.getProperty("freedos.image");
+        byte[] image = Files.readAllBytes(Path.of(folder, type == FloppyType.F1200K ? "vikna2.img" : type == FloppyType.F720K ? "pbx_720.img" : "vikna3.img"));
+        image[image.length - 1] = 77;
+        FloppyType system = type == FloppyType.F1200K ? FloppyType.F360K : FloppyType.F720K;
+        MemoryDisk source = new MemoryDisk(type.geometry(), image, true), copy = MemoryDisk.blank(type.geometry());
+        Console c = new Console(new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, 1024, VideoCard.VGA,
+                List.of(type), List.of(), List.of(), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, new MemoryDisk(system.geometry(),
+                Files.readAllBytes(Path.of(system == FloppyType.F360K ? freedos : freedos.replace(".img", "_720.img"))), true));
+        c.await("Press any key", 60);
+        c.press(0x01);
+        c.await("A:\\>", 30);
+        c.type("diskcopy\r");
+        boolean reading = true;
+        int parts = 0;
+        while (!c.screen().contains("Copy complete")) {
+            for (int i = 0; i < 2000 && !lastLine(c).startsWith(reading ? "Insert the floppy to copy" : "Insert the floppy to overwrite"); i++) {
+                c.run(1);
+            }
+            assertTrue(lastLine(c).startsWith("Insert"), c.screen());
+            c.run(20);
+            c.machine.insertFloppy(0, reading ? source : copy);
+            c.press(0x1C);
+            c.run(10);
+            for (int i = 0; i < 2000 && !lastLine(c).startsWith("Insert") && !c.screen().contains("Copy complete"); i++) {
+                c.run(1);
+            }
+            assertFalse(c.screen().contains("Cannot"), c.screen());
+            parts += reading ? 1 : 0;
+            reading = !reading;
+        }
+        assertArrayEquals(image, copy.image());
+        assertTrue(parts < 5, parts + " parts");
+    }
+
+    private static String lastLine(Console c) {
+        String[] lines = c.screen().stripTrailing().split("\n");
+        return lines[lines.length - 1];
     }
 }

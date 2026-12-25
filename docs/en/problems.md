@@ -46,7 +46,7 @@ Find your message or problem. The search at the top looks here too.
 2. Is `MOUSE` running? It should say that it found one.
 3. Have you clicked the screen? Only then does the mouse control the computer.
 
-`Vikna 2 needs a 286` on an XT: that one has [Otaman Commander](software.html#shells).
+`Vikna 2.1 needs a 286` on an XT: that one has [Otaman Commander](software.html#shells).
 
 ## The COM port is silent
 

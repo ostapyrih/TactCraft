@@ -48,7 +48,7 @@ GROUPS = [
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub card_wavelan'''),
-    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos'),
+    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
@@ -59,6 +59,8 @@ GROUPS = [
 
 
 def ingredient(entry):
+    if isinstance(entry, list):  # one of them
+        return ingredient(entry[0])
     if 'tag' in entry:
         tag = entry['tag']
         return tag.split('/')[1] + '_dye' if tag.startswith('c:dyes/') else TAGS[tag]
@@ -107,8 +109,10 @@ def icons():
     from PIL import Image, ImageChops
     columns, *names = (DEMO / 'icons.txt').read_text().split()
     black, white = (Image.open(DEMO / f'screenshots/icons_{c}.png').convert('RGB') for c in ('black', 'white'))
+    if (len(names) - 1) // int(columns) * 64 + 64 > black.height:
+        sys.exit('The items do not fit on the screen')
     for i, name in enumerate(names):
-        x, y = i % int(columns) * 72 + 4, i // int(columns) * 72 + 4
+        x, y = i % int(columns) * 64, i // int(columns) * 64
         dark, light = (image.crop((x, y, x + 64, y + 64)) for image in (black, white))
         alpha = ImageChops.invert(ImageChops.subtract(light, dark).convert('L'))
         # On black every colour is already multiplied by its opacity.

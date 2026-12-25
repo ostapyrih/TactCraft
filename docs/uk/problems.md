@@ -46,7 +46,7 @@ description: "Комп'ютер, радіо чи телефон TactCraft не �
 2. Чи запущено `MOUSE`? Він має написати, що знайшов мишу.
 3. Чи клацнув ти по екрану? Лише тоді миша керує комп'ютером.
 
-`Vikna 2 needs a 286` на XT: для нього є [Otaman Commander](software.html#оболонки).
+`Vikna 2.1 needs a 286` на XT: для нього є [Otaman Commander](software.html#оболонки).
 
 ## COM-порт мовчить
 

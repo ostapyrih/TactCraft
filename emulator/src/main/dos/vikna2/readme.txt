@@ -1,4 +1,4 @@
-MidSoft Vikna 2.0, a graphical shell for DOS
+MidSoft Vikna 2.1, a graphical shell for DOS
 ============================================
 
 VIKNA         starts it right from this floppy

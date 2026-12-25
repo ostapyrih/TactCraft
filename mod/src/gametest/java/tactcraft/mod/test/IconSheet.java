@@ -16,7 +16,7 @@ import tactcraft.mod.TactCraft;
 
 /** All items of the mod, and what the recipes need, each 64 pixels wide with 4 around it. tools/wiki.py cuts it into pictures for the wiki. */
 final class IconSheet extends Screen {
-    private static final int COLUMNS = 17, STEP = 18;
+    private static final int COLUMNS = 20, STEP = 16;
     private static final List<String> OTHERS = List.of("iron_ingot", "iron_nugget", "copper_ingot", "gold_nugget", "gold_ingot", "redstone", "quartz",
             "diamond", "glowstone_dust", "glass_pane", "redstone_block", "iron_block", "copper_block", "comparator", "note_block", "piston",
             "stone_button", "paper", "book", "dried_kelp", "sugar", "stick", "brick", "oak_log", "oak_planks", "emerald",
@@ -46,7 +46,7 @@ final class IconSheet extends Screen {
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, scale);
         for (int i = 0; i < items.size(); i++) {
-            graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(items.get(i))), i % COLUMNS * STEP + 1, i / COLUMNS * STEP + 1);
+            graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(items.get(i))), i % COLUMNS * STEP, i / COLUMNS * STEP);
         }
         graphics.pose().popPose();
     }

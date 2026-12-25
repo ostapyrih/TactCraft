@@ -22,7 +22,7 @@ description: "Комп'ютери 286 і 386 у TactCraft: деталі, що з
 | Клавіатура | {% include i.html id="keyboard_xt" %} | {% include i.html id="keyboard_at" %} | {% include i.html id="keyboard_ps2" %} |
 | Миша | немає | {% include i.html id="mouse_serial" %} | {% include i.html id="mouse_ps2" %} |
 | Найбільше пам'яті | 640 КБ | 4 МБ | 16 МБ |
-| Оболонка | [Otaman Commander](software.html#оболонки) | [Vikna 2](software.html#оболонки) | [Vikna 3](software.html#оболонки) |
+| Оболонка | [Otaman Commander](software.html#оболонки) | [Vikna 2.1](software.html#оболонки) | [Vikna 3.1](software.html#оболонки) |
 
 Карта {% include i.html id="card_disk_at" %} працює і з дисководами, і з диском, так само {% include i.html id="card_ide" %}. Окремого контролера дискет їм не треба.
 
@@ -34,7 +34,7 @@ description: "Комп'ютери 286 і 386 у TactCraft: деталі, що з
 - **Клавіатура:** {% include i.html id="keyboard_at" %} підходить і до 386, {% include i.html id="keyboard_ps2" %} лише до 386.
 - **Монітор** розуміє лише свою карту: EGA з EGA, VGA з VGA.
 
-> Наші програми продаються на дискетах **5,25" 360 КБ**. Їх читають дисководи 360 КБ і 1,2 МБ. Постав один такий у 386: сам лише дисковод 3,5" їх не прочитає.
+> Програми продаються на двох видах дискет: **5,25"** і **3,5"**. Купуй ту, для якої маєш дисковод, [таблиця тут](software.html#яку-дискету-купити).
 {: .warn}
 
 ## Дискети

@@ -22,7 +22,7 @@ After the XT came the **286** and the **386**. They are faster, have more colour
 | Keyboard | {% include i.html id="keyboard_xt" %} | {% include i.html id="keyboard_at" %} | {% include i.html id="keyboard_ps2" %} |
 | Mouse | none | {% include i.html id="mouse_serial" %} | {% include i.html id="mouse_ps2" %} |
 | Most memory | 640 KB | 4 MB | 16 MB |
-| Shell | [Otaman Commander](software.html#shells) | [Vikna 2](software.html#shells) | [Vikna 3](software.html#shells) |
+| Shell | [Otaman Commander](software.html#shells) | [Vikna 2.1](software.html#shells) | [Vikna 3.1](software.html#shells) |
 
 {% include i.html id="card_disk_at" %} runs both the floppy drives and the hard disk, and so does {% include i.html id="card_ide" %}. They need no separate floppy controller.
 
@@ -34,7 +34,7 @@ After the XT came the **286** and the **386**. They are faster, have more colour
 - **Keyboard:** {% include i.html id="keyboard_at" %} also fits a 386, {% include i.html id="keyboard_ps2" %} only a 386.
 - **Monitor:** it understands only its own card, EGA with EGA and VGA with VGA.
 
-> Our programs come on **5.25" 360 KB** floppies. Drives for 360 KB and 1.2 MB read them. Put one of those into a 386: a 3.5" drive alone cannot read them.
+> Programs are sold on two kinds of floppies: **5.25"** and **3.5"**. Buy the one that you have a drive for, [see here](software.html#which-floppy-to-buy).
 {: .warn}
 
 ## Floppies

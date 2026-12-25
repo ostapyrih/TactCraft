@@ -1238,6 +1238,23 @@
     ],
     "optional": true,
     "shapeless": true
+   },
+   {
+    "id": "floppy_720k_freedos",
+    "count": 1,
+    "grid": [
+     "floppy_720k_blank",
+     "book",
+     "blue_dye",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": true,
+    "shapeless": true
    }
   ]
  },

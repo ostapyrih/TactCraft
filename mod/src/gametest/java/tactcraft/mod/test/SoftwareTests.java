@@ -53,6 +53,16 @@ public final class SoftwareTests {
             boolean mine = product.firm() == null || product.firm() == firm;
             test.assertTrue(count(villager, o -> o.getResult().is(product.item().get())) == (mine ? 1 : 0), "wrong goods");
         }
+        for (Product product : Product.ALL) {  // the floppy has what it promises
+            var floppy = (tactcraft.mod.computer.FloppyItem) product.item().get();
+            try (var image = Registry.class.getResourceAsStream(floppy.image())) {
+                test.assertTrue(image != null && image.readAllBytes().length == floppy.type().geometry().totalBytes(), floppy + ": wrong image");
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
+        var old = net.minecraft.world.item.ItemStack.parseOptional(test.getLevel().registryAccess(), oldVikna());
+        test.assertTrue(old.is(Registry.FLOPPY_OTAMAN.get()), "the old Vikna for an XT became " + old);
 
         Villager farmer = test.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(1, 1, 3));
         farmer.setVillagerData(farmer.getVillagerData().setProfession(VillagerProfession.FARMER));
@@ -60,6 +70,13 @@ public final class SoftwareTests {
         test.assertTrue(count(farmer, o -> o.getResult().is(Registry.FLOPPY_FREEDOS.get())) == 0, "farmers know no DOS");
         test.assertTrue(BuiltInRegistries.VILLAGER_PROFESSION.containsKey(TactCraft.id("programmer")), "registered");
         test.succeed();
+    }
+
+    private static net.minecraft.nbt.CompoundTag oldVikna() {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("id", "tactcraft:floppy_360k_vikna");
+        tag.putInt("count", 1);
+        return tag;
     }
 
     @GameTest(template = "empty")

@@ -1,4 +1,4 @@
-MidSoft Vikna 3.0, a graphical shell for DOS
+MidSoft Vikna 3.1, a graphical shell for DOS
 ============================================
 
 VIKNA         starts it right from this floppy
@@ -7,7 +7,7 @@ INSTALL AUTO  the same, and it starts together with the computer
 MOUSE         the driver for a mouse. Start it once, before VIKNA.
               INSTALL AUTO does it for you
 
-It needs a 386 and a VGA card. For a 286 there is Vikna 2, and for an XT
+It needs a 386 and a VGA card. For a 286 there is Vikna 2.1, and for an XT
 Otaman Commander.
 
 Click a picture twice to open it. Without a mouse the arrows choose and
@@ -42,4 +42,4 @@ After changing a floppy press F9.
 If you no longer want Vikna to start by itself, take the last line out
 of C:\FDAUTO.BAT with EDIT and delete C:\FREEDOS\VIKNA.AUT.
 
-The source is the same as that of Vikna 2, and lies on its floppy.
+The source is the same as that of Vikna 2.1, and lies on its floppy.

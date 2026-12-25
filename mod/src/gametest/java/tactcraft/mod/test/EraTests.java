@@ -209,7 +209,7 @@ public final class EraTests {
         test.assertTrue(computer.hasMouse(), "no mouse");
         var mouse = (tactcraft.mod.block.SerialMouseBlockEntity) test.getLevel().getBlockEntity(place);
         computer.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
-        computer.insertFloppy(player, Registry.FLOPPY_VIKNA.toStack(), 1);
+        computer.insertFloppy(player, Registry.FLOPPY_VIKNA2.toStack(), 1);
         int[] before = new int[1];
         switchOn(test, computer)
                 .thenWaitUntil(() -> see(test, computer, "Press any key"))

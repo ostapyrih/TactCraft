@@ -212,9 +212,19 @@
   "uk": "Порожня дискета 1,2 МБ",
   "own": true
  },
+ "floppy_1200k_vikna2": {
+  "en": "Vikna 2.1 Floppy",
+  "uk": "Дискета «Vikna 2.1»",
+  "own": true
+ },
  "floppy_1440k_blank": {
   "en": "Blank 1.44 MB Floppy",
   "uk": "Порожня дискета 1,44 МБ",
+  "own": true
+ },
+ "floppy_1440k_vikna3": {
+  "en": "Vikna 3.1 Floppy",
+  "uk": "Дискета «Vikna 3.1»",
   "own": true
  },
  "floppy_360k_bbs": {
@@ -267,19 +277,49 @@
   "uk": "Дискета PBX",
   "own": true
  },
- "floppy_360k_vikna": {
-  "en": "Vikna 2 Floppy",
-  "uk": "Дискета «Vikna 2»",
-  "own": true
- },
- "floppy_360k_vikna3": {
-  "en": "Vikna 3 Floppy",
-  "uk": "Дискета «Vikna 3»",
+ "floppy_720k_bbs": {
+  "en": "BBS floppy 3.5\"",
+  "uk": "Дискета BBS 3,5\"",
   "own": true
  },
  "floppy_720k_blank": {
   "en": "Blank 720 KB Floppy",
   "uk": "Порожня дискета 720 КБ",
+  "own": true
+ },
+ "floppy_720k_comm": {
+  "en": "COMM floppy 3.5\"",
+  "uk": "Дискета COMM 3,5\"",
+  "own": true
+ },
+ "floppy_720k_dev": {
+  "en": "Programming Kit Floppy 3.5\"",
+  "uk": "Дискета «Програмування» 3,5\"",
+  "own": true
+ },
+ "floppy_720k_freedos": {
+  "en": "FreeDOS Installer Floppy 3.5\"",
+  "uk": "Дискета-інсталятор FreeDOS 3,5\"",
+  "own": true
+ },
+ "floppy_720k_net": {
+  "en": "Network Floppy 3.5\"",
+  "uk": "Дискета «Мережа» 3,5\"",
+  "own": true
+ },
+ "floppy_720k_office": {
+  "en": "Office Floppy 3.5\"",
+  "uk": "Дискета «Офіс» 3,5\"",
+  "own": true
+ },
+ "floppy_720k_operator": {
+  "en": "Operator Floppy 3.5\"",
+  "uk": "Дискета «Оператор» 3,5\"",
+  "own": true
+ },
+ "floppy_720k_pbx": {
+  "en": "PBX floppy 3.5\"",
+  "uk": "Дискета PBX 3,5\"",
   "own": true
  },
  "floppy_drive_1200k": {

@@ -17,16 +17,20 @@ mkdir -p "$software"
 
 # floppy image, volume name, text files...; the programs are the .COM files in $work/disk
 build_floppy() {
-    target=$software/$1.img
+    name=$1
     volume=$2
     shift 2
     for text; do
         sed 's/$/\r/' "src/main/dos/$text" > "$work/disk/$(basename "$text" | tr a-z A-Z)"
     done
     touch -d '1990-05-14 12:00' "$work"/disk/*
-    rm -f "$target"
-    mformat -C -f 360 -N 19900514 -v "$volume" -i "$target" ::
-    mcopy -m -i "$target" "$work"/disk/* ::
+    for size in $sizes; do
+        target=$software/$name.img
+        [ "$sizes" = "$size" ] || [ $size = 360 ] || target=$software/${name}_$size.img
+        rm -f "$target"
+        mformat -C -f $size -N 19900514 -v "$volume" -i "$target" ::
+        mcopy -m -i "$target" "$work"/disk/* ::
+    done
     rm "$work"/disk/*
 }
 
@@ -35,6 +39,19 @@ assemble() {
 }
 
 mkdir "$work/disk"
+
+# The installer on a 3.5" floppy, with the same boot sector
+mkdir "$work/system"
+mcopy -m -i "$image" '::*' "$work/system/"
+dd if="$image" of="$work/boot.bin" bs=512 count=1 2>/dev/null
+rm -f "${image%.img}_720.img"
+mformat -C -f 720 -N 19900514 -v FDSETUP -B "$work/boot.bin" -i "${image%.img}_720.img" ::
+mcopy -m -i "${image%.img}_720.img" "$work/system/KERNEL.SYS" ::
+rm "$work/system/KERNEL.SYS"
+mcopy -m -i "${image%.img}_720.img" "$work"/system/* ::
+
+# Most software is for every computer and comes on two kinds of floppies. The second image has its size in the name.
+sizes="360 720"
 assemble pbx
 build_floppy pbx DZVIN_PBX pbx.asm strings.inc console.inc serial2.inc exchange.txt
 assemble msc
@@ -52,6 +69,7 @@ build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/guess.
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt
+sizes=360
 assemble oc
 build_floppy otaman OTAMAN_OC otaman/readme.txt otaman/install.bat oc.asm shell.inc
 fonts=src/main/resources/tactcraft/emulator
@@ -60,11 +78,14 @@ for version in 2 3; do
     assemble mouse
     if [ $version = 2 ]; then
         cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
-        build_floppy vikna MIDSOFTVIK2 vikna2/readme.txt vikna/install.bat vikna.asm vikna.icn vikna16.icn shell.inc mouse.asm
+        sizes=1200
+        build_floppy vikna2 MIDSOFTVIK2 vikna2/readme.txt vikna/install.bat vikna.asm vikna.icn vikna16.icn shell.inc mouse.asm
     else
+        sizes=1440
         build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
     fi
 done
+sizes="360 720"
 assemble gate
 assemble netcard
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"

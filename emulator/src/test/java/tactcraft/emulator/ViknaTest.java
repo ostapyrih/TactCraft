@@ -20,7 +20,7 @@ class ViknaTest {
 
     /** @param office whether the editor has been copied from the Office floppy */
     private void boot(VideoCard card, boolean office) throws Exception {
-        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, card, List.of(FloppyType.F360K, FloppyType.F360K),
+        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, card, List.of(FloppyType.F360K, FloppyType.F1200K),
                 List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.insertFloppy(0, disk("freedos.image", ""));
         c.machine.insertFloppy(1, disk("software", "office.img"));
@@ -32,14 +32,16 @@ class ViknaTest {
             c.await("=>> a:edit.com\nA:", 30);
             c.run(60);
         }
-        c.machine.insertFloppy(1, disk("software", "vikna.img"));
+        c.machine.insertFloppy(1, disk("software", FloppyType.F1200K, "vikna2.img"));
         c.type("b:\rcls\r");
         c.await("B:\\>", 10);
         c.type("vikna\r");
     }
 
-    private static MemoryDisk disk(String property, String name) throws Exception {
-        return new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty(property), name)), false);
+    private static MemoryDisk disk(String property, String name) throws Exception { return disk(property, FloppyType.F360K, name); }
+
+    private static MemoryDisk disk(String property, FloppyType type, String name) throws Exception {
+        return new MemoryDisk(type.geometry(), Files.readAllBytes(Path.of(System.getProperty(property), name)), false);
     }
 
     private void keys(int... keys) {
@@ -113,7 +115,7 @@ class ViknaTest {
         gone("README.TXT");
         keys(F4);
         see("Line 1 ");  // the editor
-        see("MidSoft Vikna 2.0");
+        see("MidSoft Vikna 2.1");
         keys(ESC);
         see("2 entries");
         c.press(0x0E);  // Backspace
@@ -209,12 +211,14 @@ class ViknaTest {
         c.machine.key(ALT);
         c.press(0x2D);
         c.machine.key(ALT | 0x80);
-        see("Leave Vikna");
+        see("This will end your Vikna session");
         c.type("y");
         see("B:\\>");
         c.type("cls\rtype vikna.ini\r");
         see("B:\\INSTALL.BAT");
         c.type("vikna\r");
+        see("Version 2.1");  // the first picture
+        see("F10 Menu");
         see("INSTALL");
         keys(END, 0x53);
         see("Take it off");
@@ -257,12 +261,12 @@ class ViknaTest {
     /** The driver of the network card stays in memory, so Vikna leaves, lets DOS load it and comes back. */
     @Test
     void startsTheNetwork() throws Exception {
-        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F360K),
+        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F1200K),
                 List.of(), List.of(IoPort.COM1, IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
         c.machine.setNetworkCable(IoPort.NET_FIRST, true);
         c.machine.insertFloppy(0, disk("freedos.image", ""));
-        c.machine.insertFloppy(1, disk("software", "vikna.img"));
+        c.machine.insertFloppy(1, disk("software", FloppyType.F1200K, "vikna2.img"));
         c.await("Press any key", 60);
         c.press(ESC);
         c.await("A:\\>", 30);
@@ -330,12 +334,12 @@ class ViknaTest {
 
     @Test
     void otherComputersNeedOtherShells() throws Exception {
-        start(Processor.I8086, VideoCard.CGA, FloppyType.F360K, "vikna.img");
+        start(Processor.I8086, VideoCard.CGA, FloppyType.F1200K, "vikna2.img");
         see("Otaman Commander");
         see("B:\\>");
-        start(Processor.I80286, VideoCard.VGA, FloppyType.F360K, "vikna3.img");
+        start(Processor.I80286, VideoCard.VGA, FloppyType.F1440K, "vikna3.img");
         see("needs a 386");
-        start(Processor.I80386, VideoCard.EGA, FloppyType.F360K, "vikna3.img");
+        start(Processor.I80386, VideoCard.EGA, FloppyType.F1440K, "vikna3.img");
         see("needs a VGA card");
         c.type("cls\rmouse\r");
         see("there is no mouse");
@@ -344,11 +348,14 @@ class ViknaTest {
     /** A 286 with a mouse at COM1. */
     @Test
     void worksWithAMouseInColour() throws Exception {
-        start(Processor.I80286, VideoCard.EGA, FloppyType.F360K, "vikna.img", "mouse");
+        start(Processor.I80286, VideoCard.EGA, FloppyType.F1200K, "vikna2.img", "mouse");
         see("found one at a COM port");
         c.type("mouse\r");
         see("running already");
         c.type("vikna\r");
+        draws("Version 2.1");
+        c.run(10);
+        VgaTest.shot(c.machine.frame(), "vikna2_splash");
         draws("F10 Menu");
         draws("Disk B:");
         VgaTest.shot(c.machine.frame(), "vikna2_desktop");
@@ -362,9 +369,12 @@ class ViknaTest {
     /** A 386 with a PS/2 mouse. */
     @Test
     void hasProgramManager() throws Exception {
-        start(Processor.I80386, VideoCard.VGA, FloppyType.F360K, "vikna3.img", "mouse");
+        start(Processor.I80386, VideoCard.VGA, FloppyType.F1440K, "vikna3.img", "mouse");
         see("PS/2 port");
         c.type("vikna\r");
+        draws("Version 3.1");
+        c.run(10);
+        VgaTest.shot(c.machine.frame(), "vikna3_splash");
         draws("Program Manager");
         draws("Disk B:");
         c.run(20);
@@ -428,7 +438,7 @@ class ViknaTest {
         serial = processor == Processor.I80286;
         lines = 0;
         c = new Console(new Machine(new Machine.Config(processor, processor == Processor.I8086 ? Machine.XT_SPEED
-                : processor == Processor.I80286 ? Machine.AT_SPEED : Machine.SPEED_386, 640, card, List.of(drive, drive),
+                : processor == Processor.I80286 ? Machine.AT_SPEED : Machine.SPEED_386, 640, card, List.of(FloppyType.F360K, drive),
                 List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)))) {
             @Override
             void run(int count) {
@@ -440,7 +450,7 @@ class ViknaTest {
         };
         c.machine.setMouse(processor == Processor.I80386 && commands.length > 0);
         c.machine.insertFloppy(0, disk("freedos.image", ""));
-        c.machine.insertFloppy(1, disk("software", floppy));
+        c.machine.insertFloppy(1, disk("software", drive, floppy));
         c.await("Press any key", 60);
         c.press(ESC);
         c.await("A:\\>", 30);

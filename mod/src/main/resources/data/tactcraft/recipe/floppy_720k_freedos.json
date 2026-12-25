@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tactcraft:craftable_software"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tactcraft:floppy_720k_blank"
+    },
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "result": {
+    "id": "tactcraft:floppy_720k_freedos",
+    "count": 1
+  }
+}

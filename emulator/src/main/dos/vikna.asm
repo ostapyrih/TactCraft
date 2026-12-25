@@ -1,6 +1,6 @@
 ; VIKNA: a graphical shell for DOS. "Vikna" is Ukrainian for "windows".
-; There are two versions of it. Vikna 2 is for a 286: 16 colours with an EGA or VGA card, two with a CGA card, and
-; characters on a green screen. Vikna 3 is for a 386 with a VGA card.
+; There are two versions of it. Vikna 2.1 is for a 286: 16 colours with an EGA or VGA card, two with a CGA card, and
+; characters on a green screen. Vikna 3.1 is for a 386 with a VGA card.
 ; Usage: VIKNA    F1 shows the keys. For a mouse start MOUSE before it.
 ;
 ; Files, small windows and starting programs are in shell.inc. An attribute in `cells` is a style; with TILE the
@@ -15,6 +15,7 @@ org 100h
 %endif
 %define SELF 'Vikna'
 %define SELF_NAME 'VIKNA'
+%define LEAVING 'This will end your Vikna session. Go to DOS?'
 %define PICTURES
 %define POINTER
 %define CELLS [cell_count]
@@ -66,6 +67,7 @@ start:
     call find_home
     call load_settings
     call open_screen
+    call splash
     call load_desktop
 
 main:
@@ -74,6 +76,111 @@ main:
     call get_key
     call obey
     jmp main
+
+; ---- The first picture. A key or three seconds end it. ----
+
+splash:
+    mov di, cells
+    mov cx, MAX_CELLS
+    mov ax, PAPER*256+' '
+    rep stosw
+    mov si, splash_text
+    mov dh, [last_row]
+    sub dh, 8
+.line:
+    lodsb                   ; the column
+    test al, al
+    jz .written
+    mov dl, al
+    call locate
+    mov ah, PAPER
+    call put
+    inc dh
+    inc dh
+    jmp .line
+.written:
+    call flush
+    cmp byte [kind], ON_EGA
+    jb .wait
+    call draw_window
+.wait:
+    push ds
+    mov ax, 40h
+    mov ds, ax
+    mov bx, [6Ch]
+    pop ds
+.look:
+    mov ah, 1
+    int 16h
+    jnz .key
+    hlt
+    push ds
+    mov ax, 40h
+    mov ds, ax
+    mov ax, [6Ch]
+    pop ds
+    sub ax, bx
+    cmp ax, 55
+    jb .look
+    jmp .done
+.key:
+    xor ah, ah
+    int 16h
+.done:
+    jmp forget_screen
+
+draw_window:                 ; a window with four coloured panes
+    push es
+    mov es, [screen]
+    mov dx, 3CEh
+    mov ax, 0F01h           ; the card fills whole bytes with one colour
+    out dx, ax
+    mov ax, 0FF08h
+    out dx, ax
+    mov si, panes
+.next:
+    lodsw                   ; colour; 0FFFFh ends the list
+    cmp ax, 0FFFFh
+    je .done
+    mov ah, al
+    mov al, 0
+    out dx, ax
+    lodsw                   ; the first line
+    mov cx, 80
+    push dx
+    mul cx
+    pop dx
+    mov di, ax
+    lodsw                   ; the first byte in it
+    add di, ax
+    lodsw                   ; width
+    mov bx, ax
+    lodsw                   ; height
+.row:
+    mov cx, bx
+    push ax
+    push di
+    rep stosb
+    pop di
+    pop ax
+    add di, 80
+    dec ax
+    jnz .row
+    jmp .next
+.done:
+    mov ax, 1               ; as it was
+    out dx, ax
+    mov ax, 0
+    out dx, ax
+    pop es
+    ret
+
+panes:                      ; colour, line, byte, width, height
+    dw 0, 40, 30, 20, 160
+    dw 12, 48, 31, 8, 68, 9, 124, 31, 8, 68         ; red over blue
+    dw 10, 48, 41, 8, 68, 14, 124, 41, 8, 68        ; green over yellow
+    dw 7, 112, 38, 1, 16, 7, 112, 41, 1, 16         ; handles
+    dw 0FFFFh
 
 check_computer:
     pushf
@@ -439,15 +546,10 @@ draw_all:
     dec bh
     mov bl, 80
     call frame
-%if VERSION = 3
     mov si, title_folder
     call title
     mov si, folder
     call put
-%else
-    mov si, folder
-    call title
-%endif
     mov dx, 1*256+75        ; closes it
     call locate
     push di
@@ -1785,7 +1887,7 @@ MENUS       equ (menus.end-menus)/2
             dw help
             db 'Keys', 0, 'F1', 0
             dw about
-            db 'About Vikna', 0, 0
+            db 'About Vikna...', 0, 0
 
 name_dos    db 'DOS prompt', 0
 name_drive  db 'Disk A:', 0
@@ -1799,20 +1901,30 @@ text_added  db 'It is on the desktop now.', 0
 %if VERSION = 3
 title_desktop db 'Program Manager', 0
 title_folder db 'File Manager - ', 0
-title_help  db 'MidSoft Vikna 3.0', 0
+title_help  db 'MidSoft Vikna 3.1', 0
 %else
-title_help  db 'MidSoft Vikna 2.0', 0
+title_help  db 'MidSoft Vikna 2.1', 0
+%endif
+%if VERSION = 3
+splash_text db 33, 'MidSoft Vikna', 0
+            db 34, 'Version 3.1', 0
+            db 13, 'Copyright (C) 1990 MidSoft. Close them when it rains.', 0, 0
+%else
+title_folder db 'MID-DOS Executive - ', 0
+splash_text db 33, 'MidSoft Vikna', 0
+            db 34, 'Version 2.1', 0
+            db 14, 'Copyright (C) 1988 MidSoft. No windows were broken.', 0, 0
 %endif
 text_close  db ' ', 0FEh, ' ', 0
 hint_desktop db ' F1 Help   F10 Menu   Enter or two clicks: open', 0
 hint_folder db ' F1 Help  F5 Copy  F6 Move  F8 Delete  F10 Menu  Backspace Out  Esc Desktop', 0
 text_little db 'Vikna needs more memory.', 13, 10, '$'
 %if VERSION = 3
-text_old    db 'Vikna 3 needs a 386. A 286 is happy with Vikna 2, and an XT with Otaman', 13, 10
+text_old    db 'Vikna 3.1 needs a 386. A 286 is happy with Vikna 2.1, and an XT with Otaman', 13, 10
             db 'Commander.', 13, 10, '$'
-text_no_vga db 'Vikna 3 needs a VGA card.', 13, 10, '$'
+text_no_vga db 'Vikna 3.1 needs a VGA card.', 13, 10, '$'
 %else
-text_old    db 'Vikna 2 needs a 286. For this computer there is Otaman Commander.', 13, 10, '$'
+text_old    db 'Vikna 2.1 needs a 286. For this computer there is Otaman Commander.', 13, 10, '$'
 %endif
 help_text   db 'Arrows, PgUp, PgDn, Home, End   choose', 10
             db 'A letter                        next name that begins with it', 10
@@ -1829,13 +1941,14 @@ help_text   db 'Arrows, PgUp, PgDn, Home, End   choose', 10
             db 'the desktop. File, "Add to desktop" puts others there.', 10
             db 'For a mouse start MOUSE before Vikna.', 0
 %if VERSION = 3
-about_text  db 'MidSoft Vikna 3.0', 10, 10
-            db 'More windows to your computer, now with real buttons.', 10, 10
-            db 'It wants a 386, a VGA card and a mouse. The 32 bits are', 10
-            db 'mostly there to be proud of.', 10, 10
+about_text  db 'MidSoft Vikna 3.1', 10, 10
+            db 'This product is licensed to:', 10
+            db '    whoever has the floppy', 10, 10
+            db '386 Enhanced Mode: the 32 bits are mostly there to be', 10
+            db 'proud of. System resources: enough, for now.', 10, 10
             db 'The source is on the floppy. Change it as you like.', 0
 %else
-about_text  db 'MidSoft Vikna 2.0', 10, 10
+about_text  db 'MidSoft Vikna 2.1', 10, 10
             db 'A window to your computer, now in colour.', 10, 10
             db 'It wants a 286, 256 KB of memory and one free afternoon.', 10
             db 'An EGA or VGA card shows 16 colours, a CGA card two, and', 10

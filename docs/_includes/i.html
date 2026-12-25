@@ -2,7 +2,7 @@
 {%- assign item = site.data.items[include.id] -%}
 {%- capture name -%}{{ include.text | default: item[page.lang] }}{%- endcapture -%}
 {%- assign target = 'recipes.html#' | append: include.id -%}
-{%- if include.id contains 'floppy_360k' and include.id != 'floppy_360k_blank' -%}{%- assign target = 'software.html' -%}{%- endif -%}
+{%- if include.id contains 'floppy_' -%}{%- unless include.id contains 'blank' or include.id contains 'drive' or include.id contains 'card' -%}{%- assign target = 'software.html' -%}{%- endunless -%}{%- endif -%}
 {%- if include.id == 'mains' -%}<span class="item">⚡ {{ site.data.words[page.lang].mains }}</span>
 {%- elsif item.own -%}<a class="item" href="{{ site.baseurl }}/{{ page.lang }}/{{ target }}"><img src="{{ site.baseurl }}/images/items/{{ include.id }}.png" alt="" width="24" height="24">{{ name }}</a>
 {%- else -%}<span class="item"><img src="{{ site.baseurl }}/images/items/{{ include.id }}.png" alt="" width="24" height="24">{{ name }}</span>

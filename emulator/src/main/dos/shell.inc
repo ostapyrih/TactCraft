@@ -2083,7 +2083,7 @@ question_open db 'Whose files, 1 to 254? User and password: guest', 0
 question_ping db 'Which computer, 1 to 254?', 0
 question_talk db 'Call which computer, 1 to 254?', 10, 'Leave it empty to wait for a call.', 0
 question_drive db 'Which drive, A or B?', 0
-question_leave db 'Leave ', SELF, ' and go to DOS?', 0
+question_leave db LEAVING, 0
 question_text db 'This kind of file is not known.', 10, 'Open it as text?', 0
 question_copy db 'Copy to which folder, drive or new name?', 0
 question_move db 'Move to which folder, or rename to what?', 0

@@ -286,31 +286,49 @@ public final class Registry {
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK =
             ITEMS.register("floppy_360k_blank", () -> new FloppyItem(FloppyType.F360K));
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
-            ITEMS.register("floppy_360k_freedos", () -> new FloppyItem("freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
+            ITEMS.register("floppy_360k_freedos", () -> new FloppyItem(FloppyType.F360K, "freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_PBX =
-            ITEMS.register("floppy_360k_pbx", () -> new FloppyItem("software/pbx", Firm.DZVIN, "made_by"));
+            ITEMS.register("floppy_360k_pbx", () -> new FloppyItem(FloppyType.F360K, "software/pbx", Firm.DZVIN, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_COMM =
-            ITEMS.register("floppy_360k_comm", () -> new FloppyItem("software/comm", Firm.HAYLOFT, "made_by"));
+            ITEMS.register("floppy_360k_comm", () -> new FloppyItem(FloppyType.F360K, "software/comm", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_BBS =
-            ITEMS.register("floppy_360k_bbs", () -> new FloppyItem("software/bbs", Firm.HAYLOFT, "made_by"));
+            ITEMS.register("floppy_360k_bbs", () -> new FloppyItem(FloppyType.F360K, "software/bbs", Firm.HAYLOFT, "made_by"));
     /** An assembler, an editor and examples. */
     public static final DeferredItem<FloppyItem> FLOPPY_DEV =
-            ITEMS.register("floppy_360k_dev", () -> new FloppyItem("software/dev", Firm.BORSHLAND, "made_by"));
+            ITEMS.register("floppy_360k_dev", () -> new FloppyItem(FloppyType.F360K, "software/dev", Firm.BORSHLAND, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_OFFICE =
-            ITEMS.register("floppy_360k_office", () -> new FloppyItem("software/office", Firm.MIDSOFT, "made_by"));
+            ITEMS.register("floppy_360k_office", () -> new FloppyItem(FloppyType.F360K, "software/office", Firm.MIDSOFT, "made_by"));
     /** The graphical shell. It opens programs from the other floppies and has none of its own. */
-    public static final DeferredItem<FloppyItem> FLOPPY_VIKNA =
-            ITEMS.register("floppy_360k_vikna", () -> new FloppyItem("software/vikna", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_VIKNA2 =
+            ITEMS.register("floppy_1200k_vikna2", () -> new FloppyItem(FloppyType.F1200K, "software/vikna2", Firm.MIDSOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_VIKNA3 =
-            ITEMS.register("floppy_360k_vikna3", () -> new FloppyItem("software/vikna3", Firm.MIDSOFT, "made_by"));
+            ITEMS.register("floppy_1440k_vikna3", () -> new FloppyItem(FloppyType.F1440K, "software/vikna3", Firm.MIDSOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_OTAMAN =
-            ITEMS.register("floppy_360k_otaman", () -> new FloppyItem("software/otaman", Firm.OTAMAN, "made_by"));
+            ITEMS.register("floppy_360k_otaman", () -> new FloppyItem(FloppyType.F360K, "software/otaman", Firm.OTAMAN, "made_by"));
     /** A packet driver, TCP/IP programs and the gateway. */
     public static final DeferredItem<FloppyItem> FLOPPY_NET =
-            ITEMS.register("floppy_360k_net", () -> new FloppyItem("software/net", Firm.HAYLOFT, "made_by"));
+            ITEMS.register("floppy_360k_net", () -> new FloppyItem(FloppyType.F360K, "software/net", Firm.HAYLOFT, "made_by"));
     /** Runs the switching centre of a mobile network. */
     public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR =
-            ITEMS.register("floppy_360k_operator", () -> new FloppyItem("software/operator", Firm.SOTA, "made_by"));
+            ITEMS.register("floppy_360k_operator", () -> new FloppyItem(FloppyType.F360K, "software/operator", Firm.SOTA, "made_by"));
+
+    // The same software on 3.5" floppies, for a 286 or 386 with such a drive.
+    public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS_720K =
+            ITEMS.register("floppy_720k_freedos", () -> new FloppyItem(FloppyType.F720K, "freedos/fdsetup_720", Firm.MIDSOFT, "distributed_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_PBX_720K =
+            ITEMS.register("floppy_720k_pbx", () -> new FloppyItem(FloppyType.F720K, "software/pbx_720", Firm.DZVIN, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_COMM_720K =
+            ITEMS.register("floppy_720k_comm", () -> new FloppyItem(FloppyType.F720K, "software/comm_720", Firm.HAYLOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_BBS_720K =
+            ITEMS.register("floppy_720k_bbs", () -> new FloppyItem(FloppyType.F720K, "software/bbs_720", Firm.HAYLOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_DEV_720K =
+            ITEMS.register("floppy_720k_dev", () -> new FloppyItem(FloppyType.F720K, "software/dev_720", Firm.BORSHLAND, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_OFFICE_720K =
+            ITEMS.register("floppy_720k_office", () -> new FloppyItem(FloppyType.F720K, "software/office_720", Firm.MIDSOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_NET_720K =
+            ITEMS.register("floppy_720k_net", () -> new FloppyItem(FloppyType.F720K, "software/net_720", Firm.HAYLOFT, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR_720K =
+            ITEMS.register("floppy_720k_operator", () -> new FloppyItem(FloppyType.F720K, "software/operator_720", Firm.SOTA, "made_by"));
     public static final DeferredItem<PalmtopItem> PALMTOP_ITEM = ITEMS.register("palmtop_dos", MainsPower::palmtop);
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> MainsPower.walkie(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> MainsPower.walkie(Band.VHF));
@@ -476,6 +494,8 @@ public final class Registry {
     static void register(IEventBus bus) {
         COMPONENTS.register(bus);
         BLOCKS.register(bus);
+        // Older versions had a Vikna for an XT, which now has a shell of its own.
+        ITEMS.addAlias(TactCraft.id("floppy_360k_vikna"), TactCraft.id("floppy_360k_otaman"));
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
