@@ -4,10 +4,38 @@
 ; ES points there all the time, except while the screen is drawn.
 ; Build with emulator/tools/build_dos.sh.
 
+; With WINDOW defined it becomes NOTEPAD, which runs in Vikna: see notepad.inc.
+
 cpu 8086
 org 100h
-
-TEXT_ROWS   equ 23          ; between the title and the bottom line
+%ifdef WINDOW
+%include "vikna.inc"
+%define TEXT_ROWS word [cs:text_rows]
+%define ROWS_LESS_1 word [cs:rows_less_1]
+%define ALL_CELLS word [cs:all_cells]
+%define BOTTOM word [cs:bottom]
+%define BOTTOM_END word [cs:bottom_end]
+%macro KEY_READY 0
+    call key_ready
+%endmacro
+%macro GET_KEY 0
+    call next_key
+%endmacro
+%else
+%define TEXT_ROWS 23        ; between the title and the bottom line
+%define ROWS_LESS_1 TEXT_ROWS-1
+%define ALL_CELLS TEXT_ROWS*80
+%define BOTTOM 24*160
+%define BOTTOM_END 25*160
+%macro KEY_READY 0
+    mov ah, 1
+    int 16h
+%endmacro
+%macro GET_KEY 0
+    xor ah, ah
+    int 16h
+%endmacro
+%endif
 LIMIT       equ 0F000h
 CUT_SIZE    equ 4096
 CHUNK       equ 2048
@@ -17,7 +45,11 @@ LF          equ 10
 TITLE       equ 70h         ; colours that a green screen has, too
 PLAIN       equ 07h
 
+%ifdef WINDOW
+main:
+%else
 start:
+%endif
     cld
     mov sp, stack_top
     mov si, 81h
@@ -56,6 +88,9 @@ start:
     int 21h
     call load
     jc fail
+%ifdef WINDOW
+    call open_window
+%else
     mov ah, 0Fh             ; a text screen with 80 columns
     int 10h
     cmp al, 7
@@ -70,17 +105,16 @@ start:
     jmp .ready
 .mono:
     mov word [screen], 0B000h
+%endif
 .ready:
 
-main:
-    mov ah, 1               ; draw when nobody is typing
-    int 16h
+edit:
+    KEY_READY               ; draw when nobody is typing
     jnz .key
     call place
     call draw
 .key:
-    xor ah, ah
-    int 16h
+    GET_KEY
     mov word [note], 0
     call obey
     mov al, [cut_now]
@@ -91,7 +125,7 @@ main:
     mov word [want], -1
 .vertical:
     mov byte [vertical], 0
-    jmp main
+    jmp edit
 
 critical:
     mov al, 3
@@ -177,6 +211,12 @@ specials:
     dw print_text
     db 2Dh
     dw quit                 ; Alt+X
+%ifdef WINDOW
+    db 31h
+    dw new_text             ; Alt+N
+    db 18h
+    dw open_text            ; Alt+O
+%endif
     db 0
 
 ; ---- Finding places in the text. ES:DI = place. ----
@@ -319,7 +359,7 @@ keep_column:                ; short lines on the way do not change the column
     ret
 
 page_up:
-    mov dx, TEXT_ROWS-1
+    mov dx, ROWS_LESS_1
     jmp up.go
 up:
     mov dx, 1
@@ -339,7 +379,7 @@ up:
     jmp move_to
 
 page_down:
-    mov dx, TEXT_ROWS-1
+    mov dx, ROWS_LESS_1
     jmp down.go
 down:
     mov dx, 1
@@ -552,7 +592,7 @@ place:                      ; chooses the part of the text that is shown
     jb .row
     mov di, [cur]
     call line_start
-    mov cx, TEXT_ROWS-1
+    mov cx, ROWS_LESS_1
 .back:
     test di, di
     jz .back_done
@@ -561,7 +601,7 @@ place:                      ; chooses the part of the text that is shown
     loop .back
 .back_done:
     mov [top], di
-    mov dx, TEXT_ROWS-1
+    mov dx, ROWS_LESS_1
     jmp .row
 .above:
     mov di, si
@@ -689,6 +729,10 @@ draw:
     mov dl, [col]
     sub dl, [left_col]
 set_cursor:                 ; DH = row, DL = column
+%ifdef WINDOW
+    mov [cursor], dx
+    ret
+%endif
     mov ah, 2
     xor bh, bh
     int 10h
@@ -733,11 +777,11 @@ put_number:                 ; AX
 bottom_line:                ; SI = text. Returns DI = behind it.
     push es
     mov es, [screen]
-    mov di, 24*160
+    mov di, BOTTOM
     mov ah, TITLE
     call put
     push di
-    mov cx, 25*160
+    mov cx, BOTTOM_END
     call pad
     pop di
     pop es
@@ -748,7 +792,7 @@ help:
     mov es, [screen]
     mov di, 160
     mov ax, PLAIN*256+' '
-    mov cx, TEXT_ROWS*80
+    mov cx, ALL_CELLS
     rep stosw
     mov si, msg_help
     mov di, 160
@@ -769,12 +813,14 @@ help:
     pop es
     mov si, msg_any_key
     call bottom_line
-    xor ah, ah
-    int 16h
+    GET_KEY
     ret
 
 ; ---- Questions in the bottom line ----
 
+%ifdef WINDOW
+%include "notepad.inc"
+%else
 ask:                        ; SI = question, DI = answer of up to CX letters that is there already. Carry after Esc.
     mov [question], si
     mov [answer], di
@@ -790,13 +836,12 @@ ask:                        ; SI = question, DI = answer of up to CX letters tha
     call put
     pop es
     mov ax, di
-    sub ax, 24*160
+    sub ax, BOTTOM
     shr ax, 1
     mov dl, al
     mov dh, 24
     call set_cursor
-    xor ah, ah
-    int 16h
+    GET_KEY
     mov di, [answer]
 .end:
     cmp byte [di], 0
@@ -831,14 +876,13 @@ ask:                        ; SI = question, DI = answer of up to CX letters tha
 confirm:                    ; SI = question. AL = y, n or 27.
     call bottom_line
     mov ax, di
-    sub ax, 24*160
+    sub ax, BOTTOM
     shr ax, 1
     mov dl, al
     mov dh, 24
     call set_cursor
 .key:
-    xor ah, ah
-    int 16h
+    GET_KEY
     cmp al, 27
     je .done
     or al, 20h
@@ -848,6 +892,8 @@ confirm:                    ; SI = question. AL = y, n or 27.
     jne .key
 .done:
     ret
+
+%endif
 
 ; ---- Finding ----
 
@@ -1068,10 +1114,12 @@ quit:
     call save
     jc .stay
 .leave:
+%ifndef WINDOW
     mov ah, 0Fh             ; clears the screen
     int 10h
     xor ah, ah
     int 10h
+%endif
     mov ax, 4C00h
     int 21h
 .stay:
@@ -1120,11 +1168,9 @@ print_text:
     call print_character
     jc .stopped
     mov byte [print_col], 0
-    mov ah, 1               ; Esc stops
-    int 16h
+    KEY_READY               ; Esc stops
     jz .next
-    xor ah, ah
-    int 16h
+    GET_KEY
     cmp al, 27
     jne .next
 .end:
@@ -1210,7 +1256,22 @@ msg_help    db LF
             db '  F7                               print on LPT1', LF
             db '  Esc or Alt+X                     exit', 0
 
+%ifdef WINDOW
+text_rows   dw 0
+rows_less_1 dw 0
+all_cells   dw 0
+bottom      dw 0            ; the place of the last line in the picture
+bottom_end  dw 0
+cursor      dw 0
+waiting     db 0            ; a key is in next
+next        dw 0
+%endif
+
 section .bss
+%ifdef WINDOW
+picture     resw 80*30+8
+title_text  resb 80
+%endif
 text        resw 1
 screen      resw 1
 col         resw 1

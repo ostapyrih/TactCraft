@@ -3,6 +3,7 @@
 ; characters on a green screen. Vikna 3.1 is for a 386 with a VGA card.
 ; Usage: VIKNA    F1 shows the keys. For a mouse start MOUSE before it.
 ;
+; Programs with windows of their own ask it to draw them, through interrupt 63h: see the end of the code, and VIKNA.INC.
 ; Files, small windows and starting programs are in shell.inc. An attribute in `cells` is a style; with TILE the
 ; character is a part of a picture, and 10h more of its number. Otherwise the upper bits draw the edges of a button.
 ; Build with emulator/tools/build_dos.sh, which defines VERSION.
@@ -19,7 +20,11 @@ org 100h
 %define PICTURES
 %define POINTER
 %define CELLS [cell_count]
+%if VERSION = 3
 MAX_CELLS   equ 80*30
+%else
+MAX_CELLS   equ 80*25
+%endif
 CLOCK_AT    equ 62
 COLUMNS     equ 6           ; pictures in a row
 CELL_WIDTH  equ 13
@@ -30,6 +35,8 @@ DESK        equ 4
 DESK_TEXT   equ 5
 STATUS      equ 6
 DESK_TILE   equ 10
+RED         equ 12          ; from here on, see `api`
+CANVAS      equ 14
 %if VERSION = 3
 DESK_ICON   equ TILE
 DESK_NAME   equ PAPER
@@ -62,6 +69,8 @@ start:
     mov dx, critical
     mov ax, 2524h
     int 21h
+    mov byte [guest], 0
+    mov byte [painter+3], 0
     mov byte [mouse], 0
     mov byte [zones], 0
     call find_home
@@ -235,6 +244,8 @@ get_key:                    ; AX = the character, or 100h + the number of a key 
     cmp ax, 36
     jb get_key
     add [last_look], ax
+    cmp byte [guest], 0     ; that is no place for a clock
+    jne get_key
     call draw_clock
     call flush
     jmp get_key
@@ -486,6 +497,10 @@ draw_menu:                  ; also sets `lines` and `menu_do`
 
 draw_all:
     call no_zones
+    cmp byte [guest], 0     ; a program with its own window draws that again itself
+    je .ours
+    ret
+.ours:
     mov di, cells           ; the menu bar
     mov cx, 80
     mov ax, MENU*256+' '
@@ -626,7 +641,11 @@ draw_item:                  ; AX = number, DX = where
     call locate
     mov al, 18
     mul byte [bx+I_ICON]
-    mov ah, cl
+    push cx
+    mov cl, 4
+    shl ah, cl              ; the ninth bit of the number
+    pop cx
+    or ah, cl
     mov cl, 3
 .row:
     push cx
@@ -913,8 +932,13 @@ flush_pixels:
     add bx, [colours]
     mov bh, [bx]            ; ink is black on paper
     mov dx, 1               ; from one line of the character to the next
+    mov cl, ah
+    and cl, 15
+    cmp cl, RED             ; there are no colours
+    jae .letter
     test ah, TILE
     jnz .tile
+.letter:
     xor ah, ah
     mov cl, 3
     shl ax, cl
@@ -963,6 +987,32 @@ flush_planes:               ; AX = cell, BX = its number
     mov [cell], ax
     test ah, TILE
     jz .text
+    mov cl, ah
+    and cl, 15
+    cmp cl, RED
+    jb .tile
+    cmp cl, CANVAS
+    jne .colour
+    push ds                 ; the program draws this one
+    call far [painter]
+    pop ds
+    cld
+    mov dx, 3C4h
+    mov ax, 0F02h
+    out dx, ax
+    mov dx, 3CEh
+    mov ax, 0FF08h
+    out dx, ax
+    ret
+.colour:
+    call draw_letter
+    mov ax, [cell]
+    test ah, 0F0h
+    jz .colour_done
+    jmp draw_edges
+.colour_done:
+    ret
+.tile:
     cmp ah, DESK_TILE       ; what is behind the picture
     je .desk
     cmp ah, DESK_TILE+10h
@@ -1268,7 +1318,7 @@ look_at_mouse:              ; AX = what a click means. Carry when there was none
     call pointer_on
 .buttons:
     mov ax, 5
-    xor bx, bx
+    mov bx, [button]
     int 33h
     mov [clicks], bl
     test bx, bx
@@ -1280,6 +1330,7 @@ look_at_mouse:              ; AX = what a click means. Carry when there was none
     mov cl, 3
     shr ax, cl
     mov dl, al
+    mov [click_at], dx
     mov cl, [zones]
     xor ch, ch
     jcxz .nowhere
@@ -1485,6 +1536,8 @@ pointer_on:
 arrow_black dw 8000h, 0C000h, 0A000h, 9000h, 8800h, 8400h, 8200h, 8100h, 8080h, 87C0h, 9200h, 0A900h, 0C900h, 0480h, 0480h, 0300h
 arrow_white dw 0, 0, 4000h, 6000h, 7000h, 7800h, 7C00h, 7E00h, 7F00h, 7800h, 6C00h, 4600h, 0600h, 0300h, 0300h, 0
 
+%include "vikapi.inc"
+
 ; ---- The desktop ----
 
 open_special:               ; BX = an entry of the desktop, AL = its type
@@ -1588,12 +1641,17 @@ load_desktop:
     push bx
     push dx
     mov ah, [bx+13]
+    mov [instead], ah       ; its sister with a window is there?
+    and ah, 7Fh
     mov al, T_PROGRAM
     lea si, [bx+14]
     call add_item
     pop dx
     pop bx
     add dx, PATH_SIZE
+    test byte [instead], 80h
+    jz .missing
+    add bx, 27              ; then the one for DOS stays in its folder
 .missing:
     add bx, 27
     cmp bx, known.end
@@ -1958,11 +2016,11 @@ about_text  db 'MidSoft Vikna 2.1', 10, 10
 
 ; For each style, on a colour screen the paper and the ink
 %if VERSION = 3
-colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 31h, 0F0h, 70h, 70h
+colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 31h, 0F0h, 70h, 70h, 0, 0, 0, 0, 0FCh, 0F2h, 0, 0F9h
 %else
-colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 37h, 0F0h, 0F0h, 0B0h
-colours_cga db 0FFh, 0, 0FFh, 0, 0, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0
-colours_text db 7, 70h, 7, 70h, 7, 7, 7, 70h, 7, 70h, 7, 70h
+colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 37h, 0F0h, 0F0h, 0B0h, 0, 0, 0, 0, 0FCh, 0F2h, 0, 0F9h
+colours_cga db 0FFh, 0, 0FFh, 0, 0, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0FFh
+colours_text db 7, 70h, 7, 70h, 7, 7, 7, 70h, 7, 70h, 7, 70h, 7, 7, 7, 7
 %endif
 
 %include "shell.inc"
@@ -1975,10 +2033,23 @@ font:
 
 menu_now    db 0
 line_now    db 0
+instead     db 0
+button      dw 0            ; of the mouse
+click_at    dw 0
 clicks      db 0
 last_click  dw 0
+text_end:
 
 section .bss
+bss_start:
+guest       resb 1          ; a program with windows is running
+painter     resd 1          ; draws cells of the style CANVAS for it
+guest_frame resw 1
+guest_call  resw 1
+guest_vector resd 1
+guest_since resw 1
+guest_text  resb 260
+guest_answer resb 54
 SHELL_DATA
 count       resw 1
 chosen      resw 1
@@ -2007,9 +2078,11 @@ links       resb MAX_LINKS*PATH_SIZE
             resb 2048
 stack_top:
 ; From here on the memory belongs to other programs while they run.
-order       resw MAX_ITEMS+1
-items       resb MAX_ITEMS*ITEM
 cells       resw MAX_CELLS
 shown       resw MAX_CELLS
+guest_end:                  ; programs with windows leave the screen to us
+order       resw MAX_ITEMS+1
+items       resb MAX_ITEMS*ITEM
 copy_buffer resb COPY_SIZE
 memory_end:
+            resb 0FF00h-(text_end-start)-(memory_end-bss_start) ; an error here: it got larger than 64 KB

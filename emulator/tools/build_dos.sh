@@ -26,7 +26,7 @@ build_floppy() {
     touch -d '1990-05-14 12:00' "$work"/disk/*
     for size in $sizes; do
         target=$software/$name.img
-        [ "$sizes" = "$size" ] || [ $size = 360 ] || target=$software/${name}_$size.img
+        [ "$sizes" = "$size" ] || [ $size = 1200 ] || [ $size = 360 ] || target=$software/${name}_$size.img
         rm -f "$target"
         mformat -C -f $size -N 19900514 -v "$volume" -i "$target" ::
         mcopy -m -i "$target" "$work"/disk/* ::
@@ -79,12 +79,18 @@ for version in 2 3; do
     if [ $version = 2 ]; then
         cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
         sizes=1200
-        build_floppy vikna2 MIDSOFTVIK2 vikna2/readme.txt vikna/install.bat vikna.asm vikna.icn vikna16.icn shell.inc mouse.asm
+        build_floppy vikna2 MIDSOFTVIK2 vikna2/readme.txt vikna/install.bat vikna.asm vikapi.inc vikna.icn vikna16.icn shell.inc mouse.asm
     else
         sizes=1440
         build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
     fi
 done
+sizes="1200 720"
+for program in clock calc cards mines paint; do
+    assemble $program
+done
+nasm -Wall -Werror -dWINDOW -i src/main/dos/ -f bin src/main/dos/edit.asm -o "$work/disk/NOTEPAD.COM"
+build_floppy fun MIDSOFT_FUN fun/readme.txt fun/install.bat vikna.inc canvas.inc clock.asm calc.asm cards.asm mines.asm paint.asm edit.asm notepad.inc
 sizes="360 720"
 assemble gate
 assemble netcard

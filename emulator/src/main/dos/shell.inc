@@ -31,7 +31,11 @@ T_DOS       equ 5
 
 PATH_SIZE   equ 80
 MAX_LINKS   equ 16
+%ifdef POINTER
+COPY_SIZE   equ 4096
+%else
 COPY_SIZE   equ 8192
+%endif
 
 resize:                     ; BX = how much memory the program keeps. Carry when there is not so much.
     add bx, 15
@@ -347,6 +351,10 @@ flush_text:                 ; AX = cell, BX = its number
 %ifdef PICTURES
     test ah, TILE
     jz .plain
+    mov cl, ah
+    and cl, 15
+    cmp cl, 12              ; more colours, which this screen does not have
+    jae .plain
     mov di, bx
     mov bx, ax
     mov cl, 4
@@ -922,6 +930,10 @@ open_item:
 .file:
     cmp byte [bx+I_ICON], ICON_PROGRAM
     je .program
+%ifdef POINTER
+    cmp byte [bx+I_ICON], ICON_PAINT
+    je open_picture
+%endif
     cmp byte [bx+I_ICON], ICON_TEXT
     je .text
     mov si, question_text
@@ -1015,6 +1027,10 @@ run_command:                ; DI = end of the command line
     mov dx, [shell]
 run:                        ; DX = program; its command line is in `tail`
     push dx
+%ifdef POINTER
+    call begin_guest        ; has it windows? Then the screen stays as it is.
+    jnc .quiet
+%endif
     call close_screen
     cmp byte [say_exit], 0
     je .quiet
@@ -1035,6 +1051,12 @@ run:                        ; DX = program; its command line is in `tail`
     mov [old_stack], sp
     push dx
     mov bx, stack_top       ; the other program may need the rest
+%ifdef POINTER
+    cmp byte [guest], 0
+    je .size
+    mov bx, guest_end
+.size:
+%endif
     call resize
     pop dx
     mov bx, block
@@ -1049,6 +1071,9 @@ run:                        ; DX = program; its command line is in `tail`
     sti
     cld
     pushf
+%ifdef POINTER
+    call end_guest
+%endif
     mov bx, memory_end
     call resize
     jnc .memory
@@ -1062,6 +1087,10 @@ run:                        ; DX = program; its command line is in `tail`
     popf
     pushf
     jc .no_wait
+%ifdef POINTER
+    cmp byte [painter+3], 0FFh ; its window is still there
+    je .open
+%endif
     cmp byte [wait_after], 0
     je .no_wait
     mov dx, text_any_key
@@ -1071,6 +1100,7 @@ run:                        ; DX = program; its command line is in `tail`
     int 16h
 .no_wait:
     call open_screen
+.open:
     call draw_all
     popf
     jnc .done
@@ -1112,6 +1142,19 @@ edit_file:
     call need_file
     jc run_line.done
 edit_this:                  ; BX = file
+%ifdef POINTER
+    mov si, name_notepad    ; the one with a window is nicer, unless the file is too long for it
+    push bx
+    mov di, program
+    call find_program
+    pop bx
+    jc .dos
+    cmp word [bx+I_SIZE+2], 0
+    jne .dos
+    cmp word [bx+I_SIZE], 30000
+    jb .found
+.dos:
+%endif
     mov si, name_edit
     push bx
     mov di, program
@@ -1119,6 +1162,7 @@ edit_this:                  ; BX = file
     pop bx
     mov si, error_edit
     jc complain
+.found:
     mov di, tail+1
     mov al, ' '
     stosb
@@ -2007,19 +2051,44 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
 
 ; ---- Texts ----
 
-; name of the file, icon, title
-known       db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0, 0
+; name of the file, icon, title; 80h: when it is there, the next one is left out
+known:
+            db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0, 0
             db 'TERM.COM', 0, 0, 0, 0, 0, ICON_TERMINAL, 'Terminal', 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'VCOMM.COM', 0, 0, 0, 0, ICON_PHONE+80h, 'Modem calls', 0, 0
+%endif
             db 'COMM.COM', 0, 0, 0, 0, 0, ICON_PHONE, 'Modem calls', 0, 0
+%ifdef POINTER
+            db 'VBBS.COM', 0, 0, 0, 0, 0, ICON_BOARD+80h, 'BBS', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+%endif
             db 'BBS.COM', 0, 0, 0, 0, 0, 0, ICON_BOARD, 'BBS', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'VPBX.COM', 0, 0, 0, 0, 0, ICON_EXCHANGE+80h, 'Exchange', 0, 0, 0, 0, 0
+%endif
             db 'PBX.COM', 0, 0, 0, 0, 0, 0, ICON_EXCHANGE, 'Exchange', 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'VMSC.COM', 0, 0, 0, 0, 0, ICON_TOWER+80h, 'Mobile net', 0, 0, 0
+%endif
             db 'MSC.COM', 0, 0, 0, 0, 0, 0, ICON_TOWER, 'Mobile net', 0, 0, 0
             db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'WORKGRP.COM', 0, 0, ICON_GROUP, 'Workgroups', 0, 0, 0
+            db 'NOTEPAD.COM', 0, 0, ICON_NOTEPAD, 'Notepad', 0, 0, 0, 0, 0, 0
+            db 'PAINT.COM', 0, 0, 0, 0, ICON_PAINT, 'Paintbrush', 0, 0, 0
+            db 'CALC.COM', 0, 0, 0, 0, 0, ICON_CALC, 'Calculator', 0, 0, 0
+            db 'CLOCK.COM', 0, 0, 0, 0, ICON_CLOCK, 'Clock', 0, 0, 0, 0, 0, 0, 0, 0
+            db 'CARDS.COM', 0, 0, 0, 0, ICON_CARDS, 'Solitaire', 0, 0, 0, 0
+            db 'MINES.COM', 0, 0, 0, 0, ICON_MINES, 'Minesweeper', 0, 0
+%endif
 .end:
 
 kinds       db 'COM', ICON_PROGRAM, 'EXE', ICON_PROGRAM, 'BAT', ICON_PROGRAM
             db 'TXT', ICON_TEXT, 'ASM', ICON_TEXT, 'INC', ICON_TEXT, 'INI', ICON_TEXT, 'CFG', ICON_TEXT
             db 'LOG', ICON_TEXT, 'DIR', ICON_TEXT, 'DOC', ICON_TEXT, 'BAS', ICON_TEXT, 'ME', 0, ICON_TEXT
+%ifdef POINTER
+            db 'BMP', ICON_PAINT
+%endif
 .end:
 kind_unknown db ICON_FILE
 
@@ -2027,6 +2096,10 @@ name_parent db '..', 0
 name_root   db '\', 0
 name_all    db '*.*', 0
 name_edit   db 'EDIT.COM', 0
+%ifdef POINTER
+name_notepad db 'NOTEPAD.COM', 0
+name_paint  db 'PAINT.COM', 0
+%endif
 name_xfer   db 'XFER.COM', 0
 name_net    db 'NET.BAT', 0
 name_share  db 'SHARE.BAT', 0
@@ -2153,5 +2226,9 @@ target      resb 144
 shell_path  resb 130
 real_source resb 130
 real_target resb 130
+%ifdef POINTER
+found       resb 14*PATH_SIZE+50
+%else
 found       resb 7*PATH_SIZE+50
+%endif
 %endmacro

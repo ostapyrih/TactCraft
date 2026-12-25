@@ -1,5 +1,6 @@
 package tactcraft.emulator;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -70,13 +71,13 @@ class ViknaTest {
         assertTrue(c.screen().contains("Disk A:") && c.screen().contains("Disk B:"), c.screen());
         keys(RIGHT, ENTER);
         see("INSTALL.BAT");
-        see("10 entries");
+        see("11 entries");
         assertTrue(c.screen().contains("B:\\"), c.screen());
 
         keys(F7);
         see("Name of the new folder?");
         c.type("GAMES\r");
-        see("11 entries");
+        see("12 entries");
         c.type("r");
         c.run(10);
         see("README.TXT  ");
@@ -119,7 +120,7 @@ class ViknaTest {
         keys(ESC);
         see("2 entries");
         c.press(0x0E);  // Backspace
-        see("11 entries");
+        see("12 entries");
         see("GAMES   ");
         keys(F8);
         see("Delete it for good?");
@@ -142,11 +143,11 @@ class ViknaTest {
         c.type("copy vikna.com games\\deep\r");
         see("Press any key");
         keys(ENTER);
-        see("11 entries");
+        see("12 entries");
         keys(F5);  // and with what is in it
         see("Copy to which");
         c.type("more\r");
-        c.await("12 entries", 60);
+        c.await("13 entries", 60);
         c.type("m");
         keys(ENTER);
         see("NOTES.TXT");
@@ -156,13 +157,13 @@ class ViknaTest {
         c.press(0x0E);
         see("NOTES.TXT");
         c.press(0x0E);
-        see("12 entries");
+        see("13 entries");
         keys(F8);
         see("Delete it for good?");
         c.type("y");
         see("not empty");
         c.type("y");
-        c.await("11 entries", 60);
+        c.await("12 entries", 60);
         c.type("i");  // marks two files and copies both
         keys(0x39, 0x39);
         keys(F5);
@@ -425,6 +426,182 @@ class ViknaTest {
         point(600, 300);
         c.run(5);
         assertTrue(picture().contains("Disk B:"), picture());
+    }
+
+    /** The Entertainment Pack, with the icons it brings to the desktop. */
+    @Test
+    void playsInColour() throws Exception { play(Processor.I80286, VideoCard.EGA, FloppyType.F1200K, "vikna2.img", "fun.img", "fun2"); }
+
+    @Test
+    void playsOnA386() throws Exception { play(Processor.I80386, VideoCard.VGA, FloppyType.F1440K, "vikna3.img", "fun_720.img", "fun3"); }
+
+    private void play(Processor processor, VideoCard card, FloppyType drive, String vikna, String fun, String name) throws Exception {
+        start(processor, card, drive, vikna, "mouse");
+        c.await("ouse", 20);
+        c.run(20);
+        c.type("copy vikna.com a:\r");
+        c.run(100);
+        c.machine.insertFloppy(1, disk("software", fun.contains("720") ? FloppyType.F720K : drive, fun));
+        c.type("set path=b:\\\r");
+        c.run(20);
+        c.type("a:vikna\r");
+        draws("Notepad");
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), name + "_desktop");
+        open("Clock");
+        draws("10:3");
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), name + "_clock");
+        keys(ESC);
+
+        open("Calculator");
+        draws(" 7 ");
+        calculate("1.25*8=", " 10 ");
+        calculate("0.1+0.2=", " 0.3 ");
+        calculate("7-9.5=", " -2.5 ");
+        calculate("22/7=", " 3.1428 ");
+        calculate("123456789*1000=", " 123456789000 ");
+        calculate("5/0=", " Error ");
+        calculate("12\b3+4", " 4 ");
+        click(" = ");
+        draws(" 17 ");
+        VgaTest.shot(c.machine.frame(), name + "_calculator");
+        keys(ESC);
+
+        open("Solitaire");
+        draws("Click a pile");
+        VgaTest.shot(c.machine.frame(), name + "_solitaire");
+        for (int i = 0; i < 120; i++) {  // whatever can go somewhere
+            c.type(" 0\r0" + (1 + i % 7));
+            c.type((1 + i % 7) + "\r" + (1 + i % 7) + (1 + i / 7 % 7));
+            c.run(2);
+        }
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), name + "_solitaire_later");
+        draws("Solitaire");
+        keys(ESC);
+
+        open("Minesweeper");
+        draws("Mines 10");
+        c.type("\r");
+        c.run(10);
+        assertFalse(picture().contains("Boom"), picture());
+        keys(RIGHT);
+        c.type("f");
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), name + "_minesweeper");
+        for (int y = 0; y < 9 && !picture().contains("Boom"); y++) {
+            for (int x = 0; x < 9; x++) {
+                c.type("\r");
+                keys(x < 8 ? y % 2 == 0 ? RIGHT : LEFT : DOWN);
+            }
+        }
+        draws("Boom");
+        VgaTest.shot(c.machine.frame(), name + "_minesweeper_lost");
+        keys(F2, 0x3D);
+        draws("Mines 40");
+        keys(ESC);
+
+        open("Notepad");
+        draws("(untitled)");
+        c.type("Hello, Vikna!\rSecond line");
+        draws("Second line");
+        click("Hello");
+        c.type("Well. ");
+        draws("HeWell. llo");
+        click(" Save ");
+        draws("Save as:");
+        c.type("note.txt\r");
+        draws("Saved.");
+        VgaTest.shot(c.machine.frame(), name + "_notepad");
+        click(" Open ");
+        draws("Open which file?");
+        c.type("install.bat\r");
+        draws("COMMAND.COM");
+        keys(ESC);
+        draws("Disk A:");
+
+        open("Paintbrush");
+        draws("Pencil");
+        int bottom = frameHeight() == 480 ? 336 : 320;
+        drag(150, 100, 210, 140);
+        click("Box");
+        drag(200, 120, 330, 200);
+        click("Line");
+        drag(180, 200, 320, 90);
+        point((12 + 3 + 7 + 2 * 12) * 8 + 4, bottom);
+        press();
+        click("Fill");
+        point(210, 190);
+        press();
+        c.run(100);
+        click("Brush");
+        drag(400, 100, 430, 180);
+        point(20, 330);  // the arrow out of the way
+        c.run(5);
+        int[] painted = canvas();
+        VgaTest.shot(c.machine.frame(), name + "_paintbrush");
+        keys(ESC);
+        draws("Save the picture");
+        c.type("y");
+        draws("Save it as?");
+        c.type("house\r");
+        draws("Disk A:");
+        c.run(30);
+        click("Disk B:");
+        press();
+        draws("HOUSE.BMP");
+        click("HOUSE.BMP");
+        press();
+        draws("HOUSE.BMP");
+        draws("Pencil");
+        c.run(200);
+        VgaTest.shot(c.machine.frame(), name + "_paintbrush_again");
+        click("Undo");
+        click("Undo");
+        point(20, 330);
+        c.run(20);
+        assertArrayEquals(painted, canvas());
+        keys(ESC);
+        c.run(20);
+        VgaTest.shot(c.machine.frame(), name + "_end");
+    }
+
+    private void open(String program) throws Exception {
+        click(program);
+        press();
+    }
+
+    private void calculate(String sum, String result) {
+        c.type("c" + sum);
+        draws(result);
+    }
+
+    private int[] canvas() {
+        ScreenFrame frame = c.machine.frame();
+        int[] pixels = new int[frame.width() * frame.height()];
+        ScreenRenderer.render(frame, true, pixels);
+        int[] canvas = new int[400 * 224];
+        int top = frame.height() == 480 ? 7 * 16 : 4 * 14;
+        for (int y = 0; y < 224; y++) {
+            System.arraycopy(pixels, (top + y) * 640 + 15 * 8, canvas, y * 400, 400);
+        }
+        return canvas;
+    }
+
+    private int frameHeight() { return c.machine.frame().height(); }
+
+    private void drag(int fromX, int fromY, int toX, int toY) {
+        point(fromX, fromY);
+        move(0, 0, 1);
+        c.run(5);
+        for (int i = 0; i < 10; i++) {
+            move((toX - fromX) / 10, (toY - fromY) / 10, 1);
+            c.run(2);
+        }
+        move(0, 0, 0);
+        c.run(5);
+        mouseX = -1;
     }
 
     private void pressKey(int key) { keys(key); }
