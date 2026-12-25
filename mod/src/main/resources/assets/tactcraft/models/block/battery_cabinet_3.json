@@ -1,13 +1,20 @@
 {
   "parent": "block/block",
+  "ambientocclusion": true,
   "textures": {
-    "dark": "tactcraft:block/tc_dark",
-    "grey": "tactcraft:block/tc_grey",
-    "silver": "tactcraft:block/tc_silver",
+    "shell": "tactcraft:block/battery_cabinet_shell",
+    "vent": "tactcraft:block/battery_cabinet_vent",
+    "battery": "tactcraft:block/battery_cabinet_battery",
+    "label": "tactcraft:block/battery_cabinet_label",
+    "lit": "tactcraft:block/battery_cabinet_led_on",
+    "unlit": "tactcraft:block/battery_cabinet_led_off",
+    "plus": "tactcraft:block/battery_cabinet_plus",
+    "minus": "tactcraft:block/battery_cabinet_minus",
     "black": "tactcraft:block/tc_black",
-    "red": "tactcraft:block/tc_red",
-    "green": "tactcraft:block/tc_green",
-    "particle": "tactcraft:block/tc_grey"
+    "dark": "tactcraft:block/tc_dark",
+    "silver": "tactcraft:block/tc_silver",
+    "metal": "tactcraft:block/tc_metal",
+    "particle": "tactcraft:block/battery_cabinet_shell"
   },
   "elements": [
     {
@@ -24,66 +31,273 @@
       ],
       "faces": {
         "north": {
-          "texture": "#dark",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#dark"
         },
         "east": {
-          "texture": "#dark",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
         },
         "west": {
-          "texture": "#dark",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#dark"
         },
         "up": {
-          "texture": "#dark",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#dark"
         },
         "down": {
-          "texture": "#dark",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#dark"
         }
       }
     },
     {
-      "name": "cabinet",
+      "name": "left enclosure",
       "from": [
         1,
         1,
+        1.6
+      ],
+      "to": [
+        2,
+        15,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vent"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "right enclosure",
+      "from": [
+        14,
+        1,
+        1.6
+      ],
+      "to": [
+        15,
+        15,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vent"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "rear enclosure",
+      "from": [
+        1,
+        1,
+        15.2
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#vent"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
+        }
+      }
+    },
+    {
+      "name": "steel top",
+      "from": [
+        1,
+        15,
         1.6
       ],
       "to": [
@@ -93,196 +307,1231 @@
       ],
       "faces": {
         "north": {
-          "texture": "#grey",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#grey",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#shell"
         },
         "east": {
-          "texture": "#grey",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#shell"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#shell"
         },
         "west": {
-          "texture": "#grey",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#shell"
         },
         "up": {
-          "texture": "#grey",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#shell"
         },
         "down": {
-          "texture": "#grey",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#shell"
         }
       }
     },
     {
-      "name": "door",
+      "name": "front left rail",
       "from": [
         1.5,
-        1.5,
-        1.2
+        1.2,
+        1.0
       ],
       "to": [
-        14.5,
-        15.5,
+        2.5,
+        15,
         1.6
       ],
       "faces": {
         "north": {
-          "texture": "#silver",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#silver",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#metal"
         },
         "east": {
-          "texture": "#silver",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
         },
         "west": {
-          "texture": "#silver",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#metal"
         },
         "up": {
-          "texture": "#silver",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#metal"
         },
         "down": {
-          "texture": "#silver",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#metal"
         }
       }
     },
     {
-      "name": "handle",
+      "name": "front right rail",
       "from": [
-        13.2,
-        7,
-        0.8
+        13,
+        1.2,
+        1.0
       ],
       "to": [
-        13.8,
-        9.5,
+        14.5,
+        15,
+        1.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "48V fascia",
+      "from": [
+        2.5,
+        14,
+        1.0
+      ],
+      "to": [
+        13,
+        15,
+        1.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "48V identification",
+      "from": [
+        4,
+        14.12,
+        0.84
+      ],
+      "to": [
+        9.1,
+        14.88,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#label"
+        }
+      }
+    },
+    {
+      "name": "four-lamp column",
+      "from": [
+        11.5,
+        2.1,
+        1.2
+      ],
+      "to": [
+        13,
+        13.85,
+        1.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "bay 0 shelf",
+      "from": [
+        2.5,
+        2.0,
+        1.2
+      ],
+      "to": [
+        11.5,
+        2.3,
+        14.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "battery 0 module",
+      "from": [
+        2.75,
+        2.43,
+        1.15
+      ],
+      "to": [
+        11.25,
+        4.55,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#battery"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "lamp 0",
+      "from": [
+        12,
+        3.2,
+        1.0
+      ],
+      "to": [
+        12.7,
+        3.9,
         1.2
       ],
       "faces": {
         "north": {
-          "texture": "#black",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#lit"
         },
         "east": {
-          "texture": "#black",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
         },
         "west": {
-          "texture": "#black",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#lit"
         },
         "up": {
-          "texture": "#black",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#lit"
         },
         "down": {
-          "texture": "#black",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
+            16,
+            16
+          ],
+          "texture": "#lit"
+        }
+      }
+    },
+    {
+      "name": "bay 1 shelf",
+      "from": [
+        2.5,
+        5.0,
+        1.2
+      ],
+      "to": [
+        11.5,
+        5.3,
+        14.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "battery 1 module",
+      "from": [
+        2.75,
+        5.43,
+        1.15
+      ],
+      "to": [
+        11.25,
+        7.55,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#battery"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "lamp 1",
+      "from": [
+        12,
+        6.2,
+        1.0
+      ],
+      "to": [
+        12.7,
+        6.9,
+        1.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        }
+      }
+    },
+    {
+      "name": "bay 2 shelf",
+      "from": [
+        2.5,
+        8.0,
+        1.2
+      ],
+      "to": [
+        11.5,
+        8.3,
+        14.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "battery 2 module",
+      "from": [
+        2.75,
+        8.43,
+        1.15
+      ],
+      "to": [
+        11.25,
+        10.55,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#battery"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "lamp 2",
+      "from": [
+        12,
+        9.2,
+        1.0
+      ],
+      "to": [
+        12.7,
+        9.9,
+        1.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#lit"
+        }
+      }
+    },
+    {
+      "name": "bay 3 shelf",
+      "from": [
+        2.5,
+        11.0,
+        1.2
+      ],
+      "to": [
+        11.5,
+        11.3,
+        14.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "battery 3 module",
+      "from": [
+        2.75,
+        11.43,
+        1.15
+      ],
+      "to": [
+        11.25,
+        13.55,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#battery"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "lamp 3",
+      "from": [
+        12,
+        12.2,
+        1.0
+      ],
+      "to": [
+        12.7,
+        12.9,
+        1.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#unlit"
         }
       }
     },
@@ -300,12 +1549,12 @@
       ],
       "faces": {
         "south": {
-          "texture": "#red",
+          "texture": "#plus",
           "uv": [
             0,
             0,
-            8,
-            8
+            16,
+            16
           ]
         }
       }
@@ -324,564 +1573,12 @@
       ],
       "faces": {
         "up": {
-          "texture": "#black",
+          "texture": "#minus",
           "uv": [
             0,
             0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "slot 0",
-      "from": [
-        2.5,
-        2.3,
-        1.0
-      ],
-      "to": [
-        11.5,
-        4.7,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "lamp 0",
-      "from": [
-        12,
-        3.2,
-        1.0
-      ],
-      "to": [
-        12.7,
-        3.9,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "slot 1",
-      "from": [
-        2.5,
-        5.3,
-        1.0
-      ],
-      "to": [
-        11.5,
-        7.7,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "lamp 1",
-      "from": [
-        12,
-        6.2,
-        1.0
-      ],
-      "to": [
-        12.7,
-        6.9,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "slot 2",
-      "from": [
-        2.5,
-        8.3,
-        1.0
-      ],
-      "to": [
-        11.5,
-        10.7,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "lamp 2",
-      "from": [
-        12,
-        9.2,
-        1.0
-      ],
-      "to": [
-        12.7,
-        9.9,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#green",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "slot 3",
-      "from": [
-        2.5,
-        11.3,
-        1.0
-      ],
-      "to": [
-        11.5,
-        13.7,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#dark",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        }
-      }
-    },
-    {
-      "name": "lamp 3",
-      "from": [
-        12,
-        12.2,
-        1.0
-      ],
-      "to": [
-        12.7,
-        12.9,
-        1.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "south": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "east": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "west": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "up": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
-          ]
-        },
-        "down": {
-          "texture": "#black",
-          "uv": [
-            0,
-            0,
-            8,
-            8
+            16,
+            16
           ]
         }
       }
