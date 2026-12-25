@@ -72,7 +72,7 @@ final class CaseHighlight {
             return Component.translatable(port == CaseBack.MOUSE ? "gui.tactcraft.port_mouse" : "gui.tactcraft.port_keyboard_ps2");
         }
         return switch (computer.card(port)) {
-            case NONE -> null;
+            case NONE, FLOPPY, DISK, DISK_AT, IDE -> null;  // nothing to connect
             case MDA -> Component.translatable("gui.tactcraft.port_mda");
             case CGA -> Component.translatable("gui.tactcraft.port_cga");
             case EGA -> Component.translatable("gui.tactcraft.port_ega");
@@ -84,10 +84,6 @@ final class CaseHighlight {
             case WAVELAN -> Component.translatable("item.tactcraft.card_wavelan");
             case ETHERNET, NE2000 -> Component.translatable("gui.tactcraft.port_network", Component.translatable("message.tactcraft.network_"
                     + computer.network().state(port).name().toLowerCase(java.util.Locale.ROOT)));
-            case FLOPPY -> Component.translatable("item.tactcraft.card_floppy_xt");
-            case DISK_AT -> Component.translatable("item.tactcraft.card_disk_at");
-            case IDE -> Component.translatable("item.tactcraft.card_ide");
-            case DISK -> Component.translatable("item.tactcraft.card_mfm_xt");
         };
     }
 
