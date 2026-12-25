@@ -469,6 +469,74 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "card_ne1000",
+    "count": 1,
+    "grid": [
+     "redstone",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "network_coax_cable",
+    "count": 4,
+    "grid": [
+     "black_dye",
+     "black_dye",
+     "black_dye",
+     "copper_ingot",
+     "iron_nugget",
+     "copper_ingot",
+     "black_dye",
+     "black_dye",
+     "black_dye"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "bnc_tee",
+    "count": 2,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "",
+     "iron_nugget",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "bnc_terminator",
+    "count": 2,
+    "grid": [
+     "iron_nugget",
+     "redstone",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },

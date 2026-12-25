@@ -28,6 +28,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.FloppyItem;
+import tactcraft.mod.ethernet.NetworkCabling;
 
 /**
  * The computer itself. An empty hand presses the switch or the lever of a drive it points at, or takes a floppy
@@ -93,7 +94,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         }
         boolean serial = stack.is(Registry.SERIAL_CABLE.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
-        if (!screwdriver && !cable && !serial && !parallel && !(stack.getItem() instanceof FloppyItem)) {
+        boolean network = NetworkCabling.isPart(stack);
+        if (!screwdriver && !cable && !serial && !parallel && !network && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -106,6 +108,12 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 Cables.useSerialCable(player, stack, computer, port);
             } else if (parallel) {
                 Cables.useParallelCable(player, stack, computer, port);
+            } else if (network) {
+                if (Cables.isWrongPort(computer, port, CaseBack.Card.ETHERNET)) {
+                    Cables.say(player, "wrong_port");
+                } else {
+                    NetworkCabling.use(player, stack, computer, port);
+                }
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer, port);
             } else {
@@ -125,7 +133,13 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             return InteractionResult.PASS;  // building against the case must not switch it off
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
-            if (!Cables.plugIn(player, computer)) {
+            int port = CaseBack.at(level, hit);
+            if (Cables.plugIn(player, computer)) {
+                return InteractionResult.CONSUME;
+            }
+            if (computer.network().isPort(port)) {
+                computer.network().describe(player, port);
+            } else {
                 computer.press(player, CaseFront.at(level, hit));
             }
         }

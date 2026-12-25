@@ -260,5 +260,21 @@
   "gui.tactcraft.jammer_volume_help": "Power on the air",
   "gui.tactcraft.jammer_squelch_help": "One channel gets all the power, 1 MHz spreads it",
   "gui.tactcraft.analyzer_help": "Wheel: width. Drag or arrows: move",
-  "gui.tactcraft.analyzer_dark": "No power"
+  "gui.tactcraft.analyzer_dark": "No power",
+  "item.tactcraft.card_ne1000": "Network card (NE1000)",
+  "item.tactcraft.network_coax_cable": "Network Cable (Coaxial)",
+  "item.tactcraft.bnc_tee": "BNC T-Connector",
+  "item.tactcraft.bnc_terminator": "BNC Terminator",
+  "item.tactcraft.floppy_360k_net": "Network Floppy",
+  "gui.tactcraft.port_network": "Network (BNC): %s",
+  "message.tactcraft.no_network_port": "No network card, so there is no place for this",
+  "message.tactcraft.cable_to_tee": "Now click the network card of the next computer",
+  "message.tactcraft.network_line": "Network: %s. Computers: %s, cable: %s blocks",
+  "message.tactcraft.network_no_tee": "no T-connector",
+  "message.tactcraft.network_good": "the line works",
+  "message.tactcraft.network_open": "a terminator is missing at an end",
+  "message.tactcraft.network_loop": "the cable makes a ring, it must have two ends",
+  "message.tactcraft.network_too_long": "the line is longer than 185 blocks",
+  "message.tactcraft.network_too_many": "more than 30 computers on one line",
+  "message.tactcraft.no_tee": "First put a T-connector on the card"
 }

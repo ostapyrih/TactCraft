@@ -16,6 +16,7 @@
 - title: {uk: "Зв'язок", en: Communication}
   pages:
     - {id: files, uk: "Комп'ютер з комп'ютером", en: Computer to computer}
+    - {id: network, uk: Мережа, en: Network}
     - {id: walkies, uk: Рації та ретранслятор, en: Radios and repeater}
     - {id: spectrum, uk: Аналізатор і глушилка, en: Analyser and jammer}
     - {id: telephones, uk: Телефони, en: Telephones}

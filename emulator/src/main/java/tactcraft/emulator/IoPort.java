@@ -7,7 +7,9 @@ public enum IoPort {
     COM3(0x3E8, 8, 4), COM4(0x2E8, 8, 3),
     /** The printer port on the MDA card. The BIOS lists it first when it is there. */
     LPT_MONO(0x3BC, 3, 7),
-    LPT_FIRST(0x378, 3, 7), LPT_SECOND(0x278, 3, 5);
+    LPT_FIRST(0x378, 3, 7), LPT_SECOND(0x278, 3, 5),
+    /** Network cards. */
+    NET_FIRST(0x300, 32, 5), NET_SECOND(0x340, 32, 2);
 
     final int base, size, irq;
 
@@ -16,6 +18,8 @@ public enum IoPort {
         this.size = size;
         this.irq = irq;
     }
+
+    public boolean isNetwork() { return this == NET_FIRST || this == NET_SECOND; }
 
     public boolean isSerial() { return ordinal() <= COM4.ordinal(); }
 }

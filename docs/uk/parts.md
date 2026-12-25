@@ -22,6 +22,7 @@ description: "Деталі комп'ютера XT у TactCraft: що обов'я
 | {% include i.html id="card_mfm_xt" %} | слот ISA | 9 | потрібен жорсткому диску |
 | {% include i.html id="card_serial" %} | слот ISA | 4 | один порт COM |
 | {% include i.html id="card_parallel" %} | слот ISA | 3 | один порт LPT для принтера |
+| {% include i.html id="card_ne1000" %} | слот ISA | 5 | [мережа](network.html) |
 | {% include i.html id="floppy_drive_360k" %} | 2 | 3–12 | A: і B: |
 | {% include i.html id="hard_drive_mfm_20mb" %} | 1 | 12–15, на старті 30 | диск C: |
 | {% include i.html id="case_fan" %} | 1 | 2 | майже вдвічі менше нагріву |

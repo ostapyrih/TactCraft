@@ -19,8 +19,10 @@ class FreeDosTest {
         MemoryDisk setup = new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(image), true);
 
         try (FileDisk hardDisk = new FileDisk(DiskGeometry.HARD_DISK_20MB, folder.resolve("c.img"))) {
-            Console c = new Console(new Machine(
-                    Console.config(Machine.XT_SPEED, FloppyType.F360K, List.of(hardDisk), new byte[128])));
+            Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F360K),
+                    List.of(hardDisk), List.of(IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+            c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
+            c.machine.setNetworkCable(IoPort.NET_FIRST, true);
             c.machine.insertFloppy(0, setup);
             c.await("Step 1 of 3", 60);
             c.await("Press any key", 10);
@@ -77,6 +79,30 @@ class FreeDosTest {
             c.run(100);
             long perTick = (c.executed - before) / 100;
             assertTrue(perTick < Machine.XT_SPEED / 20 / 4, "the DOS prompt should mostly sleep, ran " + perTick);
+
+            // The network, from the hard disk and with a floppy that is write-protected
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "net.img")), true));
+            c.type("cls\ra:\r");
+            c.await("A:\\>", 20);
+            c.type("install\r");
+            c.await("Ready.", 120);
+            c.run(60);
+            c.machine.insertFloppy(0, null);
+            c.type("c:\rcls\rnet 3\r");
+            c.await("FTPSHARE.TXT", 30);
+            c.type("share\r");
+            c.await("end the server", 30);
+            c.machine.key(0x38);
+            c.press(0x2D);
+            c.machine.key(0xB8);
+            c.run(20);
+            c.machine.key(0x38);
+            c.press(0x2D);
+            c.machine.key(0xB8);
+            c.await("C:\\>", 30);
+            c.type("cls\rdir c:\\share\r");
+            c.await("2 dir(s)", 20);
 
             // The graphical shell takes over after its floppy is installed.
             c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),

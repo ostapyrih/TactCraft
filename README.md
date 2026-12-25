@@ -59,13 +59,13 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🪟 | Vikna, a graphical shell for DOS | ✅ done |
 | 📻 | Walkie-talkies for CB, VHF and UHF with voice | ✅ done |
 | 📶 | Repeaters, base stations, spectrum analyser, jammer | ✅ done |
-| 🔌 | Ethernet and TCP/IP | planned |
+| 🔌 | Ethernet and TCP/IP over coaxial cable and radio | ✅ done |
 | 📱 | Towers, GSM, mobile phones, SMS | planned |
-| 🔧 | 8051 microcontrollers | planned |
 | 🖥️ | 286, 386, VGA | planned |
 | 🗄️ | Servers, SCSI | planned |
 | 📺 | FM radio and television with studios and towers | later |
 | 🎮 | Game consoles and cartridges | later |
+| 🔧 | 8051 microcontrollers | later |
 
 This is how the radio spectrum looks in the simulation: packets, voice, a jammer, towers and WaveLAN share the same frequencies.
 
@@ -128,6 +128,19 @@ These programs are on the FreeDOS floppy. If your system was installed before th
 4. Start `TERM` and press Enter; the modem answers `cmd:`. `MYCALL name` sets your call sign, `FREQ 145.5` the frequency, `CONV` starts a conversation and Ctrl+C ends it. `HELP` lists the rest.
 
 Frequency and speed have to match on both sides. A directional antenna points where you looked when you placed it.
+
+### Network
+
+1. Put an **NE1000 network card** into each computer and a **BNC T-connector** on its port at the back.
+2. Click one T-connector with a network cable, then the next, up to 32 blocks apart. All computers hang on one line of up to 185 blocks, and both of its ends need a **terminator**. Point at the port with an empty hand and click to see what is wrong with the line.
+3. Buy the **Network** floppy from an experienced programmer of Hayloft and start `INSTALL` on it.
+4. Type `NET 5` to make a computer number 5, 192.168.1.5. Each one needs its own number.
+
+`SHARE` offers `C:\SHARE` to the others, `FTP 192.168.1.5` opens it (user and password `guest`), `CHAT` waits for a call and `CHAT 5` makes one, `PING 192.168.1.5` asks for an answer. DOS runs one program at a time, so a computer answers only while a network program is running on it. Vikna has a Network menu for all of this.
+
+**Two networks by radio.** Connect a radio modem to one computer in each network, set it to 9600 baud with `TERM` and start `GATE 1` on both. It works over a COM cable, too.
+
+The packet driver is by Crynwr and the TCP/IP programs are mTCP, both free under the GNU GPL. Licences and sources are in [`emulator/tools/network`](emulator/tools/network).
 
 ### Telephones
 

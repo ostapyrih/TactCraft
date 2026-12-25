@@ -76,6 +76,8 @@ final class CaseHighlight {
                     : "gui.tactcraft.port_com_taken", computer.serial().number(port));
             case PARALLEL -> Component.translatable(computer.parallel().cable(port) == null ? "gui.tactcraft.port_lpt"
                     : "gui.tactcraft.port_lpt_taken", computer.parallel().number(port));
+            case ETHERNET -> Component.translatable("gui.tactcraft.port_network", Component.translatable("message.tactcraft.network_"
+                    + computer.network().state(port).name().toLowerCase(java.util.Locale.ROOT)));
             case FLOPPY -> Component.translatable("item.tactcraft.card_floppy_xt");
             case DISK -> Component.translatable("item.tactcraft.card_mfm_xt");
         };

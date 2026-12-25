@@ -22,6 +22,7 @@ For now the mod has computers of the **XT** generation. Every part has its own c
 | {% include i.html id="card_mfm_xt" %} | ISA slot | 9 | needed by the hard disk |
 | {% include i.html id="card_serial" %} | ISA slot | 4 | one COM port |
 | {% include i.html id="card_parallel" %} | ISA slot | 3 | one LPT port for a printer |
+| {% include i.html id="card_ne1000" %} | ISA slot | 5 | [network](network.html) |
 | {% include i.html id="floppy_drive_360k" %} | 2 | 3–12 | A: and B: |
 | {% include i.html id="hard_drive_mfm_20mb" %} | 1 | 12–15, 30 at the start | disk C: |
 | {% include i.html id="case_fan" %} | 1 | 2 | nearly halves the heating |

@@ -260,5 +260,21 @@
   "gui.tactcraft.jammer_volume_help": "Потужність в ефірі",
   "gui.tactcraft.jammer_squelch_help": "Один канал отримує всю потужність, 1 МГц її розмазує",
   "gui.tactcraft.analyzer_help": "Колесо: ширина. Тягни або стрілки: зсув",
-  "gui.tactcraft.analyzer_dark": "Немає струму"
+  "gui.tactcraft.analyzer_dark": "Немає струму",
+  "item.tactcraft.card_ne1000": "Мережева карта (NE1000)",
+  "item.tactcraft.network_coax_cable": "Мережевий кабель (коаксіал)",
+  "item.tactcraft.bnc_tee": "Трійник BNC",
+  "item.tactcraft.bnc_terminator": "Термінатор BNC",
+  "item.tactcraft.floppy_360k_net": "Дискета «Мережа»",
+  "gui.tactcraft.port_network": "Мережа (BNC): %s",
+  "message.tactcraft.no_network_port": "Немає мережевої карти, тож це нікуди вставити",
+  "message.tactcraft.cable_to_tee": "Тепер клацни мережеву карту наступного комп'ютера",
+  "message.tactcraft.network_line": "Мережа: %s. Комп'ютерів: %s, кабелю: %s блоків",
+  "message.tactcraft.network_no_tee": "немає трійника",
+  "message.tactcraft.network_good": "лінія працює",
+  "message.tactcraft.network_open": "на кінці бракує термінатора",
+  "message.tactcraft.network_loop": "кабель замкнуто в кільце, а треба два кінці",
+  "message.tactcraft.network_too_long": "лінія довша за 185 блоків",
+  "message.tactcraft.network_too_many": "на лінії понад 30 комп'ютерів",
+  "message.tactcraft.no_tee": "Спершу надінь на карту трійник"
 }

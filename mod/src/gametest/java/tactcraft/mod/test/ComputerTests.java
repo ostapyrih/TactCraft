@@ -61,7 +61,7 @@ public final class ComputerTests {
     }
 
     static void see(GameTestHelper test, PcCaseBlockEntity computer, String text) {
-        test.assertTrue(TestComputer.text(computer).contains(text), "no \"" + text + "\" on the screen");
+        test.assertTrue(TestComputer.text(computer).contains(text), "no \"" + text + "\" on the screen:\n" + TestComputer.text(computer).replaceAll("(.{80})", "$1\n").replaceAll(" +\n", "\n").strip());
     }
 
     @GameTest(template = "empty", timeoutTicks = PATIENCE)

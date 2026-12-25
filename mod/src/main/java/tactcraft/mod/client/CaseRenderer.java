@@ -21,6 +21,7 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.ethernet.Coax;
 import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.telephone.ExchangeBlock;
 import tactcraft.mod.telephone.ExchangeSockets;
@@ -38,6 +39,7 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     public void render(PcCaseBlockEntity computer, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         cables(computer, pose, buffers);
+        network(computer, pose, buffers);
         Drive a = computer.drive(0), b = computer.drive(1);
         var facing = computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         int front = LevelRenderer.getLightColor(computer.getLevel(), computer.getBlockPos().relative(facing));
@@ -66,6 +68,52 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             pose.translate((CaseBack.x(i) - CaseBack.x(0)) / 16, 0, 0);
             PartModels.draw(PartModels.bracket(computer.card(i)), pose, buffers, light);
             pose.popPose();
+        }
+    }
+
+    /** Where a cable or terminator goes onto a T-piece, from the middle of the socket behind it, in pixels. */
+    private static final double BRANCH = 1.3, BRANCH_OUT = 0.84, PLUG = 1.15;
+    private static final int NETWORK_CABLE = 0xFF2B2B2B;
+
+    private static Vec3 branch(Level level, BlockPos pos, int port, int side) {
+        return CaseBack.socket(facing(level, pos), port).add(CableRenderer.step(back(level, pos), BRANCH_OUT / 16))
+                .add(0, (side == 0 ? BRANCH : -BRANCH) / 16, 0);
+    }
+
+    private static void network(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
+        Level level = computer.getLevel();
+        BlockPos pos = computer.getBlockPos();
+        Direction back = back(level, pos);
+        for (int port = 0; port < CaseBack.CARDS; port++) {
+            Coax.Tee tee = computer.network().tee(port);
+            if (tee == null) {
+                continue;
+            }
+            PartModels.tee(level, pos, pose, buffers, CaseBack.socket(back.getOpposite(), port), back);
+            for (int side = 0; side < Coax.SIDES; side++) {
+                Vec3 from = branch(level, pos, port, side);
+                Coax.Side on = tee.side(side);
+                if (!on.isFree()) {
+                    PartModels.onTee(on.terminated(), side == 0, level, pos, pose, buffers, from, back);
+                }
+                Coax.End end = on.cable().orElse(null);
+                if (end == null) {
+                    continue;
+                }
+                // The other end draws the cable if it can and comes first.
+                boolean there = level.getBlockState(end.node().pos()).getBlock() instanceof PcCaseBlock;
+                int order = end.node().pos().compareTo(pos);
+                if (there && (order < 0 || order == 0 && end.node().port() < port)) {
+                    continue;
+                }
+                Vec3 start = from.add(0, (side == 0 ? PLUG : -PLUG + 0.9) / 16, 0);
+                Vec3 to = Vec3.atLowerCornerOf(end.node().pos().subtract(pos));
+                to = there ? to.add(branch(level, end.node().pos(), end.node().port(), end.side()))
+                        .add(0, (end.side() == 0 ? PLUG : -PLUG + 0.9) / 16, 0) : to.add(0.5, 0.1, 0.5);
+                Direction otherBack = there ? back(level, end.node().pos()) : back;
+                CableRenderer.draw(level, pos, pose, buffers, start, to, CableRenderer.step(back, 0.2).add(CableRenderer.step(otherBack, 0.2)),
+                        Math.min(0.25, 0.08 * start.distanceTo(to)), 0.018, NETWORK_CABLE);
+            }
         }
     }
 
@@ -126,7 +174,13 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     private static Direction back(Level level, BlockPos pos) { return facing(level, pos).getOpposite(); }
 
     @Override
-    public AABB getRenderBoundingBox(PcCaseBlockEntity computer) { return new AABB(computer.getBlockPos()).inflate(13); }
+    public AABB getRenderBoundingBox(PcCaseBlockEntity computer) { return new AABB(computer.getBlockPos()).inflate(computer.network().hasCables() ? Coax.LONGEST_CABLE + 1 : 13); }
+
+    /** Long cables are seen from their other end, too. */
+    @Override
+    public boolean shouldRender(PcCaseBlockEntity computer, Vec3 camera) {
+        return Vec3.atCenterOf(computer.getBlockPos()).closerThan(camera, computer.network().hasCables() ? 64 : getViewDistance());
+    }
 
     private static void floppy(PoseStack pose, MultiBufferSource buffers, double x1, double x2, double y1, double y2, int light) {
         box(pose, buffers, "xt_disk", x1, y1, OUT, x2, y2, 0.3, light);

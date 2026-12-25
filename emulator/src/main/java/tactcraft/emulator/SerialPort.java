@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An RS-232 port with an 8250A. Characters take their real time on the line. A receiver with another speed or
+ * An RS-232 port with a 16550A. Until a program turns on its buffers of sixteen characters it is just an 8250A.
+ * Characters take their real time on the line. A receiver with another speed or
  * format samples the bits at the wrong moments and gets garbage and framing errors, as in reality.
  */
 final class SerialPort implements Card {
@@ -17,6 +18,9 @@ final class SerialPort implements Card {
     private static final int DATA_READY = 1, OVERRUN = 2, PARITY = 4, FRAMING = 8, BREAK = 0x10, THR_EMPTY = 0x20, IDLE = 0x40;
     private static final int OUT2 = 8, LOOP = 0x10;
 
+    private static final int FIFO = 16;
+    private static final int[] TRIGGERS = {1, 4, 8, 14};
+
     private final IoPort port;
 
     private int divisor = 12, interruptEnable, lineControl, modemControl, lineStatus = THR_EMPTY | IDLE, modemStatus, scratch;
@@ -24,6 +28,14 @@ final class SerialPort implements Card {
     /** The interrupt for an empty transmitter is remembered until it is read. */
     private boolean emptyPending;
     private long sent = NEVER;
+
+    /** The FIFO control register: 0 while the buffers are off. */
+    private int fifoControl;
+    /** Characters with their errors above bit 8. */
+    private final ArrayDeque<Integer> receiveFifo = new ArrayDeque<>(), sendFifo = new ArrayDeque<>();
+    /** When too few characters have waited long enough to interrupt nevertheless. */
+    private long timeout = NEVER;
+    private boolean timedOut;
 
     /** @param errors what a character that has been sampled already suffered, or -1 */
     private record Arrival(long time, SerialEvent event, int errors) {
@@ -116,13 +128,16 @@ final class SerialPort implements Card {
 
     @Override
     public long nextEvent() {
-        return Math.min(sent, arriving.isEmpty() ? NEVER : arriving.peek().time);
+        return Math.min(Math.min(sent, timeout), arriving.isEmpty() ? NEVER : arriving.peek().time);
     }
 
     @Override
     public void run(long now) {
         while (nextEvent() <= now) {
-            if (arriving.isEmpty() || sent <= arriving.peek().time) {
+            if (timeout <= Math.min(sent, arriving.isEmpty() ? NEVER : arriving.peek().time)) {
+                timeout = NEVER;
+                timedOut = true;
+            } else if (arriving.isEmpty() || sent <= arriving.peek().time) {
                 finishSending();
             } else {
                 arrive(arriving.remove());
@@ -134,11 +149,14 @@ final class SerialPort implements Card {
         long now = sent;
         SerialEvent event = SerialEvent.data(0, shifting, divisor, format());
         if (isLooped()) {
-            accept(shifting, 0);
+            accept(shifting, 0, now);
         } else {
             departed.add(new Arrival(now, event));
         }
-        if ((lineStatus & THR_EMPTY) == 0) {
+        if (!sendFifo.isEmpty()) {
+            holding = sendFifo.remove();
+            startSending(now);
+        } else if ((lineStatus & THR_EMPTY) == 0) {
             startSending(now);
         } else {
             sent = NEVER;
@@ -149,8 +167,11 @@ final class SerialPort implements Card {
     private void startSending(long now) {
         shifting = holding & 0xFF >> 3 - (lineControl & 3);
         sent = now + duration(divisor, format());
-        lineStatus = (lineStatus | THR_EMPTY) & ~IDLE;
-        emptyPending = true;
+        lineStatus &= ~IDLE;
+        if (sendFifo.isEmpty()) {
+            lineStatus |= THR_EMPTY;
+            emptyPending = true;
+        }
     }
 
     private void arrive(Arrival arrival) {
@@ -160,13 +181,13 @@ final class SerialPort implements Card {
             lines = event.value();
             updateInputs();
             if (breaks && !isLooped()) {
-                accept(0, BREAK | FRAMING);
+                accept(0, BREAK | FRAMING, arrival.time);
             }
         } else if (!isLooped()) {
             if (arrival.errors >= 0) {
-                accept(event.value(), arrival.errors);
+                accept(event.value(), arrival.errors, arrival.time);
             } else if (event.divisor() == divisor && event.format() == format()) {
-                accept(event.value(), 0);
+                accept(event.value(), 0, arrival.time);
             } else {
                 sample(event, arrival.time);
             }
@@ -220,12 +241,57 @@ final class SerialPort implements Card {
         return Integer.bitCount(value) & 1 ^ (even ? 0 : 1);
     }
 
-    private void accept(int value, int errors) {
+    private boolean hasFifo() { return (fifoControl & 1) != 0; }
+
+    private void accept(int value, int errors, long now) {
+        if (hasFifo()) {
+            if (receiveFifo.size() == FIFO) {
+                lineStatus |= OVERRUN;
+                return;
+            }
+            receiveFifo.add(value | errors << 8);
+            if (receiveFifo.size() == 1) {
+                lineStatus |= DATA_READY | errors;
+            }
+            waitForMore(now);
+            return;
+        }
         if ((lineStatus & DATA_READY) != 0) {
             errors |= OVERRUN;
         }
         received = value;
         lineStatus |= DATA_READY | errors;
+    }
+
+    /** Four characters of silence, or of a program that does not read, end the wait for a fuller buffer. */
+    private void waitForMore(long now) {
+        timedOut = false;
+        timeout = receiveFifo.isEmpty() ? NEVER : now + 4 * duration(divisor, format());
+    }
+
+    private int readFifo(long now) {
+        if (receiveFifo.isEmpty()) {
+            return received;
+        }
+        received = receiveFifo.remove() & 0xFF;
+        lineStatus = receiveFifo.isEmpty() ? lineStatus & ~DATA_READY : lineStatus | receiveFifo.peek() >> 8;
+        waitForMore(now);
+        return received;
+    }
+
+    private void controlFifo(int value) {
+        boolean switched = ((value ^ fifoControl) & 1) != 0;
+        if (switched || (value & 2) != 0) {
+            receiveFifo.clear();
+            lineStatus &= ~DATA_READY;
+            timeout = NEVER;
+            timedOut = false;
+        }
+        if ((switched || (value & 4) != 0) && !sendFifo.isEmpty()) {
+            sendFifo.clear();
+            lineStatus |= THR_EMPTY;
+        }
+        fifoControl = (value & 1) != 0 ? value & 0xC1 : 0;
     }
 
     // ---- Registers ----
@@ -235,7 +301,12 @@ final class SerialPort implements Card {
             return 6;
         }
         if ((interruptEnable & 1) != 0 && (lineStatus & DATA_READY) != 0) {
-            return 4;
+            if (!hasFifo() || receiveFifo.size() >= TRIGGERS[fifoControl >> 6]) {
+                return 4;
+            }
+            if (timedOut) {
+                return 0xC;
+            }
         }
         if ((interruptEnable & 2) != 0 && emptyPending) {
             return 2;
@@ -256,6 +327,9 @@ final class SerialPort implements Card {
                 if (isDivisorSelected()) {
                     return divisor & 0xFF;
                 }
+                if (hasFifo()) {
+                    return readFifo(now);
+                }
                 lineStatus &= ~DATA_READY;
                 return received;
             case 1:
@@ -265,7 +339,7 @@ final class SerialPort implements Card {
                 if (source == 2) {
                     emptyPending = false;
                 }
-                return source;
+                return source | (hasFifo() ? 0xC0 : 0);
             case 3:
                 return lineControl;
             case 4:
@@ -291,11 +365,17 @@ final class SerialPort implements Card {
                     setDivisor(divisor & 0xFF00 | value);
                     return;
                 }
-                holding = value;
                 emptyPending = false;
                 if (sent == NEVER) {
+                    holding = value;
                     startSending(now);
+                } else if (hasFifo()) {
+                    if (sendFifo.size() < FIFO) {
+                        sendFifo.add(value);
+                    }
+                    lineStatus &= ~THR_EMPTY;
                 } else {
+                    holding = value;
                     lineStatus &= ~THR_EMPTY;
                 }
             }
@@ -309,6 +389,7 @@ final class SerialPort implements Card {
                 }
                 interruptEnable = value & 0xF;
             }
+            case 2 -> controlFifo(value);
             case 3 -> {
                 lineControl = value;
                 updateOutputs(now);
@@ -333,12 +414,13 @@ final class SerialPort implements Card {
         modemStatus &= 0xF0;
         emptyPending = false;
         sent = NEVER;
+        controlFifo(0);
         updateOutputs(now);
     }
 
     @Override
     public void save(DataOutput out) throws IOException {
-        for (int value : new int[] {divisor, interruptEnable, lineControl, modemControl, lineStatus, modemStatus, scratch,
+        for (int value : new int[] {divisor, interruptEnable, lineControl, modemControl, lineStatus, modemStatus, scratch | fifoControl << 8,
                 received, holding, shifting, lines, linesSent, arriving.size()}) {
             out.writeInt(value);
         }
@@ -353,6 +435,16 @@ final class SerialPort implements Card {
             out.writeByte(a.event.format());
             out.writeByte(a.errors);
         }
+        if (hasFifo()) {
+            for (ArrayDeque<Integer> fifo : List.of(receiveFifo, sendFifo)) {
+                out.writeByte(fifo.size());
+                for (int c : fifo) {
+                    out.writeShort(c);
+                }
+            }
+            out.writeLong(timeout);
+            out.writeBoolean(timedOut);
+        }
     }
 
     @Override
@@ -363,7 +455,9 @@ final class SerialPort implements Card {
         modemControl = in.readInt();
         lineStatus = in.readInt();
         modemStatus = in.readInt();
-        scratch = in.readInt();
+        int both = in.readInt();  // the buffers came later, and older states have none
+        scratch = both & 0xFF;
+        fifoControl = both >> 8;
         received = in.readInt();
         holding = in.readInt();
         shifting = in.readInt();
@@ -378,6 +472,19 @@ final class SerialPort implements Card {
             long time = in.readLong();
             SerialEvent.Kind kind = in.readBoolean() ? SerialEvent.Kind.DATA : SerialEvent.Kind.LINES;
             arriving.add(new Arrival(time, new SerialEvent(0, kind, in.readInt(), in.readInt(), in.readUnsignedByte()), in.readByte()));
+        }
+        receiveFifo.clear();
+        sendFifo.clear();
+        timeout = NEVER;
+        timedOut = false;
+        if (hasFifo()) {
+            for (ArrayDeque<Integer> fifo : List.of(receiveFifo, sendFifo)) {
+                for (int size = in.readUnsignedByte(); size > 0; size--) {
+                    fifo.add(in.readUnsignedShort());
+                }
+            }
+            timeout = in.readLong();
+            timedOut = in.readBoolean();
         }
     }
 }

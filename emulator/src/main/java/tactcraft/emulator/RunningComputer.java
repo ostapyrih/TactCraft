@@ -24,12 +24,16 @@ public final class RunningComputer {
     /** What a serial port sent during one tick. */
     public record Sent(IoPort port, List<SerialEvent> events) { }
 
+    /** What a network card sent during one tick. */
+    public record SentFrames(IoPort port, List<EthernetFrame> frames) { }
+
     private final Machine machine;
     private final byte[] cmos;
     private final Executor workers;
     private final ConcurrentLinkedQueue<Command> commands = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<HeadMove> headMoves = new ConcurrentLinkedQueue<>();
-    private final List<IoPort> serialPorts;
+    private final List<IoPort> serialPorts, networkPorts;
+    private final ConcurrentLinkedQueue<SentFrames> frames = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<Sent> serial = new ConcurrentLinkedQueue<>();
     private CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
     private volatile Output output;
@@ -42,6 +46,7 @@ public final class RunningComputer {
         this.cmos = cmos;
         this.workers = workers;
         this.serialPorts = machine.serialPorts();
+        this.networkPorts = machine.networkPorts();
         this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone(), Activity.IDLE);
     }
 
@@ -88,6 +93,18 @@ public final class RunningComputer {
         return taken;
     }
 
+    /** What the network cards sent since the last call. The host must keep calling this. */
+    public List<SentFrames> takeFrames() {
+        if (frames.isEmpty()) {
+            return List.of();
+        }
+        List<SentFrames> taken = new ArrayList<>();
+        for (SentFrames sent; (sent = frames.poll()) != null; ) {
+            taken.add(sent);
+        }
+        return taken;
+    }
+
     public long skippedTicks() { return skippedTicks; }
 
     /** Whether an internal error stopped the machine. */
@@ -121,6 +138,12 @@ public final class RunningComputer {
             List<SerialEvent> events = machine.takeSerial(port);
             if (!events.isEmpty()) {
                 serial.add(new Sent(port, events));
+            }
+        }
+        for (IoPort port : networkPorts) {
+            List<EthernetFrame> sent = machine.takeFrames(port);
+            if (!sent.isEmpty()) {
+                frames.add(new SentFrames(port, sent));
             }
         }
     }

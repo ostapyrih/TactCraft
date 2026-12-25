@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.ethernet.NetworkCabling;
 import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.radio.RadioDeviceBlockEntity;
 
@@ -64,7 +65,7 @@ public final class Cables {
     }
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
-    private static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
+    static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
         if (port == CaseBack.KEYBOARD) {
             return true;
         }
@@ -268,7 +269,7 @@ public final class Cables {
             return true;
         }
         if (computer.serial().cable(port) == null) {
-            return false;
+            return NetworkCabling.unscrew(player, computer, port);
         }
         computer.serial().disconnect(port);
         click(player.level(), computer.getBlockPos(), 0.8F);

@@ -72,10 +72,18 @@ public final class HardwareCheck {
     /** Addresses of printer cards, in the order of their numbers. */
     public static final List<IoPort> PARALLEL = List.of(IoPort.LPT_FIRST, IoPort.LPT_SECOND);
 
+    /** Addresses of network cards, in the order of their slots. */
+    public static final List<IoPort> NETWORK = List.of(IoPort.NET_FIRST, IoPort.NET_SECOND);
+
+    public static List<IoPort> networkPorts(CaseInventory parts) {
+        return NETWORK.subList(0, Math.min(NETWORK.size(), parts.count(Registry.CARD_NE1000.get())));
+    }
+
     /** All ports that the machine gets. */
     public static List<IoPort> ports(CaseInventory parts) {
         List<IoPort> ports = new java.util.ArrayList<>(serialPorts(parts));
         ports.addAll(PARALLEL.subList(0, Math.min(PARALLEL.size(), parts.count(Registry.CARD_PARALLEL.get()))));
+        ports.addAll(networkPorts(parts));
         return ports;
     }
 

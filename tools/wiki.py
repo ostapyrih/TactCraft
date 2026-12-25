@@ -40,7 +40,7 @@ GROUPS = [
     ('computer', 'Computer', "Комп'ютер", '''screwdriver pc_case_xt motherboard_xt cpu_8086 bios_chip ram_64k ram_256k psu_xt_63w psu_xt_130w
         card_mda card_cga card_floppy_xt floppy_drive_360k card_mfm_xt hard_drive_mfm_20mb case_fan ups monitor_mono monitor_color keyboard_xt'''),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable card_serial serial_cable card_parallel parallel_cable
-        printer_dot_matrix printer_paper'''),
+        printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank software_counter floppy_360k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),

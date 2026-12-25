@@ -53,6 +53,8 @@ open_port:
     mov al, 3
     out dx, al
     dec dx
+    mov al, 7               ; the buffers of a 16550A; an 8250 does not care
+    out dx, al
     dec dx
     mov al, 1               ; interrupt for every character
     out dx, al
@@ -84,7 +86,10 @@ close_port:
     inc dx
     xor al, al
     out dx, al
-    add dx, 3
+    inc dx
+    out dx, al
+    inc dx
+    inc dx
     out dx, al
     push ds
     mov al, [irq]

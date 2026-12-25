@@ -17,6 +17,7 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | {% include i.html id="repeater" %} | комп'ютер, лише для налаштування | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="spectrum_analyzer" %} | комп'ютер, необов'язково | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | комп'ютер | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
+| Комп'ютер у [мережі](network.html) | наступний комп'ютер | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} і {% include i.html id="bnc_tee" %} на її порту |
 | Антена або її щогла | радіопристрій | {% include i.html id="coax_cable" %} | 32 | |
 | Телефон, таксофон, телефонний модем | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 на проміжок | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 на проміжок | |
@@ -36,6 +37,10 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 **Комп'ютер по радіо**
 
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
+
+**Мережа:** на обох кінцях термінатори
+
+{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
 
 **Телефони**
 
@@ -70,6 +75,7 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | CGA (DE-9) | відеокарта CGA | кольоровий монітор |
 | COM1, COM2… (DB-25) | кожна карта COM | модеми, станцію, інший комп'ютер |
 | LPT1 (DB-25) | карта LPT | принтер |
+| Мережа (BNC) | мережева карта | трійник, а в нього кабель і термінатор |
 
 - **Кілька пристроїв на COM?** Постав ще карту COM: одна карта, один порт. У програмах номер порту пишуть у кінці, наприклад `TERM 2`.
 - **COM1 і COM3** не можуть працювати одночасно, так само **COM2 і COM4**. Так було й у справжніх комп'ютерах.

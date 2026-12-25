@@ -34,7 +34,7 @@ public final class Machine {
      * @param video display adapter
      * @param floppyDrives up to two
      * @param hardDisks up to two
-     * @param ports serial and printer ports on expansion cards, each at most once
+     * @param ports serial, printer and network ports on expansion cards, each at most once
      * @param cmos 128 bytes of battery-backed settings, written by the machine
      * @param clock wall clock the guest sees until it sets its own time
      */
@@ -102,12 +102,15 @@ public final class Machine {
                 .map(type -> new DiskController.Drive(type, null)).toArray(DiskController.Drive[]::new);
         disks = new DiskController(mem, floppies, config.hardDisks().stream()
                 .map(disk -> new DiskController.Drive(null, disk)).toArray(DiskController.Drive[]::new));
-        cards = config.ports().stream().map(port -> port.isSerial() ? new SerialPort(port) : new ParallelPort(port))
-                .toArray(Card[]::new);
+        cards = config.ports().stream().map(Machine::card).toArray(Card[]::new);
         for (Card card : cards) {
             java.util.Arrays.fill(cardAt, card.port().base, card.port().base + card.port().size, card);
         }
         cpu = new Cpu8086(mem, new Ports(), this::acknowledge);
+    }
+
+    private static Card card(IoPort port) {
+        return port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port) : new ParallelPort(port);
     }
 
     private static byte[] loadBios() {
@@ -221,6 +224,24 @@ public final class Machine {
 
     /** Makes a serial port send the state of its lines, for a device that has just been connected. */
     public void announceLines(IoPort port) { serial(port).announceLines(clock()); }
+
+    public List<IoPort> networkPorts() {
+        return java.util.Arrays.stream(cards).map(Card::port).filter(IoPort::isNetwork).toList();
+    }
+
+    private EthernetCard network(IoPort port) { return (EthernetCard) cardAt[port.base]; }
+
+    /** Sets the six bytes that make a network card unique. They are not part of the saved state. */
+    public void setNetworkAddress(IoPort port, byte[] address) { network(port).setAddress(address); }
+
+    /** Tells a network card whether its cable can carry frames. It cannot in the beginning. */
+    public void setNetworkCable(IoPort port, boolean works) { network(port).setCable(works); }
+
+    /** What a network card sent since the last call. Call it after every tick. */
+    public List<EthernetFrame> takeFrames(IoPort port) { return network(port).takeSent(tickStart); }
+
+    /** Hands over what others sent on the cable during one tick. */
+    public void receiveFrames(IoPort port, List<EthernetFrame> frames) { network(port).receive(frames, clock()); }
 
     /** Connects a device to a printer port. */
     public void connect(IoPort port, ParallelDevice device) { ((ParallelPort) cardAt[port.base]).connect(device, clock()); }

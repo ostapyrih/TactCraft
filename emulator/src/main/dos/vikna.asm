@@ -134,7 +134,7 @@ keys:
     dw 149h, go_page_up, 151h, go_page_down, 13, open_item, 27, show_desktop, 8, go_out, ' ', mark
     dw 13Bh, help, 13Ch, run_line, 13Dh, print_file, 13Eh, edit_file, 13Fh, copy_items, 140h, move_items
     dw 141h, new_folder, 142h, delete_items, 153h, delete_items, 143h, look_again, 144h, menu_bar
-    dw 121h, menu_file, 120h, menu_disk, 113h, menu_programs, 123h, menu_help, 12Dh, leave_vikna
+    dw 121h, menu_file, 120h, menu_disk, 113h, menu_programs, 131h, menu_network, 123h, menu_help, 12Dh, leave_vikna
     dw 0
 
 current:                    ; BX = the chosen entry. Carry when there is none.
@@ -245,8 +245,11 @@ menu_disk:
 menu_programs:
     mov al, 2
     jmp menu
-menu_help:
+menu_network:
     mov al, 3
+    jmp menu
+menu_help:
+    mov al, 4
 menu:
     mov [menu_now], al
 .open:
@@ -273,11 +276,14 @@ menu:
     jmp .draw
 .left:
     dec byte [menu_now]
-    and byte [menu_now], 3
+    jns .open
+    mov byte [menu_now], MENUS-1
     jmp .open
 .right:
     inc byte [menu_now]
-    and byte [menu_now], 3
+    cmp byte [menu_now], MENUS
+    jb .open
+    mov byte [menu_now], 0
     jmp .open
 .up:
     dec byte [line_now]
@@ -1529,6 +1535,10 @@ open_item:
     je .drive
     cmp al, T_DOS
     je .dos
+    cmp byte [bx+I_ICON], ICON_NETWORK
+    jne .start
+    jmp menu_network
+.start:
     mov si, [bx+I_REF]      ; a program works best in its own folder
     push si
     push bx
@@ -1844,6 +1854,169 @@ ask_port:                   ; `line` = its digit
 format_floppy:
     mov si, command_format
     jmp floppy_command
+; ---- Network: the programs are on their own floppy ----
+
+net_running:                ; carry when there is no packet driver
+    push es
+    mov al, 60h
+.next:
+    push ax
+    mov ah, 35h
+    int 21h
+    lea di, [bx+3]
+    mov si, driver_mark
+    mov cx, 8
+    repe cmpsb
+    pop ax
+    je .done                ; without carry
+    inc al
+    cmp al, 80h
+    jb .next
+    stc
+.done:
+    pop es
+    ret
+
+net_start:                  ; The driver must stay in memory, so DOS gets it when Vikna has gone. Then Vikna comes back.
+    call net_running
+    mov si, error_net_on
+    jnc .complain
+    mov si, name_net
+    mov di, program
+    call find_program
+    mov si, error_net
+    jc .complain
+    mov si, question_net
+    call ask_number
+    jc .done
+    cmp byte [line], 0
+    mov si, error_number
+    je .complain
+    mov si, home
+    call go_there
+    call close_screen
+    mov di, tail
+    mov si, text_net
+    call add_text
+    mov si, line
+    call add_text
+    mov si, text_vikna
+    call add_text
+    mov byte [di], 0
+    mov si, tail            ; as if somebody had typed it; the buffer has room for 15 keys and this has at most 14
+    mov ax, 40h
+    mov es, ax
+    mov di, 1Eh
+    xor ah, ah
+    cli
+    mov [es:1Ah], di
+.key:
+    lodsb
+    test al, al
+    jz .typed
+    stosw
+    jmp .key
+.typed:
+    mov [es:1Ch], di
+    sti
+    mov ax, 4C00h
+    int 21h
+.complain:
+    jmp message
+.done:
+    ret
+
+ask_number:                 ; SI = question. `line` = 1 to 254, or empty. Carry when there is none.
+    mov byte [line], 0
+    mov di, line
+    call ask
+    jc .done
+    mov si, line
+    xor cx, cx
+    cmp byte [si], 0
+    je .done
+.digit:
+    lodsb
+    test al, al
+    jz .end
+    sub al, '0'
+    cmp al, 9
+    ja .bad
+    xor ah, ah
+    xchg ax, cx
+    mov dx, 10
+    mul dx
+    add cx, ax
+    cmp cx, 254
+    jbe .digit
+.bad:
+    mov si, error_number
+    call message
+    stc
+    ret
+.end:
+    jcxz .bad
+    clc
+.done:
+    ret
+
+net_share:
+    mov byte [line], 0
+    mov si, name_share
+    mov di, text_space
+    jmp net_run
+net_open:
+    mov si, question_open
+    mov bx, name_ftp
+    jmp net_other
+net_ping:
+    mov si, question_ping
+    mov bx, name_ping
+net_other:
+    push bx
+    call ask_number
+    pop si
+    jc ask_number.done
+    cmp byte [line], 0
+    je ask_number.done
+    mov di, text_address
+    jmp net_run
+net_talk:
+    mov si, question_talk
+    call ask_number
+    jc ask_number.done
+    mov si, name_chat
+    mov di, text_space
+    jmp net_run
+net_gate:
+    call ask_port
+    jc ask_number.done
+    mov si, name_gate
+    mov di, text_space
+net_run:                    ; SI = program, DI = what goes between its name and `line`
+    push di
+    push si
+    mov di, program
+    call find_program
+    pop ax
+    mov si, error_net
+    jc .complain
+    call net_running
+    mov si, error_net_off
+    jc .complain
+    mov si, program
+    call begin_command
+    pop si
+    call add_text
+    mov si, line
+    call add_text
+    mov byte [wait_after], 1
+    call run_command
+    jmp look_again
+.complain:
+    pop di
+    jmp message
+
 copy_floppy:
     mov si, command_diskcopy
 floppy_command:
@@ -2661,8 +2834,9 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
 
 ; ---- Texts ----
 
-menus       dw .file, .disk, .programs, .help
+menus       dw .file, .disk, .programs, .network, .help
 .end:
+MENUS       equ (menus.end-menus)/2
 .file       db 1, ' File ', 0, 13
             dw open_item
             db 'Open', 0, 'Enter', 0
@@ -2704,7 +2878,20 @@ menus       dw .file, .disk, .programs, .help
             db 'Other pattern', 0, 0
             dw remove_link
             db 'Remove program', 0, 'Del', 0
-.help       db 25, ' Help ', 0, 2
+.network    db 25, ' Network ', 0, 6
+            dw net_start
+            db 'Start network...', 0, 0
+            dw net_share
+            db 'Share my files', 0, 0
+            dw net_open
+            db 'Files of a computer...', 0, 0
+            dw net_talk
+            db 'Talk...', 0, 0
+            dw net_ping
+            db 'Does it answer?...', 0, 0
+            dw net_gate
+            db 'Join by radio...', 0, 0
+.help       db 35, ' Help ', 0, 2
             dw help
             db 'Keys', 0, 'F1', 0
             dw about
@@ -2716,6 +2903,7 @@ known       db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0,
             db 'COMM.COM', 0, 0, 0, 0, 0, ICON_PHONE, 'Modem calls', 0, 0
             db 'BBS.COM', 0, 0, 0, 0, 0, 0, ICON_BOARD, 'BBS', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             db 'PBX.COM', 0, 0, 0, 0, 0, 0, ICON_EXCHANGE, 'Exchange', 0, 0, 0, 0, 0
+            db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
 .end:
 
 kinds       db 'COM', ICON_PROGRAM, 'EXE', ICON_PROGRAM, 'BAT', ICON_PROGRAM
@@ -2731,6 +2919,17 @@ name_root   db '\', 0
 name_all    db '*.*', 0
 name_edit   db 'EDIT.COM', 0
 name_xfer   db 'XFER.COM', 0
+name_net    db 'NET.BAT', 0
+name_share  db 'SHARE.BAT', 0
+name_ftp    db 'FTP.EXE', 0
+name_chat   db 'CHAT.BAT', 0
+name_ping   db 'PING.EXE', 0
+name_gate   db 'GATE.COM', 0
+text_vikna  db 13, 'VIKNA', 13, 0
+text_net    db 'NET ', 0
+text_space  db ' ', 0
+text_address db ' 192.168.1.', 0
+driver_mark db 'PKT DRVR'
 name_shell  db 'COMMAND.COM', 0
 name_settings db 'VIKNA.INI', 0
 
@@ -2763,6 +2962,10 @@ command_format db 'FORMAT ', 0
 command_diskcopy db 'DISKCOPY ', 0
 question_run db 'What should DOS do?', 0
 question_port db 'Through which COM port, 1 to 4?', 0
+question_net db 'Which number should this computer have, 1 to 254?', 10, 'No two in the network may have the same.', 0
+question_open db 'Whose files, 1 to 254? User and password: guest', 0
+question_ping db 'Which computer, 1 to 254?', 0
+question_talk db 'Call which computer, 1 to 254?', 10, 'Leave it empty to wait for a call.', 0
 question_drive db 'Which drive, A or B?', 0
 question_leave db 'Leave Vikna and go to DOS?', 0
 question_text db 'Vikna does not know this kind of file.', 10, 'Open it as text?', 0
@@ -2787,6 +2990,10 @@ error_change db 'DOS refuses. Is the disk protected,', 10, 'or is there such a n
 error_run   db 'The program could not be started.', 10, 'There may be too little memory.', 0
 error_edit  db 'Vikna needs EDIT.COM for this. It is on the Office', 10, 'and Programming floppies: copy it to C:\FREEDOS.', 0
 error_xfer  db 'Vikna needs XFER.COM for this. It is on the FreeDOS', 10, 'floppy: copy it to C:\FREEDOS.', 0
+error_net   db 'Vikna needs the Network floppy (Hayloft) for this.', 10, 'Put it in and run its INSTALL.', 0
+error_net_on db 'The network is running already.', 0
+error_net_off db 'The network is not running.', 10, 'Choose "Start network" first.', 0
+error_number db 'It must be a number from 1 to 254.', 0
 error_program db 'Only programs can go to the desktop.', 0
 error_links db 'There is no more room on the desktop.', 0
 error_fixed db 'Only programs that you have added can be removed.', 0
@@ -2865,7 +3072,7 @@ target      resb 144
 shell_path  resb 130
 real_source resb 130
 real_target resb 130
-found       resb 5*130
+found       resb 6*130
 links       resb MAX_LINKS*PATH_SIZE
             resb 2048
 stack_top:

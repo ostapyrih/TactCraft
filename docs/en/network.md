@@ -1,0 +1,64 @@
+---
+description: "Ethernet in TactCraft: cards, coaxial cable, shared files, chat and a bridge by radio."
+---
+Computers on one cable can see each other: take files from one another and chat.
+
+{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+
+![One computer asks another with PING](../images/network.png)
+
+## Lay the cable
+
+1. Put a {% include i.html id="card_ne1000" text="network card" %} into each computer.
+2. Put a {% include i.html id="bnc_tee" text="T-connector" %} on its port at the back.
+3. Click one T-connector with a {% include i.html id="network_coax_cable" text="network cable" %}, then the next. One cable reaches **32 blocks**.
+4. On the first and the last computer close the free side of the T with a {% include i.html id="bnc_terminator" text="terminator" %}.
+5. Click the port with an **empty hand**. It should say that the line works.
+
+The line is a **chain** without rings or branches: up to 185 blocks and 30 computers. If one terminator is missing, the whole network is silent. The screwdriver takes everything off.
+
+> The antenna cable does not fit here, it is a different coax.
+{: .warn}
+
+## Start the network
+
+1. Buy the {% include i.html id="floppy_360k_net" text="Network floppy" %} from a programmer of Hayloft, level 3.
+2. Put it into A:, type `A:` and then `INSTALL`.
+3. Take it out, type `C:` and `NET 5`. The computer becomes number 5 with the address `192.168.1.5`.
+
+Each computer needs **its own number** from 1 to 254. From then on `NET` is enough, it remembers the number. To start the network with the computer, add the line `CALL NET` to `C:\FDAUTO.BAT`.
+
+**Without a hard disk** copy the floppy with `DISKCOPY` and run `NET 5` from the copy: the original is write-protected.
+
+## What you can do
+
+| Command | What it does |
+|---|---|
+| `SHARE` | offers the directory `C:\SHARE` to everybody |
+| `FTP 192.168.1.5` | opens the files of computer 5. User `guest`, password `guest` |
+| `CHAT` | waits for a call |
+| `CHAT 5` | calls computer 5. <kbd>Alt</kbd> + <kbd>X</kbd> ends it |
+| `PING 192.168.1.5` | asks whether computer 5 answers |
+| `PKTTOOL SNIFF 0x60` | shows everything that goes over the cable |
+
+`FTP` knows `DIR`, `CD`, `GET file`, `PUT file` and `QUIT`.
+
+> DOS runs one program at a time. A computer answers others **only while** `SHARE`, `CHAT` or another network program is running on it. For shared files leave one computer with `SHARE` running.
+{: .warn}
+
+## With Vikna
+
+[Vikna](software.html#vikna) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded.
+
+## Two networks by radio
+
+{% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
+
+1. In each network connect a [radio modem](files.html) with an antenna to one computer.
+2. Type `BAUD 9600` in `TERM` on both.
+3. On both start `NET` with its number and then `GATE 1`, where 1 is the COM port.
+
+Now it is one network, so no number may be used twice in the two. <kbd>Esc</kbd> stops the bridge. Radio is much slower than the cable, so big files take long. A COM cable works instead of the radio, too.
+
+> Do not join the same two networks twice: messages would go round in circles.
+{: .warn}

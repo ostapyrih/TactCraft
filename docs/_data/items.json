@@ -27,6 +27,16 @@
   "en": "Blue dye",
   "uk": "Синій барвник"
  },
+ "bnc_tee": {
+  "en": "BNC T-Connector",
+  "uk": "Трійник BNC",
+  "own": true
+ },
+ "bnc_terminator": {
+  "en": "BNC Terminator",
+  "uk": "Термінатор BNC",
+  "own": true
+ },
  "book": {
   "en": "Book",
   "uk": "Книга"
@@ -53,6 +63,11 @@
  "card_mfm_xt": {
   "en": "MFM Hard Disk Controller Card",
   "uk": "Контролер жорсткого диска MFM",
+  "own": true
+ },
+ "card_ne1000": {
+  "en": "Network card (NE1000)",
+  "uk": "Мережева карта (NE1000)",
   "own": true
  },
  "card_parallel": {
@@ -132,6 +147,11 @@
  "floppy_360k_freedos": {
   "en": "FreeDOS Installer Floppy",
   "uk": "Дискета-інсталятор FreeDOS",
+  "own": true
+ },
+ "floppy_360k_net": {
+  "en": "Network Floppy",
+  "uk": "Дискета «Мережа»",
   "own": true
  },
  "floppy_360k_office": {
@@ -223,6 +243,11 @@
  "motherboard_xt": {
   "en": "XT Motherboard",
   "uk": "Материнська плата XT",
+  "own": true
+ },
+ "network_coax_cable": {
+  "en": "Network Cable (Coaxial)",
+  "uk": "Мережевий кабель (коаксіал)",
   "own": true
  },
  "note_block": {

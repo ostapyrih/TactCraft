@@ -15,6 +15,8 @@ Vikna only opens other programs. They come on their own floppies:
     BBS           BBS (Hayloft)
     PBX           PBX (Dzvin Systems)
     TERM, XFER    FreeDOS
+    NET           Network (Hayloft): its INSTALL copies it to the hard disk.
+                  Everything in the Network menu needs it, and a network card
 
 Copy them to the hard disk, for example
 

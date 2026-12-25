@@ -17,6 +17,7 @@ One rule for everything: **click the first device with the cable, then the secon
 | {% include i.html id="repeater" %} | computer, only to set it up | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="spectrum_analyzer" %} | computer, if you like | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | computer | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
+| A computer in a [network](network.html) | the next computer | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} and a {% include i.html id="bnc_tee" %} on its port |
 | Antenna or its mast | radio device | {% include i.html id="coax_cable" %} | 32 | |
 | Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |
@@ -36,6 +37,10 @@ One rule for everything: **click the first device with the cable, then the secon
 **Computer on the radio**
 
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
+
+**Network:** terminators at both ends
+
+{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
 
 **Telephones**
 
@@ -70,6 +75,7 @@ The back shows the cards you put in. Point at a connector and the game tells you
 | CGA (DE-9) | CGA video card | colour monitor |
 | COM1, COM2… (DB-25) | each serial card | modems, exchange, another computer |
 | LPT1 (DB-25) | printer card | printer |
+| Network (BNC) | network card | a T-connector, and into it the cable and a terminator |
 
 - **Several devices on COM?** Add another serial card: one card, one port. Programs take the number of the port at the end, as in `TERM 2`.
 - **COM1 and COM3** cannot work at the same time, nor can **COM2 and COM4**. Real computers were like that.

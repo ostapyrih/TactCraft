@@ -49,6 +49,19 @@ Find your message or problem. The search at the top looks here too.
 
 `COPY COM1 file` hangs because of a bug in FreeDOS itself. Use [`XFER`](files.html) for files.
 
+## The network is silent
+
+Click the port of the network card with an **empty hand**: the game tells you the state of the line.
+
+| What you see | What to do |
+|---|---|
+| No T-connector | put a {% include i.html id="bnc_tee" text="T-connector" %} on the port of the card |
+| A terminator is missing | both ends of the whole line need a {% include i.html id="bnc_terminator" text="terminator" %} |
+| The cable forms a ring | take one cable off with a screwdriver and add two terminators |
+| The line works, but nobody answers `PING` | `SHARE` or `CHAT` has to run on the other computer. All numbers must differ |
+| `Start the network first` | type `NET` and a number, for example `NET 5` |
+| Write protection at `NET 5` | run `INSTALL` to disk C: or use a copy of the floppy |
+
 ## The radio hears nothing
 
 1. **Frequency and speed** have to match on both sides.

@@ -1,0 +1,374 @@
+package tactcraft.emulator;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.SplittableRandom;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import tactcraft.radio.Antenna;
+import tactcraft.radio.Ether;
+import tactcraft.radio.Material;
+import tactcraft.radio.PacketModem;
+import tactcraft.radio.Point;
+import tactcraft.radio.Terrain;
+
+/** The network card, also with a real packet driver and real TCP/IP programs. */
+class NetworkTest {
+    private static final IoPort NET = IoPort.NET_FIRST;
+    private static final int DATA = 0x10, GATE_SIZE = 2323;
+
+    // ---- The chip ----
+
+    private static EthernetCard card(int number) {
+        EthernetCard card = new EthernetCard(NET);
+        card.setAddress(address(number));
+        card.setCable(true);
+        int[][] setup = {{0, 0x21}, {0x0E, 0x48}, {0x0C, 4}, {0x0D, 0}, {1, 0x26}, {2, 0x40}, {3, 0x26}, {7, 0xFF}, {0x0F, 0x1F},
+                {0, 0x61}, {1, 0}, {2, 0}, {3, 0x1B}, {4, 1}, {5, 2}, {6, number}, {7, 0x26}, {0, 0x22}};
+        for (int[] write : setup) {
+            card.write(write[0], write[1], 0);
+        }
+        return card;
+    }
+
+    private static byte[] address(int number) { return new byte[] {0, 0, 0x1B, 1, 2, (byte) number}; }
+
+    private static byte[] frame(int to, int from, int size) {
+        byte[] frame = new byte[size];
+        System.arraycopy(to < 0 ? new byte[] {-1, -1, -1, -1, -1, -1} : address(to), 0, frame, 0, 6);
+        System.arraycopy(address(from), 0, frame, 6, 6);
+        for (int i = 12; i < size; i++) {
+            frame[i] = (byte) i;
+        }
+        return frame;
+    }
+
+    private static void remote(EthernetCard card, int command, int address, int count) {
+        card.write(8, address & 0xFF, 0);
+        card.write(9, address >> 8, 0);
+        card.write(0x0A, count & 0xFF, 0);
+        card.write(0x0B, count >> 8, 0);
+        card.write(0, command, 0);
+    }
+
+    private static byte[] read(EthernetCard card, int address, int count) {
+        remote(card, 0x0A, address, count);
+        byte[] data = new byte[count];
+        for (int i = 0; i < count; i++) {
+            data[i] = (byte) card.read(DATA, 0);
+        }
+        return data;
+    }
+
+    private static void send(EthernetCard card, byte[] frame) {
+        remote(card, 0x12, 0x2000, frame.length);
+        for (byte b : frame) {
+            card.write(DATA, b & 0xFF, 0);
+        }
+        card.write(4, 0x20, 0);
+        card.write(5, frame.length & 0xFF, 0);
+        card.write(6, frame.length >> 8, 0);
+        card.write(7, 0xFF, 0);
+        card.write(0, 0x26, 0);
+    }
+
+    @Test
+    void framesGoFromCardToCard() {
+        EthernetCard a = card(1), b = card(2);
+        assertArrayEquals(address(1), read(a, 0, 6));
+        byte[] frame = frame(2, 1, 100);
+        send(a, frame);
+        assertEquals(4, a.read(0, 0) & 4, "still on the wire");
+        a.run(a.nextEvent());
+        assertEquals(0, a.read(0, 0) & 4);
+        assertEquals(2, a.read(7, 0) & 2);
+        assertTrue(a.isInterrupting());
+        List<EthernetFrame> sent = a.takeSent(0);
+        assertArrayEquals(frame, sent.getFirst().data());
+        b.receive(sent, 1000);
+        b.run(b.nextEvent());
+        assertTrue(b.isInterrupting());
+        byte[] header = read(b, 0x2600, 4);
+        assertArrayEquals(new byte[] {1, 0x27, 104, 0}, header);
+        assertArrayEquals(frame, read(b, 0x2604, 100));
+        b.receive(List.of(new EthernetFrame(0, frame(3, 1, 60))), 2000);
+        b.run(9999);
+        assertEquals(0x26 + 1, current(b), "not for this card");
+        b.receive(List.of(new EthernetFrame(0, frame(-1, 1, 60))), 2000);
+        b.run(9999);
+        assertEquals(0x28, current(b));
+    }
+
+    private static int current(EthernetCard card) {
+        card.write(0, 0x62, 0);
+        int page = card.read(7, 0);
+        card.write(0, 0x22, 0);
+        return page;
+    }
+
+    @Test
+    void openCableEndsInCollisions() {
+        EthernetCard card = card(1);
+        card.setCable(false);
+        send(card, frame(2, 1, 100));
+        card.run(card.nextEvent());
+        assertEquals(8, card.read(7, 0) & 0x0A);
+        assertEquals(8, card.read(4, 0) & 9, "aborted");
+        assertTrue(card.takeSent(0).isEmpty());
+    }
+
+    /** Frames go round the ring; those that find no room are counted, and what is there stays whole. */
+    @Test
+    void fullMemoryLosesOnlyNewFrames() {
+        EthernetCard card = card(1);
+        SplittableRandom random = new SplittableRandom(3);
+        List<byte[]> kept = new ArrayList<>();
+        int page = 0x26, lost = 0;
+        for (int round = 0; round < 300; round++) {
+            byte[] frame = frame(1, 2, random.nextInt(60, 1515));
+            int before = current(card);
+            card.receive(List.of(new EthernetFrame(0, frame)), 0);
+            card.run(0);
+            if (current(card) != before) {
+                kept.add(frame);
+            } else {
+                assertEquals(0x10, card.read(7, 0) & 0x10);
+                card.write(7, 0x10, 0);
+                lost++;
+            }
+            if (!kept.isEmpty() && random.nextInt(3) > 0) {
+                byte[] header = read(card, page << 8, 4), expected = kept.removeFirst();
+                int count = (header[2] & 0xFF) + ((header[3] & 0xFF) << 8);
+                assertEquals(expected.length + 4, count);
+                assertArrayEquals(expected, read(card, (page << 8) + 4, count - 4));
+                page = header[1];
+                card.write(3, page == 0x26 ? 0x3F : page - 1, 0);
+            }
+        }
+        assertTrue(lost > 10 && lost < 200, lost + " lost");
+    }
+
+    // ---- Whole computers ----
+
+    /** Computers on one cable. What one sends in a tick, the others get in the next. */
+    private static void exchange(List<Console> cable) {
+        for (Console from : cable) {
+            List<EthernetFrame> sent = from.machine.takeFrames(NET);
+            if (!sent.isEmpty()) {
+                cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(NET, sent));
+            }
+        }
+    }
+
+    private final List<List<Console>> cables = new ArrayList<>();
+    private Runnable link = () -> { };
+
+    private void run(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            cables.forEach(cable -> cable.forEach(c -> c.run(1)));
+            cables.forEach(NetworkTest::exchange);
+            link.run();
+        }
+    }
+
+    private void await(Console at, String text, int seconds) {
+        for (int i = 0; i < seconds * 20 && !at.screen().contains(text); i++) {
+            run(1);
+        }
+        assertTrue(at.screen().contains(text), () -> "\"" + text + "\" did not appear:\n" + String.join("\n-----\n",
+                cables.stream().flatMap(List::stream).map(Console::screen).toList()));
+    }
+
+    /** Types slowly enough for programs that do other things, too. */
+    private void type(Console c, String text) {
+        for (char key : text.toCharArray()) {
+            c.type(String.valueOf(key));
+            run(2);
+        }
+    }
+
+    private static Console computer(int number, MemoryDisk[] disks) throws Exception {
+        Console c = new Console(new Machine(config()));
+        c.machine.setNetworkAddress(NET, address(number));
+        c.machine.setNetworkCable(NET, true);
+        c.machine.insertFloppy(0, disk("freedos.image", ""));
+        c.machine.insertFloppy(1, disks[number] = disk("software", "net.img"));
+        c.await("Press any key", 60);
+        c.press(1);
+        c.await("A:\\>", 30);
+        c.type("b:\rcls\r");
+        c.await("B:\\>", 10);
+        c.type("net " + number + "\r");
+        c.await("FTPSRV_PASSWORD", 60);
+        c.type("cls\r");
+        c.run(5);
+        return c;
+    }
+
+    private static Machine.Config config() {
+        return new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F360K, FloppyType.F360K), List.of(),
+                List.of(IoPort.COM1, NET), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15));
+    }
+
+    private static MemoryDisk disk(String property, String name) throws Exception {
+        return new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty(property), name)), false);
+    }
+
+    /** The first computers go on the first cable, the others on the second. */
+    private void build(int first, int second, MemoryDisk[] disks) {
+        List<Console> all = IntStream.rangeClosed(1, first + second).parallel().mapToObj(i -> {
+            try {
+                return computer(i, disks);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }).toList();
+        cables.add(new ArrayList<>(all.subList(0, first)));
+        cables.add(new ArrayList<>(all.subList(first, first + second)));
+    }
+
+    /** Logs in and fetches a program. Returns whether it arrived whole. */
+    private void fetch(Console client, String file, int seconds) {
+        type(client, "ftp 192.168.1.1\r");
+        await(client, "Userid", seconds);
+        type(client, "guest\r");
+        await(client, "Password", seconds);
+        type(client, "guest\r");
+        await(client, "logged in", seconds);
+        await(client, "-->", seconds);
+        run(40);
+        type(client, "cd drive_b\r");
+        await(client, "250", seconds);
+        type(client, "get " + file + " copy.bin\r");
+        await(client, "226 Transfer complete", seconds * 4);
+        await(client, "bytes", seconds);
+        type(client, "quit\r");
+        await(client, "B:\\>", seconds);
+        type(client, "cls\r");
+        type(client, "dir copy.bin\r");
+        await(client, "file(s)", 10);
+    }
+
+    @Test
+    void computersShareFilesAndTalk() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[3];
+        build(2, 0, disks);
+        Console server = cables.getFirst().get(0), client = cables.getFirst().get(1);
+        type(server, "share\r");
+        await(server, "to end the server", 60);
+        type(client, "ping 192.168.1.1\r");
+        await(client, "Replies received: 4", 30);
+        type(client, "cls\r");
+        fetch(client, "ping.exe", 30);
+        assertTrue(client.screen().contains("29,239"), client.screen());
+
+        // A computer that sleeps and wakes goes on with the same connection
+        ByteArrayOutputStream state = new ByteArrayOutputStream();
+        server.machine.save(state);
+        Machine woken = new Machine(config());
+        woken.load(new ByteArrayInputStream(state.toByteArray()));
+        woken.setNetworkAddress(NET, address(1));
+        woken.setNetworkCable(NET, true);
+        cables.getFirst().set(0, new Console(woken));
+        type(client, "cls\rping 192.168.1.1\r");
+        await(client, "Replies received: 4", 30);
+
+        type(client, "cls\rchat\r");
+        await(client, "Waiting for a call", 10);
+        Console other = cables.getFirst().getFirst();
+        other.machine.insertFloppy(0, disk("freedos.image", ""));
+        other.machine.insertFloppy(1, disks[1]);
+        other.machine.key(0x38);
+        other.press(0x2D);
+        other.machine.key(0xB8);
+        await(other, "shut down or another key", 10);
+        other.machine.key(0x38);
+        other.press(0x2D);
+        other.machine.key(0xB8);
+        await(other, "B:\\>", 60);
+        type(other, "cls\rchat 2\r");
+        run(200);
+        type(other, "Hello from one\r");
+        await(client, "Hello from one", 20);
+        type(client, "Hello yourself\r");
+        await(other, "Hello yourself", 20);
+    }
+
+    @Test
+    void gatesJoinNetworksOverACable() throws Exception {
+        build(2, 2, new MemoryDisk[5]);
+        Console a = cables.get(0).get(1), b = cables.get(1).get(1);
+        link = () -> {
+            var fromA = a.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList();
+            b.machine.receiveSerial(IoPort.COM1, fromA);
+            a.machine.receiveSerial(IoPort.COM1, b.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList());
+        };
+        useGates(a, b, 60);
+    }
+
+    @Test
+    void gatesJoinNetworksByRadio() throws Exception {
+        build(2, 2, new MemoryDisk[5]);
+        Terrain sea = new Terrain() {
+            @Override public double surface(int x, int z) { return 63; }
+            @Override public Material material(int x, int y, int z) { return y < 63 ? Material.STONE : Material.AIR; }
+        };
+        Ether ether = new Ether(sea, 10, 10, 1);
+        SplittableRandom random = new SplittableRandom(5);
+        Console[] gates = {cables.get(0).get(1), cables.get(1).get(1)};
+        PacketModem[] modems = new PacketModem[2];
+        for (int i = 0; i < 2; i++) {
+            modems[i] = new PacketModem(ether, ether.addSite(new Point(i * 800, 74, 0)), Antenna.whip(2, 145), 5,
+                    new PacketModem.Settings(145.2, 9600, "GATE" + i, false), false, random.split());
+        }
+        long[] time = new long[1];
+        link = () -> {
+            for (int i = 0; i < 2; i++) {
+                byte[] sent = new byte[1024];
+                int count = 0;
+                for (SerialEvent event : gates[i].machine.takeSerial(IoPort.COM1)) {
+                    if (event.kind() == SerialEvent.Kind.DATA) {
+                        sent[count++] = (byte) event.value();
+                    }
+                }
+                modems[i].receive(Arrays.copyOf(sent, count));
+            }
+            for (int step = 0; step < 5; step++) {
+                ether.advance(time[0] += PacketModem.STEP);
+                modems[0].run();
+                modems[1].run();
+            }
+            for (int i = 0; i < 2; i++) {
+                List<SerialEvent> heard = new ArrayList<>();
+                for (byte b : modems[i].takeOutput()) {
+                    heard.add(SerialEvent.data(0, b & 0xFF, 12, SerialEvent.FORMAT_8N1));
+                }
+                gates[i].machine.receiveSerial(IoPort.COM1, heard);
+            }
+        };
+        useGates(gates[0], gates[1], 120);
+    }
+
+    private void useGates(Console a, Console b, int patience) {
+        type(a, "gate 1 7\r");
+        type(b, "gate 1 7\r");
+        Console server = cables.get(0).getFirst(), client = cables.get(1).getFirst();
+        type(server, "share\r");
+        await(server, "to end the server", 60);
+        type(client, "ping -timeout 9 192.168.1.1\r");
+        await(client, "Replies received: 4", 60);
+        type(client, "cls\r");
+        fetch(client, "gate.com", patience);
+        assertTrue(client.screen().contains(String.format(java.util.Locale.US, "%,d", GATE_SIZE)), client.screen());
+        a.press(1);
+        await(a, "Stopped", 5);
+    }
+}

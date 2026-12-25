@@ -98,7 +98,8 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
                              Vec3 bulge, double sag, double radius, int color) {
         VertexConsumer out = buffers.getBuffer(TYPE);
         // A cable between two cases lies on the floor; long ones hang in the air
-        double lowest = Math.min(from.y, to.y) - Math.max(0.09, sag > 0.25 ? sag : 0);
+        double end = Math.min(from.y, to.y);
+        double lowest = sag > 0.25 ? end - sag : Math.max(end - 0.09, Math.floor(end) + radius);
         Vec3 last = from;
         for (int i = 1; i <= SEGMENTS; i++) {
             double t = (double) i / SEGMENTS, arc = 4 * t * (1 - t);

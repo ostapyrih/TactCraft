@@ -73,6 +73,9 @@ public final class ClientDemo {
                     mc.options.fov().set(30);
                     server(ClientDemo::buildLogo);
                     step = 499;
+                } else if (SHOW.equals("network")) {
+                    server(ClientDemo::buildNetwork);
+                    step = 599;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -230,6 +233,41 @@ public final class ClientDemo {
             });
             case 402 -> when(true, 10, () -> shoot("icons_white"));
             case 403 -> when(true, 1, mc::stop);
+            case 600 -> when(true, 60, () -> server(ClientDemo::switchOn));
+            case 601 -> when(shows(mc, MONO, "Press any key") && shows(mc, COLOUR, "Press any key"), 20, () -> server(level -> {
+                ComputerTests.type(computer(level, MONO), 0x01, 0x81);
+                ComputerTests.type(computer(level, COLOUR), 0x01, 0x81);
+            }));
+            case 602 -> when(shows(mc, MONO, "A:\\>") && shows(mc, COLOUR, "A:\\>"), 20, () -> server(level -> {
+                PhoneTests.startSecondDrive(computer(level, MONO), "");
+                PhoneTests.startSecondDrive(computer(level, COLOUR), "");
+                ComputerTests.type(computer(level, MONO), "net 1\r");
+                ComputerTests.type(computer(level, COLOUR), "net 2\r");
+            }));
+            case 603 -> when(shows(mc, MONO, "FTPALL") && shows(mc, COLOUR, "FTPALL"), 100, () -> server(level -> {
+                ComputerTests.type(computer(level, MONO), "cls\rshare\r");
+                ComputerTests.type(computer(level, COLOUR), "cls\rping ");
+            }));
+            case 604 -> when(shows(mc, MONO, "end the server") && shows(mc, COLOUR, "ping "), 20,
+                    () -> server(level -> ComputerTests.type(computer(level, COLOUR), "192.168.1.1\r")));
+            case 605 -> when(shows(mc, COLOUR, "Replies received"), 20, () -> { });
+            case 606 -> when(true, 40, () -> ClientAccess.openTerminal(COLOUR));
+            case 607 -> when(true, 30, () -> {
+                shoot("ping");
+                mc.setScreen(null);
+                mc.options.fov().set(30);
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 0.1, -60, 3.0, 180, 35F));
+            });
+            case 608 -> when(true, 20, () -> {
+                shoot("coax_port");
+                mc.options.fov().set(60);
+                mc.options.hideGui = true;
+                server(level -> stand(level, 1.4, 0.6, 2.6, 180, 38));
+            });
+            case 609 -> when(true, 20, () -> {
+                shoot("coax");
+                mc.stop();
+            });
             case 300 -> when(true, 60, () -> { });
             case 301 -> when(true, 20, () -> {
                 shoot("stations");
@@ -543,6 +581,12 @@ public final class ClientDemo {
         }
     }
 
+    /** Whether a computer in the world has a text on its screen. A slow machine boots it slowly, too. */
+    private static boolean shows(Minecraft mc, BlockPos pos, String text) {
+        var server = mc.getSingleplayerServer();
+        return server.submit(() -> TestComputer.text(computer(server.overworld(), pos)).contains(text)).join();
+    }
+
     private static void createWorld(Minecraft mc) {
         LevelSettings settings = new LevelSettings("Demo", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(), WorldDataConfiguration.DEFAULT);
@@ -585,6 +629,22 @@ public final class ClientDemo {
         SerialPeer.connect(mono.serial(), 4, radio, 0);
         radio.connectAntenna(mast.above(5));
         colour.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), -1);
+        player.teleportTo(level, 2, -60, -2.8, 0, 22);
+    }
+
+    private static void buildNetwork(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        level.setDayTime(6000);
+        var coax = tactcraft.mod.ethernet.Coax.of(level);
+        for (BlockPos pos : new BlockPos[] {MONO, COLOUR}) {
+            PcCaseBlockEntity pc = PhoneTests.computer(player, pos, Registry.FLOPPY_NET);
+            pc.parts().setStackInSlot(tactcraft.mod.computer.CaseInventory.FIRST_FLOPPY + 1, NetworkTests.copy());
+            TestComputer.put(pc, 11, Registry.CARD_NE1000);
+            coax.addTee(pc.network().node(4));
+            coax.terminate(pc.network().node(4), 0);
+        }
+        coax.connect(new tactcraft.mod.ethernet.Coax.End(computer(level, MONO).network().node(4), 1),
+                new tactcraft.mod.ethernet.Coax.End(computer(level, COLOUR).network().node(4), 1));
         player.teleportTo(level, 2, -60, -2.8, 0, 22);
     }
 

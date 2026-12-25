@@ -24,6 +24,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, твоя дошка оголошень |
+| {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [мережа](network.html): спільні файли, чат, міст по радіо |
 
 ## Перенести програму на жорсткий диск
 
@@ -46,3 +47,5 @@ copy a:edit.com c:\freedos
 `INSTALL` на її дискеті ставить оболонку на диск, `INSTALL AUTO` ще й запускає її разом із комп'ютером. Стрілки вибирають, <kbd>Enter</kbd> відкриває, <kbd>F10</kbd> меню, <kbd>F1</kbd> підказка. Миші немає.
 
 Vikna лише запускає інші програми. `EDIT`, `COMM`, `BBS` і `PBX` купуй окремо та скопіюй у `C:\FREEDOS`, і вони з'являться на її столі.
+
+Меню **Network** керує [мережею](network.html). Для нього потрібна дискета «Мережа», встановлена на диск командою `INSTALL`.

@@ -169,6 +169,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> CARD_SERIAL = part("card_serial", Connector.ISA_8, PowerUse.constant(4));
     /** One printer port, DB-25 with holes at the back. */
     public static final DeferredItem<PartItem> CARD_PARALLEL = part("card_parallel", Connector.ISA_8, PowerUse.constant(3));
+    /** Ethernet, BNC at the back. */
+    public static final DeferredItem<PartItem> CARD_NE1000 = part("card_ne1000", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> CARD_FLOPPY_XT = part("card_floppy_xt", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, PowerUse.constant(9));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, PowerUse.between(3, 12));
@@ -195,6 +197,9 @@ public final class Registry {
     /** The graphical shell. It opens programs from the other floppies and has none of its own. */
     public static final DeferredItem<FloppyItem> FLOPPY_VIKNA =
             ITEMS.register("floppy_360k_vikna", () -> new FloppyItem("software/vikna", Firm.MIDSOFT, "made_by"));
+    /** A packet driver, TCP/IP programs and the gateway. */
+    public static final DeferredItem<FloppyItem> FLOPPY_NET =
+            ITEMS.register("floppy_360k_net", () -> new FloppyItem("software/net", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> new WalkieItem(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> new WalkieItem(Band.VHF));
     public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> new WalkieItem(Band.UHF));
@@ -208,6 +213,10 @@ public final class Registry {
     public static final DeferredItem<PrintoutItem> PRINTOUT = ITEMS.register("printout", PrintoutItem::new);
     /** From a radio set to its antenna. */
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
+    /** Between the T-pieces of network cards. */
+    public static final DeferredItem<Item> NETWORK_COAX_CABLE = ITEMS.registerSimpleItem("network_coax_cable");
+    public static final DeferredItem<Item> BNC_TEE = ITEMS.registerSimpleItem("bnc_tee");
+    public static final DeferredItem<Item> BNC_TERMINATOR = ITEMS.registerSimpleItem("bnc_terminator");
     /** From a telephone to its exchange. */
     public static final DeferredItem<Item> PHONE_CABLE = ITEMS.registerSimpleItem("phone_cable");
     /** Twelve lines in one, from an exchange to a distribution box. */

@@ -247,6 +247,56 @@ class ViknaTest {
         see("Exchange");
     }
 
+    /** The driver of the network card stays in memory, so Vikna leaves, lets DOS load it and comes back. */
+    @Test
+    void startsTheNetwork() throws Exception {
+        c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F360K),
+                List.of(), List.of(IoPort.COM1, IoPort.NET_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 3});
+        c.machine.setNetworkCable(IoPort.NET_FIRST, true);
+        c.machine.insertFloppy(0, disk("freedos.image", ""));
+        c.machine.insertFloppy(1, disk("software", "vikna.img"));
+        c.await("Press any key", 60);
+        c.press(ESC);
+        c.await("A:\\>", 30);
+        c.type("copy b:vikna.com a:\r");
+        c.await("=>> a:vikna.com\nA:", 30);
+        c.run(60);
+        c.machine.insertFloppy(1, disk("software", "net.img"));
+        c.type("b:\rcopy a:vikna.com\r");
+        c.await("=>> .\\vikna.com\nB:", 60);
+        c.run(60);
+        c.type("cls\rvikna\r");
+        see("Network");
+        keys(HOME, END, ENTER);  // the last picture opens the menu
+        see("Start network");
+        keys(DOWN, ENTER);
+        see("The network is not running");
+        keys(ENTER);
+        keys(HOME, END, ENTER, ENTER);
+        see("No two in the network");
+        c.type("255\r");
+        see("from 1 to 254");
+        keys(ENTER);
+        keys(HOME, END, ENTER, ENTER);
+        see("No two in the network");
+        c.type("254\r");
+        c.await("IPADDR 192.168.1.254", 60);
+        see("DOS prompt");
+        keys(HOME, END, ENTER, ENTER);
+        see("running already");
+        keys(ENTER);
+        keys(HOME, END, ENTER, UP, UP, ENTER);  // "Does it answer?"
+        see("Which computer");
+        c.type("9\r");
+        c.await("Sending ICMP packets to 192.168.1.9", 60);
+        c.await("Press any key to return", 60);
+        keys(ENTER);
+        see("DOS prompt");
+        keys(HOME, END, ENTER, DOWN, ENTER);
+        c.await("to end the server", 60);
+    }
+
     /** The picture is right, and a computer that only shows it costs next to nothing. */
     @Test
     void drawsPictures() throws Exception {

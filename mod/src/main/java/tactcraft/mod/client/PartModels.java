@@ -39,10 +39,11 @@ final class PartModels {
 
     private static final ModelResourceLocation BLANK = model("bracket_blank"), MDA = model("bracket_mda"), CGA = model("bracket_cga"),
             SERIAL = model("bracket_serial"), FLOPPY = model("bracket_floppy"), MFM = model("bracket_mfm"),
-            PARALLEL = model("bracket_parallel");
+            PARALLEL = model("bracket_parallel"), ETHERNET = model("bracket_ne1000"),
+            TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM, PARALLEL).forEach(event::register);
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM, PARALLEL, ETHERNET, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -57,6 +58,7 @@ final class PartModels {
             case FLOPPY -> FLOPPY;
             case DISK -> MFM;
             case PARALLEL -> PARALLEL;
+            case ETHERNET -> ETHERNET;
         };
     }
 
@@ -74,6 +76,29 @@ final class PartModels {
         pose.mulPose(Axis.XP.rotationDegrees(90));
         pose.translate(-0.5, -0.5, -0.5);
         draw(plug.model, pose, buffers, LevelRenderer.getLightColor(level, origin));
+        pose.popPose();
+    }
+
+    static void tee(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back) {
+        turned(TEE, level, origin, pose, buffers, at, back, 0);
+    }
+
+    /** Draws what is on the upper or lower side of a T-piece. */
+    static void onTee(boolean terminator, boolean up, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at,
+                      Direction back) {
+        turned(terminator ? TERMINATOR : Plug.BNC.model, level, origin, pose, buffers, at, back, up ? -90 : 90);
+    }
+
+    /** @param pitch 90 when the cable leaves downwards */
+    private static void turned(ModelResourceLocation model, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers,
+                               Vec3 at, Direction back, float pitch) {
+        int light = LevelRenderer.getLightColor(level, origin.offset(BlockPos.containing(at.add(CableRenderer.step(back, 0.1)))));
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(-back.toYRot()));
+        pose.mulPose(Axis.XP.rotationDegrees(pitch));
+        pose.translate(-0.5, -0.5, -0.5);
+        draw(model, pose, buffers, light);
         pose.popPose();
     }
 

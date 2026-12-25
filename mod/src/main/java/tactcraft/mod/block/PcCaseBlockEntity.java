@@ -49,6 +49,7 @@ import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.ScreenPayload;
 import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
@@ -100,6 +101,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     private final SerialPorts serial = new SerialPorts(this);
     private final ParallelPorts parallel = new ParallelPorts(this);
+    private final NetworkPorts network = new NetworkPorts(this);
     private RunningComputer computer;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
     private final int[] driveNumbers = new int[CaseInventory.DRIVES];
@@ -242,6 +244,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         }
         serial.check();
         parallel.check();
+        network.check();
         useBattery();
         if (level.getGameTime() % SECOND == 0) {
             warmUp();
@@ -264,6 +267,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
                 observe(computer.output());
                 serial.exchange(computer);
                 parallel.exchange(computer);
+                network.exchange(computer);
             }
         }
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
@@ -295,10 +299,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     public ParallelPorts parallel() { return parallel; }
 
-    /** The machine, or null when it is not running. */
-    RunningComputer running() { return computer; }
+    public NetworkPorts network() { return network; }
 
-    void cablesChanged() {
+    /** The machine, or null when it is not running. */
+    public RunningComputer running() { return computer; }
+
+    public void cablesChanged() {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
@@ -411,6 +417,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             computer = manager.start(this, parts, cmos.clone());
             serial.started(computer);
             parallel.started();
+            network.started(computer);
             setChanged();
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The computer at {} cannot start", worldPosition, e);
@@ -464,6 +471,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
         parallel.save(tag);
+        network.save(tag);
         return tag;
     }
 
@@ -540,6 +548,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         stop(false);
         on = false;
         sendSound();
+        network.disconnectAll();
         for (int count = parallel.disconnectAll(); count > 0; count--) {
             Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
         }
@@ -668,6 +677,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             for (int i = 0; i < CaseInventory.DRIVES; i++) {
                 drives[i] = CaseFront.Drive.values()[front[i]];
             }
+            network.load(tag);
             int[] back = tag.getIntArray("back");
             for (int i = 0; i < CaseBack.CARDS; i++) {
                 cards[i] = CaseBack.Card.values()[back[i]];

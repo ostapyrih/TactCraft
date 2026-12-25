@@ -25,17 +25,18 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET;
 
         public boolean isVideo() { return this == MDA || this == CGA; }
 
         /** Half the height of its port in pixels, or 0 without one. */
-        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() ? 0.6 : 0; }
+        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() ? 0.6 : this == ETHERNET ? 0.45 : 0; }
 
         static Card of(ItemStack stack) {
             return stack.is(Registry.CARD_MDA.get()) ? MDA : stack.is(Registry.CARD_CGA.get()) ? CGA
                     : stack.is(Registry.CARD_SERIAL.get()) ? SERIAL : stack.is(Registry.CARD_FLOPPY_XT.get()) ? FLOPPY
-                    : stack.is(Registry.CARD_MFM_XT.get()) ? DISK : stack.is(Registry.CARD_PARALLEL.get()) ? PARALLEL : NONE;
+                    : stack.is(Registry.CARD_MFM_XT.get()) ? DISK : stack.is(Registry.CARD_PARALLEL.get()) ? PARALLEL
+                    : stack.is(Registry.CARD_NE1000.get()) ? ETHERNET : NONE;
         }
     }
 

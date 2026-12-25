@@ -24,6 +24,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` for a telephone exchange |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` for calls with a modem, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, your own bulletin board |
+| {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [network](network.html): shared files, chat, a bridge by radio |
 
 ## Moving a program to the hard disk
 
@@ -46,3 +47,5 @@ Type `DISKCOPY` and swap the floppies when it asks. With two drives: `DISKCOPY B
 `INSTALL` on its floppy copies the shell to the disk, `INSTALL AUTO` also starts it with the computer. The arrows choose, <kbd>Enter</kbd> opens, <kbd>F10</kbd> is the menu, <kbd>F1</kbd> helps. There is no mouse.
 
 Vikna only starts other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, copy them to `C:\FREEDOS`, and they appear on its desktop.
+
+The **Network** menu runs the [network](network.html). It needs the Network floppy, copied to the disk with its `INSTALL`.
