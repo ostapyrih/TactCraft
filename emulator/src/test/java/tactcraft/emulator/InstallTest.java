@@ -1,5 +1,6 @@
 package tactcraft.emulator;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -66,5 +67,32 @@ class InstallTest {
         for (String icon : new String[] {"Modem calls", "BBS", "Mobile net"}) {
             c.await(icon, 20);
         }
+    }
+
+    /** Software comes on two kinds of floppies. Once the small ones were forgotten and lacked the programs for Vikna. */
+    @Test
+    void bothFloppiesHaveTheSameFiles() throws Exception {
+        try (var all = Files.list(SOFTWARE)) {
+            for (Path small : all.filter(p -> p.toString().endsWith("_720.img")).toList()) {
+                String name = small.getFileName().toString().replace("_720", "");
+                assertEquals(files(SOFTWARE.resolve(name)), files(small), name);
+            }
+        }
+    }
+
+    /** Name and size of each file, in the root of a FAT12 floppy. */
+    private static java.util.Set<String> files(Path image) throws Exception {
+        var data = java.nio.ByteBuffer.wrap(Files.readAllBytes(image)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        int root = 512 * (data.getShort(14) + data.get(16) * data.getShort(22));
+        var files = new java.util.TreeSet<String>();
+        for (int at = root; at < root + 32 * data.getShort(17); at += 32) {
+            if (data.get(at) > 0 && (data.get(at + 11) & 8) == 0) {
+                byte[] name = new byte[11];
+                data.get(at, name);
+                files.add(new String(name, java.nio.charset.StandardCharsets.US_ASCII) + " " + data.getInt(at + 28));
+            }
+        }
+        assertTrue(files.size() > 2, image.toString());
+        return files;
     }
 }
