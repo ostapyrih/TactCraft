@@ -41,7 +41,7 @@ public interface SerialPeer {
 
     /** The serial ports of a block, or null. */
     static SerialPeer of(BlockEntity entity) {
-        return entity instanceof PcCaseBlockEntity computer ? computer.serial() : entity instanceof SerialPeer peer ? peer : null;
+        return entity instanceof ComputerHost computer ? computer.serial() : entity instanceof SerialPeer peer ? peer : null;
     }
 
     static SerialPeer at(Level level, End end) {

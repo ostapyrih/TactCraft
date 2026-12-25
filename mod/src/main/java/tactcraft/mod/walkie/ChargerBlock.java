@@ -22,12 +22,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.FacingBlock;
+import tactcraft.mod.palmtop.PalmtopItem;
 
 public final class ChargerBlock extends FacingBlock implements EntityBlock {
     private static final VoxelShape[] SHAPES = shapes(3.3, 0, 3.4, 12.7, 5, 12.9);
     private static final MapCodec<ChargerBlock> CODEC = simpleCodec(ChargerBlock::new);
 
     public ChargerBlock(Properties properties) { super(properties); }
+
+    /** A palmtop does not fit. It has a socket of its own. */
+    private static boolean isFor(ItemStack stack) { return stack.getItem() instanceof Rechargeable && !(stack.getItem() instanceof PalmtopItem); }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
@@ -60,7 +64,7 @@ public final class ChargerBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean cable = stack.is(Registry.PHONE_DATA_CABLE.get()), screwdriver = stack.is(Registry.SCREWDRIVER.get());
-        if (!cable && !screwdriver && !(stack.getItem() instanceof Rechargeable)) {
+        if (!cable && !screwdriver && !isFor(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide || !(level.getBlockEntity(pos) instanceof ChargerBlockEntity charger)) {

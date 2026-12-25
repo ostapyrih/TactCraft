@@ -283,8 +283,13 @@ public final class Cables {
             player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
             return true;
         }
+        return unscrewSerial(player, computer, port) || NetworkCabling.unscrew(player, computer, port);
+    }
+
+    /** Takes a cable out of a COM port. Returns false when there is none. */
+    public static boolean unscrewSerial(Player player, ComputerHost computer, int port) {
         if (computer.serial().cable(port) == null) {
-            return NetworkCabling.unscrew(player, computer, port);
+            return false;
         }
         DeferredItem<Item> cable = computer.serial().cableItem(port);
         computer.serial().disconnect(port);

@@ -41,3 +41,10 @@ test {
     inputs.file freedosImage
     mustRunAfter 'freedosFloppy'
 }
+
+tasks.register('palmtopDisk', JavaExec) {
+    description = 'Installs FreeDOS from its floppy on the disk of the palmtop.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'tactcraft.emulator.PalmtopDisk'
+    args freedosImage.asFile.path, rootProject.layout.projectDirectory.file('mod/src/main/resources/tactcraft/freedos/palmtop.img').asFile.path
+}

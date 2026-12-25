@@ -13,10 +13,9 @@ import tactcraft.emulator.IoPort;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
-import tactcraft.mod.computer.HardwareCheck;
 
 /**
- * The COM ports at the back of a case and the cables in them. Both ends remember a cable, and it holds only while
+ * The COM ports of a computer and the cables in them. Both ends remember a cable, and it holds only while
  * they agree. What one sends during a tick reaches the other before its next tick.
  */
 public final class SerialPorts implements SerialPeer {
@@ -26,14 +25,14 @@ public final class SerialPorts implements SerialPeer {
     private static final int CHECK_INTERVAL = 20;
     private static final int UNKNOWN = -1;
 
-    private final PcCaseBlockEntity owner;
+    private final ComputerHost owner;
     private final End[] cables = new End[MAX];
     /** Lines that our machine drives. */
     private final int[] linesOut = new int[MAX];
     /** Lines that our machine has been told of. */
     private final int[] linesIn = new int[MAX];
 
-    SerialPorts(PcCaseBlockEntity owner) {
+    public SerialPorts(ComputerHost owner) {
         this.owner = owner;
     }
 
@@ -107,7 +106,7 @@ public final class SerialPorts implements SerialPeer {
     }
 
     /** The case is gone, and the cables fall out. */
-    void dropAll() {
+    public void dropAll() {
         for (int i = 0; i < MAX; i++) {
             if (cables[i] != null) {
                 drop(i);
@@ -122,7 +121,7 @@ public final class SerialPorts implements SerialPeer {
     }
 
     /** Looks for cables whose other end is gone, and for ports whose card is. */
-    void check() {
+    public void check() {
         if (owner.getLevel().getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
@@ -145,18 +144,21 @@ public final class SerialPorts implements SerialPeer {
     // ---- Data ----
 
     /** Call when a machine starts or wakes. */
-    void started(RunningComputer computer) {
+    public void started(RunningComputer computer) {
         Arrays.fill(linesOut, 0);
         Arrays.fill(linesIn, UNKNOWN);
-        for (IoPort port : HardwareCheck.serialPorts(owner.parts())) {
-            computer.submit(machine -> machine.announceLines(port));
+        for (int i = 0; i < MAX; i++) {
+            if (address(i) >= 0) {
+                IoPort port = IoPort.values()[address(i)];
+                computer.submit(machine -> machine.announceLines(port));
+            }
         }
     }
 
-    void stopped() { Arrays.fill(linesOut, 0); }
+    public void stopped() { Arrays.fill(linesOut, 0); }
 
     /** Carries what the machine has sent to the other ends, and keeps the lines right when cables come and go. */
-    void exchange(RunningComputer computer) {
+    public void exchange(RunningComputer computer) {
         for (RunningComputer.Sent sent : computer.takeSerial()) {
             int port = port(sent.port().ordinal());
             if (port < 0) {
@@ -208,7 +210,7 @@ public final class SerialPorts implements SerialPeer {
 
     // ---- Saving, also for clients ----
 
-    void save(CompoundTag tag) {
+    public void save(CompoundTag tag) {
         ListTag list = new ListTag();
         for (int i = 0; i < MAX; i++) {
             if (cables[i] != null) {
@@ -222,7 +224,7 @@ public final class SerialPorts implements SerialPeer {
         tag.put("serial", list);
     }
 
-    void load(CompoundTag tag) {
+    public void load(CompoundTag tag) {
         Arrays.fill(cables, null);
         for (Tag entry : tag.getList("serial", Tag.TAG_COMPOUND)) {
             CompoundTag cable = (CompoundTag) entry;

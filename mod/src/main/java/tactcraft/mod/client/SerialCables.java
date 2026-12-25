@@ -1,0 +1,74 @@
+package tactcraft.mod.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
+import tactcraft.mod.block.CaseBack;
+import tactcraft.mod.block.ComputerHost;
+import tactcraft.mod.block.FacingBlock;
+import tactcraft.mod.block.SerialDeviceBlockEntity;
+import tactcraft.mod.block.SerialPeer;
+import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.client.PartModels.Plug;
+import tactcraft.mod.palmtop.PalmtopBlockEntity;
+import tactcraft.mod.telephone.ExchangeBlockEntity;
+import tactcraft.mod.telephone.ExchangeSockets;
+import tactcraft.mod.telephone.PhoneModemBlockEntity;
+import tactcraft.mod.walkie.ChargerBlockEntity;
+
+/** Draws the cables in the COM ports of a computer. */
+final class SerialCables {
+    private static final int COLOR = 0xFF9A9482;
+
+    private SerialCables() { }
+
+    /**
+     * @param at from the corner of its block
+     * @param out where the cable leaves
+     */
+    private record Socket(Vec3 at, Direction out, Plug plug, boolean lying) {
+        static Socket of(BlockEntity entity, int port) {
+            Direction facing = entity == null || !entity.getBlockState().hasProperty(HorizontalDirectionalBlock.FACING) ? null
+                    : entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+            return facing == null ? null : switch (entity) {
+                case PalmtopBlockEntity palmtop -> new Socket(FacingBlock.turned(facing, new Vec3(15.1, 0.65, 9.27)), facing.getClockWise(), Plug.DE9, true);
+                case ComputerHost computer -> new Socket(CaseBack.socket(facing, port), facing.getOpposite(), Plug.DB25, false);
+                case PhoneModemBlockEntity modem -> new Socket(FacingBlock.turned(facing, new Vec3(8, 1.65, 13.3)), facing.getOpposite(), Plug.DB25, true);
+                case ExchangeBlockEntity exchange -> new Socket(ExchangeSockets.serial(facing), facing.getOpposite(), Plug.DB25, true);
+                case SerialDeviceBlockEntity device when device.serialSocket() != null ->
+                        new Socket(FacingBlock.turned(facing, device.serialSocket()), facing.getOpposite(),
+                                device instanceof ChargerBlockEntity ? Plug.DE9 : Plug.DB25, true);
+                default -> null;
+            };
+        }
+    }
+
+    /** Each cable is drawn once. Between two computers the one that comes first does it, and each draws its own plug. */
+    static <T extends BlockEntity & ComputerHost> void draw(T computer, PoseStack pose, MultiBufferSource buffers) {
+        Level level = computer.getLevel();
+        BlockPos pos = computer.getBlockPos();
+        for (int i = 0; i < SerialPorts.MAX; i++) {
+            SerialPeer.End end = computer.serial().cable(i);
+            Socket from = end == null ? null : Socket.of(computer, i);
+            if (from == null) {
+                continue;
+            }
+            PartModels.plug(from.plug, level, pos, pose, buffers, from.at, from.out, from.lying);
+            BlockEntity other = level.getBlockEntity(end.pos());
+            Socket to = Socket.of(other, end.port());
+            if (to == null || other instanceof ComputerHost && end.pos().compareTo(pos) < 0) {
+                continue;
+            }
+            Vec3 at = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(to.at);
+            CableRenderer.hang(level, pos, pose, buffers, from.at, from.out, at, to.out, 0.026, COLOR);
+            if (!(other instanceof ComputerHost)) {
+                PartModels.plug(to.plug, level, pos, pose, buffers, at, to.out, to.lying);
+            }
+        }
+    }
+}

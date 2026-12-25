@@ -37,7 +37,6 @@ import tactcraft.emulator.Disk;
 import tactcraft.emulator.HeadMove;
 import tactcraft.emulator.Machine;
 import tactcraft.emulator.RunningComputer;
-import tactcraft.emulator.ScreenFrame;
 import tactcraft.mod.Config;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
@@ -50,14 +49,12 @@ import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkPorts;
-import tactcraft.mod.network.ScreenPayload;
 import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider, MainsPower.Appliance {
+public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
-    private static final double WATCH_DISTANCE = 32;
     private static final int SCREEN_INTERVAL = 2;
     /** An XT supply loses almost a third of its power as heat. */
     private static final double PSU_EFFICIENCY = 0.7;
@@ -109,14 +106,14 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     private final BitSet keysDown = new BitSet(128);
     /** What each player in earshot knows about the sound. */
     private Map<UUID, SoundPayload.State> listeners = new HashMap<>();
-    /** The last frame each nearby player has received. */
-    private final Map<UUID, ScreenFrame> watchers = new HashMap<>();
+    private final ScreenSender screen = new ScreenSender();
 
     public PcCaseBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.PC_CASE_ENTITY.get(), pos, state);
         Arrays.fill(cards, CaseBack.Card.NONE);
     }
 
+    @Override
     public UUID computerId() { return id; }
 
     public CaseInventory parts() { return parts; }
@@ -145,11 +142,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
 
     boolean isOnBattery() { return on && !mains.isPresent() && hasPower(); }
 
-    /** The picture right now, or null when the machine is not running. */
-    public ScreenFrame frame() { return computer == null ? null : computer.output().frame(); }
-
     // ---- What players do ----
 
+    @Override
     public void togglePower(Player player) {
         play(Registry.SOUND_POWER_SWITCH, worldPosition, 0.6F);
         if (on) {
@@ -178,6 +173,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     /** The reset button. Memory is lost, the power stays on. */
+    @Override
     public void reset() {
         play(Registry.SOUND_POWER_SWITCH, worldPosition, 0.4F);
         if (computer != null) {
@@ -218,6 +214,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     /** A key event from a player. Ignored without a keyboard, as is everything typed at a switched-off computer. */
+    @Override
     public void key(int scanCode) {
         if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
             computer.submit(machine -> machine.key(scanCode));
@@ -271,7 +268,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
             }
         }
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
-            sendScreen();
+            screen.send((ServerLevel) level, worldPosition, frame());
         }
         sendSound();
     }
@@ -295,6 +292,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         return true;
     }
 
+    @Override
     public SerialPorts serial() { return serial; }
 
     public ParallelPorts parallel() { return parallel; }
@@ -302,8 +300,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public NetworkPorts network() { return network; }
 
     /** The machine, or null when it is not running. */
+    @Override
     public RunningComputer running() { return computer; }
 
+    @Override
     public void cablesChanged() {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -479,6 +479,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
     /** The card behind a bracket. The client knows nothing else about the parts. */
+    @Override
     public CaseBack.Card card(int position) {
         return level != null && level.isClientSide ? cards[position]
                 : CaseBack.Card.of(parts.getStackInSlot(CaseBack.slot(position)));
@@ -500,6 +501,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
     }
 
     /** Freezes the machine until the chunk or the server comes back. */
+    @Override
     public void sleep() { stop(true); }
 
     private void stop(boolean asleep) {
@@ -576,33 +578,6 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         super.setRemoved();
         stop(false);  // does nothing after onChunkUnloaded
         mains.detach();
-    }
-
-    // ---- Screen ----
-
-    private void sendScreen() {
-        ScreenFrame frame = frame();
-        if (frame == null && watchers.isEmpty()) {
-            return;
-        }
-        Map<UUID, ScreenFrame> previous = new HashMap<>(watchers);
-        watchers.clear();
-        for (ServerPlayer player : ((ServerLevel) level).players()) {
-            if (!player.blockPosition().closerThan(worldPosition, WATCH_DISTANCE) || !player.connection.hasChannel(ScreenPayload.TYPE)) {
-                continue;
-            }
-            ScreenFrame known = previous.get(player.getUUID());
-            if (frame == null) {
-                if (known != null) {
-                    player.connection.send(ScreenPayload.off(worldPosition));
-                }
-                continue;
-            }
-            watchers.put(player.getUUID(), frame);
-            if (known != frame) {
-                player.connection.send(ScreenPayload.of(worldPosition, known, frame));
-            }
-        }
     }
 
     // ---- Sound ----

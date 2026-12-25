@@ -6,6 +6,7 @@ import com.ostapyrih.voltcraft.api.item.RechargeableItem;
 import net.minecraft.world.item.ItemStack;
 import tactcraft.mod.Registry;
 import tactcraft.mod.mobile.MobileItem;
+import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
 
@@ -29,6 +30,13 @@ final class VoltCraftItems {
         private final BuiltInBattery battery = Pack.of(this);
 
         Mobile(Model model) { super(model); }
+
+        @Override
+        public BuiltInBattery builtInBattery() { return battery; }
+    }
+
+    static final class Palmtop extends PalmtopItem implements Pack {
+        private final BuiltInBattery battery = Pack.of(this);
 
         @Override
         public BuiltInBattery builtInBattery() { return battery; }

@@ -33,16 +33,22 @@ final class MonitorRenderer extends CableRenderer<MonitorBlockEntity> {
         pose.translate(0.5, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP / 16 : 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - state.getValue(HorizontalDirectionalBlock.FACING).toYRot()));
         pose.translate(-0.5, 0, -0.5);
-        VertexConsumer out = buffers.getBuffer(ScreenRenderType.of(screen.texture()));
-        Matrix4f matrix = pose.last().pose();
-        vertex(out, matrix, LEFT, TOP, 0, 0);
-        vertex(out, matrix, LEFT, BOTTOM, 0, 1);
-        vertex(out, matrix, RIGHT, BOTTOM, 1, 1);
-        vertex(out, matrix, RIGHT, TOP, 1, 0);
+        picture(screen, pose, buffers, LEFT, RIGHT, TOP, BOTTOM, Z, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f matrix, float x, float y, float u, float v) {
-        out.addVertex(matrix, x, y, Z).setColor(-1).setUv(u, v).setLight(LightTexture.FULL_BRIGHT);
+    /** The picture of a computer on a glass that faces north. */
+    static void picture(RemoteScreens.RemoteScreen screen, PoseStack pose, MultiBufferSource buffers, float left, float right,
+                        float top, float bottom, float z, int light) {
+        VertexConsumer out = buffers.getBuffer(ScreenRenderType.of(screen.texture()));
+        Matrix4f matrix = pose.last().pose();
+        vertex(out, matrix, left, top, z, 0, 0, light);
+        vertex(out, matrix, left, bottom, z, 0, 1, light);
+        vertex(out, matrix, right, bottom, z, 1, 1, light);
+        vertex(out, matrix, right, top, z, 1, 0, light);
+    }
+
+    private static void vertex(VertexConsumer out, Matrix4f matrix, float x, float y, float z, float u, float v, int light) {
+        out.addVertex(matrix, x, y, z).setColor(-1).setUv(u, v).setLight(light);
     }
 }

@@ -471,6 +471,7 @@ public final class MobileTests {
                 .thenWaitUntil(() -> test.assertTrue(hardware.calls() == 1, "no call"))
                 .thenExecute(() -> tell(hardware, "RING 1 5002"))
                 .thenWaitUntil(() -> see(test, pc, "CONNECT 9600"))
+                .thenWaitUntil(() -> test.assertTrue(cradles.get(1).dataPort().modem().hasCarrier(), "the other end is not ready"))
                 .thenExecute(() -> {
                     cradles.get(1).dataPort().modem().takeOutput();
                     cradles.get(1).dataPort().modem().receive("Hello from afar".getBytes(StandardCharsets.US_ASCII));

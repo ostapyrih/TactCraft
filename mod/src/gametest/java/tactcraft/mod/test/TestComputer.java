@@ -11,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.ScreenFrame;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.MonitorBlock;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseInventory;
 
@@ -55,7 +56,7 @@ final class TestComputer {
         computer.parts().setStackInSlot(slot, item.toStack());
     }
 
-    static String text(PcCaseBlockEntity computer) {
+    static String text(ComputerHost computer) {
         ScreenFrame frame = computer.frame();
         if (frame == null || frame.isBlank() || frame.isGraphics()) {
             return "";

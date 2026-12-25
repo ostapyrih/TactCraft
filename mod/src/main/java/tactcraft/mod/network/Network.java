@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
-import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.client.ClientAccess;
 import tactcraft.mod.mobile.Mobiles;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
@@ -22,7 +22,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("9");
+        PayloadRegistrar registrar = event.registrar("10");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -73,11 +73,11 @@ public final class Network {
         return !player.isSpectator() && player.canInteractWithBlock(pos, 1) ? player.level().getBlockEntity(pos) : null;
     }
 
-    private static void withComputer(BlockPos pos, IPayloadContext context, Consumer<PcCaseBlockEntity> action) {
+    private static void withComputer(BlockPos pos, IPayloadContext context, Consumer<ComputerHost> action) {
         Player player = context.player();
         // The distance check comes first: it keeps clients from loading chunks.
         if (!player.isSpectator() && player.canInteractWithBlock(pos, Cables.REACH)
-                && player.level().getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
+                && player.level().getBlockEntity(pos) instanceof ComputerHost computer) {
             action.accept(computer);
         }
     }

@@ -12,12 +12,14 @@ import tactcraft.emulator.ScreenFrame;
 import tactcraft.emulator.ScreenRenderer;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.network.ScreenPayload;
+import tactcraft.mod.palmtop.PalmtopBlock;
 
 /** Pictures of the computers nearby, by position of the case. Render thread only. */
 final class RemoteScreens {
     private static final long BLINK_MILLIS = 266;
     private static final Map<BlockPos, RemoteScreen> SCREENS = new HashMap<>();
     private static final int[] PIXELS = new int[ScreenRenderer.MAX_PIXELS];
+    private static final int[] GREYS = {0xFFA3B08A, 0xFF76836A, 0xFF4C584A, 0xFF1C2622};
     private static int nextTexture;
 
     private RemoteScreens() { }
@@ -30,7 +32,8 @@ final class RemoteScreens {
             }
             return;
         }
-        RemoteScreen screen = SCREENS.computeIfAbsent(payload.pos(), pos -> new RemoteScreen());
+        RemoteScreen screen = SCREENS.computeIfAbsent(payload.pos(), pos -> new RemoteScreen(Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getBlockState(pos).getBlock() instanceof PalmtopBlock));
         screen.frame = payload.apply(screen.frame);
     }
 
@@ -48,11 +51,21 @@ final class RemoteScreens {
     }
 
     static final class RemoteScreen {
+        /** A display of dark crystals instead of a tube. */
+        private final boolean crystals;
         private ScreenFrame frame;
         private ScreenFrame drawn;
         private boolean drawnBlink;
         private DynamicTexture texture;
         private ResourceLocation location;
+
+        private RemoteScreen(boolean crystals) { this.crystals = crystals; }
+
+        /** Four greys: what glows on a tube is dark here. */
+        private static int crystal(int argb) {
+            int brightness = ((argb >> 16 & 0xFF) * 3 + (argb >> 8 & 0xFF) * 6 + (argb & 0xFF)) / 10;
+            return GREYS[brightness < 30 ? 0 : brightness < 90 ? 1 : brightness < 150 ? 2 : 3];
+        }
 
         ScreenFrame frame() { return frame; }
 
@@ -77,7 +90,7 @@ final class RemoteScreens {
                 NativeImage image = texture.getPixels();
                 for (int y = 0; y < height * repeat; y++) {
                     for (int x = 0; x < width; x++) {
-                        int argb = PIXELS[y / repeat * width + x];
+                        int dot = PIXELS[y / repeat * width + x], argb = crystals ? crystal(dot) : dot;
                         int abgr = argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF;
                         image.setPixelRGBA(x, y, abgr);
                     }

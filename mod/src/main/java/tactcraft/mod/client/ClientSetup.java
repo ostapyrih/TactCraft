@@ -37,6 +37,7 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.DISH_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.CHARGER_ENTITY.get(), ChargerRenderer::new);
+            event.registerBlockEntityRenderer(Registry.PALMTOP_ENTITY.get(), context -> new PalmtopRenderer());
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new CaseRenderer());
         });
         bus.addListener(PartModels::register);

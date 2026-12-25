@@ -59,6 +59,9 @@ import tactcraft.mod.mobile.SwitchBlockEntity;
 import tactcraft.mod.mobile.TowerBlock;
 import tactcraft.mod.mobile.TowerBlockEntity;
 import tactcraft.mod.computer.PowerUse;
+import tactcraft.mod.palmtop.PalmtopBlock;
+import tactcraft.mod.palmtop.PalmtopBlockEntity;
+import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.power.BatteryCabinetBlock;
 import tactcraft.mod.power.BatteryCabinetBlockEntity;
 import tactcraft.mod.power.MainsPower;
@@ -187,6 +190,9 @@ public final class Registry {
     /** The cradle for radios, and later for telephones. */
     public static final DeferredBlock<ChargerBlock> CHARGER = block("phone_charger", () -> new ChargerBlock(plastic()));
 
+    /** Its item is not like those of other blocks: it has a battery. */
+    public static final DeferredBlock<PalmtopBlock> PALMTOP = BLOCKS.register("palmtop_dos", () -> new PalmtopBlock(plastic().noLootTable()));
+
     /** The job site of programmers. */
     public static final DeferredBlock<SoftwareCounterBlock> SOFTWARE_COUNTER = block("software_counter",
             () -> new SoftwareCounterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)
@@ -239,6 +245,7 @@ public final class Registry {
     /** Runs the switching centre of a mobile network. */
     public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR =
             ITEMS.register("floppy_360k_operator", () -> new FloppyItem("software/operator", Firm.SOTA, "made_by"));
+    public static final DeferredItem<PalmtopItem> PALMTOP_ITEM = ITEMS.register("palmtop_dos", MainsPower::palmtop);
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> MainsPower.walkie(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> MainsPower.walkie(Band.VHF));
     public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> MainsPower.walkie(Band.UHF));
@@ -322,6 +329,8 @@ public final class Registry {
     public static final Supplier<BlockEntityType<DishBlockEntity>> DISH_ENTITY = BLOCK_ENTITIES.register(
             "microwave_dish", () -> BlockEntityType.Builder.of(DishBlockEntity::new, MICROWAVE_DISH.get()).build(null));
 
+    public static final Supplier<BlockEntityType<PalmtopBlockEntity>> PALMTOP_ENTITY = BLOCK_ENTITIES.register(
+            "palmtop_dos", () -> BlockEntityType.Builder.of(PalmtopBlockEntity::new, PALMTOP.get()).build(null));
     public static final Supplier<BlockEntityType<BatteryCabinetBlockEntity>> BATTERY_CABINET_ENTITY = BLOCK_ENTITIES.register(
             "battery_cabinet", () -> BlockEntityType.Builder.of(BatteryCabinetBlockEntity::new, BATTERY_CABINET.get()).build(null));
 

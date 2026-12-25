@@ -28,6 +28,7 @@ import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseFront;
 import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.block.RadioModemBlockEntity;
@@ -60,7 +61,7 @@ public final class ComputerTests {
                 });
     }
 
-    static void see(GameTestHelper test, PcCaseBlockEntity computer, String text) {
+    static void see(GameTestHelper test, ComputerHost computer, String text) {
         test.assertTrue(TestComputer.text(computer).contains(text), "no \"" + text + "\" on the screen:\n" + TestComputer.text(computer).replaceAll("(.{80})", "$1\n").replaceAll(" +\n", "\n").strip());
     }
 
@@ -555,13 +556,13 @@ public final class ComputerTests {
 
     private static final String KEYS = "\0\0331234567890-=\b\tqwertyuiop[]\r\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
 
-    static void type(PcCaseBlockEntity computer, String text) {
+    static void type(ComputerHost computer, String text) {
         for (char c : text.toCharArray()) {
             type(computer, KEYS.indexOf(c), KEYS.indexOf(c) | 0x80);
         }
     }
 
-    static void type(PcCaseBlockEntity computer, int... codes) {
+    static void type(ComputerHost computer, int... codes) {
         for (int code : codes) {
             computer.key(code);
         }

@@ -7,6 +7,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.mobile.MobileItem;
+import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
 
@@ -63,6 +64,8 @@ public interface MainsPower {
     static WalkieItem walkie(Band band) { return ELECTRICITY ? new VoltCraftItems.Walkie(band) : new WalkieItem(band); }
 
     static MobileItem mobile(MobileItem.Model model) { return ELECTRICITY ? new VoltCraftItems.Mobile(model) : new MobileItem(model); }
+
+    static PalmtopItem palmtop() { return ELECTRICITY ? new VoltCraftItems.Palmtop() : new PalmtopItem(); }
 
     static void register(IEventBus bus) {
         if (ELECTRICITY) {

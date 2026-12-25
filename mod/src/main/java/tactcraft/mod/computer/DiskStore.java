@@ -27,7 +27,8 @@ public final class DiskStore {
 
     /** Gives a disk item its identity the first time it is used. Call on the server thread. */
     public static void identify(ItemStack stack) {
-        boolean storesData = stack.is(Registry.HARD_DRIVE_20MB.get()) || stack.is(Registry.FLOPPY_BLANK.get());
+        boolean storesData = stack.is(Registry.HARD_DRIVE_20MB.get()) || stack.is(Registry.FLOPPY_BLANK.get())
+                || stack.is(Registry.PALMTOP_ITEM.get());
         if (storesData && !stack.has(Registry.DISK_ID.get())) {
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
         }
@@ -42,7 +43,27 @@ public final class DiskStore {
         if (stack.getItem() instanceof FloppyItem floppy) {
             return floppy.image() != null ? software(floppy) : open(stack, floppy.type().geometry());
         }
+        if (stack.is(Registry.PALMTOP_ITEM.get())) {
+            installSystem(stack.get(Registry.DISK_ID.get()));
+            return open(stack, DiskGeometry.PALMTOP_2MB);
+        }
         return stack.isEmpty() ? null : open(stack, DiskGeometry.HARD_DISK_20MB);
+    }
+
+    /** A new palmtop comes with DOS. */
+    private void installSystem(UUID id) throws IOException {
+        Path image = id == null ? null : folder.resolve(id + ".img");
+        if (image == null || Files.exists(image)) {
+            return;
+        }
+        try (InputStream in = DiskStore.class.getResourceAsStream("/tactcraft/freedos/palmtop.img")) {
+            if (in == null) {
+                throw new IOException("this build has no disk image for the palmtop");
+            }
+            Path temporary = folder.resolve(id + ".tmp");
+            Files.write(temporary, in.readAllBytes());
+            Files.move(temporary, image);
+        }
     }
 
     private Disk open(ItemStack stack, DiskGeometry geometry) throws IOException {

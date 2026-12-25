@@ -1,6 +1,7 @@
 package tactcraft.mod.client;
 
 import java.util.TreeSet;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,10 +14,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
-import tactcraft.mod.block.PcCaseBlock;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
+import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Sitting at the computer: its picture fills the window and every key goes to it. Shift+Esc gets up. */
 final class TerminalScreen extends Screen {
@@ -31,7 +33,7 @@ final class TerminalScreen extends Screen {
     private Button reset, ctrlAltDel;
 
     TerminalScreen(BlockPos pcCase) {
-        super(Component.translatable("block.tactcraft.pc_case_xt"));
+        super(Minecraft.getInstance().level.getBlockState(pcCase).getBlock().getName());
         this.pcCase = pcCase;
     }
 
@@ -73,7 +75,7 @@ final class TerminalScreen extends Screen {
     @Override
     public void tick() {
         if (minecraft.player == null || !minecraft.player.canInteractWithBlock(pcCase, Cables.REACH)
-                || !(minecraft.level.getBlockState(pcCase).getBlock() instanceof PcCaseBlock)) {
+                || !(minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost)) {
             onClose();
         } else {
             lookAround();
@@ -82,6 +84,9 @@ final class TerminalScreen extends Screen {
 
     /** What is missing to work with the computer. */
     private void lookAround() {
+        if (minecraft.level.getBlockEntity(pcCase) instanceof PalmtopBlockEntity) {
+            return;  // all in one
+        }
         BlockEntity monitor = Connections.search(minecraft.level, pcCase, Port.VIDEO);
         RemoteScreens.RemoteScreen screen = RemoteScreens.get(pcCase);
         showsPicture = false;

@@ -21,6 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -28,10 +29,13 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import tactcraft.emulator.Disk;
 import tactcraft.emulator.FloppyType;
+import tactcraft.emulator.IoPort;
 import tactcraft.emulator.Machine;
 import tactcraft.emulator.RunningComputer;
+import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Config;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlockEntity;
 
 /**
@@ -48,7 +52,7 @@ public final class ComputerManager {
     private final Path states;
     private final DiskStore disks;
     private final ExecutorService workers;
-    private final Set<PcCaseBlockEntity> active = new HashSet<>();
+    private final Set<ComputerHost> active = new HashSet<>();
     /** Computers whose files are still being written or closed. */
     private final Map<UUID, CompletableFuture<Void>> closing = new HashMap<>();
 
@@ -75,7 +79,7 @@ public final class ComputerManager {
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
             if (instance != null) {
-                new ArrayList<>(instance.active).forEach(PcCaseBlockEntity::sleep);
+                new ArrayList<>(instance.active).forEach(ComputerHost::sleep);
             }
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
@@ -95,8 +99,8 @@ public final class ComputerManager {
     /** Other running computers close enough to breathe the same warm air. */
     public int countActiveNear(PcCaseBlockEntity computer) {
         int count = 0;
-        for (PcCaseBlockEntity other : active) {
-            if (other != computer && other.getLevel() == computer.getLevel()
+        for (ComputerHost other : active) {
+            if (other instanceof PcCaseBlockEntity && other != computer && other.getLevel() == computer.getLevel()
                     && other.getBlockPos().closerThan(computer.getBlockPos(), 2.5)) {
                 count++;
             }
@@ -151,6 +155,23 @@ public final class ComputerManager {
         }
     }
 
+    /** A palmtop has no drives for disks, only the one in its memory. */
+    public RunningComputer startPalmtop(ComputerHost owner, ItemStack item, byte[] cmos) throws IOException {
+        Disk disk = disks.open(item);
+        if (disk == null) {
+            throw new IOException("its disk is in use");
+        }
+        try {
+            Machine machine = wake(owner.computerId(), new Machine.Config(Config.XT_SPEED.get(), 640, VideoCard.CGA, List.of(),
+                    List.of(disk), List.of(IoPort.COM1), cmos, LocalDateTime::now), List.of());
+            active.add(owner);
+            return new RunningComputer(machine, cmos, workers);
+        } catch (IOException | RuntimeException e) {
+            closeAll(List.of(disk));
+            throw e;
+        }
+    }
+
     private Machine wake(UUID id, Machine.Config config, List<Disk> floppies) throws IOException {
         Path state = states.resolve(id + ".state");
         Machine machine = build(config, floppies);
@@ -184,7 +205,7 @@ public final class ComputerManager {
     }
 
     /** Stops a computer and frees its disks. When asleep, it will continue later; otherwise its memory is lost. */
-    public void stop(PcCaseBlockEntity owner, RunningComputer computer, int drives, boolean asleep) {
+    public void stop(ComputerHost owner, RunningComputer computer, int drives, boolean asleep) {
         active.remove(owner);
         UUID id = owner.computerId();
         Path state = states.resolve(id + ".state");

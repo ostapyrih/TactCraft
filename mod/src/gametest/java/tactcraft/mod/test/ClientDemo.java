@@ -25,6 +25,7 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.telephone.Lines;
 import tactcraft.mod.telephone.Wire;
 import tactcraft.mod.telephone.WirePoint;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.client.ClientAccess;
@@ -79,6 +80,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("palmtop")) {
+                    server(ClientDemo::buildPalmtop);
+                    step = 899;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -201,6 +205,22 @@ public final class ClientDemo {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
+            case 900 -> when(shows(mc, PALMTOP, "C:\\>"), 20, () -> server(level -> {
+                ComputerTests.type(palmtop(level), "term\r");
+            }));
+            case 901 -> when(shows(mc, PALMTOP, "Esc quits"), 40, () -> {
+                mc.options.hideGui = true;
+                server(level -> ComputerTests.type(palmtop(level), "ati\r"));
+            });
+            case 902 -> when(true, 60, () -> shoot("palmtop"));
+            case 903 -> when(true, 10, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 5.2, -59.6, 0.2, 0, 24)));
+            case 904 -> when(true, 40, () -> shoot("cabinet"));
+            case 905 -> when(true, 10, () -> {
+                mc.options.hideGui = false;
+                ClientAccess.openTerminal(PALMTOP);
+            });
+            case 906 -> when(true, 30, () -> shoot("palmtop_screen"));
+            case 907 -> when(true, 1, mc::stop);
             case 500 -> when(true, 60, () -> server(level -> computer(level, MONO)
                     .togglePower(level.getServer().getPlayerList().getPlayers().getFirst())));
             case 501 -> when(true, 500, () -> server(level -> stand(level, -1.35, -0.1, -3.6, -27, 13)));
@@ -612,6 +632,38 @@ public final class ClientDemo {
         player.teleportTo(level, -1.5, -60, -4.5, 0, 0);
     }
 
+    private static final BlockPos PALMTOP = new BlockPos(0, -59, 1);
+
+    private static tactcraft.mod.palmtop.PalmtopBlockEntity palmtop(ServerLevel level) {
+        return (tactcraft.mod.palmtop.PalmtopBlockEntity) level.getBlockEntity(PALMTOP);
+    }
+
+    /** A palmtop at the data cable of a telephone in its cradle, and a battery cabinet that feeds an exchange. */
+    private static void buildPalmtop(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        for (int x = -1; x <= 1; x++) {
+            level.setBlockAndUpdate(PALMTOP.offset(x, -1, 0), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+        }
+        MobileTests.place(level, PALMTOP, Registry.PALMTOP, Direction.NORTH);
+        palmtop(level).togglePower(player);
+        tactcraft.mod.walkie.ChargerBlockEntity cradle = MobileTests.place(level, PALMTOP.east(), Registry.CHARGER, Direction.NORTH);
+        cradle.swap(Registry.PHONE_GSM_CANDYBAR.toStack());
+        PhoneTests.hold(player, Registry.PHONE_DATA_CABLE);
+        ComputerTests.click(player, PALMTOP, Direction.UP, 0.2);
+        ComputerTests.click(player, PALMTOP.east(), Direction.UP, 0.2);
+        MobileTests.place(level, PALMTOP.offset(4, -1, 2), Registry.PHONE_EXCHANGE, Direction.NORTH);
+        MobileTests.place(level, PALMTOP.offset(5, -1, 2), Registry.BATTERY_CABINET, Direction.NORTH);
+        for (int i = 0; i < 3; i++) {
+            PhoneTests.hold(player, Registry.EXCHANGE_BATTERY);
+            ComputerTests.click(player, PALMTOP.offset(5, -1, 2), Direction.NORTH, 0.5);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(level, 1.0, -59.4, -0.4, 8, 42);
+    }
+
     private static final BlockPos STATION = new BlockPos(0, -59, 2);
 
     /** From the left as one sees them: base station, repeater, analyser, jammer. Antennas behind them. */
@@ -676,7 +728,7 @@ public final class ClientDemo {
     /** Whether a computer in the world has a text on its screen. A slow machine boots it slowly, too. */
     private static boolean shows(Minecraft mc, BlockPos pos, String text) {
         var server = mc.getSingleplayerServer();
-        return server.submit(() -> TestComputer.text(computer(server.overworld(), pos)).contains(text)).join();
+        return server.submit(() -> TestComputer.text((ComputerHost) server.overworld().getBlockEntity(pos)).contains(text)).join();
     }
 
     private static void createWorld(Minecraft mc) {

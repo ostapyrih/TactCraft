@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPF",
+    "CRB",
+    "NSN"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "tag": "c:glass_panes"
+    },
+    "F": {
+      "item": "tactcraft:floppy_360k_freedos"
+    },
+    "C": {
+      "item": "tactcraft:cpu_8086"
+    },
+    "R": {
+      "item": "tactcraft:ram_256k"
+    },
+    "B": {
+      "item": "tactcraft:bios_chip"
+    },
+    "N": {
+      "tag": "c:ingots/copper"
+    },
+    "S": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:palmtop_dos",
+    "count": 1
+  }
+}
