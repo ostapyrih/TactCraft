@@ -28,6 +28,7 @@ Find your message or problem. The search at the top looks here too.
 | What you see | What to do |
 |---|---|
 | `No operating system found` | insert the FreeDOS floppy, and the computer starts from it by itself |
+| `This floppy has programs on it, but no system` | this floppy cannot start a computer, which goes on with the hard disk. Even Vikna is only a shell: [install FreeDOS](first-computer.html) first, then type `INSTALL` |
 | The floppy does not go in | there is another one in the drive, press its lever first |
 | Floppy drive needs a controller card | add {% include i.html id="card_floppy_xt" %} |
 | Hard disk needs an MFM card | add {% include i.html id="card_mfm_xt" %} |

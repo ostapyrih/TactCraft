@@ -145,7 +145,8 @@ class FreeDosTest {
         Console c = new Console(new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, 1024, VideoCard.VGA,
                 List.of(FloppyType.F1200K, type), List.of(), List.of(), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), true));
-        c.machine.insertFloppy(1, MemoryDisk.blank(type.geometry()));
+        MemoryDisk data = MemoryDisk.blank(type.geometry());
+        c.machine.insertFloppy(1, data);
         c.await("Press any key", 60);
         c.press(0x01);
         c.await("A:\\>", 30);
@@ -165,6 +166,12 @@ class FreeDosTest {
         long free = Long.parseLong(words[words.length - 1].replaceAll("[^0-9]", ""));
         long size = type.geometry().totalBytes();
         assertTrue(free > size - 120_000 && free < size, size + ":\n" + c.screen());
+
+        // Forgotten in the drive, it does not hang the computer
+        c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(type), List.of(),
+                new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, data);
+        c.await("No operating system found", 20);
     }
 
     private static Console prompt(MemoryDisk setup, List<FloppyType> drives) {

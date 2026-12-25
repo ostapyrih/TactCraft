@@ -90,6 +90,7 @@ p_at        equ 0BEh        ; 0 = XT, 2 = 80286, 3 = 80386
 p_mouse     equ 0C0h        ; far pointer to the program that wants to hear about the mouse
 p_mousedata equ 0C4h        ; the bytes of a packet
 p_mousecnt  equ 0C8h
+p_next      equ 0C9h        ; place in the boot order of the device that is starting
 
 IDLE_POLLS  equ 12
 DEV_NONE    equ 0FFh
@@ -1373,6 +1374,7 @@ int19:
     cmp al, DEV_ANY
     je .ordered
     mov byte [p_only], DEV_ANY
+    mov byte [p_next], 3    ; nothing comes after it
     mov dl, al
     call try_boot
     jmp .failed
@@ -1383,6 +1385,7 @@ int19:
     mov dl, [p_fields+5+bx]
     cmp dl, DEV_NONE
     je .skip
+    mov [p_next], bl
     push bx
     call try_boot
     pop bx
@@ -1473,7 +1476,34 @@ try_boot:                   ; DL = device; returns only on failure. DS = 40h
     ret
 .loaded:
     cmp word [es:7DFEh], 0AA55h
-    je .go
+    je .signed
+.no:
+    ret
+.signed:                    ; Floppies made with mtools jump to the hard disk, even when there is none: skip them.
+    cmp word [es:7C3Eh], 31FAh
+    jne .formatted
+    cmp word [es:7C4Fh], 0A5F3h
+    jne .formatted
+    cmp word [es:7C51h], 56EAh
+    je .no
+.formatted:                 ; Also those of FORMAT, which only wait for a key. They say so in their sector.
+    push cs
+    pop ds
+    mov di, 7C3Eh
+.search:
+    mov si, not_bootable
+    mov cx, not_bootable.end-not_bootable
+    push di
+    repe cmpsb
+    pop di
+    je .no_system
+    inc di
+    cmp di, 7DE0h
+    jb .search
+    jmp .go
+.no_system:
+    mov ax, 40h
+    mov ds, ax
     ret
 .go:
     xor ax, ax
@@ -3384,12 +3414,17 @@ mouse_byte:                 ; returns AL
     clc
     ret
 
-int18:
-    mov si, msg_no_system
-    call puts
-    xor ah, ah
-    int 16h
-    int 19h
+int18:                      ; a boot sector gives up: go on with the next device
+    sti
+    cld
+    mov ax, 40h
+    mov ds, ax
+    xor ax, ax
+    mov ss, ax
+    mov sp, 7C00h
+    mov bl, [p_next]
+    xor bh, bh
+    jmp int19.skip
 
 int1a:
     ENTER_SERVICE
@@ -3516,6 +3551,8 @@ msg_newline     db 13, 10, 0
 msg_dot         db '. ', 0
 msg_no_system   db 13, 10, 'No operating system found.', 13, 10
                 db 'Insert a system disk, or press a key for the boot menu, DEL for setup.', 13, 10, 0
+not_bootable    db 'not a bootable disk'
+.end:
 msg_menu_title  db 'TactBIOS - Boot menu', 0
 msg_menu_help   db 'Arrows or 1-4 select, ENTER boots, ESC follows the boot order', 0
 msg_setup_title db 'TactBIOS - Setup', 0

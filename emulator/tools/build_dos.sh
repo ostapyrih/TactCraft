@@ -28,7 +28,7 @@ build_floppy() {
         target=$software/$name.img
         [ "$sizes" = "$size" ] || [ $size = 1200 ] || [ $size = 360 ] || target=$software/${name}_$size.img
         rm -f "$target"
-        mformat -C -f $size -N 19900514 -v "$volume" -i "$target" ::
+        mformat -C -f $size -N 19900514 -v "$volume" -B "$work/program.bin" -i "$target" ::
         mcopy -m -i "$target" "$work"/disk/* ::
     done
     rm "$work"/disk/*
@@ -44,6 +44,7 @@ assemble_window() {
 }
 
 mkdir "$work/disk"
+nasm -Wall -Werror -f bin src/main/dos/program.asm -o "$work/program.bin"
 
 # The installer on a 3.5" floppy, with the same boot sector
 mkdir "$work/system"

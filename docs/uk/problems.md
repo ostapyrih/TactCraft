@@ -28,6 +28,7 @@ description: "Комп'ютер, радіо чи телефон TactCraft не �
 | Що бачиш | Що робити |
 |---|---|
 | `No operating system found` | встав дискету FreeDOS, і комп'ютер сам із неї завантажиться |
+| `This floppy has programs on it, but no system` | це не системна дискета, комп'ютер іде далі до жорсткого диска. Навіть Vikna лише оболонка: спершу [постав FreeDOS](first-computer.html), а тоді напиши `INSTALL` |
 | Дискета не вставляється | у цьому дисководі вже є інша, спершу натисни його важіль |
 | Дисководу треба карта контролера | постав {% include i.html id="card_floppy_xt" text="контролер дискет" %} |
 | Диску треба карта MFM | постав {% include i.html id="card_mfm_xt" text="контролер жорсткого диска MFM" %} |

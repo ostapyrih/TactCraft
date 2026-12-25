@@ -160,6 +160,39 @@ class MachineTest {
         c.await("hung", 10);
     }
 
+    /** A floppy with programs says so, and the computer goes on with the hard disk. */
+    @Test
+    void goesOnAfterAFloppyWithoutSystem() throws Exception {
+        for (String name : new String[] {"office.img", "pbx.img"}) {
+            byte[] image = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(System.getProperty("software"), name));
+            Console c = console(bootableHardDisk("from C"));
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), image.clone(), false));
+            c.await("from C", 10);
+            assertTrue(c.screen().contains("programs on it, but no system"), c.screen());
+
+            for (Console none : new Console[] {console(), console(MemoryDisk.blank(DiskGeometry.HARD_DISK_20MB))}) {
+                none.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), image.clone(), false));
+                none.await("No operating system found", 10);
+                none.run(100);
+                assertTrue(none.screen().indexOf("but no system") == none.screen().lastIndexOf("but no system"), "tried once");
+                none.machine.insertFloppy(0, bootable("from A", ""));
+                none.run(10);
+                none.press(0x01);
+                none.run(20);
+                none.press(0x01);
+                none.await("from A", 10);
+            }
+
+            // Copies that players made before: their sector jumps to a hard disk, even to an empty one
+            byte[] old = HexFormat.of().parseHex("FA31C08ED88EC0FCB90001BE007CBF0080F3A5EA56000008B80102BB007CBA8000B90100CD137205EA007C0000CD19");
+            java.util.Arrays.fill(image, 0x3E, 510, (byte) 0);
+            System.arraycopy(old, 0, image, 0x3E, old.length);
+            Console c2 = console(MemoryDisk.blank(DiskGeometry.HARD_DISK_20MB));
+            c2.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), image, false));
+            c2.await("No operating system found", 10);
+        }
+    }
+
     @Test
     void bootsAFloppyInsertedAfterwards() {
         Console c = console(MemoryDisk.blank(DiskGeometry.HARD_DISK_20MB));
