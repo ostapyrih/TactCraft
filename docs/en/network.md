@@ -67,7 +67,7 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 
 ## With Vikna
 
-[Vikna](software.html#shells) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded.
+[Vikna](software.html#shells) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded. Without a network card Vikna says so. Whether a cable is connected the driver does not know, just like a real one: try `PING`, or click the port with an empty hand.
 
 **Vikna for Workgroups** ({% include i.html id="floppy_1200k_workgroups" %}) shows the other computers as icons:
 

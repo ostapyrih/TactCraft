@@ -1275,14 +1275,19 @@ net_running:                ; carry when there is no packet driver
     ret
 
 net_start:                  ; The driver must stay in memory, so DOS gets it when it has gone. Then this program comes back.
-    call net_running
-    mov si, error_net_on
-    jnc .complain
     mov si, name_net
     mov di, program
     call find_program
     mov si, error_net
     jc .complain
+    mov dx, 300h            ; where the drivers expect the card. Without one nothing answers there.
+    in al, dx               ; NET would say so, too, but this program covers its words at once.
+    cmp al, 0FFh
+    mov si, error_net_card
+    je .complain
+    call net_running
+    mov si, error_net_on
+    jnc .complain
     mov si, question_net
     call ask_number
     jc .done
@@ -2183,6 +2188,7 @@ error_run   db 'The program could not be started.', 10, 'There may be too little
 error_edit  db SELF, ' needs EDIT.COM for this. It is on the Office', 10, 'and Programming floppies: copy it to C:\FREEDOS.', 0
 error_xfer  db SELF, ' needs XFER.COM for this. It is on the FreeDOS', 10, 'floppy: copy it to C:\FREEDOS.', 0
 error_net   db SELF, ' needs the Network floppy (Hayloft) for this.', 10, 'Put it in and run its INSTALL.', 0
+error_net_card db 'There is no network card in this computer.', 10, 'It needs an NE1000, an NE2000 or a WaveLAN card.', 0
 error_net_on db 'The network is running already.', 0
 error_net_off db 'The network is not running.', 10, 'Choose "Start network" first.', 0
 error_number db 'It must be a number from 1 to 254.', 0

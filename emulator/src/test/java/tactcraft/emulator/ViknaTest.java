@@ -309,6 +309,34 @@ class ViknaTest {
         c.await("to end the server", 60);
     }
 
+    /** NET says it in DOS, but Vikna comes back at once and covers it, so it has to say it, too. */
+    @Test
+    void networkNeedsACard() throws Exception {
+        c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA, List.of(FloppyType.F360K, FloppyType.F1200K),
+                List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, disk("freedos.image", ""));
+        c.machine.insertFloppy(1, disk("software", FloppyType.F1200K, "vikna2.img"));
+        c.await("Press any key", 60);
+        c.press(ESC);
+        c.await("A:\\>", 30);
+        c.type("copy b:vikna.com a:\r");
+        c.await("=>> a:vikna.com\nA:", 30);
+        c.run(60);
+        c.machine.insertFloppy(1, disk("software", "net.img"));
+        c.type("b:\rcls\rnet 5\r");
+        c.await("There is no network card in this computer", 60);
+        c.run(20);
+        c.type("cls\rcopy a:vikna.com\r");
+        c.await("=>> .\\vikna.com\nB:", 60);
+        c.run(60);
+        c.type("cls\rvikna\r");
+        see("DOS prompt");
+        keys(HOME, END, ENTER, ENTER);
+        see("There is no network card in this computer");
+        keys(ENTER);
+        see("DOS prompt");
+    }
+
     /** The picture is right, and a computer that only shows it costs next to nothing. */
     @Test
     void drawsPictures() throws Exception {
