@@ -24,6 +24,7 @@ import tactcraft.mod.mobile.SwitchBlockEntity;
 import tactcraft.mod.power.Backup;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.telephone.Exchange;
+import tactcraft.telephone.Modem;
 import tactcraft.telephone.Tone;
 
 /** Connects an {@link Exchange} to its telephones, its computer, the mains and its battery. */
@@ -212,6 +213,19 @@ public final class ExchangeBlockEntity extends SerialDeviceBlockEntity implement
         ExchangeBlockEntity other = other();
         int far = other == null ? -1 : other.exchange.lineOfChannel(peer - Exchange.LINES);
         return far < 0 ? null : other.find(far);
+    }
+
+    /** The modem that a line talks to, on a line or in a cradle for mobile telephones, or null. */
+    Modem peerModem(int line) {
+        int peer = on ? exchange.peer(line) : -1;
+        SwitchBlockEntity mobile = peer < Exchange.LINES ? null : mobile();
+        return mobile != null ? mobile.modemOn(peer - Exchange.LINES) : peer(line) instanceof PhoneModemBlockEntity other ? other.modem() : null;
+    }
+
+    /** The modem on a line that a channel of the trunk is linked to, or null. */
+    public Modem modemOn(int channel) {
+        int line = exchange.lineOfChannel(channel);
+        return line >= 0 && find(line) instanceof PhoneModemBlockEntity found ? found.modem() : null;
     }
 
     /** Whether a line is linked to another one, here or over the trunk. */

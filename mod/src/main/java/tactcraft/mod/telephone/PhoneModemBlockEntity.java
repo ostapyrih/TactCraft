@@ -55,6 +55,9 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     @Override
     public boolean isOffHook() { return on && modem.isOffHook(); }
 
+    /** The modem when it is switched on, or null. */
+    Modem modem() { return on ? modem : null; }
+
     boolean isWhistling() { return on && modem.isWhistling(); }
 
     public boolean hasCarrier() { return on && modem.hasCarrier(); }
@@ -114,7 +117,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         modem.dataTerminalReady(computer != null && (computer.linesFrom(cable(0).port()) & SerialEvent.DSR) != 0);
         ExchangeBlockEntity exchange = line.exchange();
         Tone tone = exchange == null ? Tone.OFF : exchange.tone(line());
-        Modem peer = exchange != null && exchange.peer(line()) instanceof PhoneModemBlockEntity other && other.on ? other.modem : null;
+        Modem peer = exchange == null ? null : exchange.peerModem(line());
         modem.tick(exchange != null && exchange.isRinging(line()), tone, peer);
         char key = modem.takeDialled();
         if (key != 0 && exchange != null) {

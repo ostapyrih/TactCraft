@@ -42,7 +42,7 @@ assemble term
 build_floppy operator SOTATELECOM operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm strings.inc console.inc serial2.inc
 assemble comm
 assemble xfer
-build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt
+build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt mobile.txt
 assemble bbs
 assemble xfer
 build_floppy bbs HAYLOFT_BBS bbs.asm xfer.asm serial.inc modem.inc modem.txt bbs.txt

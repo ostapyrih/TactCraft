@@ -1,0 +1,27 @@
+MOBILE TELEPHONE AT A COMPUTER
+
+Put a telephone that is switched on into its cradle and join the cradle with a
+COM port: use the data cable. The telephone then works like a modem. COMM, XFER
+and BBS use it as they are. GSM carries 9600 bits per second, telephones of the
+first generation 1200. The other end is a modem at a telephone line, or another
+telephone in a cradle.
+
+All commands of MODEM.TXT work: ATDT5002 calls, ATA answers, ATS0=1 answers by
+itself, +++ and ATH hang up. These are new:
+
+  AT+CSQ               strength of the signal, 0 to 31, or 99 for none
+  AT+COPS?             name of the network
+  AT+CREG?             0,1 at home, 0,5 guest in another network,
+                       0,2 searching, 0,3 not allowed
+  AT+CNUM              number of this telephone
+  AT+CBC               charge of the battery, percent
+
+Messages, for GSM. A pager can only read them:
+
+  AT+CMGL              lists all messages
+  AT+CMGR=1            shows one
+  AT+CMGD=1            deletes one
+  AT+CMGS="5002"       sends one. Type the text after the > sign and end it
+                       with Ctrl+Z, or press Esc to stop
+
+  +CMTI: "ME",1        comes by itself: message 1 is new

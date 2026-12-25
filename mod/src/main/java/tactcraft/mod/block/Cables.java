@@ -154,6 +154,14 @@ public final class Cables {
         return !pointed ? peer.free() : peer.cable(port) == null ? port : -1;
     }
 
+    /** Whether this cable makes sense between the two. One of them has to be a computer. */
+    private static boolean fits(ItemStack cable, SerialPeer a, SerialPeer b) {
+        if (a.cableItem() != null && b.cableItem() != null) {
+            return false;
+        }
+        return cable.is(a.cableItem() != null ? a.cableItem() : b.cableItem() != null ? b.cableItem() : Registry.SERIAL_CABLE);
+    }
+
     /** @param port the part of the back of a case that was clicked, or -1 */
     public static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
@@ -165,7 +173,7 @@ public final class Cables {
         } else if (to < 0) {
             say(player, "port_taken");
         } else if (first == null || first == peer || from < 0
-                || !(first instanceof SerialPorts) && !(peer instanceof SerialPorts)) {
+                || !fits(cable, first, peer)) {
             hold(player, clicked.getBlockPos(), to);
             click(player.level(), clicked.getBlockPos(), 1);
             say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
@@ -278,9 +286,10 @@ public final class Cables {
         if (computer.serial().cable(port) == null) {
             return NetworkCabling.unscrew(player, computer, port);
         }
+        DeferredItem<Item> cable = computer.serial().cableItem(port);
         computer.serial().disconnect(port);
         click(player.level(), computer.getBlockPos(), 0.8F);
-        player.getInventory().placeItemBackInInventory(Registry.SERIAL_CABLE.toStack());
+        player.getInventory().placeItemBackInInventory(cable.toStack());
         return true;
     }
 

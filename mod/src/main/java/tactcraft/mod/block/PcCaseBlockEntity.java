@@ -552,9 +552,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements MenuProvider
         for (int count = parallel.disconnectAll(); count > 0; count--) {
             Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
         }
-        for (int count = serial.disconnectAll(); count > 0; count--) {
-            Cables.drop(level, worldPosition, Registry.SERIAL_CABLE);
-        }
+        serial.dropAll();
         for (int slot = 0; slot < CaseInventory.SIZE; slot++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     parts.getStackInSlot(slot));

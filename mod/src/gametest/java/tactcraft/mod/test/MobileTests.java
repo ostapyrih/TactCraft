@@ -24,6 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.mobile.Dishes;
@@ -38,6 +39,7 @@ import tactcraft.mod.network.MobilePayload.Phase;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
 import tactcraft.mod.walkie.Walkies;
 import tactcraft.mod.telephone.Conversations;
+import tactcraft.mod.walkie.ChargerBlockEntity;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.PhoneBlockEntity;
 import tactcraft.telephone.MobileSwitch;
@@ -403,6 +405,89 @@ public final class MobileTests {
 
     private static boolean hearsAt(BlockPos analyzer, ServerPlayer listener, ServerPlayer speaker) {
         return Walkies.listeners(speaker.getUUID()).stream().anyMatch(l -> l.player().equals(listener.getUUID()) && analyzer.equals(l.station()));
+    }
+
+    /** TERM talks to a telephone in a cradle: it asks for the number, calls another cradle, and sends a message. */
+    @GameTest(template = "empty", timeoutTicks = 6000, batch = "dataCalls")
+    public static void telephonesInCradlesAreModems(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS);
+        ServerPlayer anna = enter(test);
+        PcCaseBlockEntity pc = ComputerTests.build(test);
+        TestComputer.put(pc, 10, Registry.CARD_SERIAL);
+        pc.parts().setStackInSlot(9, ItemStack.EMPTY);
+        pc.parts().setStackInSlot(14, ItemStack.EMPTY);
+        pc.insertFloppy(anna, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        SwitchBlockEntity centre = place(level, at.west(), Registry.MSC_RACK, Direction.NORTH);
+        RegisterBlockEntity register = place(level, at.west().south(2), Registry.HLR_RACK, Direction.NORTH);
+        TowerBlockEntity tower = place(level, at.west(2), Registry.BTS_CABINET, Direction.NORTH);
+        level.setBlockAndUpdate(at.west(2).above(3), Registry.CELL_ANTENNA_OMNI.get().defaultBlockState());
+        tower.connectAntenna(0, at.west(2).above(3));
+        TestPower.connectTower(level, at.west(2).south(), tower.getBlockPos(), centre.getBlockPos(), register.getBlockPos());
+        trunk(anna, centre.getBlockPos(), register.getBlockPos());
+        trunk(anna, centre.getBlockPos(), tower.getBlockPos());
+        hold(anna, Registry.BTS_CARRIER_MODULE);
+        click(anna, tower.getBlockPos(), Direction.NORTH, 0.5);
+        List<ChargerBlockEntity> cradles = new java.util.ArrayList<>();
+        for (BlockPos pos : List.of(at.west().above(3), at.west().above(3).north())) {
+            cradles.add(place(level, pos, Registry.CHARGER, Direction.NORTH));
+        }
+        hold(anna, Registry.SERIAL_CABLE);
+        click(anna, cradles.getFirst().getBlockPos(), Direction.UP, 0.2);
+        test.assertTrue(Cables.held(anna) == null, "the wrong cable fits the cradle");
+        hold(anna, Registry.PHONE_DATA_CABLE);
+        click(anna, cradles.getFirst().getBlockPos(), Direction.UP, 0.2);
+        click(anna, at, Direction.SOUTH, 0.2);
+        test.assertTrue(cradles.getFirst().cable(0) != null && anna.getMainHandItem().isEmpty(), "no data cable");
+        MobileSwitch hardware = centre.hardware();
+
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(pc.mains().isPresent() && centre.isOn() && register.isOn() && tower.tower().isWorking(), "no power"))
+                .thenExecute(() -> {
+                    pc.togglePower(anna);
+                    for (ChargerBlockEntity cradle : cradles) {
+                        subscribe(anna, register.getBlockPos(), Registry.PHONE_GSM_CANDYBAR.toStack());
+                        click(anna, cradle.getBlockPos(), Direction.UP, 0.2);
+                        test.assertTrue(anna.getMainHandItem().isEmpty(), "not in the cradle");
+                    }
+                })
+                .thenWaitUntil(() -> see(test, pc, "Press any key"))
+                .thenExecute(() -> type(pc, 0x01, 0x81))
+                .thenWaitUntil(() -> see(test, pc, "A:\\>"))
+                .thenExecute(() -> type(pc, "term\r"))
+                .thenWaitUntil(() -> see(test, pc, "Esc"))
+                .thenWaitUntil(() -> test.assertTrue(cradles.stream().allMatch(c -> Mobiles.state(c.content()).phase() == Phase.READY), "not registered"))
+                .thenExecute(() -> {
+                    type(pc, "at");
+                    type(pc, 0x2A, 0x0D, 0x8D, 0xAA);  // a plus
+                    type(pc, "cbc\r");
+                })
+                .thenWaitUntil(() -> see(test, pc, "+CBC: 1,"))
+                .thenExecute(() -> {
+                    cradles.get(1).dataPort().modem().receive("ATS0=1\r".getBytes(StandardCharsets.US_ASCII));
+                    hardware.start();
+                    type(pc, "atdt5002\r");
+                })
+                .thenWaitUntil(() -> test.assertTrue(hardware.calls() == 1, "no call"))
+                .thenExecute(() -> tell(hardware, "RING 1 5002"))
+                .thenWaitUntil(() -> see(test, pc, "CONNECT 9600"))
+                .thenExecute(() -> {
+                    cradles.get(1).dataPort().modem().takeOutput();
+                    cradles.get(1).dataPort().modem().receive("Hello from afar".getBytes(StandardCharsets.US_ASCII));
+                })
+                .thenWaitUntil(() -> see(test, pc, "Hello from afar"))
+                .thenExecute(() -> cradles.get(1).swap(ItemStack.EMPTY))
+                .thenWaitUntil(() -> see(test, pc, "NO CARRIER"))
+                .thenWaitUntil(() -> test.assertTrue(hardware.calls() == 0 && Mobiles.state(cradles.getFirst().content()).phase() == Phase.READY, "the call is not over"))
+                .thenExecute(() -> cradles.getFirst().dataPort().modem().receive("AT+CMGS=\"5001\"\rTo myself\u001A".getBytes(StandardCharsets.US_ASCII)))
+                .thenWaitUntil(() -> see(test, pc, "+CMGS: 1"))
+                .thenExecute(() -> tell(hardware, "SEND 2"))
+                .thenWaitUntil(() -> see(test, pc, "+CMTI"))
+                .thenExecute(() -> {
+                    test.assertTrue(MobileItem.memory(cradles.getFirst().content()).texts().getFirst().text().equals("To myself"), "text");
+                    leave(test, anna);
+                })
+                .thenSucceed();
     }
 
     /** A trunk that goes through the air. */

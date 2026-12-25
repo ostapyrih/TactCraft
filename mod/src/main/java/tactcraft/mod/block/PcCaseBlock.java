@@ -92,7 +92,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             // As if the monitor had been clicked.
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
         }
-        boolean serial = stack.is(Registry.SERIAL_CABLE.get());
+        boolean serial = stack.is(Registry.SERIAL_CABLE.get()) || stack.is(Registry.PHONE_DATA_CABLE.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
         if (!screwdriver && !cable && !serial && !parallel && !network && !(stack.getItem() instanceof FloppyItem)) {

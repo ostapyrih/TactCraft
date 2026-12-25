@@ -17,6 +17,7 @@ import tactcraft.telephone.HomeRegister;
 import tactcraft.telephone.HomeRegister.Kind;
 import tactcraft.telephone.HomeRegister.Subscriber;
 import tactcraft.telephone.MobileSwitch;
+import tactcraft.telephone.Modem;
 import tactcraft.telephone.MobileSwitch.News;
 
 /** The rack with the switching centre: joins a {@link MobileSwitch} with towers, home register, exchange and telephones. */
@@ -258,6 +259,24 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
         }
         MobileSession other = session(peer);
         return other == null ? null : other.playerId();
+    }
+
+    /** The modem that a mobile telephone talks to, or null. */
+    Modem peerModem(String number) {
+        String peer = hardware.peer(number);
+        if (peer != null && peer.startsWith("T")) {
+            ExchangeBlockEntity exchange = exchangeBlock();
+            return exchange == null ? null : exchange.modemOn(Integer.parseInt(peer.substring(1)) - 1);
+        }
+        MobileSession other = peer == null ? null : session(peer);
+        return other == null ? null : other.modem();
+    }
+
+    /** The modem at the mobile telephone on a channel of the trunk, or null. */
+    public Modem modemOn(int channel) {
+        String number = hardware.subscriber(channel);
+        MobileSession session = number == null ? null : session(number);
+        return session == null ? null : session.modem();
     }
 
     /** The player whose mobile telephone is on a channel of the trunk, or null. */

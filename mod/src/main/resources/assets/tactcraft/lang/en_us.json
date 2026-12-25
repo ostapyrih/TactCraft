@@ -368,5 +368,6 @@
   "message.tactcraft.cabinet_full": "All four places are taken",
   "message.tactcraft.cabinet_empty": "No batteries. Put 48 V batteries in, or bring 48 V from a battery block to the terminals",
   "message.tactcraft.cabinet_status": "Batteries: %s of %s, charge %s%%",
-  "message.tactcraft.cabinet_wired": "48 V at the terminals. It gives %4$s W"
+  "message.tactcraft.cabinet_wired": "48 V at the terminals. It gives %4$s W",
+  "item.tactcraft.phone_data_cable": "Phone Data Cable"
 }

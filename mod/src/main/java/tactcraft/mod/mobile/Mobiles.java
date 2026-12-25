@@ -1,5 +1,6 @@
 package tactcraft.mod.mobile;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -25,12 +26,23 @@ public final class Mobiles {
     /** By subscription. */
     private static final Map<UUID, MobileSession> SESSIONS = new HashMap<>();
 
+    private record Docked(PhoneHolder holder, ItemStack stack) { }
+
+    /** Those in cradles, which say so every tick. */
+    private static final List<Docked> DOCKED = new ArrayList<>();
+
     private Mobiles() { }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick(event.getServer().getPlayerList().getPlayers()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> SESSIONS.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            SESSIONS.clear();
+            DOCKED.clear();
+        });
     }
+
+    /** Call it every tick for a telephone in a cradle. */
+    public static void dock(PhoneHolder holder, ItemStack stack) { DOCKED.add(new Docked(holder, stack)); }
 
     /** The telephone with this subscription when it is on, or null. */
     static MobileSession session(ItemStack stack) {
@@ -44,13 +56,13 @@ public final class Mobiles {
         return session == null || session.shown() == null ? MobilePayload.off(new UUID(0, 0)) : session.shown();
     }
 
-    private record Carried(ServerPlayer player, ItemStack stack, Subscription subscription) { }
+    private record Carried(PhoneHolder holder, ItemStack stack, Subscription subscription) { }
 
-    private static void add(Map<UUID, Carried> found, ServerPlayer player, ItemStack stack) {
+    private static void add(Map<UUID, Carried> found, PhoneHolder holder, ItemStack stack) {
         Subscription subscription = stack.getItem() instanceof MobileItem ? stack.get(Registry.SUBSCRIPTION.get()) : null;
         if (subscription != null && MobileItem.memory(stack).on() && Rechargeable.charge(stack) > 0
-                && found.values().stream().filter(c -> c.player == player).count() < MOST_PER_PLAYER) {
-            found.putIfAbsent(subscription.id(), new Carried(player, stack, subscription));
+                && found.values().stream().filter(c -> c.holder.equals(holder)).count() < MOST_PER_PLAYER) {
+            found.putIfAbsent(subscription.id(), new Carried(holder, stack, subscription));
         }
     }
 
@@ -58,22 +70,30 @@ public final class Mobiles {
         Map<UUID, Carried> found = new HashMap<>();
         for (ServerPlayer player : players) {
             if (player.isAlive() && !player.isSpectator()) {
-                add(found, player, player.getMainHandItem());
-                add(found, player, player.getOffhandItem());
-                player.getInventory().items.forEach(stack -> add(found, player, stack));
+                PhoneHolder hand = new PhoneHolder.Hand(player);
+                add(found, hand, player.getMainHandItem());
+                add(found, hand, player.getOffhandItem());
+                player.getInventory().items.forEach(stack -> add(found, hand, stack));
             }
         }
+        DOCKED.forEach(docked -> {
+            add(found, docked.holder, docked.stack);
+            if (found.values().stream().noneMatch(c -> c.holder == docked.holder)) {
+                docked.holder.dataPort().detach();
+            }
+        });
+        DOCKED.clear();
         for (Iterator<MobileSession> i = SESSIONS.values().iterator(); i.hasNext();) {
             MobileSession session = i.next();
             Carried now = found.get(session.id());
-            if (now == null || now.player.serverLevel() != session.level() || !now.player.getUUID().equals(session.playerId())
+            if (now == null || now.holder.phoneLevel() != session.level()
                     || ((MobileItem) now.stack.getItem()).model() != session.model()) {
                 i.remove();
                 session.close();
             }
         }
         for (Carried now : found.values()) {
-            SESSIONS.computeIfAbsent(now.subscription.id(), id -> new MobileSession(now.player, now.stack, now.subscription)).tick(now.player, now.stack);
+            SESSIONS.computeIfAbsent(now.subscription.id(), id -> new MobileSession(now.holder, now.stack, now.subscription)).tick(now.holder, now.stack);
         }
     }
 

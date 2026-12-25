@@ -368,5 +368,6 @@
   "message.tactcraft.cabinet_full": "Усі чотири місця зайняті",
   "message.tactcraft.cabinet_empty": "Батарей немає. Встав батареї 48 В або підведи 48 В від батарейного блока до клем",
   "message.tactcraft.cabinet_status": "Батарей: %s з %s, заряд %s%%",
-  "message.tactcraft.cabinet_wired": "На клемах є 48 В. Шафа віддає %4$s Вт"
+  "message.tactcraft.cabinet_wired": "На клемах є 48 В. Шафа віддає %4$s Вт",
+  "item.tactcraft.phone_data_cable": "Кабель даних телефону"
 }

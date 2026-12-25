@@ -12,13 +12,25 @@ import java.util.Locale;
 public final class Modem {
     private enum State { IDLE, DIAL_TONE, DIALLING, CALLING, ANSWERING, HANDSHAKE, ONLINE, ONLINE_COMMAND }
 
+    /** Commands that other modems do not know. They begin with a plus sign. */
+    public interface Extension {
+        /** Returns the answer, which may be empty, or null when the command is wrong. */
+        String obey(String command);
+
+        /** Whether the last command asked for a text, which ends with Ctrl+Z. */
+        boolean wantsText();
+
+        /** @param text null when Esc was pressed. The extension itself says how it went. */
+        void text(String text);
+    }
+
     private static final int TICKS = 20;
     /** The telephone rings anew every five seconds. */
     private static final int RING_CYCLE = 5 * TICKS, RING_PULSE = 2 * TICKS;
     private static final int DIAL_TONE_PATIENCE = 6 * TICKS, HANDSHAKE = 4 * TICKS;
     /** The line stays free this long, so that the exchange notices. */
     private static final int REST = 8;
-    private static final int LONGEST_COMMAND = 60;
+    private static final int LONGEST_COMMAND = 60, LONGEST_TEXT = 160;
     private static final int BUFFER = 4096, ALMOST_FULL = 3072;
     private static final int REGISTERS = 38;
     private static final int RINGS_TO_ANSWER = 0, RINGS = 1, ESCAPE = 2, WAIT_CARRIER = 7, COMMA = 8, GUARD = 12, SPEED = 37;
@@ -35,6 +47,10 @@ public final class Modem {
         static final Flags FACTORY = new Flags(true, true, false, true, false);
     }
 
+    private final String name;
+    private final Extension extension;
+    private boolean readsText;
+    private int limit = 9600;
     private final StringBuilder command = new StringBuilder();
     private String last = "";
     private final ByteArrayOutputStream toComputer = new ByteArrayOutputStream();
@@ -56,6 +72,20 @@ public final class Modem {
     private boolean dtr = true;
     private int escapes;
     private int silence;
+
+    public Modem() { this("HAYLOFT 9600", null); }
+
+    /** @param extension may be null */
+    public Modem(String name, Extension extension) {
+        this.name = name;
+        this.extension = extension;
+    }
+
+    /** The most that the way to the network carries, bits per second. */
+    public void limit(int bits) { limit = bits; }
+
+    /** The number that it has dialled and now waits for, or null. */
+    public String called() { return state == State.CALLING ? number.replace(",", "") : null; }
 
     private static int[] factory() {
         int[] registers = new int[REGISTERS];
@@ -123,6 +153,7 @@ public final class Modem {
         partner = null;
         dialled = 0;
         ringTicks = -1;
+        readsText = false;
         command.setLength(0);
         toComputer.reset();
         waitingCount = 0;
@@ -262,12 +293,12 @@ public final class Modem {
     }
 
     private int best() {
-        return switch (registers[SPEED]) {
+        return Math.min(limit, switch (registers[SPEED]) {
             case 1, 2, 3 -> 300;
             case 4, 5 -> 1200;
             case 6 -> 2400;
             default -> 9600;
-        };
+        });
     }
 
     private void transmit() {
@@ -306,7 +337,9 @@ public final class Modem {
                     waiting[(waitingStart + waitingCount++) % BUFFER] = b;
                 }
             } else if (state != State.IDLE && state != State.ONLINE_COMMAND) {
-                hangUp(NO_CARRIER);  // any key stops a call that is being made
+                if (b != '\n') {  // TERM sends one after the command
+                    hangUp(NO_CARRIER);  // any key stops a call that is being made
+                }
             } else {
                 type((char) (b & 0x7F));
             }
@@ -325,7 +358,29 @@ public final class Modem {
         }
     }
 
+    private void readText(char c) {
+        if (c == 26 || c == 27) {
+            String text = c == 26 ? command.toString() : null;
+            command.setLength(0);
+            readsText = false;
+            toComputer.write('\r');
+            toComputer.write('\n');
+            extension.text(text);
+        } else if (c == 8 || c == 127) {
+            command.setLength(Math.max(0, command.length() - 1));
+        } else if ((c >= ' ' || c == '\r') && command.length() < LONGEST_TEXT) {
+            command.append(c == '\r' ? ' ' : c);
+        }
+    }
+
     private void type(char c) {
+        if (readsText) {
+            if (flags.echo && c != 26 && c != 27) {
+                toComputer.write(c);
+            }
+            readText(c);
+            return;
+        }
         if (flags.echo && c != '\n') {
             toComputer.write(c);
         }
@@ -350,6 +405,19 @@ public final class Modem {
             return;
         }
         last = line.substring(start + 2);
+        if (last.startsWith("+") && extension != null) {
+            String answer = extension.obey(last);
+            if (answer != null && !answer.isEmpty()) {
+                say(answer);
+            }
+            readsText = answer != null && extension.wantsText();
+            if (readsText) {
+                toComputer.writeBytes("\r\n> ".getBytes(StandardCharsets.US_ASCII));
+            } else {
+                result(answer == null ? 4 : OK);
+            }
+            return;
+        }
         Command parser = new Command(last);
         int code = parser.run();
         if (code >= 0) {
@@ -422,7 +490,7 @@ public final class Modem {
                     case 'P' -> pulses = true;
                     case 'I' -> {
                         number();
-                        say("HAYLOFT 9600");
+                        say(name);
                     }
                     case 'S' -> {
                         if (!register()) {
@@ -517,7 +585,8 @@ public final class Modem {
 
     private static int bit(boolean on) { return on ? 1 : 0; }
 
-    private void say(String text) {
+    /** Tells the computer something. */
+    public void say(String text) {
         toComputer.writeBytes(("\r\n" + text + "\r\n").getBytes(StandardCharsets.US_ASCII));
     }
 

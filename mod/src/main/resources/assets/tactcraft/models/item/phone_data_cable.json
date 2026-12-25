@@ -1,1 +1,6 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"tactcraft:item/phone_data_cable"}}
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "tactcraft:item/phone_data_cable"
+  }
+}

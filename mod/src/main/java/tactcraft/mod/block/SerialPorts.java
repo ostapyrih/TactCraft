@@ -7,9 +7,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.IoPort;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.SerialEvent;
+import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
 
 /**
@@ -60,6 +63,15 @@ public final class SerialPorts implements SerialPeer {
     public int number(int port) { return address(port) + 1; }
 
     @Override
+    public DeferredItem<Item> cableItem() { return null; }
+
+    /** The item of the cable in a port. */
+    DeferredItem<Item> cableItem(int port) {
+        SerialPeer other = other(port);
+        return other == null || other.cableItem() == null ? Registry.SERIAL_CABLE : other.cableItem();
+    }
+
+    @Override
     public BlockPos position() { return owner.getBlockPos(); }
 
     @Override
@@ -86,17 +98,6 @@ public final class SerialPorts implements SerialPeer {
         owner.cablesChanged();
     }
 
-    /** Pulls out the last cable. Returns false when there is none. */
-    boolean disconnectLast() {
-        for (int i = MAX - 1; i >= 0; i--) {
-            if (cables[i] != null) {
-                disconnect(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
     void disconnect(int port) {
         SerialPeer other = other(port);
         if (other != null) {
@@ -105,13 +106,19 @@ public final class SerialPorts implements SerialPeer {
         set(port, null);
     }
 
-    /** The case is gone. Returns how many cables fall out. */
-    int disconnectAll() {
-        int count = 0;
-        while (disconnectLast()) {
-            count++;
+    /** The case is gone, and the cables fall out. */
+    void dropAll() {
+        for (int i = 0; i < MAX; i++) {
+            if (cables[i] != null) {
+                drop(i);
+            }
         }
-        return count;
+    }
+
+    private void drop(int port) {
+        DeferredItem<Item> item = cableItem(port);
+        disconnect(port);
+        Cables.drop(owner.getLevel(), owner.getBlockPos(), item);
     }
 
     /** Looks for cables whose other end is gone, and for ports whose card is. */
@@ -125,8 +132,7 @@ public final class SerialPorts implements SerialPeer {
                 continue;
             }
             if (address(i) < 0) {
-                disconnect(i);
-                Cables.drop(owner.getLevel(), owner.getBlockPos(), tactcraft.mod.Registry.SERIAL_CABLE);
+                drop(i);
             } else if (owner.getLevel().isLoaded(end.pos())) {
                 SerialPeer other = other(i);
                 if (other == null || !new End(owner.getBlockPos(), i).equals(other.cable(end.port()))) {

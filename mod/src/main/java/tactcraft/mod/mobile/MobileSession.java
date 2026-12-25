@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import tactcraft.mod.Registry;
 import tactcraft.mod.network.HandsetPayload;
@@ -23,6 +24,7 @@ import tactcraft.radio.Point;
 import tactcraft.telephone.HomeRegister.Sms;
 import tactcraft.telephone.HomeRegister.Subscriber;
 import tactcraft.telephone.MobileSwitch.News;
+import tactcraft.telephone.Modem;
 import tactcraft.telephone.Tone;
 
 /**
@@ -30,7 +32,6 @@ import tactcraft.telephone.Tone;
  * pass a message, and holds a channel during a call.
  */
 final class MobileSession {
-    private static final double HEAD = 1.6;
     /** A signalling link that is worse than this fails, and so does a call after a while. */
     private static final double USABLE = 0.3;
     private static final int BURST = 40, PATIENCE = 100, RETRY = 100, REFUSED_RETRY = 400, RESULT_TICKS = 60, DRAIN_INTERVAL = 40;
@@ -46,6 +47,8 @@ final class MobileSession {
     private final ServerLevel level;
     private final MobileItem.Model model;
     private final MobileSet set;
+    private PhoneHolder holder;
+    /** Null while it stands in a cradle. */
     private ServerPlayer player;
     private ItemStack stack;
     private String number;
@@ -69,19 +72,37 @@ final class MobileSession {
     private HandsetPayload heard = HandsetPayload.DOWN;
     private double used;
 
-    MobileSession(ServerPlayer player, ItemStack stack, Subscription subscription) {
-        this.player = player;
+    MobileSession(PhoneHolder holder, ItemStack stack, Subscription subscription) {
+        this.holder = holder;
+        player = holder.phoneUser();
         this.stack = stack;
         id = subscription.id();
         number = subscription.number();
-        level = player.serverLevel();
+        level = holder.phoneLevel();
         model = ((MobileItem) stack.getItem()).model();
         set = Airwaves.of(level).openMobile(position(), Antenna.whip(model.gain, 915), model.gsm, model.watts);
     }
 
     UUID id() { return id; }
 
-    UUID playerId() { return player.getUUID(); }
+    UUID playerId() { return player == null ? null : player.getUUID(); }
+
+    ItemStack stack() { return stack; }
+
+    Phase phase() { return phase; }
+
+    boolean isGuest() { return network != null && !network.isHome(id); }
+
+    String networkName() { return network == null ? "" : network.name() + (isGuest() ? " R" : ""); }
+
+    /** Of the strongest cell. */
+    double dbm() { return set.seen().isEmpty() ? Double.NEGATIVE_INFINITY : set.seen().getFirst().dbm(); }
+
+    /** The one at its data cable, or null. */
+    Modem modem() { return holder.dataPort() == null ? null : holder.dataPort().modem(); }
+
+    /** The modem at the other end of its call, or null. */
+    Modem peerModem() { return phase == Phase.TALKING && centre != null ? centre.peerModem(number) : null; }
 
     ServerLevel level() { return level; }
 
@@ -95,7 +116,10 @@ final class MobileSession {
     /** What the player sees. */
     MobilePayload shown() { return sent; }
 
-    private Point position() { return new Point(player.getX(), player.getY() + HEAD, player.getZ()); }
+    private Point position() {
+        Vec3 at = holder.phonePosition();
+        return new Point(at.x, at.y, at.z);
+    }
 
     private void enter(Phase next) {
         phase = next;
@@ -334,9 +358,21 @@ final class MobileSession {
         say("sms_received");
     }
 
-    private void say(String key) { tactcraft.mod.block.Cables.say(player, key); }
+    private void say(String key) {
+        if (player != null) {
+            tactcraft.mod.block.Cables.say(player, key);
+        } else if (holder.dataPort() != null) {
+            switch (key) {
+                case "sms_sent", "sms_failed" -> holder.dataPort().sent(key.equals("sms_sent"));
+                default -> holder.dataPort().messageCame();
+            }
+        }
+    }
 
-    private void play(SoundEvent sound) { level.playSound(null, player.getX(), player.getY() + 1, player.getZ(), sound, SoundSource.PLAYERS, 0.6F, 1); }
+    private void play(SoundEvent sound) {
+        Vec3 at = holder.phonePosition();
+        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, 0.6F, 1);
+    }
 
     // ---- What the player does ----
 
@@ -409,9 +445,15 @@ final class MobileSession {
         }
     }
 
+    private void silence() {
+        if (player != null) {
+            Conversations.end(player.getUUID());
+        }
+    }
+
     private void finish(Phase result) {
         if (phase == Phase.TALKING) {
-            Conversations.end(player.getUUID());
+            silence();
         }
         purpose = null;
         centre = null;
@@ -445,9 +487,9 @@ final class MobileSession {
         }
         if (phase == Phase.TALKING) {
             UUID other = centre == null ? null : centre.partner(number);
-            set.say(player.getUUID(), other);
-            if (other == null) {
-                Conversations.end(player.getUUID());
+            set.say(playerId(), other);
+            if (other == null || player == null) {
+                silence();
             } else {
                 Conversations.join(player.getUUID(), other);
                 Conversations.quality(player.getUUID(), set.isMeasured() ? set.quality() : 1);
@@ -466,8 +508,13 @@ final class MobileSession {
         }
     }
 
-    void tick(ServerPlayer owner, ItemStack current) {
-        player = owner;
+    void tick(PhoneHolder now, ItemStack current) {
+        if (now.phoneUser() != player) {
+            silence();
+            leaveScreen();
+            player = now.phoneUser();
+        }
+        holder = now;
         stack = current;
         ticks++;
         phaseTicks++;
@@ -488,6 +535,9 @@ final class MobileSession {
         if (phase == Phase.INCOMING && phaseTicks % 40 == 1) {
             play(Registry.SOUND_MOBILE_RING.get());
         }
+        if (holder.dataPort() != null) {
+            holder.dataPort().tick(this);
+        }
         show();
         drain();
     }
@@ -498,7 +548,7 @@ final class MobileSession {
     }
 
     private void show() {
-        MobilePayload state = new MobilePayload(id, phase, bars(), network == null ? "" : network.name() + (network.isHome(id) ? "" : " R"),
+        MobilePayload state = new MobilePayload(id, phase, bars(), networkName(),
                 phase.isCall() || phase.isOver() ? party : "");
         if (!state.equals(sent)) {
             sent = state;
@@ -513,14 +563,14 @@ final class MobileSession {
         HandsetPayload sound = tone == Tone.OFF ? HandsetPayload.DOWN : new HandsetPayload(true, tone, HandsetPayload.NO_KEY);
         if (!sound.equals(heard)) {
             heard = sound;
-            if (player.connection.hasChannel(HandsetPayload.TYPE)) {
+            if (player != null && player.connection.hasChannel(HandsetPayload.TYPE)) {
                 PacketDistributor.sendToPlayer(player, sound);
             }
         }
     }
 
     private void send(MobilePayload state) {
-        if (player.connection.hasChannel(MobilePayload.TYPE)) {
+        if (player != null && player.connection.hasChannel(MobilePayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, state);
         }
     }
@@ -536,7 +586,7 @@ final class MobileSession {
     /** It was switched off, or the player is gone. */
     void close() {
         if (phase == Phase.TALKING) {
-            Conversations.end(player.getUUID());
+            silence();
         }
         leaveCall();
         if (network != null) {
@@ -545,9 +595,16 @@ final class MobileSession {
         }
         release();
         set.close();
+        leaveScreen();
+    }
+
+    /** The player who has seen and heard it does so no more. */
+    private void leaveScreen() {
         send(MobilePayload.off(id));
-        if (heard != HandsetPayload.DOWN && player.connection.hasChannel(HandsetPayload.TYPE)) {
+        sent = null;
+        if (heard != HandsetPayload.DOWN && player != null && player.connection.hasChannel(HandsetPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, HandsetPayload.DOWN);
         }
+        heard = HandsetPayload.DOWN;
     }
 }

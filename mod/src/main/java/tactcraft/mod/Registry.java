@@ -256,6 +256,8 @@ public final class Registry {
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
+    /** From the cradle for mobile telephones to a serial port. */
+    public static final DeferredItem<Item> PHONE_DATA_CABLE = ITEMS.registerSimpleItem("phone_data_cable");
     /** DB-25 to Centronics. */
     public static final DeferredItem<Item> PARALLEL_CABLE = ITEMS.registerSimpleItem("parallel_cable");
     public static final DeferredItem<Item> PRINTER_PAPER = ITEMS.registerSimpleItem("printer_paper");

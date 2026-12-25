@@ -2,14 +2,20 @@ package tactcraft.mod.block;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.SerialEvent;
+import tactcraft.mod.Registry;
 
 /** Something with serial ports: a computer, or a device that one can be connected to. */
 public interface SerialPeer {
     /** The other end of a cable. */
     record End(BlockPos pos, int port) { }
+
+    /** The cable that fits, or null when any does, as at a computer. */
+    default DeferredItem<Item> cableItem() { return Registry.SERIAL_CABLE; }
 
     BlockPos position();
 

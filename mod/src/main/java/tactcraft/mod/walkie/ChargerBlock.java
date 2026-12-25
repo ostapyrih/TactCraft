@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import tactcraft.mod.Registry;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.FacingBlock;
 
 public final class ChargerBlock extends FacingBlock implements EntityBlock {
@@ -47,6 +49,9 @@ public final class ChargerBlock extends FacingBlock implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof ChargerBlockEntity charger && !level.isClientSide) {
             Block.popResource(level, pos, charger.swap(ItemStack.EMPTY));
+            if (charger.unplug()) {
+                Block.popResource(level, pos, Registry.PHONE_DATA_CABLE.toStack());
+            }
         }
         super.onRemove(state, level, pos, next, moved);
     }
@@ -54,10 +59,21 @@ public final class ChargerBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof Rechargeable)) {
+        boolean cable = stack.is(Registry.PHONE_DATA_CABLE.get()), screwdriver = stack.is(Registry.SCREWDRIVER.get());
+        if (!cable && !screwdriver && !(stack.getItem() instanceof Rechargeable)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ChargerBlockEntity charger) {
+        if (level.isClientSide || !(level.getBlockEntity(pos) instanceof ChargerBlockEntity charger)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (cable) {
+            Cables.useSerialCable(player, stack, charger, -1);
+        } else if (screwdriver) {
+            if (charger.unplug()) {
+                Cables.click(level, pos, 0.8F);
+                player.getInventory().placeItemBackInInventory(Registry.PHONE_DATA_CABLE.toStack());
+            }
+        } else {
             player.setItemInHand(hand, charger.swap(stack.copy()));
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
