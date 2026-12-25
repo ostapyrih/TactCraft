@@ -14,10 +14,7 @@ import java.util.function.IntSupplier;
  *
  * <p>Not thread-safe: one thread at a time may use an instance.
  */
-public final class Cpu8086 {
-    public static final int AX = 0, CX = 1, DX = 2, BX = 3, SP = 4, BP = 5, SI = 6, DI = 7;
-    public static final int ES = 0, CS = 1, SS = 2, DS = 3;
-
+public final class Cpu8086 implements Cpu {
     public static final int CF = 0x001, PF = 0x004, AF = 0x010, ZF = 0x040, SF = 0x080,
             TF = 0x100, IF = 0x200, DF = 0x400, OF = 0x800;
     /** Bits that always read as one on an 8086. */
@@ -62,6 +59,7 @@ public final class Cpu8086 {
         reset();
     }
 
+    @Override
     public void reset() {
         java.util.Arrays.fill(regs, 0);
         java.util.Arrays.fill(segs, 0);
@@ -75,32 +73,40 @@ public final class Cpu8086 {
 
     // ---- Host interface ----
 
+    @Override
     public int getReg(int index) { return regs[index]; }
 
+    @Override
     public void setReg(int index, int value) { regs[index] = value & 0xFFFF; }
 
+    @Override
     public int getSeg(int index) { return segs[index]; }
 
+    @Override
     public void setSeg(int index, int value) { segs[index] = value & 0xFFFF; }
 
+    @Override
     public int getIp() { return ip; }
 
+    @Override
     public void setIp(int value) { ip = value & 0xFFFF; }
 
-    /** True after HLT until an interrupt arrives. A halted machine costs no host time. */
+    @Override
     public boolean isHalted() { return halted; }
 
-    /** Level of the INTR pin; the interrupt controller lowers it once acknowledged. */
+    @Override
     public void setInterruptLine(boolean high) { interruptLine = high; }
 
-    /** Instructions executed so far in the current {@link #run} call. Devices use it to tell the time. */
+    @Override
     public int executedInRun() { return executed; }
 
-    /** Makes {@link #run} return after the current instruction. For devices, during a port access. */
+    @Override
     public void stop() { budget = executed; }
 
+    @Override
     public void raiseNmi() { nmi = true; }
 
+    @Override
     public int getFlags() {
         return FIXED_FLAGS
                 | (carry ? CF : 0)
@@ -114,6 +120,7 @@ public final class Cpu8086 {
                 | (overflow ? OF : 0);
     }
 
+    @Override
     public void setFlags(int f) {
         setLowFlags(f);
         trap = (f & TF) != 0;
@@ -130,12 +137,8 @@ public final class Cpu8086 {
         signSource = (f & SF) != 0 ? -1 : 0;
     }
 
-    /**
-     * Runs until the budget is spent or the CPU halts with no interrupt to wake it.
-     * Each iteration of a repeated string instruction counts as one instruction.
-     *
-     * @return the number of instructions executed
-     */
+    /** Each iteration of a repeated string instruction counts as one instruction. */
+    @Override
     public int run(int maxInstructions) {
         budget = maxInstructions;
         executed = 0;
@@ -184,7 +187,8 @@ public final class Cpu8086 {
         segs[CS] = read16(0, vector * 4 + 2);
     }
 
-    void save(DataOutput out) throws IOException {
+    @Override
+    public void save(DataOutput out) throws IOException {
         for (int value : regs) {
             out.writeShort(value);
         }
@@ -198,7 +202,8 @@ public final class Cpu8086 {
         out.writeBoolean(inhibitInterrupts);
     }
 
-    void load(DataInput in) throws IOException {
+    @Override
+    public void load(DataInput in) throws IOException {
         for (int i = 0; i < regs.length; i++) {
             regs[i] = in.readUnsignedShort();
         }
