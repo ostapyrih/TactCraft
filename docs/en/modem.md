@@ -28,15 +28,14 @@ Buy the {% include i.html id="floppy_360k_comm" %} from a programmer of Hayloft 
 
 A BBS answers by itself. Callers sign up, leave messages and exchange files.
 
-1. Buy the {% include i.html id="floppy_360k_bbs" %}. It is protected, so copy it to the disk:
+1. Buy the {% include i.html id="floppy_360k_bbs" %}. Install it on the disk and start it:
    ```
-   md c:\bbs
-   copy a:*.* c:\bbs
+   a:
+   install
    c:
-   cd \bbs
    bbs
    ```
-2. Write your greeting into `BBS.TXT` and put files for callers into the directory `FILES`.
+2. Write your greeting into `C:\FREEDOS\BBS.TXT` and put files for callers into the directory `C:\FREEDOS\FILES`.
 3. Give your number to your friends. <kbd>L</kbd> lets you in at the computer itself, <kbd>Esc</kbd> stops the BBS.
 
 A modem serves one caller at a time.

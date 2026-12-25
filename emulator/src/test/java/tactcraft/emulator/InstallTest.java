@@ -1,0 +1,70 @@
+package tactcraft.emulator;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** INSTALL of the floppies that have a program both for DOS and for Vikna. */
+class InstallTest {
+    private static final Path SOFTWARE = Path.of(System.getProperty("software"));
+
+    private static MemoryDisk floppy(FloppyType type, String name) throws Exception {
+        return new MemoryDisk(type.geometry(), Files.readAllBytes(SOFTWARE.resolve(name)), true);
+    }
+
+    private static void command(Console c, String text, String answer) {
+        c.type("cls\r");
+        c.run(6);
+        c.type(text + "\r");
+        c.await(answer, 90);
+        c.run(20);
+    }
+
+    @Test
+    void installsProgramsForDosAndVikna() throws Exception {
+        byte[] image = Files.readAllBytes(SOFTWARE.resolve("../freedos/palmtop.img"));
+        MemoryDisk hard = new MemoryDisk(DiskGeometry.PALMTOP_2MB, Arrays.copyOf(image, 122 * 2 * 17 * 512), false);
+        Console c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA,
+                List.of(FloppyType.F1200K, FloppyType.F720K), List.of(hard), List.of(IoPort.COM1), new byte[128],
+                () -> LocalDateTime.of(1992, 12, 24, 10, 30, 15))));
+        c.await("C:\\>", 90);
+        c.machine.insertFloppy(0, floppy(FloppyType.F1200K, "vikna2.img"));
+        command(c, "copy a:\\vikna.com c:\\freedos", "=>>");
+
+        c.machine.insertFloppy(0, floppy(FloppyType.F360K, "pbx.img"));
+        command(c, "a:install", "Go to the drive");
+        command(c, "a:", "A:\\>");
+        command(c, "install", "Installed in C:\\FREEDOS");
+        assertTrue(c.screen().contains("VPBX with windows"), c.screen());
+        c.machine.insertFloppy(0, floppy(FloppyType.F360K, "operator.img"));
+        command(c, "install", "Installed in C:\\FREEDOS");
+        c.machine.insertFloppy(1, floppy(FloppyType.F720K, "comm_720.img"));
+        command(c, "b:", "B:\\>");
+        command(c, "install", "Installed in C:\\FREEDOS");
+
+        // A greeting of one's own stays
+        c.machine.insertFloppy(1, floppy(FloppyType.F720K, "bbs_720.img"));
+        command(c, "install", "Installed in C:\\FREEDOS");
+        command(c, "echo my own greeting > c:\\freedos\\bbs.txt", "B:\\>");
+        command(c, "install", "Installed in C:\\FREEDOS");
+        command(c, "type c:\\freedos\\bbs.txt", "my own greeting");
+        // Who has a BBS in a directory of its own, as the wiki used to say, gets the new version there
+        command(c, "md c:\\bbs", "B:\\>");
+        command(c, "copy bbs.com c:\\bbs", "=>>");
+        command(c, "install", "Installed in C:\\BBS");
+        command(c, "dir c:\\bbs", "VBBS");
+
+        command(c, "c:", "C:\\>");
+        c.machine.insertFloppy(0, null);
+        c.machine.insertFloppy(1, null);
+        command(c, "vikna", "Exchange");
+        for (String icon : new String[] {"Modem calls", "BBS", "Mobile net"}) {
+            c.await(icon, 20);
+        }
+    }
+}

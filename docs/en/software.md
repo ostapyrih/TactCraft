@@ -44,13 +44,17 @@ Almost every program is sold in two kinds at the same price. The names of 3.5" f
 
 ## Moving a program to the hard disk
 
-Then you no longer need the floppy. Insert it into drive A: and type, for example:
+Then you no longer need the floppy. [Install FreeDOS](first-computer.html) first, then insert the floppy into drive A: and type:
 
 ```
-copy a:edit.com c:\freedos
+a:
+install
+c:
 ```
 
-Now `edit` works in every directory. For all files at once: `copy a:*.* c:\freedos`.
+The program starts in every directory, and its icon appears in Vikna. The Office and Programming floppies have no `INSTALL`; for them: `copy a:edit.com c:\freedos`.
+
+The PBX, COMM, BBS and Operator floppies have two versions each: `PBX` for DOS and `VPBX` with windows for Vikna, and the same for the others (`VCOMM`, `VBBS`, `VMSC`). The icon in Vikna 2.1 and 3.1 opens the one with windows.
 
 After an update of the mod the programs on your disk **stay as old as they were**. New floppies have the new ones; copy them the same way.
 
@@ -80,7 +84,7 @@ A shell shows your files on the screen, so that you do not have to type commands
 
 ![Vikna 3.1](../images/vikna3.png)
 
-Shells only **start** other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, copy them to `C:\FREEDOS`, and they appear in them. The [network](network.html) menu needs the Network floppy, copied to the disk with its `INSTALL`.
+Shells only **start** other programs. Buy `EDIT`, `COMM`, `BBS` and `PBX` separately, put them on the disk, and they appear in them. The [network](network.html) menu needs the Network floppy, copied to the disk with its `INSTALL`.
 
 ## Programs for Vikna
 

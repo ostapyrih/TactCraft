@@ -60,19 +60,19 @@ mcopy -m -i "${image%.img}_720.img" "$work"/system/* ::
 sizes="360 720"
 assemble pbx
 assemble_window pbx
-build_floppy pbx DZVIN_PBX pbx.asm pbxwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc exchange.txt
+build_floppy pbx DZVIN_PBX pbx/install.bat pbx.asm pbxwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc exchange.txt
 assemble msc
 assemble_window msc
 assemble term
-build_floppy operator SOTATELECOM operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm mscwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc
+build_floppy operator SOTATELECOM operator/install.bat operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm mscwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc
 assemble comm
 assemble_window comm
 assemble xfer
-build_floppy comm HAYLOFTCOMM comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
+build_floppy comm HAYLOFTCOMM comm/install.bat comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
 assemble bbs
 assemble_window bbs
 assemble xfer
-build_floppy bbs HAYLOFT_BBS bbs.asm bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
+build_floppy bbs HAYLOFT_BBS bbs/install.bat bbs.asm bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
 assemble edit
 cp tools/tinyasm/TINYASM.EXE "$work/disk/"
 # Tinyasm wants numbers like 0x4C00

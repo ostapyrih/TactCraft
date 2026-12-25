@@ -10,6 +10,7 @@ THE RACKS
   microwave dishes and aim them at each other with a screwdriver.
 
 START
+  0. Type INSTALL. It copies the programs to disk C:
   1. Click the register with SIM cards, telephones of the first generation and
      pagers: each gets a number.
   2. Run MSC and leave it running. DOS runs one program at a time, so the
@@ -17,9 +18,7 @@ START
   3. Switch a telephone on near a tower.
 
 MSC [port]   HELP lists its commands. It writes MSC.LOG and MSC.CFG next to
-             itself, so use a copy of this floppy or a hard disk:
-             md c:\msc
-             copy a:*.* c:\msc
+             itself, so it needs a hard disk or a copy of this floppy.
 VMSC [port]  the same as MSC, with windows and a mouse, for MidSoft Vikna. Both
              share MSC.CFG and MSC.LOG, so change over when you like.
 HLR [port]   a terminal to the register: LIST, NUM, BAR, UNBAR, DEL, NAME.

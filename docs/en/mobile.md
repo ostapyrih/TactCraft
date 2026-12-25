@@ -25,8 +25,8 @@ A mobile telephone works near a **tower**, and a **computer with the program `MS
 2. Connect the centre to the register with a {% include i.html id="trunk_cable" text="trunk cable" %}, then the centre to the cabinet.
 3. Connect the cabinet to an antenna on a mast with a {% include i.html id="coax_cable" text="coaxial cable" %}. Click the cabinet with a carrier module.
 4. Connect **COM1** to the centre and **COM2** to the register with {% include i.html id="serial_cable" text="COM cables" %}.
-5. Buy the {% include i.html id="floppy_360k_operator" text="Operator floppy" %} from a programmer of Sota Telecom and copy it to the disk: `md c:\msc`, then `copy a:*.* c:\msc`.
-6. Type `cd c:\msc` and `msc`. **The network works only while `MSC` is running.**
+5. Buy the {% include i.html id="floppy_360k_operator" text="Operator floppy" %} from a programmer of Sota Telecom and install it: `a:`, then `install`.
+6. Type `msc`. **The network works only while `MSC` is running.**
 
 Click the cabinet with an empty hand: it says what is missing. A green lamp means that all is well.
 

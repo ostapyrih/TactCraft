@@ -41,7 +41,7 @@ Type into `PBX`:
 | `LIST` | all lines |
 | `SAVE` | remembers it |
 
-The PBX floppy is protected, so `SAVE` works only after you copy the program: `copy a:pbx.com c:\freedos`. To start it by itself, add `pbx` to [`FDAUTO.BAT`](dos.html#starting-something-by-itself).
+The PBX floppy is protected, so `SAVE` works only after you install the program on the disk: `a:`, then `install`. To start it by itself, add `pbx` to [`FDAUTO.BAT`](dos.html#starting-something-by-itself).
 
 ## A line far away
 
