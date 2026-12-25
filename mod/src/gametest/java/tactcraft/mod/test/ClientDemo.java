@@ -470,6 +470,7 @@ public final class ClientDemo {
                 shoot("tower_case");
                 mc.player.closeContainer();
                 ClientAccess.openTerminal(TOWER);
+                pressKeysOfMinecraft(mc);
             });
             case 1007 -> when(true, 20, () -> {
                 shoot("tower_terminal");
@@ -881,5 +882,17 @@ public final class ClientDemo {
     private static void shoot(String name) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), message -> { });
+    }
+
+    /** F2 and F11 are for the computer while somebody works with it: no screenshot, no full screen. */
+    private static void pressKeysOfMinecraft(net.minecraft.client.Minecraft mc) {
+        java.io.File[] before = new java.io.File(mc.gameDirectory, "screenshots").listFiles();
+        boolean full = mc.getWindow().isFullscreen();
+        for (int key : new int[] {org.lwjgl.glfw.GLFW.GLFW_KEY_F2, org.lwjgl.glfw.GLFW.GLFW_KEY_F11}) {
+            for (int action = 1; action >= 0; action--) {
+                mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, action, 0);
+            }
+        }
+        System.out.println("DEMO keys: full screen changed " + (mc.getWindow().isFullscreen() != full) + ", files before " + (before == null ? 0 : before.length));
     }
 }

@@ -44,3 +44,5 @@ A program starts by its name: `edit`, `term`, `xfer`.
 ## Starting something by itself
 
 The commands in `C:\FDAUTO.BAT` run at every start. Open it with `edit c:\fdauto.bat` and add a line at the end, such as `pbx`.
+
+**The keys <kbd>F1</kbd> to <kbd>F12</kbd>** belong to the computer while you sit at it; Minecraft does not see them. A screenshot from there: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F2</kbd>, full screen: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>.

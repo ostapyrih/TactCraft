@@ -24,7 +24,7 @@ import tactcraft.mod.network.MousePayload;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Sitting at the computer: its picture fills the window and every key goes to it. Shift+Esc gets up. */
-final class TerminalScreen extends Screen {
+final class TerminalScreen extends Screen implements KeyGrabber {
     private static final int FRAME = 0xFFD8CBA4, FRAME_DARK = 0xFF8C7F5E, GLASS = 0xFF101512;
     private static final int BORDER = 5, MARGIN = BORDER + 3, GAP = 12, PANEL = 76;
 
@@ -155,6 +155,20 @@ final class TerminalScreen extends Screen {
             PacketDistributor.sendToServer(new KeyPayload(pcCase, (byte) 0xE0));
         }
         PacketDistributor.sendToServer(new KeyPayload(pcCase, (byte) scanCode));
+    }
+
+    /** F2, F11, F3 and Ctrl+B are for the program on the computer. With Ctrl+Shift the first two do what they do in Minecraft. */
+    @Override
+    public boolean grabKey(int key, int scan, int action, int modifiers) {
+        if ((key == GLFW.GLFW_KEY_F2 || key == GLFW.GLFW_KEY_F11) && hasControlDown() && hasShiftDown()) {
+            return false;
+        }
+        if (action == GLFW.GLFW_RELEASE) {
+            keyReleased(key, scan, modifiers);
+        } else {
+            keyPressed(key, scan, modifiers);
+        }
+        return true;
     }
 
     @Override

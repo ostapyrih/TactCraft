@@ -8,6 +8,9 @@ version = "${version}"
 displayName = "TactCraft"
 description = "Computers and communications of 1981-1993, simulated down to the instruction."
 
+[[mixins]]
+config = "tactcraft.mixins.json"
+
 [[dependencies.tactcraft]]
 modId = "neoforge"
 type = "required"
