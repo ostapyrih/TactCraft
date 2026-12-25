@@ -163,6 +163,9 @@ public final class Airwaves {
 
     public Scan openScan(Point at) { return open(new Scan(at)); }
 
+    /** Opens a receiver that demodulates whatever is on a frequency: radios as well as telephones of the first generation. */
+    public Tap openTap(Point at, Antenna antenna, double mhz) { return open(new Tap(at, antenna, mhz)); }
+
     <T extends Placed> T open(T device) {
         placed.add(device);
         tasks.add(() -> {
@@ -367,6 +370,43 @@ public final class Airwaves {
 
         /** Keeps the transmitter of the same station out of this receiver. */
         public void keepOut(VoiceSet transmitter) { tasks.add(() -> receiver.keepOut(transmitter.site)); }
+    }
+
+    /** A receiver that belongs to nobody whom it hears. */
+    public final class Tap extends Placed {
+        private final Antenna antenna;
+        private final double mhz;
+        private volatile Heard heard = Heard.NOTHING;
+        private Receiver receiver;
+
+        private Tap(Point position, Antenna antenna, double mhz) {
+            super(position);
+            this.antenna = antenna;
+            this.mhz = mhz;
+        }
+
+        @Override
+        void start() { receiver = ether.addReceiver(site, antenna, mhz < 30 ? Mode.AM : Mode.FM, mhz, NOISE_FIGURE_DB); }
+
+        @Override
+        void end() { }
+
+        @Override
+        void work() {
+            double above = ether.level(receiver) - ether.emptyLevel(receiver);
+            Reception reception = above < 0.1 ? null : ether.listen(receiver);
+            Object content = reception == null || reception.strongest() == null ? null : reception.strongest().content();
+            UUID speaker = switch (content) {
+                case Speech s -> s.speaker;
+                case MobileSet mobile -> mobile.speaker();
+                case CellSet cell -> cell.speaker(mhz);
+                case null, default -> null;
+            };
+            heard = speaker == null ? new Heard(null, 0, above)
+                    : new Heard(speaker, reception.voiceQuality() * (content instanceof Speech s ? s.quality : 1), above);
+        }
+
+        public Heard heard() { return heard; }
     }
 
     /**

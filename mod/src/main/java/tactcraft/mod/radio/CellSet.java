@@ -1,5 +1,6 @@
 package tactcraft.mod.radio;
 
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import tactcraft.radio.Antenna;
 import tactcraft.radio.CellChannel;
@@ -111,6 +112,16 @@ public final class CellSet extends Airwaves.Placed {
             CellChannel c = channel(slot);
             transmissions[index] = air.ether.start(site, antenna, c.mode(), c.downlink(), powerDbm, Transmission.ALL_SLOTS, air.ether.now(), this);
         }
+    }
+
+    /** Whom the tower sends on a frequency, or null. */
+    UUID speaker(double mhz) {
+        for (int slot = 0; slot < mobiles.length; slot++) {
+            if (!gsm && mobiles[slot] != null && Math.abs(channel(slot).downlink() - mhz) < 0.0125) {
+                return mobiles[slot].partner();
+            }
+        }
+        return null;
     }
 
     void open(int slot, MobileSet mobile) {

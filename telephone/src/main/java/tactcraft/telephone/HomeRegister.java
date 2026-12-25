@@ -5,12 +5,13 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /** The home register of a mobile network: who its subscribers are, and the messages that wait for them. */
 public final class HomeRegister {
     public static final int MOST = 500, MOST_WAITING = 20;
-    private static final int FIRST = 5001;
 
     public record Sms(String from, String text) { }
 
@@ -45,17 +46,30 @@ public final class HomeRegister {
 
     private final Map<UUID, Subscriber> subscribers = new LinkedHashMap<>();
     private String name = "SOTA";
+    /** Networks whose subscribers may use this one, and the other way round. */
+    private final Set<String> partners = new TreeSet<>();
+    private int first = 5001;
 
     /** What telephones show. */
     public String name() { return name; }
 
     public void setName(String name) { this.name = name; }
 
+    public Set<String> partners() { return partners; }
+
+    /** The number of the first subscriber. */
+    public int first() { return first; }
+
+    public void setFirst(int first) { this.first = first; }
+
     public Collection<Subscriber> all() { return subscribers.values(); }
 
     public void add(Subscriber subscriber) { subscribers.put(subscriber.id, subscriber); }
 
-    public void clear() { subscribers.clear(); }
+    public void clear() {
+        subscribers.clear();
+        partners.clear();
+    }
 
     public Subscriber get(UUID id) { return subscribers.get(id); }
 
@@ -68,9 +82,10 @@ public final class HomeRegister {
         if (subscribers.size() >= MOST) {
             return null;
         }
-        int number = FIRST;
+        int number = first;
         while (find(String.valueOf(number)) != null) {
-            number++;
+            number = number % 9999 + 1;
+            number = Math.max(1000, number);
         }
         Subscriber subscriber = new Subscriber(UUID.randomUUID(), String.valueOf(number), kind, false, List.of());
         add(subscriber);
@@ -109,6 +124,9 @@ public final class HomeRegister {
                         BAR number         keeps somebody out. UNBAR lets them in
                         DEL number         forgets a subscriber; the card is dead then
                         NAME text          what telephones show, up to 10 letters
+                        FIRST number       where the numbers of new subscribers begin
+                        ROAM name ON|OFF   lets subscribers of another network in, and yours
+                                           into it. Its operator has to do the same
                         New subscribers: click the rack with a SIM card, a telephone
                         of the first generation or a pager.""".replace("\n", "\r\n");
             }
@@ -118,6 +136,29 @@ public final class HomeRegister {
                     return "? 1 to 10 letters";
                 }
                 name = text;
+                return "OK";
+            }
+            case "FIRST" -> {
+                if (words.length != 2 || !words[1].matches("[1-9][0-9]{3}")) {
+                    return "? 4 digits";
+                }
+                first = Integer.parseInt(words[1]);
+                return "OK";
+            }
+            case "ROAM" -> {
+                String last = words[words.length - 1];
+                if (words.length < 3 || !last.equals("ON") && !last.equals("OFF")) {
+                    return partners.isEmpty() ? "Nobody" : String.join("\r\n", partners);
+                }
+                String network = String.join(" ", List.of(words).subList(1, words.length - 1));
+                if (network.length() > 10 || last.equals("ON") && partners.size() >= 8) {
+                    return "? 8 names of up to 10 letters";
+                }
+                if (last.equals("ON")) {
+                    partners.add(network);
+                } else {
+                    partners.remove(network);
+                }
                 return "OK";
             }
             case "LIST" -> {

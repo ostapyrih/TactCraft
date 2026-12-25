@@ -35,6 +35,8 @@ import tactcraft.mod.mobile.TowerBlockEntity;
 import tactcraft.mod.network.MobileActionPayload;
 import tactcraft.mod.network.MobileActionPayload.Action;
 import tactcraft.mod.network.MobilePayload.Phase;
+import tactcraft.mod.radio.AnalyzerBlockEntity;
+import tactcraft.mod.walkie.Walkies;
 import tactcraft.mod.telephone.Conversations;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.PhoneBlockEntity;
@@ -286,6 +288,121 @@ public final class MobileTests {
                     leave(test, bohdan);
                 })
                 .thenSucceed();
+    }
+
+    /** A guest in another network is called from there, goes home when it sees its own tower, and an analyser hears the talk. */
+    @GameTest(template = "empty", timeoutTicks = 3000, batch = "roaming")
+    public static void guestsRoamAndGoHome(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS);
+        ServerPlayer anna = enter(test), bohdan = enter(test);
+        List<SwitchBlockEntity> centres = new java.util.ArrayList<>();
+        List<RegisterBlockEntity> registers = new java.util.ArrayList<>();
+        List<TowerBlockEntity> towers = new java.util.ArrayList<>();
+        for (BlockPos base : List.of(at.west(2), at.east())) {
+            SwitchBlockEntity centre = place(level, base.east(), Registry.MSC_RACK, Direction.NORTH);
+            RegisterBlockEntity register = place(level, base.east().south(2), Registry.HLR_RACK, Direction.NORTH);
+            TowerBlockEntity tower = place(level, base, Registry.BTS_CABINET, Direction.NORTH);
+            level.setBlockAndUpdate(base.above(3), Registry.CELL_ANTENNA_OMNI.get().defaultBlockState());
+            tower.connectAntenna(0, base.above(3));
+            TestPower.connectTower(level, base.south(), tower.getBlockPos(), centre.getBlockPos(), register.getBlockPos());
+            trunk(anna, centre.getBlockPos(), register.getBlockPos());
+            trunk(anna, centre.getBlockPos(), tower.getBlockPos());
+            hold(anna, Registry.BTS_CARRIER_MODULE);
+            click(anna, tower.getBlockPos(), Direction.NORTH, 0.5);
+            centres.add(centre);
+            registers.add(register);
+            towers.add(tower);
+        }
+        trunk(anna, centres.get(0).getBlockPos(), centres.get(1).getBlockPos());
+        registers.get(1).home().command(new String[] {"NAME", "NORD"});
+        registers.get(1).home().command(new String[] {"FIRST", "6001"});
+        BlockPos ear = at.north();
+        level.setBlockAndUpdate(ear, Registry.ANALYZER.get().defaultBlockState());
+        AnalyzerBlockEntity analyzer = (AnalyzerBlockEntity) level.getBlockEntity(ear);
+        TestPower.connect(level, ear, Direction.SOUTH, ear);
+        ItemStack home = Registry.PHONE_BRICK.toStack(), guest = Registry.PHONE_BRICK.toStack();
+        MobileSwitch centre = centres.getFirst().hardware();
+
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(centres.stream().allMatch(SwitchBlockEntity::isOn) && registers.stream().allMatch(RegisterBlockEntity::isOn)
+                        && towers.stream().allMatch(t -> t.tower().isWorking()), "no power"))
+                .thenExecute(() -> {
+                    towers.forEach(tower -> RadioStationTests.type(tower, "mode 1g"));
+                    RadioStationTests.type(towers.get(0), "chan 10");
+                    RadioStationTests.type(towers.get(1), "chan 60");
+                    RadioStationTests.type(towers.get(1), "off");
+                    anna.setItemInHand(InteractionHand.MAIN_HAND, home);
+                    click(anna, registers.get(0).getBlockPos(), Direction.NORTH, 0.5);
+                    act(anna, Action.POWER, "", "");
+                    bohdan.setItemInHand(InteractionHand.MAIN_HAND, guest);
+                    click(bohdan, registers.get(1).getBlockPos(), Direction.NORTH, 0.5);
+                    act(bohdan, Action.POWER, "", "");
+                })
+                .thenWaitUntil(() -> {
+                    expect(test, anna, Phase.READY);
+                    expect(test, bohdan, Phase.NOT_ALLOWED);
+                })
+                .thenExecute(() -> {
+                    test.assertTrue(centres.getFirst().status().stream().anyMatch(line -> line.endsWith("MSC ON")), "links: " + centres.getFirst().status());
+                    registers.get(0).home().command(new String[] {"ROAM", "NORD", "ON"});
+                    act(bohdan, Action.POWER, "", "");
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    test.assertTrue("NONE".equals(centres.getFirst().find("6001")), "one side is not enough: " + centres.getFirst().find("6001"));
+                    registers.get(1).home().command(new String[] {"ROAM", "SOTA", "ON"});
+                    act(bohdan, Action.POWER, "", "");
+                })
+                .thenWaitUntil(() -> expect(test, bohdan, Phase.READY))
+                .thenExecute(() -> {
+                    test.assertTrue(Mobiles.state(guest).network().equals("SOTA R"), "network: " + Mobiles.state(guest));
+                    centre.start();
+                    act(anna, Action.DIAL, "6001", "");
+                })
+                .thenWaitUntil(() -> test.assertTrue(centre.calls() == 1, "no call"))
+                .thenExecute(() -> tell(centre, "RING 1 6001"))
+                .thenWaitUntil(() -> expect(test, bohdan, Phase.INCOMING))
+                .thenExecute(() -> act(bohdan, Action.ANSWER, "", ""))
+                .thenWaitUntil(() -> test.assertTrue(bohdan.getUUID().equals(Conversations.listener(anna.getUUID())), "they do not hear each other"))
+                // Anna was the first to take a channel: slot 1 of carrier 10. The tower sends 45 MHz higher what Bohdan says.
+                .thenExecute(() -> RadioStationTests.type(analyzer, "listen 936.9375"))
+                .thenWaitUntil(() -> test.assertTrue(hearsAt(ear, anna, bohdan), "Anna does not hear Bohdan from the analyser: " + analyzer.sound()))
+                .thenExecute(() -> RadioStationTests.type(analyzer, "listen 891.9375"))
+                .thenWaitUntil(() -> test.assertTrue(hearsAt(ear, bohdan, anna), "Bohdan does not hear Anna from the analyser: " + analyzer.sound()))
+                .thenExecute(() -> {
+                    RadioStationTests.type(analyzer, "listen off");
+                    act(bohdan, Action.HANG_UP, "", "");
+                })
+                .thenWaitUntil(() -> expect(test, anna, Phase.READY))
+                .thenExecute(() -> {
+                    test.assertFalse(analyzer.sound().on(), "the analyser still plays");
+                    RadioStationTests.type(towers.get(1), "on");
+                })
+                .thenWaitUntil(() -> test.assertTrue(phase(bohdan) == Phase.READY && Mobiles.state(guest).network().equals("NORD"), "not home: " + Mobiles.state(guest)))
+                .thenExecute(() -> act(anna, Action.DIAL, "6001", ""))
+                .thenWaitUntil(() -> test.assertTrue(centre.calls() == 1, "no second call"))
+                .thenExecute(() -> tell(centre, "RING 2 6001"))
+                .thenWaitUntil(() -> expect(test, bohdan, Phase.INCOMING))
+                .thenExecute(() -> act(bohdan, Action.ANSWER, "", ""))
+                .thenWaitUntil(() -> {
+                    expect(test, anna, Phase.TALKING);
+                    test.assertTrue(anna.getUUID().equals(Conversations.listener(bohdan.getUUID())), "no talk between networks");
+                    test.assertTrue(towers.get(1).tower().busySlots() == 1, "Bohdan is not at the own tower");
+                })
+                .thenExecute(() -> act(anna, Action.HANG_UP, "", ""))
+                .thenWaitUntil(() -> expect(test, bohdan, Phase.READY))
+                .thenExecute(() -> {
+                    emptyHand(anna);
+                    emptyHand(bohdan);
+                    leave(test, anna);
+                    leave(test, bohdan);
+                })
+                .thenSucceed();
+    }
+
+    private static boolean hearsAt(BlockPos analyzer, ServerPlayer listener, ServerPlayer speaker) {
+        return Walkies.listeners(speaker.getUUID()).stream().anyMatch(l -> l.player().equals(listener.getUUID()) && analyzer.equals(l.station()));
     }
 
     /** A trunk that goes through the air. */

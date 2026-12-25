@@ -49,6 +49,35 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
         return null;
     }
 
+    /** Switching centres that a trunk joins with this one, when both operators have agreed. */
+    private List<SwitchBlockEntity> partners() {
+        HomeRegister home = home();
+        List<SwitchBlockEntity> found = new ArrayList<>();
+        for (Peer peer : home == null || home.partners().isEmpty() ? List.<Peer>of() : peers.values()) {
+            if (isUp(peer) && level.getBlockEntity(peer.pos()) instanceof SwitchBlockEntity other && other.isOn()) {
+                HomeRegister its = other.home();
+                if (its != null && home.partners().contains(its.name()) && its.partners().contains(home.name())) {
+                    found.add(other);
+                }
+            }
+        }
+        return found;
+    }
+
+    /** The centre whose register has this number, or null. Numbers of the own network come first. */
+    private SwitchBlockEntity homeOf(String number) {
+        HomeRegister home = home();
+        if (home == null || home.find(number) != null) {
+            return home == null ? null : this;
+        }
+        return partners().stream().filter(other -> other.home().find(number) != null).findFirst().orElse(null);
+    }
+
+    boolean isHome(UUID id) {
+        HomeRegister home = home();
+        return home != null && home.get(id) != null;
+    }
+
     private void homeChanged() {
         for (Peer peer : peers.values()) {
             if (level.isLoaded(peer.pos()) && level.getBlockEntity(peer.pos()) instanceof RegisterBlockEntity rack) {
@@ -80,8 +109,9 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
             Towers.Tower tower = towers.get(peer.pos());
             boolean loaded = level.isLoaded(peer.pos());
             Object block = loaded ? level.getBlockEntity(peer.pos()) : null;
-            String kind = tower != null ? "TOWER" : block instanceof RegisterBlockEntity ? "HLR" : block instanceof ExchangeBlockEntity ? "EXCHANGE" : "OTHER";
-            boolean on = tower != null ? tower.isWorking() : block instanceof RegisterBlockEntity rack ? rack.isOn()
+            String kind = tower != null ? "TOWER" : block instanceof RegisterBlockEntity ? "HLR" : block instanceof ExchangeBlockEntity ? "EXCHANGE"
+                    : block instanceof SwitchBlockEntity ? "MSC" : "OTHER";
+            boolean on = tower != null ? tower.isWorking() : block instanceof RackBlockEntity rack ? rack.isOn()
                     : block instanceof ExchangeBlockEntity exchange && exchange.isOn();
             lines.add("LINK " + (port + 1) + " " + kind + (!on || !Dishes.areUp(level, peer.dishes()) ? " OFF"
                     : tower != null && tower.isOnBattery() || block instanceof RackBlockEntity rack && rack.isOnBattery() ? " BATTERY" : " ON"));
@@ -107,6 +137,14 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
     /** Some telephone needs the network: keeps it running, although nobody is near. */
     void use() { inUse = USE_TICKS; }
 
+    private void wakeRegister() {
+        for (Peer peer : peers.values()) {
+            if (level.isLoaded(peer.pos()) && level.getBlockEntity(peer.pos()) instanceof RegisterBlockEntity) {
+                Lines.wake(level, peer.pos());
+            }
+        }
+    }
+
     @Override
     void work() {
         attached.values().removeIf(session -> session.network() != this);
@@ -116,6 +154,9 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
             for (Peer peer : peers.values()) {
                 if (towers.get(peer.pos()) == null) {
                     Lines.wake(level, peer.pos());
+                }
+                if (level.isLoaded(peer.pos()) && level.getBlockEntity(peer.pos()) instanceof SwitchBlockEntity other) {
+                    other.wakeRegister();
                 }
             }
             if (cable(0) != null) {
@@ -147,10 +188,22 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
 
     // ---- Telephones ----
 
-    /** The subscriber behind a card; null when there is none or the register does not answer. */
+    /**
+     * The subscriber behind a card, of this network or a partner; null when there is none or the register does not answer.
+     * A guest whose number somebody here has already cannot be told apart and stays out.
+     */
     Subscriber subscriber(UUID id) {
         HomeRegister home = home();
-        return home == null ? null : home.get(id);
+        if (home == null || home.get(id) != null) {
+            return home == null ? null : home.get(id);
+        }
+        for (SwitchBlockEntity other : partners()) {
+            Subscriber guest = other.home().get(id);
+            if (guest != null) {
+                return homeOf(guest.number()) == other ? guest : null;
+            }
+        }
+        return null;
     }
 
     boolean hasRegister() { return home() != null; }
@@ -171,10 +224,26 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
     void received(Subscriber subscriber) {
         subscriber.waiting().removeFirst();
         homeChanged();
+        partners().forEach(SwitchBlockEntity::homeChanged);
     }
 
     private MobileSession session(String number) {
-        return attached.values().stream().filter(s -> s.network() == this && s.number().equals(number)).findFirst().orElse(null);
+        SwitchBlockEntity its = homeOf(number);
+        if (its == null) {
+            return null;
+        }
+        UUID id = its.home().find(number).id();
+        MobileSession here = attached.get(id);
+        if (here != null && here.network() == this) {
+            return here;
+        }
+        for (SwitchBlockEntity other : partners()) {
+            MobileSession there = other.attached.get(id);
+            if (there != null && there.network() == other) {
+                return there;
+            }
+        }
+        return null;
     }
 
     /** The player that a mobile telephone talks to, or null. */
@@ -200,25 +269,25 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
 
     @Override
     public String find(String number) {
-        HomeRegister home = home();
-        if (home == null) {
+        if (home() == null) {
             return null;
         }
-        Subscriber subscriber = home.find(number);
+        SwitchBlockEntity its = homeOf(number);
+        Subscriber subscriber = its == null ? null : its.home().find(number);
         return subscriber == null ? "NONE" : subscriber.isBarred() ? "BARRED" : subscriber.kind() == Kind.PAGER ? "PAGER"
                 : session(number) != null ? "ON" : "OFF";
     }
 
     @Override
     public String ring(String number, String from) {
-        HomeRegister home = home();
-        Subscriber subscriber = home == null ? null : home.find(number);
+        SwitchBlockEntity its = homeOf(number);
+        Subscriber subscriber = its == null ? null : its.home().find(number);
         if (subscriber != null && subscriber.kind() == Kind.PAGER) {
             store(from, number, "");
             return "PAGER";
         }
         MobileSession session = session(number);
-        return session == null ? "ABSENT" : session.ring(from);
+        return session == null ? "ABSENT" : session.ring(from, this);
     }
 
     @Override
@@ -232,8 +301,9 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
     @Override
     public String store(String from, String to, String text) {
         HomeRegister home = home();
-        String problem = home == null ? "HLR" : home.store(from, to, text);
-        homeChanged();
+        SwitchBlockEntity its = homeOf(to);
+        String problem = home == null ? "HLR" : (its == null ? home : its.home()).store(from, to, text);
+        (its == null ? this : its).homeChanged();
         return problem;
     }
 }

@@ -19,7 +19,7 @@ public interface TrunkEnd extends WirePoint {
 
     /** Whether a trunk between these two makes sense. In a mobile network everything goes to the switching centre. */
     default boolean talksTo(TrunkEnd other) {
-        return this instanceof SwitchBlockEntity != other instanceof SwitchBlockEntity
+        return this instanceof SwitchBlockEntity || other instanceof SwitchBlockEntity
                 || this instanceof ExchangeBlockEntity && other instanceof ExchangeBlockEntity;
     }
 

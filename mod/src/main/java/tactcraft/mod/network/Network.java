@@ -44,6 +44,9 @@ public final class Network {
         registrar.playToServer(ScanPayload.TYPE, ScanPayload.CODEC, (payload, context) -> {
             if (reach(payload.pos(), context) instanceof AnalyzerBlockEntity analyzer) {
                 analyzer.tune(payload.middle(), payload.span());
+                if (!Double.isNaN(payload.listening())) {
+                    analyzer.listen(payload.listening());
+                }
             }
         });
         registrar.playToServer(TunePayload.TYPE, TunePayload.CODEC, (payload, context) -> {

@@ -37,6 +37,8 @@ final class MobileSession {
     /** A neighbour has to be stronger by this much, dB, for this long, ticks. */
     private static final double HANDOVER_DB = 4;
     private static final int HANDOVER_TICKS = 40;
+    /** So many looks in a row have to find the home network before a guest elsewhere returns to it. */
+    private static final int HOMECOMING = 4;
 
     private enum Purpose { REGISTER, DIAL, SEND, RECEIVE }
 
@@ -49,12 +51,14 @@ final class MobileSession {
     private String number;
 
     private SwitchBlockEntity network;
+    /** The centre that has the call: one's own, or that of the network from which it comes. */
+    private SwitchBlockEntity centre;
     private CellSet cell;
     private int slot;
     private Phase phase = Phase.NO_NETWORK;
     /** Networks nearby that do not know this telephone. */
     private final Set<SwitchBlockEntity> refusing = new HashSet<>();
-    private int phaseTicks, lost, bad, better, retry, ticks;
+    private int phaseTicks, abroad, lost, bad, better, retry, ticks;
     private String party = "";
 
     private Purpose purpose;
@@ -127,11 +131,23 @@ final class MobileSession {
         }
     }
 
-    /** The strongest cell of the network, or of any when it has none yet. Networks that refused it come last. */
+    private SwitchBlockEntity networkOf(CellSet cell) { return tower(cell).serves(cell) ? tower(cell).network(level) : null; }
+
+    /** The strongest cell of the home network, or null. */
+    private CellSet home() {
+        return set.seen().stream().map(MobileSet.Seen::cell).filter(c -> networkOf(c) != null && networkOf(c).isOn() && networkOf(c).isHome(id))
+                .findFirst().orElse(null);
+    }
+
+    /** The strongest cell of the network. Without one: of the home network, or of any. Networks that refused it come last. */
     private CellSet strongest() {
+        CellSet home = network == null ? home() : null;
+        if (home != null && !refusing.contains(networkOf(home))) {
+            return home;
+        }
         CellSet last = null;
         for (MobileSet.Seen seen : set.seen()) {
-            SwitchBlockEntity its = tower(seen.cell()).serves(seen.cell()) ? tower(seen.cell()).network(level) : null;
+            SwitchBlockEntity its = networkOf(seen.cell());
             if (its != null && (network == null ? !refusing.contains(its) : its == network)) {
                 return seen.cell();
             }
@@ -175,6 +191,8 @@ final class MobileSession {
                     finish(Phase.LOST);
                 } else if (!network.hardware().dial(number, to)) {
                     finish(Phase.BUSY);
+                } else {
+                    centre = network;
                 }
             }
             case SEND -> say(good && network != null && network.hardware().message(number, to, text) ? "sms_sent" : "sms_failed");
@@ -223,6 +241,7 @@ final class MobileSession {
     private void detach(Phase next) {
         if (network != null) {
             SwitchBlockEntity before = network;
+            leaveCall();
             before.detach(this);
             network = null;
         }
@@ -230,6 +249,13 @@ final class MobileSession {
             finish(next);
         } else {
             enter(next);
+        }
+    }
+
+    private void leaveCall() {
+        if (centre != null) {
+            centre.hardware().hangUp(number);
+            centre = null;
         }
     }
 
@@ -278,6 +304,14 @@ final class MobileSession {
                 return;
             }
             setNumber(subscriber.number());
+            if (network.isHome(id) || home() == null) {
+                abroad = 0;
+            } else if (purpose == null && ++abroad > HOMECOMING) {
+                abroad = 0;
+                detach(Phase.REGISTERING);
+                retry = 0;
+                return;
+            }
             if (purpose == null && !subscriber.waiting().isEmpty() && ticks % 40 == 0) {
                 if (model.canCall()) {
                     transmit(Purpose.RECEIVE);
@@ -323,16 +357,14 @@ final class MobileSession {
     }
 
     void answer() {
-        if (phase == Phase.INCOMING && network != null) {
-            network.hardware().answer(number);
+        if (phase == Phase.INCOMING && centre != null) {
+            centre.hardware().answer(number);
         }
     }
 
     void hangUp() {
         if (phase.isCall()) {
-            if (network != null) {
-                network.hardware().hangUp(number);
-            }
+            leaveCall();
             finish(Phase.ENDED);
         } else if (phase.isOver()) {
             enter(network == null ? Phase.NO_NETWORK : Phase.READY);
@@ -350,7 +382,7 @@ final class MobileSession {
     // ---- What the network does ----
 
     /** Somebody calls. Returns null, or why it does not ring. */
-    String ring(String from) {
+    String ring(String from, SwitchBlockEntity caller) {
         if (phase.isCall() || !model.canCall()) {
             return "BUSY";
         }
@@ -360,6 +392,7 @@ final class MobileSession {
             return next == null ? "ABSENT" : "CELL";
         }
         party = from.startsWith("T") ? from.substring(1) : from;
+        centre = caller;
         enter(Phase.INCOMING);
         return null;
     }
@@ -381,6 +414,8 @@ final class MobileSession {
             Conversations.end(player.getUUID());
         }
         purpose = null;
+        centre = null;
+        set.say(null, null);
         release();
         if (phase.isCall() || phase == Phase.READY) {
             enter(result);
@@ -395,14 +430,22 @@ final class MobileSession {
         } else {
             bad = set.quality() < USABLE ? bad + 1 : 0;
         }
-        if (bad > PATIENCE || !tower(cell).serves(cell)) {
-            SwitchBlockEntity its = network;
+        if (centre != null && (centre.isRemoved() || !centre.isOn())) {
+            centre = null;
             finish(Phase.LOST);
-            its.hardware().hangUp(number);
+            return;
+        }
+        if (bad > PATIENCE || !tower(cell).serves(cell)) {
+            SwitchBlockEntity its = centre;
+            finish(Phase.LOST);
+            if (its != null) {
+                its.hardware().hangUp(number);
+            }
             return;
         }
         if (phase == Phase.TALKING) {
-            UUID other = network.partner(number);
+            UUID other = centre == null ? null : centre.partner(number);
+            set.say(player.getUUID(), other);
             if (other == null) {
                 Conversations.end(player.getUUID());
             } else {
@@ -455,7 +498,7 @@ final class MobileSession {
     }
 
     private void show() {
-        MobilePayload state = new MobilePayload(id, phase, bars(), network == null ? "" : network.name(),
+        MobilePayload state = new MobilePayload(id, phase, bars(), network == null ? "" : network.name() + (network.isHome(id) ? "" : " R"),
                 phase.isCall() || phase.isOver() ? party : "");
         if (!state.equals(sent)) {
             sent = state;
@@ -495,6 +538,7 @@ final class MobileSession {
         if (phase == Phase.TALKING) {
             Conversations.end(player.getUUID());
         }
+        leaveCall();
         if (network != null) {
             network.detach(this);
             network = null;

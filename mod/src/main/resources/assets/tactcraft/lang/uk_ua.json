@@ -258,7 +258,7 @@
   "gui.tactcraft.jammer_narrow": "Один канал",
   "gui.tactcraft.jammer_volume_help": "Потужність в ефірі",
   "gui.tactcraft.jammer_squelch_help": "Один канал отримує всю потужність, 1 МГц її розмазує",
-  "gui.tactcraft.analyzer_help": "Колесо: ширина. Тягни або стрілки: зсув",
+  "gui.tactcraft.analyzer_help": "Колесо: ширина. Тягни: зсув. Клік: слухати",
   "gui.tactcraft.analyzer_dark": "Немає струму",
   "item.tactcraft.card_ne1000": "Мережева карта (NE1000)",
   "item.tactcraft.network_coax_cable": "Мережевий кабель (коаксіал)",

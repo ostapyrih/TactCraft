@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -84,6 +85,10 @@ public final class RegisterBlockEntity extends RackBlockEntity {
     private CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         tag.putString("name", home.name());
+        tag.putInt("first", home.first());
+        ListTag partners = new ListTag();
+        home.partners().forEach(name -> partners.add(StringTag.valueOf(name)));
+        tag.put("partners", partners);
         ListTag list = new ListTag();
         for (Subscriber s : home.all()) {
             CompoundTag entry = new CompoundTag();
@@ -110,6 +115,10 @@ public final class RegisterBlockEntity extends RackBlockEntity {
         if (tag.contains("name")) {
             home.setName(tag.getString("name"));
         }
+        if (tag.contains("first")) {
+            home.setFirst(tag.getInt("first"));
+        }
+        tag.getList("partners", Tag.TAG_STRING).forEach(name -> home.partners().add(name.getAsString()));
         for (Tag element : tag.getList("subscribers", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;
             List<Sms> waiting = new ArrayList<>();

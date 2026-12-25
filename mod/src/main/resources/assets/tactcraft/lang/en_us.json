@@ -258,7 +258,7 @@
   "gui.tactcraft.jammer_narrow": "One channel",
   "gui.tactcraft.jammer_volume_help": "Power on the air",
   "gui.tactcraft.jammer_squelch_help": "One channel gets all the power, 1 MHz spreads it",
-  "gui.tactcraft.analyzer_help": "Wheel: width. Drag or arrows: move",
+  "gui.tactcraft.analyzer_help": "Wheel: width. Drag: move. Click: listen",
   "gui.tactcraft.analyzer_dark": "No power",
   "item.tactcraft.card_ne1000": "Network card (NE1000)",
   "item.tactcraft.network_coax_cable": "Network Cable (Coaxial)",

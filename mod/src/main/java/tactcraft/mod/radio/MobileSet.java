@@ -3,6 +3,7 @@ package tactcraft.mod.radio;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import tactcraft.radio.Antenna;
 import tactcraft.radio.CellChannel;
 import tactcraft.radio.Decibels;
@@ -32,8 +33,10 @@ public final class MobileSet extends Airwaves.Placed {
     private final double powerDbm;
     private volatile List<Seen> seen = List.of();
     private volatile double heard = Double.NEGATIVE_INFINITY;
-    private CellSet cell;
+    private volatile CellSet cell;
     private int slot;
+    /** Who talks into it, and whom its owner hears. */
+    private volatile UUID speaker, partner;
 
     // Only the radio thread touches these.
     private Receiver wide, narrow, link;
@@ -70,6 +73,17 @@ public final class MobileSet extends Airwaves.Placed {
             link.selectSlot(c.timeSlot());
         });
     }
+
+    /** Says whose voices go over its channel, or nulls. */
+    public void say(UUID speaker, UUID partner) {
+        this.speaker = speaker;
+        this.partner = partner;
+    }
+
+    /** Whom somebody hears who listens in, or null. Nobody understands the bits of GSM. */
+    UUID speaker() { return cell == null || cell.isGsm() ? null : speaker; }
+
+    UUID partner() { return partner; }
 
     /** Whether both sides have had time to listen since {@link #use}. */
     public boolean isMeasured() { return cell != null && cell.heard(slot) != Double.NEGATIVE_INFINITY && heard != Double.NEGATIVE_INFINITY; }

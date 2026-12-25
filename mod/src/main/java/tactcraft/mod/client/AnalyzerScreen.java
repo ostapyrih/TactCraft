@@ -15,7 +15,8 @@ import tactcraft.mod.radio.AnalyzerBlockEntity;
 /** The screen of a spectrum analyser with a marker at the mouse. */
 final class AnalyzerScreen extends Screen {
     private static final double[] SPANS = {0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200};
-    private static final int FRAME = 6, LINE = 11;
+    /** A click finds the strongest signal this many steps around it. */
+    private static final int FRAME = 6, LINE = 11, NEAR = 3;
 
     private enum Range {
         CB(27.2, 0.5), VHF(145, 2), UHF(435, 10), M900(915, 50);
@@ -32,6 +33,7 @@ final class AnalyzerScreen extends Screen {
     /** What was asked for last; NaN until the first line shows how it is set. */
     private double middle = Double.NaN, span;
     private int left, top, wide, high;
+    private double dragged;
 
     AnalyzerScreen(BlockPos pos) {
         super(Component.empty());
@@ -66,7 +68,7 @@ final class AnalyzerScreen extends Screen {
     private void tune(double newMiddle, double newSpan) {
         span = Math.clamp(newSpan, AnalyzerBlockEntity.MIN_SPAN, AnalyzerBlockEntity.MAX_SPAN);
         middle = Math.clamp(newMiddle, AnalyzerBlockEntity.MIN_MHZ + span / 2, AnalyzerBlockEntity.MAX_MHZ - span / 2);
-        PacketDistributor.sendToServer(new ScanPayload(pos, middle, span));
+        PacketDistributor.sendToServer(new ScanPayload(pos, middle, span, Double.NaN));
     }
 
     private boolean isInside(double x, double y) { return x >= left && x < left + wide && y >= top && y < top + high; }
@@ -88,11 +90,38 @@ final class AnalyzerScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        dragged += Math.abs(dx);
         if (isInside(x, y) && !Double.isNaN(middle)) {
             tune(middle - dx / wide * span, span);
             return true;
         }
         return super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        dragged = 0;
+        return super.mouseClicked(x, y, button);
+    }
+
+    /** A click without a drag plays what is there, and once more stops it. */
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        Spectra.Picture picture = Spectra.get(pos);
+        if (dragged < 3 && isInside(x, y) && picture != null && !Double.isNaN(middle)) {
+            SpectrumPayload line = picture.line();
+            double step = (line.to() - line.from()) / Spectra.WIDTH;
+            int at = Math.clamp((int) ((x - left) * Spectra.WIDTH / wide), 0, Spectra.WIDTH - 1), best = at;
+            for (int i = Math.max(0, at - NEAR); i <= Math.min(Spectra.WIDTH - 1, at + NEAR); i++) {
+                best = line.dbm(i) > line.dbm(best) ? i : best;
+            }
+            double mhz = line.from() + (best + 0.5) * step, raster = mhz < 30 ? 0.005 : 0.0125;
+            mhz = Math.round(mhz / raster) * raster;
+            boolean off = line.listening() != 0 && Math.abs(line.from() + (at + 0.5) * step - line.listening()) <= (NEAR + 1) * step;
+            PacketDistributor.sendToServer(new ScanPayload(pos, middle, span, off ? 0 : mhz));
+            return true;
+        }
+        return super.mouseReleased(x, y, button);
     }
 
     @Override
@@ -132,6 +161,14 @@ final class AnalyzerScreen extends Screen {
         graphics.drawCenteredString(font, center, width / 2, below, 0xFFE0F0E0);
         graphics.drawString(font, end, left + wide - font.width(end), below, 0xFFA0B0A0, false);
         int above = top - FRAME - LINE + 5;
+        double heard = (line.listening() - line.from()) / (line.to() - line.from());
+        if (line.listening() != 0) {
+            String text = "\u266A " + String.format(Locale.ROOT, "%.4f", line.listening());
+            graphics.drawString(font, text, left + wide - font.width(text), above, 0xFF60FF90, false);
+            if (heard > 0 && heard < 1) {
+                graphics.vLine(left + (int) (heard * wide), top - 1, top + high, 0xC060FF90);
+            }
+        }
         if (isInside(mouseX, mouseY)) {
             int step = Math.clamp((mouseX - left) * Spectra.WIDTH / wide, 0, Spectra.WIDTH - 1);
             graphics.vLine(mouseX, top - 1, top + high, 0x80FFFFFF);

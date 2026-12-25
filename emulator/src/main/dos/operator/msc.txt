@@ -10,7 +10,9 @@ Calls and messages have numbers from 1 to 99.
 THE CENTRE SAYS
   READY 16             it has been switched on or reset; nobody is connected
   LINK 1 TOWER ON      what is at trunk socket 1: TOWER, HLR (the register),
-                       EXCHANGE or OTHER. OFF when it is gone or has no power
+                       EXCHANGE, MSC (the centre of another network) or OTHER.
+                       OFF when it is gone or has no power, BATTERY when only
+                       batteries keep it on
   CALL 7 5001 5002     5001 dialled 5002. A caller of the telephone exchange
                        has a T in front: CALL 8 T103 5002
   ANSWER 7             the one who was rung answers; they talk
@@ -44,6 +46,13 @@ ERRORS
   NOTEXT, FULL         the receiver cannot take messages, or has too many
 
 A call that you ignore for ten seconds ends with ERROR.
+
+ROAMING
+  Join the centres of two networks with a trunk cable. Then allow it at the
+  serial port of both registers: ROAM NORD ON in one, ROAM SOTA ON in the
+  other. Subscribers of either network can then use the towers of both, and
+  call each other. The numbers must differ: FIRST 6001 tells a register where
+  to begin. For your program nothing changes. RING finds guests by itself.
 
 A CALL
   CALL 7 5001 5002          RING 7 5002
