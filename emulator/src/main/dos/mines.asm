@@ -14,6 +14,7 @@ CLICK       equ 400h
 NEW         equ 2
 OTHER       equ 3
 
+start:
 main:
     call new_game
 .next:

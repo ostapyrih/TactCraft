@@ -118,10 +118,26 @@ run_xfer:
     mov word [xfer_block+10], 6Ch
     mov [xfer_block+12], ax
     mov [xfer_stack], sp
+%ifdef WINDOW
+    call vk_close
+%endif
     mov dx, xfer_path
     mov bx, xfer_block
     mov ax, 4B00h
     int 21h
+%ifdef WINDOW
+    sbb ax, ax              ; the carry
+    mov [cs:xfer_carry], ax
+    cli                     ; the stack first
+    mov bx, cs
+    mov ss, bx
+    mov sp, [cs:xfer_stack]
+    sti
+    mov ds, bx
+    call vk_open
+    mov byte [pane_new], 1
+    shl word [xfer_carry], 1
+%endif
     mov bx, cs
     mov ds, bx
     mov es, bx
@@ -154,4 +170,5 @@ xfer_path   resb 80
 xfer_line   resb 128
 xfer_block  resb 14
 xfer_stack  resw 1
+xfer_carry  resw 1
 section .text

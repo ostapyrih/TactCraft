@@ -38,6 +38,11 @@ assemble() {
     nasm -Wall -Werror -i src/main/dos/ -f bin "src/main/dos/$1.asm" -o "$work/disk/$(echo "$1" | tr a-z A-Z).COM"
 }
 
+# The same program for Vikna. Its name begins with V, so that both can be in one directory.
+assemble_window() {
+    nasm -Wall -Werror -dWINDOW -i src/main/dos/ -f bin "src/main/dos/$1.asm" -o "$work/disk/V$(echo "$1" | tr a-z A-Z).COM"
+}
+
 mkdir "$work/disk"
 
 # The installer on a 3.5" floppy, with the same boot sector
@@ -53,16 +58,20 @@ mcopy -m -i "${image%.img}_720.img" "$work"/system/* ::
 # Most software is for every computer and comes on two kinds of floppies. The second image has its size in the name.
 sizes="360 720"
 assemble pbx
-build_floppy pbx DZVIN_PBX pbx.asm strings.inc console.inc serial2.inc exchange.txt
+assemble_window pbx
+build_floppy pbx DZVIN_PBX pbx.asm pbxwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc exchange.txt
 assemble msc
+assemble_window msc
 assemble term
-build_floppy operator SOTATELECOM operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm strings.inc console.inc serial2.inc
+build_floppy operator SOTATELECOM operator/readme.txt operator/hlr.bat operator/msc.txt msc.asm mscwin.inc strings.inc settings.inc console.inc cmdwin.inc pane.inc vikna.inc serial2.inc
 assemble comm
+assemble_window comm
 assemble xfer
-build_floppy comm HAYLOFTCOMM comm.asm xfer.asm serial.inc modem.inc modem.txt mobile.txt
+build_floppy comm HAYLOFTCOMM comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
 assemble bbs
+assemble_window bbs
 assemble xfer
-build_floppy bbs HAYLOFT_BBS bbs.asm xfer.asm serial.inc modem.inc modem.txt bbs.txt
+build_floppy bbs HAYLOFT_BBS bbs.asm bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
 assemble edit
 cp tools/tinyasm/TINYASM.EXE "$work/disk/"
 build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \

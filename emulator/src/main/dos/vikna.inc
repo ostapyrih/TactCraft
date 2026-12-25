@@ -1,5 +1,5 @@
 ; For programs with windows of their own. Vikna draws them, and tells about keys and the mouse.
-; Begin your program with:   cpu 8086 / org 100h / %include "vikna.inc"   and go on at the label `main`.
+; Begin your program with:   cpu 8086 / org 100h / %include "vikna.inc"   and go on at the label `start`.
 ; Your program starts there with DS = ES = CS. On a computer without Vikna it says so and ends.
 ; End it with  mov ax, 4C00h / int 21h.
 ;
@@ -39,7 +39,7 @@ vk_start:
     mov [vk_kind], ah
     mov [vk_height], bx
     mov [vk_last_row], dh
-    jmp main
+    jmp start
 .no:
     push cs
     pop es

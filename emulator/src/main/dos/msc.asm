@@ -4,10 +4,14 @@
 ; MSC asks for them and never sees who owns one.
 ;
 ; Usage: MSC [port 1-4]. Settings are commands in MSC.CFG, calls and messages are written to MSC.LOG.
-; Build with: nasm -f bin msc.asm -o MSC.COM
+; Build with: nasm -f bin msc.asm -o MSC.COM, or for Vikna: nasm -dWINDOW -f bin msc.asm -o VMSC.COM
 
 cpu 8086
 org 100h
+%ifdef WINDOW
+%include "vikna.inc"
+%endif
+%include "pane.inc"
 
 NUMBER      equ 10          ; room for a number: up to 9 characters and a zero
 FORWARDS    equ 24
@@ -44,6 +48,12 @@ start:
     xor al, al
     rep stosb
     mov si, 81h
+%ifdef WINDOW
+    mov si, ask_ports
+    call ask_port
+    mov al, FIELD_ROW+1
+    call pane_open
+%endif
     xor bl, bl
 .argument:
     lodsb
@@ -67,6 +77,7 @@ start:
     mov dx, disk_error      ; DOS must not stop everything to ask about a protected disk
     mov ax, 2524h
     int 21h
+    call find_files
     call load
     xor di, di
     call open_port
@@ -83,6 +94,9 @@ start:
     mov [asked], ax
     jmp main
 fail:
+%ifdef WINDOW
+    jmp pane_fail
+%endif
     mov ah, 9
     int 21h
     mov ax, 4C01h
@@ -92,11 +106,13 @@ main:
     xor di, di
     call receive
     jc .no_input
+%ifdef WINDOW
+    mov byte [pane_new], 1
+%endif
     call from_centre
     jmp main
 .no_input:
-    mov ah, 1
-    int 16h
+    LOOK
     jnz .key
     cmp byte [ready], 0
     jne .wait
@@ -108,13 +124,25 @@ main:
     MSG 'No answer. Is the switching centre connected and switched on?'
     call m_show
 .wait:
-    hlt                     ; until something happens
+    REST                    ; until something happens
     jmp main
 .key:
-    xor ah, ah
-    int 16h
+    TAKE
     call typed
     jmp main
+
+find_files:
+    mov si, config_name
+    mov di, config_path
+    call find_settings
+    mov si, log_name
+    mov bx, config_path
+    mov di, log_path
+    jmp settings_beside
+
+%ifdef WINDOW
+%include "mscwin.inc"
+%endif
 
 ; ---- Messages from the centre ----
 
@@ -637,7 +665,7 @@ exit:
 save:
     mov ah, 3Ch
     xor cx, cx
-    mov dx, config_name
+    mov dx, config_path
     int 21h
     jc .failed
     mov [file], ax
@@ -673,7 +701,7 @@ save:
 
 load:                       ; runs the FWD lines of MSC.CFG
     mov ax, 3D00h
-    mov dx, config_name
+    mov dx, config_path
     int 21h
     jc .done
     mov bx, ax
@@ -771,6 +799,7 @@ tx_end:
     pop ax
     ret
 
+%include "settings.inc"
 %include "console.inc"
 %include "serial2.inc"
 
@@ -806,6 +835,8 @@ any         resb 1
 file        resw 1
 char        resb 1
 id          resb 1
+config_path resb 96
+log_path    resb 96
 in_length   resw 1
 in_line     resb 80
 length      resw 1

@@ -8,6 +8,7 @@ org 100h
 
 LEFT        equ 26
 
+start:
 main:
     call clear
 .next:

@@ -1,11 +1,15 @@
 ; COMM: calls other computers through a telephone modem.
 ; Usage: COMM [port 1-4]
-; What you type goes to the modem, what it says is shown. The telephone book is HAYCOMM.DIR in the current directory:
+; What you type goes to the modem, what it says is shown. The telephone book is HAYCOMM.DIR, see settings.inc:
 ; a name, a space and a number in each line. Files travel with XFER.
-; Build with emulator/tools/build_dos.sh.
+; With WINDOW defined it becomes VCOMM, which runs in Vikna. Build with emulator/tools/build_dos.sh.
 
 cpu 8086
 org 100h
+%ifdef WINDOW
+%include "vikna.inc"
+%endif
+%include "pane.inc"
 
 LINE_SIZE   equ 64
 BOOK_SIZE   equ 2048
@@ -14,6 +18,13 @@ start:
     cld
     mov sp, stack_top
     mov si, 81h
+%ifdef WINDOW
+    mov si, ask_modem
+    call ask_port
+    mov al, 3
+    call pane_open
+    mov byte [pane_cursor], VK_INK^VK_PAPER
+%endif
 .argument:
     lodsb
     cmp al, ' '
@@ -35,12 +46,18 @@ start:
     mov dx, msg_no_port
     jnc .found
 .fail:
+%ifdef WINDOW
+    jmp pane_fail
+%endif
     call print
     mov ax, 4C01h
     int 21h
 .found:
     call shrink
     call find_xfer
+    mov si, book_name
+    mov di, book_path
+    call find_settings
     mov dx, ignore          ; Ctrl+C must not leave the interrupt behind
     mov ax, 2523h
     int 21h
@@ -50,8 +67,10 @@ start:
     call open_port
     mov dx, msg_hello
     call print
+%ifndef WINDOW
     mov dx, msg_help
     call print
+%endif
     call carrier
     jnc main                ; a call goes on
     mov si, at_setup
@@ -63,14 +82,27 @@ main:
     call show
     jmp main
 .keyboard:
-    mov ah, 1
-    int 16h
+%ifdef WINDOW
+    call carrier            ; for the title
+    sbb al, al
+    cmp al, [silent]
+    je .same
+    mov [silent], al
+    mov byte [pane_new], 1
+.same:
+%endif
+    LOOK
     jnz .key
-    hlt
+    REST
     jmp main
 .key:
-    xor ah, ah
-    int 16h
+    TAKE
+%ifdef WINDOW
+    cmp al, 27              ; the close button and Esc; modems do not need it
+    jne .not_quit
+    mov ax, 2D00h
+.not_quit:
+%endif
     test al, al
     jz .special
     mov dl, al
@@ -118,6 +150,10 @@ help:
 
 quit:
     call close_port
+%ifdef WINDOW
+    mov ax, 4C00h
+    int 21h
+%endif
     call carrier
     mov dx, msg_still
     jnc .say
@@ -136,7 +172,7 @@ leave_line:
 
 load_book:                  ; ends with a zero
     mov byte [book], 0
-    mov dx, book_name
+    mov dx, book_path
     mov ax, 3D00h
     int 21h
     jc .done
@@ -158,6 +194,11 @@ dial:
     call load_book
     cmp byte [book], 0
     je .ask
+%ifdef WINDOW
+    jmp choose
+.ask_window:
+    jmp .ask
+%endif
     mov dx, msg_book
     call print
     mov si, book
@@ -174,6 +215,7 @@ dial:
     mov dx, msg_dial
     call ask
     jc .done
+.chosen:
     mov al, [line]
     cmp al, 'A'
     jb .number
@@ -294,11 +336,11 @@ add_number:
 .number_done:
     mov ax, 0A0Dh
     stosw
-    mov dx, book_name
+    mov dx, book_path
     mov ax, 3D01h
     int 21h
     jnc .opened
-    mov dx, book_name
+    mov dx, book_path
     xor cx, cx
     mov ah, 3Ch
     int 21h
@@ -344,6 +386,9 @@ send_file:
     call add_text
     jmp transfer
 receive_file:
+%ifdef WINDOW
+    call here
+%endif
     mov dx, msg_where
     call ask
     cmp byte [last_key], 27
@@ -364,8 +409,16 @@ transfer:
     sub ax, xfer_line+1
     mov [xfer_line], al
     call run_xfer
+%ifdef WINDOW
+    mov dx, msg_arrived
+    jnc .say
+    mov dx, msg_not_arrived
+.say:
+    call print
+%else
     mov dx, msg_back
     call print
+%endif
 .done:
     ret
 
@@ -382,6 +435,9 @@ add_text:                   ; without its zero
 
 ; ---- Screen and keyboard ----
 
+%ifdef WINDOW
+%include "commwin.inc"
+%else
 print:
     mov ah, 9
     int 21h
@@ -432,6 +488,9 @@ ask:                        ; DX = question. The answer goes to `line`, with a z
     cmp byte [line], 1      ; carry when zero
     ret
 
+%endif
+
+%include "settings.inc"
 %include "serial.inc"
 %include "modem.inc"
 
@@ -467,6 +526,7 @@ port_digit  resb 1
 last_key    resb 1
 line        resb LINE_SIZE
 entry       resb 2*LINE_SIZE+4
+book_path   resb 96
 book        resb BOOK_SIZE
             resb 512
 stack_top:

@@ -1,14 +1,19 @@
 ; BBS: a bulletin board for callers with a telephone modem. One caller at a time.
 ; Usage: BBS [port 1-4]
-; Everything is in the current directory, which has to allow writing:
+; Everything is in one directory, which has to allow writing. When BBS.USR is not in the current one, see
+; settings.inc for where it is looked for:
 ;     BBS.TXT   what callers see first; write your own
 ;     BBS.USR   people: 32 bytes each, see USER_
 ;     BBS.MSG   messages: 512 bytes each, see MSG_
 ;     FILES     files to download, and where uploads go
-; Build with emulator/tools/build_dos.sh.
+; With WINDOW defined it becomes VBBS, which runs in Vikna. Build with emulator/tools/build_dos.sh.
 
 cpu 8086
 org 100h
+%ifdef WINDOW
+%include "vikna.inc"
+%endif
+%include "pane.inc"
 
 NAME_SIZE    equ 16         ; with a zero at the end
 USER_NAME    equ 0
@@ -34,7 +39,16 @@ SECOND       equ 18
 start:
     cld
     mov sp, stack_top
+    mov byte [moved], 0
     mov si, 81h
+%ifdef WINDOW
+    mov si, ask_modem
+    call ask_port
+    mov al, 3
+    call pane_open
+    mov byte [pane_cursor], VK_INK^VK_PAPER
+    mov byte [where], 0
+%endif
 .argument:
     lodsb
     cmp al, ' '
@@ -64,6 +78,7 @@ start:
     mov ax, 2524h
     int 21h
     mov byte [local], 1     ; until somebody calls, only our screen shows things
+    call go_there
     call prepare_files
     mov si, msg_no_files
     jc fail
@@ -73,6 +88,11 @@ start:
     call close_port
     mov si, msg_no_modem
 fail:
+    call go_back
+%ifdef WINDOW
+    mov dx, si
+    jmp pane_fail
+%endif
     mov byte [local], 1
     call say
     mov ax, 4C01h
@@ -82,6 +102,54 @@ critical:
     mov al, 3
 ignore:
     iret
+
+go_there:                   ; to the directory with our files
+    mov si, users_name
+    mov di, path
+    call find_settings
+    cmp word [path], 'BB'   ; it is here
+    je .done
+    mov ah, 19h
+    int 21h
+    mov [old_drive], al
+    mov dl, [path]
+    sub dl, 'A'
+    mov ah, 0Eh
+    int 21h
+    mov byte [old_path], '\'
+    mov si, old_path+1
+    xor dl, dl
+    mov ah, 47h
+    int 21h
+    mov byte [moved], 1
+    mov si, path+3
+    mov di, si
+.end:                       ; DI = the last \
+    lodsb
+    cmp al, '\'
+    jne .no_folder
+    lea di, [si-1]
+.no_folder:
+    test al, al
+    jnz .end
+    mov byte [di], 0
+    mov dx, path+2
+    mov ah, 3Bh
+    int 21h
+.done:
+    ret
+
+go_back:
+    cmp byte [moved], 0
+    je .done
+    mov dx, old_path
+    mov ah, 3Bh
+    int 21h
+    mov dl, [old_drive]
+    mov ah, 0Eh
+    int 21h
+.done:
+    ret
 
 prepare_files:              ; carry when the disk does not let us write
     mov dx, files_name
@@ -145,6 +213,9 @@ drain:
 
 wait_for_call:
     mov sp, stack_top
+%ifdef WINDOW
+    mov byte [where], 0
+%endif
     mov byte [local], 1
     SAY msg_waiting
     mov di, heard
@@ -175,14 +246,12 @@ wait_for_call:
     mov byte [local], 0
     jmp session
 .idle:
-    mov ah, 1
-    int 16h
+    LOOK
     jnz .key
-    hlt
+    REST
     jmp .next
 .key:
-    xor ah, ah
-    int 16h
+    TAKE
     cmp al, 27
     je quit
     or al, 20h
@@ -196,7 +265,10 @@ quit:
     mov cx, 6
     call pause
     call close_port
+    call go_back
+%ifndef WINDOW
     SAY msg_line
+%endif
     mov ax, 4C00h
     int 21h
 
@@ -222,6 +294,10 @@ dropped:                    ; the caller is gone. From anywhere.
 
 session:
     mov sp, stack_top
+%ifdef WINDOW
+    mov byte [where], 1
+    mov byte [user], 0
+%endif
     mov word [handle], 0
     SAY msg_line
     call show_banner
@@ -314,7 +390,13 @@ menu:
     SAY msg_local_menu
 .prompt:
     SAY msg_prompt
+%ifdef WINDOW
+    mov byte [where], 2     ; the buttons for the menu
     call get_key
+    mov byte [where], 1
+%else
+    call get_key
+%endif
     push ax
     call echo_key
     pop ax
@@ -976,11 +1058,15 @@ put:                        ; AL, on our screen and to the caller. Keeps all reg
     push ax
     push bx
     push dx
+%ifdef WINDOW
+    call pane_put
+%else
     push ax
     mov ah, 0Eh
     mov bx, 7
     int 10h
     pop ax
+%endif
     cmp byte [local], 0
     jne .done
     mov dl, al
@@ -1046,11 +1132,9 @@ get_char:                   ; AL, from the caller, or from our keyboard in a loc
     jnc .connected
     jmp dropped
 .connected:
-    mov ah, 1
-    int 16h
+    LOOK
     jz .wait
-    xor ah, ah
-    int 16h
+    TAKE
     cmp al, 27              ; Esc here ends the call
     jne .wait
     SAY msg_line
@@ -1063,19 +1147,17 @@ get_char:                   ; AL, from the caller, or from our keyboard in a loc
     SAY msg_silent
     jmp goodbye
 .sleep:
-    hlt
+    REST
     jmp .next
 .keyboard:
-    mov ah, 1
-    int 16h
+    LOOK
     jz .sleep_local
-    xor ah, ah
-    int 16h
+    TAKE
     cmp al, 27
     jne .done
     jmp goodbye
 .sleep_local:
-    hlt
+    REST
     jmp .next
 .done:
     pop dx
@@ -1190,6 +1272,10 @@ upper:                      ; AL
 .done:
     ret
 
+%ifdef WINDOW
+%include "bbswin.inc"
+%endif
+%include "settings.inc"
 %include "serial.inc"
 %include "modem.inc"
 
@@ -1281,7 +1367,10 @@ last_message resw 1
 text_end     resw 1
 heard        resb 32
 line         resb LINE_SIZE+1
-path         resb 24
+path         resb 96
+moved        resb 1
+old_drive    resb 1
+old_path     resb 66
 user         resb USER_SIZE
 user_record  resb USER_SIZE
 dta          resb 43

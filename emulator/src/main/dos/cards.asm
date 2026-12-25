@@ -21,6 +21,7 @@ WIDTH       equ 9
 CLICK       equ 400h
 NONE        equ 0FFh
 
+start:
 main:
     xor ah, ah
     int 1Ah

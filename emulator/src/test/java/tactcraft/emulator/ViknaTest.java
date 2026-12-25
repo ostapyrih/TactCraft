@@ -715,12 +715,13 @@ class ViknaTest {
     }
 
     /** The text of a picture, whatever its colours. The lines around buttons and the arrow do not matter much. */
-    private String picture() {
-        ScreenFrame frame = c.machine.frame();
+    private String picture() { return picture(c.machine.frame()); }
+
+    static String picture(ScreenFrame frame) {
         if (!frame.isGraphics() || !frame.isValid() || frame.isBlank()) {
             return "";
         }
-        int width = frame.width(), height = letterHeight();
+        int width = frame.width(), height = frame.height() == 480 ? 16 : 14;
         int[] pixels = new int[width * frame.height()];
         ScreenRenderer.render(frame, true, pixels);
         byte[] font = font(height);

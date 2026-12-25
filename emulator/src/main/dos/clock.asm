@@ -8,6 +8,7 @@ org 100h
 COLUMNS     equ 28          ; of the picture
 LINES       equ 224
 
+start:
 main:
     mov di, bss_start
     mov cx, bss_end-bss_start

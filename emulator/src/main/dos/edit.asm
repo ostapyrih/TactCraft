@@ -45,11 +45,7 @@ LF          equ 10
 TITLE       equ 70h         ; colours that a green screen has, too
 PLAIN       equ 07h
 
-%ifdef WINDOW
-main:
-%else
 start:
-%endif
     cld
     mov sp, stack_top
     mov si, 81h

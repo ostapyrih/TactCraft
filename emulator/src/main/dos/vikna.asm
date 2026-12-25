@@ -2044,6 +2044,7 @@ section .bss
 bss_start:
 guest       resb 1          ; a program with windows is running
 painter     resd 1          ; draws cells of the style CANVAS for it
+guest_new   resb 1          ; it has drawn something
 guest_frame resw 1
 guest_call  resw 1
 guest_vector resd 1

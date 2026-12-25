@@ -122,6 +122,10 @@ api_go:
     shl bx, 1
     mov bx, [api_table+bx]
     mov [guest_call], bx
+    cmp ah, 6               ; the others draw something
+    je .drawn
+    mov byte [guest_new], 1
+.drawn:
     mov bx, [bp+G_.bx]
     call [guest_call]
     jmp .done
@@ -228,7 +232,11 @@ api_zone:                   ; 5: a click at DH, DL, in BH rows and BL columns, m
     jmp zone
 
 api_event:                  ; 6: waits for a key or a click, up to CX ticks, or without an end when CX is 0FFFFh.
-    call flush              ; AX = as from get_key, DH, DL = where, BL = 0 key, 1 left, 2 right, BH = how often. Or carry.
+    cmp byte [guest_new], 0 ; AX = as from get_key, DH, DL = where, BL = 0 key, 1 left, 2 right, BH = how often. Or carry.
+    je .shown
+    mov byte [guest_new], 0
+    call flush
+.shown:
     call .clock
     mov [guest_since], ax
 .look:

@@ -2,6 +2,9 @@
 ; a log file. The program needs a routine "command" that does what is in SI, and variables as at the end of
 ; PBX.ASM and MSC.ASM. Include it between code and data.
 
+%ifdef WINDOW
+%include "cmdwin.inc"
+%else
 typed:                      ; AL = character
     mov di, [length]
     cmp al, 8
@@ -35,6 +38,7 @@ typed:                      ; AL = character
     jmp prompt
 .done:
     ret
+%endif
 
 say:                        ; prints SI, except while settings are read
     cmp byte [talks], 0
@@ -142,12 +146,12 @@ log:                        ; adds the message to the log and keeps it
     push cx
     push dx
     mov ax, 3D01h
-    mov dx, log_name
+    mov dx, log_path
     int 21h
     jnc .open
     mov ah, 3Ch
     xor cx, cx
-    mov dx, log_name
+    mov dx, log_path
     int 21h
     jnc .open
     cmp byte [no_log], 0    ; say it once
@@ -288,6 +292,19 @@ m_close:
     pop di
     ret
 
+%ifdef WINDOW
+m_show:                     ; prints the message
+    push ax
+    push si
+    call m_close
+    mov si, message
+    call print
+    call newline
+    mov word [m_end], message
+    pop si
+    pop ax
+    ret
+%else
 m_show:                     ; prints the message above the command that is being typed
     push ax
     push cx
@@ -330,11 +347,16 @@ prompt:
     pop ax
     ret
 
+%endif
+
 newline:
     mov al, 13
     call put
     mov al, 10
 put:                        ; AL = character
+%ifdef WINDOW
+    jmp pane_put
+%else
     push ax
     push bx
     push bp
@@ -345,6 +367,7 @@ put:                        ; AL = character
     pop bx
     pop ax
     ret
+%endif
 
 disk_error:                 ; DOS puts the old handler back when we end
     mov al, 3               ; fail

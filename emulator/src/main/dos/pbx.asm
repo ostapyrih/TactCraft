@@ -6,10 +6,14 @@
 ; the second. When the trunk goes to a mobile network, numbers of four digits that begin with 5 belong to it.
 ; Otherwise a trunk cable between them carries calls from one to the other. Settings are commands in PBX.CFG,
 ; finished calls are written to PBX.LOG.
-; Build with: nasm -f bin pbx.asm -o PBX.COM
+; Build with: nasm -f bin pbx.asm -o PBX.COM, or for Vikna: nasm -dWINDOW -f bin pbx.asm -o VPBX.COM
 
 cpu 8086
 org 100h
+%ifdef WINDOW
+%include "vikna.inc"
+%endif
+%include "pane.inc"
 
 PER         equ 24          ; lines of an exchange
 LINES       equ 2 * PER
@@ -43,6 +47,12 @@ start:
     rep stosb
     mov byte [lines], PER
     mov si, 81h
+%ifdef WINDOW
+    mov si, ask_ports
+    call ask_port
+    mov al, FIELD_ROW+1
+    call pane_open
+%endif
     xor di, di
 .argument:
     lodsb
@@ -87,6 +97,7 @@ start:
     mov dx, disk_error       ; DOS must not stop everything to ask about a protected disk
     mov ax, 2524h
     int 21h
+    call find_files
     call load
     MSG 'Dzvin PBX 1.2: exchange at'
     xor di, di
@@ -111,6 +122,9 @@ start:
     mov [asked], ax
     jmp main
 fail:
+%ifdef WINDOW
+    jmp pane_fail
+%endif
     mov ah, 9
     int 21h
     mov ax, 4C01h
@@ -124,6 +138,9 @@ main:
     call receive
     jc .no_input
     inc bp
+%ifdef WINDOW
+    mov byte [pane_new], 1
+%endif
     push bp
     call from_exchange
     pop bp
@@ -135,8 +152,7 @@ main:
     jb .exchange
     test bp, bp
     jnz main
-    mov ah, 1
-    int 16h
+    LOOK
     jnz .key
     call ticks
     sub ax, [asked]
@@ -157,13 +173,25 @@ main:
     cmp di, [slots]
     jb .silent
 .wait:
-    hlt                     ; until something happens
+    REST                    ; until something happens
     jmp main
 .key:
-    xor ah, ah
-    int 16h
+    TAKE
     call typed
     jmp main
+
+find_files:
+    mov si, config_name
+    mov di, config_path
+    call find_settings
+    mov si, log_name
+    mov bx, config_path
+    mov di, log_path
+    jmp settings_beside
+
+%ifdef WINDOW
+%include "pbxwin.inc"
+%endif
 
 ; ---- Messages from the exchange ----
 
@@ -1244,7 +1272,7 @@ pad:                        ; spaces up to DI
 
 load:                       ; settings, or else numbers from 101 on
     mov ax, 3D00h
-    mov dx, config_name
+    mov dx, config_path
     int 21h
     jc .none
     mov bx, ax
@@ -1340,7 +1368,7 @@ load:                       ; settings, or else numbers from 101 on
 save:
     mov ah, 3Ch
     xor cx, cx
-    mov dx, config_name
+    mov dx, config_path
     int 21h
     jc .failed
     mov [file], ax
@@ -1468,6 +1496,7 @@ tx_end:
     pop ax
     ret
 
+%include "settings.inc"
 %include "console.inc"
 %include "serial2.inc"
 
@@ -1522,6 +1551,8 @@ no_log      resb 1
 joining     resb 1
 file        resw 1
 char        resb 1
+config_path resb 96
+log_path    resb 96
 in_length   resw 2
 in_line     resb 160
 length      resw 1

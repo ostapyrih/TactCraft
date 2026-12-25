@@ -24,6 +24,7 @@ B_ROW       equ COLUMNS*4   ; of a file
 NAME_SIZE   equ 52
 BLOCK       equ 4096
 
+start:
 main:
     cmp byte [vk_kind], 2
     jae .card
