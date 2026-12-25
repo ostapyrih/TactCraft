@@ -31,6 +31,14 @@ final class PalmtopDisk {
                 c.type("del \\freedos\\" + program + ".*\r");
                 c.run(60);
             }
+            // But there is one with a cable, and there are the drives of other computers.
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
+                    Files.readAllBytes(image.resolveSibling("../software/drives.img").normalize()), true));
+            c.type("cls\ra:\rinstall link\r");
+            c.await("Ready. Restart", 60);
+            c.run(60);
+            c.type("c:\r");
+            c.run(20);
             c.type("cls\rdir \\freedos\r");
             c.await("bytes free", 30);
             c.run(60);

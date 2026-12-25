@@ -15,6 +15,9 @@ public record DiskGeometry(int cylinders, int heads, int sectors) {
     /** The 2 MB of memory that a palmtop uses as a disk. */
     public static final DiskGeometry PALMTOP_2MB = new DiskGeometry(122, 2, 17);
 
+    /** Memory cards: small enough for FAT12, with clusters of 1 KB. */
+    public static final DiskGeometry CARD_512K = new DiskGeometry(32, 2, 16), CARD_1MB = new DiskGeometry(64, 2, 16);
+
     public int totalSectors() {
         return cylinders * heads * sectors;
     }

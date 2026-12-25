@@ -11,7 +11,9 @@ public enum IoPort {
     /** Network cards. */
     NET_FIRST(0x300, 32, 5), NET_SECOND(0x340, 32, 2),
     /** The same places, for a card with sixteen data lines. */
-    NET_FIRST_16(0x300, 32, 5), NET_SECOND_16(0x340, 32, 2);
+    NET_FIRST_16(0x300, 32, 5), NET_SECOND_16(0x340, 32, 2),
+    /** The reader for memory cards. It pulls no interrupt. */
+    CARD_READER(0x3E0, 8, 5);
 
     final int base, size, irq;
 
@@ -21,9 +23,9 @@ public enum IoPort {
         this.irq = irq;
     }
 
-    public boolean isNetwork() { return ordinal() >= NET_FIRST.ordinal(); }
+    public boolean isNetwork() { return this == NET_FIRST || this == NET_SECOND || isWide(); }
 
-    boolean isWide() { return ordinal() >= NET_FIRST_16.ordinal(); }
+    boolean isWide() { return this == NET_FIRST_16 || this == NET_SECOND_16; }
 
     public boolean isSerial() { return ordinal() <= COM4.ordinal(); }
 }

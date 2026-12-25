@@ -93,6 +93,7 @@ p_mousecnt  equ 0C8h
 p_next      equ 0C9h        ; place in the boot order of the device that is starting
 
 IDLE_POLLS  equ 12
+TYPE_CARD   equ 5           ; of the disk controller: a memory card in the place of a floppy
 DEV_NONE    equ 0FFh
 DEV_ANY     equ 0FEh
 CM_BOOT     equ 40h         ; three devices and a checksum
@@ -791,9 +792,20 @@ device_present:
 
 ; DL = device. SI = name. Preserves DX.
 device_name:
-    mov si, name_a
     cmp dl, 0
-    je .done
+    jne .not_first
+    push ax
+    push dx
+    call disk_info
+    in al, dx
+    cmp al, TYPE_CARD
+    pop dx
+    pop ax
+    mov si, name_a
+    jne .done
+    mov si, name_card
+    ret
+.not_first:
     mov si, name_b
     cmp dl, 1
     je .done
@@ -2776,6 +2788,10 @@ int13:
 .parameters:
     call disk_info
     in al, dx
+    cmp al, TYPE_CARD
+    jne .known
+    mov al, 3               ; DOS knows no cards. It learns the size from the boot sector anyway.
+.known:
     mov [bp+f_bx], al
     mov dx, DSK_SECTORS
     in al, dx
@@ -3559,6 +3575,7 @@ msg_setup_title db 'TactBIOS - Setup', 0
 msg_setup_help  db 'Up/Down select, Left/Right change, F10 saves and restarts, ESC discards', 0
 msg_19          db '19', 0
 msg_20          db '20', 0
+name_card       db 'Memory card A:    ', 0
 name_a          db 'Floppy drive A:   ', 0
 name_b          db 'Floppy drive B:   ', 0
 name_c          db 'Hard disk C:      ', 0

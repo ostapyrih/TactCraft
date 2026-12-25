@@ -144,7 +144,8 @@ public final class Machine {
     }
 
     private static Card card(IoPort port) {
-        return port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port) : new ParallelPort(port);
+        return port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port)
+                : port == IoPort.CARD_READER ? new CardReader() : new ParallelPort(port);
     }
 
     private static byte[] loadBios() {
@@ -274,6 +275,9 @@ public final class Machine {
     }
 
     public List<Disk> hardDisks() { return hardDisks; }
+
+    /** Puts a memory card into the reader, or takes it out when null. Returns what was there before, also null without a reader. */
+    public Disk insertCard(Disk card) { return cardAt[IoPort.CARD_READER.base] instanceof CardReader reader ? reader.insert(card) : null; }
 
     // ---- Ports ----
 

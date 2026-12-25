@@ -81,6 +81,11 @@ build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/window
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt
+sizes="360 720"
+assemble drvlink
+nasm -Wall -Werror -dDRIVER -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/disk/DRVLINK.SYS"
+nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/carddrv.asm -o "$work/disk/CARDDRV.SYS"
+build_floppy drives HAYLOFTDRV drives/readme.txt drives/install.bat drvlink.asm drvlink.inc carddrv.asm blockdrv.inc
 sizes=360
 assemble oc
 build_floppy otaman OTAMAN_OC otaman/readme.txt otaman/install.bat oc.asm shell.inc

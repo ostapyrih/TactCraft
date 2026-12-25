@@ -61,6 +61,10 @@ final class DiskController {
 
         /** Seconds needed to reach the first sector and transfer all of them. */
         private double access(int first, int count) {
+            if (type == FloppyType.CARD) {
+                nextSector = first + count;
+                return count / 2000.0;
+            }
             DiskGeometry g = disk.geometry();
             int distance = distance(first);
             boolean floppy = type != null;
@@ -210,7 +214,7 @@ final class DiskController {
 
     private int transfer(Drive drive, int command, long now) {
         Disk disk = drive == null ? null : drive.readable();
-        if (drive != null && drive.type != null) {
+        if (drive != null && drive.type != null && !drive.type.isCard()) {
             drive.motorUntil = now + MOTOR_OFF_DELAY;  // it turns even without a floppy
         }
         if (disk == null) {
@@ -254,15 +258,15 @@ final class DiskController {
             return CONTROLLER_FAILURE;
         }
         if (count > 0) {
-            boolean hard = drive.type == null;
-            int distance = drive.distance(first);
+            boolean hard = drive.type == null, card = drive.type == FloppyType.CARD;
+            int distance = card ? 0 : drive.distance(first);
             if (distance > 0 && moves.size() < MAX_MOVES) {
                 moves.add(new Move(hard, registers[0] & 0x7F, distance, now));
             }
             finished = now + (long) (drive.access(first, count) * Pit8253.FREQUENCY);
             if (hard) {
                 hardDiskUsed = true;
-            } else {
+            } else if (!card) {
                 drive.motorUntil = finished + MOTOR_OFF_DELAY;
             }
         }
