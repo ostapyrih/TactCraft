@@ -283,7 +283,7 @@ TactCraft is released under the [MIT License](LICENSE). The parts below keep the
 ## Third-party parts
 
 - The Programming Kit floppy contains [Tinyasm](https://github.com/nanochess/tinyasm) by Oscar Toledo G., unchanged, under the BSD licence that is on the floppy too.
-- The setup floppy contains programs of [FreeDOS](https://www.freedos.org/) 1.4, unchanged. It is free software, mostly under the GNU GPL; see [the note about its sources](mod/src/main/resources/tactcraft/freedos/README.txt).
+- The setup floppy contains programs of [FreeDOS](https://www.freedos.org/) 1.4, unchanged. It is free software, mostly under the GNU GPL; see [its licence](mod/src/main/resources/tactcraft/freedos/COPYING.txt) and [the source code of exactly these programs](emulator/tools/freedos).
 - Screen fonts come from the Debian package `console-setup` and are in the public domain.
 
 TactCraft is not affiliated with Mojang, Microsoft or the makers of the hardware that inspired it.

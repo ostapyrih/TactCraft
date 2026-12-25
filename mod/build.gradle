@@ -100,4 +100,7 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') { expand version: version, neoforge_version: neoforge_version }
 }
 
-jar { from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output }
+jar {
+    from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_tactcraft.txt' } }
+}
