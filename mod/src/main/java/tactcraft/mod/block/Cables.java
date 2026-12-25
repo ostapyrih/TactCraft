@@ -72,7 +72,7 @@ public final class Cables {
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
     static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
-        if (port == CaseBack.KEYBOARD) {
+        if (port >= CaseBack.CARDS) {
             return true;
         }
         CaseBack.Card card = port >= 0 && clicked instanceof PcCaseBlockEntity computer ? computer.card(port) : CaseBack.Card.NONE;
@@ -83,6 +83,9 @@ public final class Cables {
     private static String connect(PeripheralBlockEntity device, PcCaseBlockEntity computer) {
         if (!device.reaches(computer.getBlockPos())) {
             return "cable_short";
+        }
+        if (!device.suits(computer)) {
+            return device instanceof KeyboardBlockEntity ? "wrong_keyboard" : device instanceof MouseBlockEntity ? "no_mouse_port" : "wrong_plug";
         }
         BlockPos other = computer.device(device.port());
         if (other != null && !other.equals(device.getBlockPos())) {
@@ -101,8 +104,18 @@ public final class Cables {
      * @param port the part of the back of a case that was clicked, or -1
      */
     static void useVideoCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
-        if (isWrongPort(clicked, port, CaseBack.Card.MDA, CaseBack.Card.CGA)) {
+        boolean vga = cable.is(Registry.VGA_CABLE.get());
+        if (vga ? isWrongPort(clicked, port, CaseBack.Card.VGA) : isWrongPort(clicked, port, CaseBack.Card.MDA, CaseBack.Card.CGA, CaseBack.Card.EGA)) {
             say(player, "wrong_port");
+            return;
+        }
+        if (clicked instanceof MonitorBlockEntity screen && !cable.is(screen.block().cable())) {
+            say(player, "wrong_plug");
+            return;
+        }
+        if (clicked instanceof PcCaseBlockEntity pcCase && pcCase.videoCard() >= 0
+                && (pcCase.card(pcCase.videoCard()) == CaseBack.Card.VGA) != vga) {
+            say(player, "wrong_plug");
             return;
         }
         if (clicked instanceof MonitorBlockEntity monitor && monitor.computerPos() != null) {
@@ -135,7 +148,7 @@ public final class Cables {
         if (monitor.computerPos() != null) {
             monitor.connect(null);
             click(player.level(), monitor.getBlockPos(), 0.8F);
-            player.getInventory().placeItemBackInInventory(Registry.VIDEO_CABLE.toStack());
+            player.getInventory().placeItemBackInInventory(monitor.block().cable().toStack());
         }
     }
 
@@ -154,6 +167,45 @@ public final class Cables {
         return !pointed ? peer.free() : peer.cable(port) == null ? port : -1;
     }
 
+    /**
+     * Makes a port fit a plug, with an adapter from the player's inventory if it must be. Returns false when they
+     * have none.
+     */
+    private static boolean adapt(Player player, SerialPeer peer, int port, boolean small) {
+        if (!(peer instanceof SerialPorts ports) || ports.isSmall(port) == small) {
+            return true;
+        }
+        if (ports.hasAdapter(port)) {  // it was what stood in the way
+            ports.setAdapter(port, false);
+            player.getInventory().placeItemBackInInventory(Registry.ADAPTER.toStack());
+            return true;
+        }
+        var inventory = player.getInventory();
+        int slot = inventory.findSlotMatchingItem(Registry.ADAPTER.toStack());
+        if (slot < 0 && !player.hasInfiniteMaterials()) {
+            say(player, "need_adapter");
+            return false;
+        }
+        if (slot >= 0) {
+            inventory.getItem(slot).consume(1, player);
+        }
+        ports.setAdapter(port, true);
+        return true;
+    }
+
+    /** Puts an adapter on a COM port without a cable. */
+    static void useAdapter(Player player, ItemStack adapter, PcCaseBlockEntity computer, int port) {
+        SerialPorts serial = computer.serial();
+        int at = port >= 0 && port < CaseBack.CARDS && serial.number(port) > 0 ? port : -1;
+        if (at < 0 || serial.cable(at) != null || serial.hasAdapter(at)) {
+            say(player, at < 0 ? "wrong_port" : "port_taken");
+            return;
+        }
+        serial.setAdapter(at, true);
+        adapter.consume(1, player);
+        click(player.level(), computer.getBlockPos(), 1.2F);
+    }
+
     /** Whether this cable makes sense between the two. One of them has to be a computer. */
     private static boolean fits(ItemStack cable, SerialPeer a, SerialPeer b) {
         if (a.cableItem() != null && b.cableItem() != null) {
@@ -166,7 +218,7 @@ public final class Cables {
     public static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
         int from = first == null ? -1 : choose(first, HELD.get(player).port), to = choose(peer, port);
-        if (isWrongPort(clicked, port, CaseBack.Card.SERIAL)) {
+        if (isWrongPort(clicked, port, CaseBack.Card.SERIAL, CaseBack.Card.SERIAL_AT)) {
             say(player, "wrong_port");
         } else if (!peer.hasPorts()) {
             say(player, "no_serial_port");
@@ -179,7 +231,7 @@ public final class Cables {
             say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
         } else if (!first.position().closerThan(peer.position(), SERIAL_LENGTH + 0.5)) {
             say(player, "cable_short");
-        } else {
+        } else if (!cable.is(Registry.SERIAL_CABLE.get()) || adapt(player, first, from, false) && adapt(player, peer, to, false)) {
             SerialPeer.connect(first, from, peer, to);
             HELD.remove(player);
             cable.consume(1, player);
@@ -272,6 +324,12 @@ public final class Cables {
         if (port < 0 || port >= CaseBack.CARDS) {
             return false;
         }
+        if (port >= 0 && computer.serial().cable(port) == null && computer.serial().hasAdapter(port)) {
+            computer.serial().setAdapter(port, false);
+            click(player.level(), computer.getBlockPos(), 0.8F);
+            player.getInventory().placeItemBackInInventory(Registry.ADAPTER.toStack());
+            return true;
+        }
         BlockPos monitor = port == computer.videoCard() ? computer.device(PeripheralBlockEntity.Port.VIDEO) : null;
         if (monitor != null) {
             unscrew(player, (MonitorBlockEntity) player.level().getBlockEntity(monitor));
@@ -294,49 +352,93 @@ public final class Cables {
         DeferredItem<Item> cable = computer.serial().cableItem(port);
         computer.serial().disconnect(port);
         click(player.level(), computer.getBlockPos(), 0.8F);
+        if (cable == Registry.MOUSE_SERIAL_ITEM) {
+            return true;
+        }
         player.getInventory().placeItemBackInInventory(cable.toStack());
         return true;
     }
 
-    // ---- Keyboard: its cord cannot be taken off ----
+    // ---- Keyboards and mice: their cords cannot be taken off ----
 
-    /** Plugs a new keyboard into the nearest computer that has none. */
-    static void plugIntoNearest(KeyboardBlockEntity keyboard, Player player) {
+    /** Plugs a new keyboard or mouse into the nearest computer where it fits. */
+    static void plugIntoNearest(BlockEntity device, Player player) {
         PcCaseBlockEntity nearest = null;
-        BlockPos at = keyboard.getBlockPos();
-        int range = keyboard.cableLength();
+        BlockPos at = device.getBlockPos();
+        int range = SerialMouseBlockEntity.CABLE_LENGTH;
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-range, -range, -range), at.offset(range, range, range))) {
-            if (keyboard.reaches(pos) && (nearest == null || at.distSqr(pos) < at.distSqr(nearest.getBlockPos()))
-                    && keyboard.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock
-                    && keyboard.getLevel().getBlockEntity(pos) instanceof PcCaseBlockEntity computer
-                    && computer.device(keyboard.port()) == null) {
+            if (at.closerThan(pos, range + 0.5) && (nearest == null || at.distSqr(pos) < at.distSqr(nearest.getBlockPos()))
+                    && device.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock
+                    && device.getLevel().getBlockEntity(pos) instanceof PcCaseBlockEntity computer && hasRoom(computer, device)) {
                 nearest = computer;
             }
         }
-        if (nearest != null) {
-            connect(keyboard, nearest);
-        } else {
-            takePlug(player, keyboard);
+        if (nearest == null || !plug(player, device, nearest, -1)) {
+            takePlug(player, device);
         }
     }
 
-    static void takePlug(Player player, KeyboardBlockEntity keyboard) {
-        keyboard.connect(null);
-        hold(player, keyboard.getBlockPos());
-        click(player.level(), keyboard.getBlockPos(), 0.8F);
-        say(player, "keyboard_plug");
+    private static boolean hasRoom(PcCaseBlockEntity computer, BlockEntity device) {
+        return device instanceof PeripheralBlockEntity peripheral
+                ? peripheral.suits(computer) && computer.device(peripheral.port()) == null : freeSmall(computer) >= 0;
     }
 
-    /** Puts the plug of a keyboard that the player holds into a computer. Returns false when they hold none. */
-    static boolean plugIn(Player player, PcCaseBlockEntity computer) {
-        if (!(held(player) instanceof KeyboardBlockEntity keyboard) || keyboard.computerPos() != null) {
-            return false;
+    /** The first free COM port with nine pins, or -1. */
+    private static int freeSmall(PcCaseBlockEntity computer) {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (computer.serial().number(i) > 0 && computer.serial().cable(i) == null && computer.serial().isSmall(i)) {
+                return i;
+            }
         }
-        String problem = connect(keyboard, computer);
-        if (problem == null) {
+        return -1;
+    }
+
+    static void takePlug(Player player, BlockEntity device) {
+        if (device instanceof SerialMouseBlockEntity mouse) {
+            mouse.unplug();
+            mouse.set(0, null);
+        } else if (device instanceof PeripheralBlockEntity peripheral) {
+            peripheral.connect(null);
+        }
+        hold(player, device.getBlockPos());
+        click(player.level(), device.getBlockPos(), 0.8F);
+        say(player, device instanceof KeyboardBlockEntity ? "keyboard_plug" : "mouse_plug");
+    }
+
+    /** Puts the plug of a keyboard or mouse that the player holds into a computer. Returns false when they hold none. */
+    static boolean plugIn(Player player, PcCaseBlockEntity computer, int port) {
+        BlockEntity device = held(player);
+        boolean loose = device instanceof SerialMouseBlockEntity mouse ? mouse.computerPos() == null
+                : device instanceof PeripheralBlockEntity peripheral && peripheral.socket() >= 0 && peripheral.computerPos() == null;
+        if (loose && plug(player, device, computer, port)) {
             HELD.remove(player);
         }
-        say(player, problem == null ? "connected" : problem);
-        return true;
+        return loose;
+    }
+
+    /** Returns false, and says why, when it does not work. */
+    private static boolean plug(Player player, BlockEntity device, PcCaseBlockEntity computer, int port) {
+        if (device instanceof PeripheralBlockEntity peripheral) {
+            String problem = connect(peripheral, computer);
+            say(player, problem == null ? "connected" : problem);
+            return problem == null;
+        }
+        SerialMouseBlockEntity mouse = (SerialMouseBlockEntity) device;
+        int nine = freeSmall(computer);
+        boolean pointed = port >= 0 && port < CaseBack.CARDS && computer.serial().number(port) > 0;
+        int at = pointed ? computer.serial().cable(port) == null ? port : -1 : nine >= 0 ? nine : computer.serial().free();
+        if (!computer.serial().hasPorts()) {
+            say(player, "no_serial_port");
+        } else if (at < 0) {
+            say(player, "port_taken");
+        } else if (!mouse.getBlockPos().closerThan(computer.getBlockPos(), SerialMouseBlockEntity.CABLE_LENGTH + 0.5)) {
+            say(player, "cable_short");
+        } else if (adapt(player, computer.serial(), at, true)) {
+            SerialPeer.connect(computer.serial(), at, mouse, 0);
+            click(player.level(), computer.getBlockPos(), 1.2F);
+            player.displayClientMessage(Component.translatable("message.tactcraft.device_connected", computer.serial().number(at)), true);
+            return true;
+        }
+        return false;
     }
 }

@@ -10,65 +10,84 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.mod.Registry;
-import tactcraft.mod.computer.CaseInventory;
+import tactcraft.emulator.VideoCard;
+import tactcraft.mod.computer.CaseType;
 
-/** The rear of an XT case: the brackets of the eight cards with their ports. In pixels, for a model that faces north. */
+/**
+ * The rear of a case: the brackets of the eight cards with their ports, and the sockets of the motherboard. In
+ * pixels, for a model that faces north.
+ */
 public final class CaseBack {
     public static final int CARDS = 8;
-    /** The keyboard socket is on the motherboard, not on a card. */
-    public static final int KEYBOARD = CARDS;
-    /** The face of the rear wall, and height of the middle of all ports. */
-    public static final double WALL = 15, MIDDLE = 2.4;
-    /** Brackets stand side by side. */
-    private static final double FIRST = 0.95, PITCH = 1.15, WIDTH = 1.0, BOTTOM = 0.75, TOP = 4.05;
-    private static final double KEYBOARD_X = 11.1, KEYBOARD_Y = 1.6;
+    /** Sockets that are on the motherboard, not on a card. */
+    public static final int KEYBOARD = CARDS, KEYBOARD_PS2 = CARDS + 1, MOUSE = CARDS + 2;
+    /** The bracket of the first card in an XT, which is how its model is drawn. */
+    public static final double BRACKET_X = 0.95, BRACKET_Y = 0.75, BRACKET_Z = 15;
+    private static final double PITCH = 1.15, WIDTH = 1.0, LENGTH = 3.3, SOCKET_OUT = 0.4;
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE;
 
-        public boolean isVideo() { return this == MDA || this == CGA; }
+        public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
+
+        /** The signal of a video card. */
+        public VideoCard signal() { return VideoCard.valueOf(name()); }
+
+        public boolean isSerial() { return this == SERIAL || this == SERIAL_AT; }
 
         /** Half the height of its port in pixels, or 0 without one. */
-        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() ? 0.6 : this == ETHERNET ? 0.45 : 0; }
+        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : 0; }
 
-        static Card of(ItemStack stack) {
+        public static Card of(ItemStack stack) {
             return stack.is(Registry.CARD_MDA.get()) ? MDA : stack.is(Registry.CARD_CGA.get()) ? CGA
                     : stack.is(Registry.CARD_SERIAL.get()) ? SERIAL : stack.is(Registry.CARD_FLOPPY_XT.get()) ? FLOPPY
                     : stack.is(Registry.CARD_MFM_XT.get()) ? DISK : stack.is(Registry.CARD_PARALLEL.get()) ? PARALLEL
-                    : stack.is(Registry.CARD_NE1000.get()) ? ETHERNET : NONE;
+                    : stack.is(Registry.CARD_NE1000.get()) ? ETHERNET : stack.is(Registry.CARD_EGA.get()) ? EGA
+                    : stack.is(Registry.CARD_VGA.get()) ? VGA : stack.is(Registry.CARD_SERIAL_AT.get()) ? SERIAL_AT
+                    : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE : NONE;
         }
     }
 
     private CaseBack() { }
 
-    /** The inventory slot of a card. Three were added later, so they are not in one row. */
-    static int slot(int position) { return position < 5 ? 7 + position : CaseInventory.MORE_CARDS + position - 5; }
+    /** The face of the rear wall. */
+    public static double wall(CaseType type) { return type == CaseType.AT ? 15.35 : 15; }
 
-    /** Middle of a bracket or of the keyboard socket. */
-    public static double x(int position) { return position == KEYBOARD ? KEYBOARD_X : FIRST + PITCH * position + WIDTH / 2; }
+    /** Whether the cards lie on top of each other instead of standing side by side. */
+    public static boolean isLying(CaseType type) { return type == CaseType.TOWER; }
 
-    /** A bracket, or the keyboard socket. */
-    public static AABB box(int position) {
-        double x = x(position);
-        return position == KEYBOARD ? new AABB(x - 0.6, KEYBOARD_Y - 0.6, WALL, x + 0.6, KEYBOARD_Y + 0.6, WALL + 0.4)
-                : new AABB(x - WIDTH / 2, BOTTOM, WALL, x + WIDTH / 2, TOP, WALL + 0.12);
+    /** Middle of a bracket or socket. */
+    private static double x(CaseType type, int position) {
+        return position < CARDS ? type == CaseType.TOWER ? 5.85 : (type == CaseType.AT ? 1.5 : BRACKET_X) + PITCH * position + WIDTH / 2
+                : type == CaseType.TOWER ? 10.3 : type == CaseType.AT ? 11.5 : 11.1;
+    }
+
+    private static double y(CaseType type, int position) {
+        return position < CARDS ? type == CaseType.TOWER ? 1.4 + WIDTH / 2 + PITCH * (CARDS - 1 - position) : type == CaseType.AT ? 2.75 : 2.4
+                : position == KEYBOARD_PS2 ? 4 : position == MOUSE ? 5.6 : type == CaseType.XT ? 1.6 : 2.2;
+    }
+
+    /** A bracket, or a socket of the motherboard. */
+    public static AABB box(CaseType type, int position) {
+        double x = x(type, position), y = y(type, position), z = wall(type);
+        double wide = position == KEYBOARD ? 1.2 : position > KEYBOARD ? 0.9 : isLying(type) ? LENGTH : WIDTH;
+        double high = position == KEYBOARD ? 1.2 : position > KEYBOARD ? 0.9 : isLying(type) ? WIDTH : LENGTH;
+        return new AABB(x - wide / 2, y - high / 2, z, x + wide / 2, y + high / 2, z + (position < CARDS ? 0.12 : SOCKET_OUT));
     }
 
     /** Where a cable leaves the case, in blocks from the corner of its block. */
-    public static Vec3 socket(Direction facing, int position) {
-        Direction right = facing.getClockWise(), back = facing.getOpposite();
-        double side = (x(position) - 8) / 16, out = (WALL + 0.4 - 8) / 16;
-        return new Vec3(0.5 + right.getStepX() * side + back.getStepX() * out,
-                (position == KEYBOARD ? KEYBOARD_Y : MIDDLE) / 16,
-                0.5 + right.getStepZ() * side + back.getStepZ() * out);
+    public static Vec3 socket(BlockState pcCase, int position) {
+        CaseType type = ((PcCaseBlock) pcCase.getBlock()).type();
+        return FacingBlock.turned(pcCase.getValue(HorizontalDirectionalBlock.FACING),
+                new Vec3(x(type, position), y(type, position), wall(type) + SOCKET_OUT));
     }
 
     /** The bracket or socket under the cross-hair, or -1. */
     public static int at(BlockGetter level, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PcCaseBlock) || PcCaseBlock.hitsMonitor(pos, hit)) {
+        if (!(state.getBlock() instanceof PcCaseBlock pcCase) || pcCase.hitsMonitor(pos, hit)) {
             return -1;
         }
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING), right = facing.getClockWise();
@@ -77,8 +96,8 @@ public final class CaseBack {
         }
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * right.getStepX() + at.z * right.getStepZ()), y = 16 * at.y;
-        for (int i = 0; i <= KEYBOARD; i++) {
-            AABB box = box(i);
+        for (int i = 0; i <= (pcCase.type().hasPs2() ? MOUSE : KEYBOARD); i++) {
+            AABB box = box(pcCase.type(), i);
             if (x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY) {
                 return i;
             }

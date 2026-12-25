@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "pKp",
+    " k "
+  ],
+  "key": {
+    "p": {
+      "item": "minecraft:paper"
+    },
+    "K": {
+      "item": "minecraft:dried_kelp"
+    },
+    "k": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "result": {
+    "id": "tactcraft:floppy_720k_blank",
+    "count": 1
+  }
+}

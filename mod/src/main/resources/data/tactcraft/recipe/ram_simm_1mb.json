@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MRM",
+    "OOO"
+  ],
+  "key": {
+    "M": {
+      "item": "tactcraft:ram_256k"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "O": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:ram_simm_1mb",
+    "count": 1
+  }
+}

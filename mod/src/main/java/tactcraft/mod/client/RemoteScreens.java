@@ -34,7 +34,10 @@ final class RemoteScreens {
         }
         RemoteScreen screen = SCREENS.computeIfAbsent(payload.pos(), pos -> new RemoteScreen(Minecraft.getInstance().level != null
                 && Minecraft.getInstance().level.getBlockState(pos).getBlock() instanceof PalmtopBlock));
-        screen.frame = payload.apply(screen.frame);
+        ScreenFrame frame = payload.apply(screen.frame);
+        if (frame.isValid()) {
+            screen.frame = frame;
+        }
     }
 
     static void clear() {

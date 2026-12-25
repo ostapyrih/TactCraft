@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BNB",
+    "IkI"
+  ],
+  "key": {
+    "B": {
+      "tag": "minecraft:buttons"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "k": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "result": {
+    "id": "tactcraft:mouse_ps2",
+    "count": 1
+  }
+}

@@ -12,6 +12,8 @@ import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
+import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.SerialMouseBlockEntity;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.client.PartModels.Plug;
@@ -23,6 +25,8 @@ import tactcraft.mod.walkie.ChargerBlockEntity;
 
 /** Draws the cables in the COM ports of a computer. */
 final class SerialCables {
+    /** Length of an adapter in blocks. */
+    private static final double ADAPTER = 0.07;
     private static final int COLOR = 0xFF9A9482;
 
     private SerialCables() { }
@@ -37,7 +41,13 @@ final class SerialCables {
                     : entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
             return facing == null ? null : switch (entity) {
                 case PalmtopBlockEntity palmtop -> new Socket(FacingBlock.turned(facing, new Vec3(15.1, 0.65, 9.27)), facing.getClockWise(), Plug.DE9, true);
-                case ComputerHost computer -> new Socket(CaseBack.socket(facing, port), facing.getOpposite(), Plug.DB25, false);
+                case SerialMouseBlockEntity mouse -> new Socket(FacingBlock.turned(facing, new Vec3(8, 0.8, 11)), facing.getOpposite(), null, false);
+                case PcCaseBlockEntity computer -> {
+                    Vec3 at = CaseBack.socket(entity.getBlockState(), port);
+                    Direction back = facing.getOpposite();
+                    yield new Socket(computer.serial().hasAdapter(port) ? at.add(CableRenderer.step(back, ADAPTER)) : at, back,
+                            computer.serial().isSmall(port) ? Plug.DE9 : Plug.DB25, CaseBack.isLying(computer.type()));
+                }
                 case PhoneModemBlockEntity modem -> new Socket(FacingBlock.turned(facing, new Vec3(8, 1.65, 13.3)), facing.getOpposite(), Plug.DB25, true);
                 case ExchangeBlockEntity exchange -> new Socket(ExchangeSockets.serial(facing), facing.getOpposite(), Plug.DB25, true);
                 case SerialDeviceBlockEntity device when device.serialSocket() != null ->
@@ -53,6 +63,11 @@ final class SerialCables {
         Level level = computer.getLevel();
         BlockPos pos = computer.getBlockPos();
         for (int i = 0; i < SerialPorts.MAX; i++) {
+            if (computer.serial().hasAdapter(i) && computer instanceof PcCaseBlockEntity) {
+                Vec3 at = CaseBack.socket(computer.getBlockState(), i);
+                Direction back = computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+                CableRenderer.straight(level, pos, pose, buffers, at.subtract(CableRenderer.step(back, 0.01)), at.add(CableRenderer.step(back, ADAPTER)), 0.03, COLOR);
+            }
             SerialPeer.End end = computer.serial().cable(i);
             Socket from = end == null ? null : Socket.of(computer, i);
             if (from == null) {
@@ -66,7 +81,7 @@ final class SerialCables {
             }
             Vec3 at = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(to.at);
             CableRenderer.hang(level, pos, pose, buffers, from.at, from.out, at, to.out, 0.026, COLOR);
-            if (!(other instanceof ComputerHost)) {
+            if (!(other instanceof ComputerHost) && to.plug != null) {
                 PartModels.plug(to.plug, level, pos, pose, buffers, at, to.out, to.lying);
             }
         }

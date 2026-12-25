@@ -26,7 +26,7 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DIN5, BNC, RJ11, RJ45, CENTRONICS;
+        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS;
 
         private final ModelResourceLocation model = model("plug_" + name().toLowerCase(Locale.ROOT));
     }
@@ -40,10 +40,11 @@ final class PartModels {
     private static final ModelResourceLocation BLANK = model("bracket_blank"), MDA = model("bracket_mda"), CGA = model("bracket_cga"),
             SERIAL = model("bracket_serial"), FLOPPY = model("bracket_floppy"), MFM = model("bracket_mfm"),
             PARALLEL = model("bracket_parallel"), ETHERNET = model("bracket_ne1000"),
+            EGA = model("bracket_ega"), VGA = model("bracket_vga"), SERIAL_AT = model("bracket_serial_at"),
             TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM, PARALLEL, ETHERNET, TEE, TERMINATOR).forEach(event::register);
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, FLOPPY, MFM, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -55,8 +56,11 @@ final class PartModels {
             case MDA -> MDA;
             case CGA -> CGA;
             case SERIAL -> SERIAL;
-            case FLOPPY -> FLOPPY;
-            case DISK -> MFM;
+            case FLOPPY, IDE -> FLOPPY;
+            case DISK, DISK_AT -> MFM;
+            case EGA -> EGA;
+            case VGA -> VGA;
+            case SERIAL_AT -> SERIAL_AT;
             case PARALLEL -> PARALLEL;
             case ETHERNET -> ETHERNET;
         };
@@ -79,23 +83,26 @@ final class PartModels {
         pose.popPose();
     }
 
-    static void tee(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back) {
-        turned(TEE, level, origin, pose, buffers, at, back, 0);
+    static void tee(Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction back, boolean lying) {
+        turned(TEE, level, origin, pose, buffers, at, back, lying, 0);
     }
 
     /** Draws what is on the upper or lower side of a T-piece. */
     static void onTee(boolean terminator, boolean up, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers, Vec3 at,
-                      Direction back) {
-        turned(terminator ? TERMINATOR : Plug.BNC.model, level, origin, pose, buffers, at, back, up ? -90 : 90);
+                      Direction back, boolean lying) {
+        turned(terminator ? TERMINATOR : Plug.BNC.model, level, origin, pose, buffers, at, back, lying, up ? -90 : 90);
     }
 
     /** @param pitch 90 when the cable leaves downwards */
     private static void turned(ModelResourceLocation model, Level level, BlockPos origin, PoseStack pose, MultiBufferSource buffers,
-                               Vec3 at, Direction back, float pitch) {
+                               Vec3 at, Direction back, boolean lying, float pitch) {
         int light = LevelRenderer.getLightColor(level, origin.offset(BlockPos.containing(at.add(CableRenderer.step(back, 0.1)))));
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(Axis.YP.rotationDegrees(-back.toYRot()));
+        if (lying) {
+            pose.mulPose(Axis.ZP.rotationDegrees(90));
+        }
         pose.mulPose(Axis.XP.rotationDegrees(pitch));
         pose.translate(-0.5, -0.5, -0.5);
         draw(model, pose, buffers, light);

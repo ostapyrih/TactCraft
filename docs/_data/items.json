@@ -1,4 +1,9 @@
 {
+ "adapter_db25_de9": {
+  "en": "Serial Adapter, DB-25 to DE-9",
+  "uk": "Перехідник COM: DB-25 і DE-9",
+  "own": true
+ },
  "amethyst_shard": {
   "en": "Amethyst shard",
   "uk": "Аметистовий уламок"
@@ -69,9 +74,24 @@
   "uk": "Відеокарта CGA",
   "own": true
  },
+ "card_disk_at": {
+  "en": "AT Disk Controller",
+  "uk": "Контролер дисків AT",
+  "own": true
+ },
+ "card_ega": {
+  "en": "EGA Card",
+  "uk": "Відеокарта EGA",
+  "own": true
+ },
  "card_floppy_xt": {
   "en": "Floppy Controller Card",
   "uk": "Контролер дискет",
+  "own": true
+ },
+ "card_ide": {
+  "en": "IDE and Floppy Controller",
+  "uk": "Контролер IDE і дисководів",
   "own": true
  },
  "card_mda": {
@@ -97,6 +117,16 @@
  "card_serial": {
   "en": "Serial card (COM)",
   "uk": "Карта COM-порту",
+  "own": true
+ },
+ "card_serial_at": {
+  "en": "Serial Card (DE-9)",
+  "uk": "Карта COM (DE-9)",
+  "own": true
+ },
+ "card_vga": {
+  "en": "VGA Card",
+  "uk": "Відеокарта VGA",
   "own": true
  },
  "case_fan": {
@@ -135,6 +165,16 @@
   "en": "Copper ingot",
   "uk": "Мідний злиток"
  },
+ "cpu_286": {
+  "en": "80286 Processor",
+  "uk": "Процесор 80286",
+  "own": true
+ },
+ "cpu_386": {
+  "en": "80386DX Processor",
+  "uk": "Процесор 80386DX",
+  "own": true
+ },
  "cpu_8086": {
   "en": "8086 Processor",
   "uk": "Процесор 8086",
@@ -155,6 +195,16 @@
  "exchange_battery": {
   "en": "48 V battery",
   "uk": "Батарея 48 В",
+  "own": true
+ },
+ "floppy_1200k_blank": {
+  "en": "Blank 1.2 MB Floppy",
+  "uk": "Порожня дискета 1,2 МБ",
+  "own": true
+ },
+ "floppy_1440k_blank": {
+  "en": "Blank 1.44 MB Floppy",
+  "uk": "Порожня дискета 1,44 МБ",
   "own": true
  },
  "floppy_360k_bbs": {
@@ -207,9 +257,29 @@
   "uk": "Дискета «Vikna»",
   "own": true
  },
+ "floppy_720k_blank": {
+  "en": "Blank 720 KB Floppy",
+  "uk": "Порожня дискета 720 КБ",
+  "own": true
+ },
+ "floppy_drive_1200k": {
+  "en": "5.25\" Floppy Drive, 1.2 MB",
+  "uk": "Дисковод 5,25\" 1,2 МБ",
+  "own": true
+ },
+ "floppy_drive_1440k": {
+  "en": "3.5\" Floppy Drive, 1.44 MB",
+  "uk": "Дисковод 3,5\" 1,44 МБ",
+  "own": true
+ },
  "floppy_drive_360k": {
   "en": "5.25\" 360 KB Floppy Drive",
   "uk": "Дисковод 5,25\" 360 КБ",
+  "own": true
+ },
+ "floppy_drive_720k": {
+  "en": "3.5\" Floppy Drive, 720 KB",
+  "uk": "Дисковод 3,5\" 720 КБ",
   "own": true
  },
  "glass_pane": {
@@ -236,9 +306,19 @@
   "en": "Green dye",
   "uk": "Зелений барвник"
  },
+ "hard_drive_ide_100mb": {
+  "en": "100 MB IDE Hard Disk",
+  "uk": "Жорсткий диск IDE 100 МБ",
+  "own": true
+ },
  "hard_drive_mfm_20mb": {
   "en": "20 MB MFM Hard Disk",
   "uk": "Жорсткий диск MFM 20 МБ",
+  "own": true
+ },
+ "hard_drive_mfm_40mb": {
+  "en": "40 MB MFM Hard Disk",
+  "uk": "Жорсткий диск MFM 40 МБ",
   "own": true
  },
  "hlr_rack": {
@@ -261,6 +341,16 @@
  "jammer": {
   "en": "Jammer",
   "uk": "Глушилка",
+  "own": true
+ },
+ "keyboard_at": {
+  "en": "AT Keyboard",
+  "uk": "Клавіатура AT",
+  "own": true
+ },
+ "keyboard_ps2": {
+  "en": "PS/2 Keyboard",
+  "uk": "Клавіатура PS/2",
   "own": true
  },
  "keyboard_xt": {
@@ -300,14 +390,44 @@
   "uk": "Кольоровий монітор",
   "own": true
  },
+ "monitor_ega": {
+  "en": "EGA Monitor",
+  "uk": "Монітор EGA",
+  "own": true
+ },
  "monitor_mono": {
   "en": "Monochrome Monitor",
   "uk": "Монохромний монітор",
   "own": true
  },
+ "monitor_vga": {
+  "en": "VGA Monitor",
+  "uk": "Монітор VGA",
+  "own": true
+ },
+ "motherboard_286": {
+  "en": "286 Motherboard",
+  "uk": "Материнська плата 286",
+  "own": true
+ },
+ "motherboard_386": {
+  "en": "386 Motherboard",
+  "uk": "Материнська плата 386",
+  "own": true
+ },
  "motherboard_xt": {
   "en": "XT Motherboard",
   "uk": "Материнська плата XT",
+  "own": true
+ },
+ "mouse_ps2": {
+  "en": "PS/2 Mouse",
+  "uk": "Миша PS/2",
+  "own": true
+ },
+ "mouse_serial": {
+  "en": "Serial Mouse",
+  "uk": "Миша на COM",
   "own": true
  },
  "msc_rack": {
@@ -354,6 +474,16 @@
  "payphone": {
   "en": "Payphone",
   "uk": "Таксофон",
+  "own": true
+ },
+ "pc_case_at": {
+  "en": "AT Case (286)",
+  "uk": "Корпус AT (286)",
+  "own": true
+ },
+ "pc_case_tower": {
+  "en": "Tower Case (386)",
+  "uk": "Корпус-вежа (386)",
   "own": true
  },
  "pc_case_xt": {
@@ -475,6 +605,16 @@
   "uk": "Роздруківка",
   "own": true
  },
+ "psu_at_200w": {
+  "en": "200 W AT Power Supply",
+  "uk": "Блок живлення AT 200 Вт",
+  "own": true
+ },
+ "psu_at_250w": {
+  "en": "250 W AT Power Supply",
+  "uk": "Блок живлення AT 250 Вт",
+  "own": true
+ },
  "psu_xt_130w": {
   "en": "130 W Power Supply",
   "uk": "Блок живлення 130 Вт",
@@ -507,6 +647,26 @@
  "ram_64k": {
   "en": "64 KB Memory Chips",
   "uk": "Мікросхеми пам'яті 64 КБ",
+  "own": true
+ },
+ "ram_simm_1mb": {
+  "en": "1 MB SIMM Memory",
+  "uk": "Пам'ять SIMM 1 МБ",
+  "own": true
+ },
+ "ram_simm_4mb": {
+  "en": "4 MB SIMM Memory",
+  "uk": "Пам'ять SIMM 4 МБ",
+  "own": true
+ },
+ "ram_sipp_1mb": {
+  "en": "1 MB SIPP Memory",
+  "uk": "Пам'ять SIPP 1 МБ",
+  "own": true
+ },
+ "ram_sipp_256k": {
+  "en": "256 KB SIPP Memory",
+  "uk": "Пам'ять SIPP 256 КБ",
   "own": true
  },
  "red_dye": {
@@ -575,6 +735,11 @@
  "ups": {
   "en": "Internal UPS",
   "uk": "Вбудований ДБЖ",
+  "own": true
+ },
+ "vga_cable": {
+  "en": "VGA Cable",
+  "uk": "Кабель VGA",
   "own": true
  },
  "video_cable": {

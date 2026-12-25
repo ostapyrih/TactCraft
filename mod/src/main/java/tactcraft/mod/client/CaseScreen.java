@@ -12,10 +12,12 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import tactcraft.emulator.FloppyType;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.CaseMenu;
+import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.HardwareCheck;
 
@@ -109,17 +111,30 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
     }
 
     /** What to show in an empty place. */
-    private static ItemStack example(CaseMenu.PartSlot slot) {
+    private ItemStack example(CaseMenu.PartSlot slot) {
         int index = slot.getSlotIndex();
         if (CaseInventory.isFloppy(index)) {
-            return Registry.FLOPPY_BLANK.toStack();
+            var drive = HardwareCheck.driveType(menu.parts().getStackInSlot(index - CaseInventory.FIRST_FLOPPY + CaseInventory.FIRST_DRIVE));
+            return (drive == FloppyType.F1200K ? Registry.FLOPPY_BLANK_1200K : drive == FloppyType.F720K ? Registry.FLOPPY_BLANK_720K
+                    : drive == FloppyType.F1440K ? Registry.FLOPPY_BLANK_1440K : Registry.FLOPPY_BLANK).toStack();
         }
-        return switch (CaseInventory.connector(index)) {
+        return switch (menu.parts().connector(index)) {
             case BOARD_XT -> Registry.MOTHERBOARD_XT.toStack();
             case CPU_DIP40 -> Registry.CPU_8086.toStack();
             case BIOS_DIP28 -> Registry.BIOS_CHIP.toStack();
             case RAM_DIP -> Registry.RAM_256K.toStack();
-            case ISA_8 -> Registry.CARD_CGA.toStack();
+            case ISA_8 -> (menu.parts().type() == CaseType.XT ? Registry.CARD_CGA : Registry.CARD_PARALLEL).toStack();
+            case ISA_16 -> (menu.parts().type() == CaseType.AT ? Registry.CARD_EGA : Registry.CARD_VGA).toStack();
+            case BOARD_AT -> Registry.MOTHERBOARD_286.toStack();
+            case BOARD_386 -> Registry.MOTHERBOARD_386.toStack();
+            case CPU_PGA68 -> Registry.CPU_286.toStack();
+            case CPU_PGA132 -> Registry.CPU_386.toStack();
+            case RAM_SIPP -> Registry.RAM_SIPP_256K.toStack();
+            case RAM_SIMM -> Registry.RAM_SIMM_1MB.toStack();
+            case BAY_FLOPPY_AT -> Registry.FLOPPY_DRIVE_1200K.toStack();
+            case BAY_FLOPPY_HD -> Registry.FLOPPY_DRIVE_1440K.toStack();
+            case BAY_IDE -> Registry.HARD_DRIVE_100MB.toStack();
+            case PSU_AT -> (menu.parts().type() == CaseType.AT ? Registry.PSU_AT_200W : Registry.PSU_AT_250W).toStack();
             case BAY_FLOPPY_525 -> Registry.FLOPPY_DRIVE_360K.toStack();
             case BAY_MFM -> Registry.HARD_DRIVE_20MB.toStack();
             case PSU_XT -> Registry.PSU_XT_130W.toStack();
@@ -181,10 +196,10 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         List<Note> notes = new ArrayList<>();
         var fault = HardwareCheck.check(parts, true);
         fault.ifPresent(f -> notes.add(new Note(Component.translatable(f.translationKey() + ".short"), RED)));
-        if (parts.has(Connector.BAY_FLOPPY_525) && !HardwareCheck.hasFloppyController(parts)) {
+        if (parts.has(Connector.Kind.FLOPPY_DRIVE) && !HardwareCheck.hasFloppyController(parts)) {
             notes.add(new Note(Component.translatable("gui.tactcraft.no_floppy_card"), AMBER));
         }
-        if (parts.has(Connector.BAY_MFM) && !HardwareCheck.hasHardDiskController(parts)) {
+        if (parts.has(Connector.Kind.HARD_DISK) && !HardwareCheck.hasHardDiskController(parts)) {
             notes.add(new Note(Component.translatable("gui.tactcraft.no_disk_card"), AMBER));
         }
         if (menu.isOn()) {

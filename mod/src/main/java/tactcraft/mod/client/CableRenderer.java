@@ -17,9 +17,11 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
+import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity;
 import tactcraft.mod.client.PartModels.Plug;
@@ -41,23 +43,26 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
         BlockState state = device.getBlockState();
         Direction back = state.getValue(HorizontalDirectionalBlock.FACING).getOpposite();
         Vec3 other = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(0.5, 0, 0.5);
-        Direction caseBack = device.getLevel().getBlockState(pcCase).getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+        BlockState caseState = device.getLevel().getBlockState(pcCase);
+        Direction caseBack = caseState.getValue(HorizontalDirectionalBlock.FACING).getOpposite();
         boolean video = device.port() == PeripheralBlockEntity.Port.VIDEO;
         Vec3 from, to;
         if (video) {
             double drop = state.getValue(MonitorBlock.ON_CASE) ? MonitorBlock.DROP : 0;
             from = new Vec3(0.5, (5 - drop) * PIXEL, 0.5).add(step(back, 7 * PIXEL));
             int card = device.getLevel().getBlockEntity(pcCase) instanceof PcCaseBlockEntity computer ? computer.videoCard() : -1;
-            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(CaseBack.socket(caseBack.getOpposite(), Math.max(card, 0)));
+            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(CaseBack.socket(caseState, Math.max(card, 0)));
         } else {
-            from = new Vec3(0.5, PIXEL, 0.5).add(step(back, 4.5 * PIXEL));
+            from = new Vec3(0.5, PIXEL, 0.5).add(step(back, (device.port() == PeripheralBlockEntity.Port.MOUSE ? 3 : 4.5) * PIXEL));
             to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos()))
-                    .add(CaseBack.socket(caseBack.getOpposite(), CaseBack.KEYBOARD));
+                    .add(CaseBack.socket(caseState, device.socket()));
         }
         if (video) {
             hang(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, to, caseBack, 0.02, VIDEO_COLOR);
-            PartModels.plug(Plug.DE9, device.getLevel(), device.getBlockPos(), pose, buffers, from, back, true);
-            PartModels.plug(Plug.DE9, device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack, false);
+            Plug plug = state.getBlock() instanceof MonitorBlock monitor && monitor.signal() == VideoCard.VGA ? Plug.DE15 : Plug.DE9;
+            PartModels.plug(plug, device.getLevel(), device.getBlockPos(), pose, buffers, from, back, true);
+            PartModels.plug(plug, device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack,
+                    caseState.getBlock() instanceof PcCaseBlock block && CaseBack.isLying(block.type()));
         } else {
             around(device, pose, buffers, from, to, other, caseBack);
         }
@@ -79,7 +84,7 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
         for (int i = 1; i < way.size(); i++) {
             draw(device.getLevel(), device.getBlockPos(), pose, buffers, way.get(i - 1), way.get(i), Vec3.ZERO, 0, 0.018, KEYBOARD_COLOR);
         }
-        PartModels.plug(Plug.DIN5, device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack, false);
+        PartModels.plug(device.socket() == CaseBack.KEYBOARD ? Plug.DIN5 : Plug.PS2, device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack, false);
     }
 
     /** A cable between two sockets. It leaves both to the rear and sags. Positions are relative to the origin. */

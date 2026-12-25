@@ -1,10 +1,19 @@
 package tactcraft.mod.computer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import net.minecraft.world.item.ItemStack;
+import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.IoPort;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Registry;
+import tactcraft.mod.block.CaseBack;
+import tactcraft.mod.block.CaseBack.Card;
+import tactcraft.mod.computer.Connector.Kind;
 
 /** Decides whether an assembled computer starts, and what it is made of. */
 public final class HardwareCheck {
@@ -30,19 +39,19 @@ public final class HardwareCheck {
 
     /** @param mains whether the outlet has voltage */
     public static Optional<Fault> check(CaseInventory parts, boolean mains) {
-        int videoCards = parts.count(Registry.CARD_MDA.get()) + parts.count(Registry.CARD_CGA.get());
+        long videoCards = cards(parts).filter(Card::isVideo).count();
         Fault fault = null;
-        if (parts.count(Registry.PSU_XT_63W.get()) + parts.count(Registry.PSU_XT_130W.get()) == 0) {
+        if (parts.capacity() == 0) {
             fault = Fault.NO_PSU;
         } else if (!mains) {
             fault = Fault.NO_POWER;
         } else if (parts.peakLoad() > parts.capacity()) {
             fault = Fault.OVERLOAD;
-        } else if (parts.count(Registry.MOTHERBOARD_XT.get()) == 0) {
+        } else if (!parts.has(Kind.BOARD)) {
             fault = Fault.NO_BOARD;
-        } else if (parts.count(Registry.CPU_8086.get()) == 0) {
+        } else if (!parts.has(Kind.CPU)) {
             fault = Fault.NO_CPU;
-        } else if (parts.count(Registry.BIOS_CHIP.get()) == 0) {
+        } else if (!parts.has(Kind.BIOS)) {
             fault = Fault.NO_BIOS;
         } else if (ramKib(parts) == 0) {
             fault = Fault.NO_RAM;
@@ -54,19 +63,38 @@ public final class HardwareCheck {
         return Optional.ofNullable(fault);
     }
 
-    /** Memory above 640 KB has no address on an XT and is ignored. */
+    /** Memory for which the processor has no address is ignored. */
     public static int ramKib(CaseInventory parts) {
-        return Math.min(640, 64 * parts.count(Registry.RAM_64K.get()) + 256 * parts.count(Registry.RAM_256K.get()));
+        int kib = 64 * parts.count(Registry.RAM_64K.get()) + 256 * parts.count(Registry.RAM_256K.get())
+                + 256 * parts.count(Registry.RAM_SIPP_256K.get()) + 1024 * parts.count(Registry.RAM_SIPP_1MB.get())
+                + 1024 * parts.count(Registry.RAM_SIMM_1MB.get()) + 4096 * parts.count(Registry.RAM_SIMM_4MB.get());
+        return Math.min(parts.type().maxRamKib, kib);
+    }
+
+    /** All cards in the order of their slots, without the empty ones. */
+    private static Stream<Card> cards(CaseInventory parts) {
+        return IntStream.range(0, CaseBack.CARDS).mapToObj(i -> Card.of(parts.getStackInSlot(CaseInventory.cardSlot(i))))
+                .filter(card -> card != Card.NONE);
     }
 
     public static VideoCard video(CaseInventory parts) {
-        return parts.count(Registry.CARD_MDA.get()) > 0 ? VideoCard.MDA : VideoCard.CGA;
+        return cards(parts).filter(Card::isVideo).findFirst().map(Card::signal).orElse(VideoCard.CGA);
+    }
+
+    /** What kind of floppies a drive takes, or null when this is no drive. */
+    public static FloppyType driveType(ItemStack drive) {
+        return drive.is(Registry.FLOPPY_DRIVE_360K.get()) ? FloppyType.F360K : drive.is(Registry.FLOPPY_DRIVE_1200K.get()) ? FloppyType.F1200K
+                : drive.is(Registry.FLOPPY_DRIVE_720K.get()) ? FloppyType.F720K
+                : drive.is(Registry.FLOPPY_DRIVE_1440K.get()) ? FloppyType.F1440K : null;
     }
 
     /** The COM ports that the fitted cards make. Their jumpers are set in the usual order. */
     public static List<IoPort> serialPorts(CaseInventory parts) {
-        return List.of(IoPort.COM1, IoPort.COM2, IoPort.COM3, IoPort.COM4)
-                .subList(0, Math.min(4, parts.count(Registry.CARD_SERIAL.get())));
+        return first(List.of(IoPort.COM1, IoPort.COM2, IoPort.COM3, IoPort.COM4), parts, Card::isSerial);
+    }
+
+    private static List<IoPort> first(List<IoPort> addresses, CaseInventory parts, Predicate<Card> kind) {
+        return addresses.subList(0, (int) Math.min(addresses.size(), cards(parts).filter(kind).count()));
     }
 
     /** Addresses of printer cards, in the order of their numbers. */
@@ -75,28 +103,34 @@ public final class HardwareCheck {
     /** Addresses of network cards, in the order of their slots. */
     public static final List<IoPort> NETWORK = List.of(IoPort.NET_FIRST, IoPort.NET_SECOND);
 
-    public static List<IoPort> networkPorts(CaseInventory parts) {
-        return NETWORK.subList(0, Math.min(NETWORK.size(), parts.count(Registry.CARD_NE1000.get())));
-    }
+    public static List<IoPort> networkPorts(CaseInventory parts) { return first(NETWORK, parts, card -> card == Card.ETHERNET); }
 
     /** All ports that the machine gets. */
     public static List<IoPort> ports(CaseInventory parts) {
-        List<IoPort> ports = new java.util.ArrayList<>(serialPorts(parts));
-        ports.addAll(PARALLEL.subList(0, Math.min(PARALLEL.size(), parts.count(Registry.CARD_PARALLEL.get()))));
+        List<IoPort> ports = new ArrayList<>(serialPorts(parts));
+        ports.addAll(first(PARALLEL, parts, card -> card == Card.PARALLEL));
         ports.addAll(networkPorts(parts));
         return ports;
     }
 
-    public static boolean hasVideoCard(CaseInventory parts) {
-        return parts.count(Registry.CARD_MDA.get()) + parts.count(Registry.CARD_CGA.get()) > 0;
-    }
+    public static boolean hasVideoCard(CaseInventory parts) { return cards(parts).anyMatch(Card::isVideo); }
 
-    /** Drives need a controller card to be seen. */
+    /** Drives need a controller card to be seen. The one of an XT is too slow for the drives of an AT, which has a single card for all. */
     public static boolean hasFloppyController(CaseInventory parts) {
-        return parts.count(Registry.CARD_FLOPPY_XT.get()) > 0;
+        return switch (parts.type()) {
+            case XT -> has(parts, Card.FLOPPY);
+            case AT -> has(parts, Card.DISK_AT);
+            case TOWER -> has(parts, Card.DISK_AT) || has(parts, Card.IDE);
+        };
     }
 
     public static boolean hasHardDiskController(CaseInventory parts) {
-        return parts.count(Registry.CARD_MFM_XT.get()) > 0;
+        return has(parts, switch (parts.type()) {
+            case XT -> Card.DISK;
+            case AT -> Card.DISK_AT;
+            case TOWER -> Card.IDE;
+        });
     }
+
+    private static boolean has(CaseInventory parts, Card card) { return cards(parts).anyMatch(c -> c == card); }
 }

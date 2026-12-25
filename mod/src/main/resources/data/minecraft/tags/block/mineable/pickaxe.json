@@ -30,6 +30,14 @@
     "tactcraft:microwave_dish",
     "tactcraft:cell_antenna_omni",
     "tactcraft:cell_antenna_sector",
-    "tactcraft:mast_light"
+    "tactcraft:mast_light",
+    "tactcraft:pc_case_at",
+    "tactcraft:pc_case_tower",
+    "tactcraft:monitor_ega",
+    "tactcraft:monitor_vga",
+    "tactcraft:keyboard_at",
+    "tactcraft:keyboard_ps2",
+    "tactcraft:mouse_ps2",
+    "tactcraft:mouse_serial"
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NQN",
+    "QCQ",
+    "NQN"
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "C": {
+      "item": "tactcraft:cpu_8086"
+    }
+  },
+  "result": {
+    "id": "tactcraft:cpu_286",
+    "count": 1
+  }
+}

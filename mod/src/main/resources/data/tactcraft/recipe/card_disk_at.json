@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IQG",
+    "CCO"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "O": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:card_disk_at",
+    "count": 1
+  }
+}

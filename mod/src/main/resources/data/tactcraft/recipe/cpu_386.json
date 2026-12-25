@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OQO",
+    "QCQ",
+    "OQO"
+  ],
+  "key": {
+    "O": {
+      "tag": "c:ingots/gold"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "C": {
+      "item": "tactcraft:cpu_286"
+    }
+  },
+  "result": {
+    "id": "tactcraft:cpu_386",
+    "count": 1
+  }
+}

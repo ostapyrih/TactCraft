@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.Activity;
 import tactcraft.emulator.Disk;
+import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.HeadMove;
 import tactcraft.emulator.Machine;
 import tactcraft.emulator.RunningComputer;
@@ -45,7 +46,8 @@ import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.ComputerManager;
-import tactcraft.mod.computer.Connector;
+import tactcraft.mod.computer.CaseType;
+import tactcraft.mod.computer.Connector.Kind;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkPorts;
@@ -55,6 +57,8 @@ import tactcraft.mod.power.MainsPower;
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
 public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
+    /** Comes before the codes of the keys that an XT did not have. */
+    private static final int PREFIX = 0xE0;
     private static final int SCREEN_INTERVAL = 2;
     /** An XT supply loses almost a third of its power as heat. */
     private static final double PSU_EFFICIENCY = 0.7;
@@ -67,7 +71,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     private static final int UPS_BEEP_INTERVAL = 200, UPS_LAST_BEEP_INTERVAL = 20, UPS_LOW_PERCENT = 20;
     private static final double HEARING_DISTANCE = 24;
 
-    private final CaseInventory parts = new CaseInventory() {
+    private final CaseInventory parts = new CaseInventory(type()) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -84,7 +88,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     private boolean on;
     private final CaseHeat heat = new CaseHeat();
     private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0),
-            new MainsPower.Inlet(13.1, 2.1, 15.4), heat::celsius);
+            switch (type()) {
+                case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
+                case AT -> new MainsPower.Inlet(13.3, 2.6, 15.7);
+                case TOWER -> new MainsPower.Inlet(5.4, 12.8, 15.35);
+            }, heat::celsius);
     private int ticksOnBattery;
     private int ticksWithoutPower;
     /** Since the switch was pressed. A computer that wakes up has been on for long. */
@@ -94,12 +102,16 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
+    /** What kind of drive is in each bay, or null. */
+    private final FloppyType[] driveTypes = new FloppyType[CaseInventory.DRIVES];
     private final CaseBack.Card[] cards = new CaseBack.Card[CaseBack.CARDS];
 
     private final SerialPorts serial = new SerialPorts(this);
     private final ParallelPorts parallel = new ParallelPorts(this);
     private final NetworkPorts network = new NetworkPorts(this);
     private RunningComputer computer;
+    /** Whether the machine knows of a mouse at its round socket. */
+    private boolean mouseTold;
     /** Drives the running machine was built with, by slot: its number in the machine, or -1. */
     private final int[] driveNumbers = new int[CaseInventory.DRIVES];
     private int driveCount;
@@ -117,6 +129,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     public UUID computerId() { return id; }
 
     public CaseInventory parts() { return parts; }
+
+    public CaseType type() { return ((PcCaseBlock) getBlockState().getBlock()).type(); }
 
     public boolean isOn() { return on; }
 
@@ -185,6 +199,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     void press(Player player, CaseFront part) {
         if (part == CaseFront.POWER) {
             togglePower(player);
+        } else if (part == CaseFront.RESET) {
+            reset();
         } else if (part == null) {
             player.displayClientMessage(Component.translatable("message.tactcraft.aim"), true);
         } else if (drives[part.drive] == CaseFront.Drive.EJECTED) {
@@ -218,11 +234,40 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     public void key(int scanCode) {
         if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
             computer.submit(machine -> machine.key(scanCode));
+            if (scanCode == PREFIX) {
+                return;
+            }
             boolean pressed = scanCode < 0x80;
             if (pressed && !keysDown.get(scanCode)) {  // a key that repeats clicks once
                 play(Registry.SOUND_KEY, worldPosition, 0.3F);
             }
             keysDown.set(scanCode & 0x7F, pressed);
+        }
+    }
+
+    private boolean hasPs2Mouse() { return device(PeripheralBlockEntity.Port.MOUSE) != null; }
+
+    private SerialMouseBlockEntity serialMouse() {
+        for (int i = 0; i < SerialPorts.MAX; i++) {
+            if (serial.cable(i) != null && SerialPeer.at(level, serial.cable(i)) instanceof SerialMouseBlockEntity mouse) {
+                return mouse;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean hasMouse() {
+        return serialMouse() != null || (level.isClientSide ? type().hasPs2()
+                && Connections.search(level, worldPosition, PeripheralBlockEntity.Port.MOUSE) != null : hasPs2Mouse());
+    }
+
+    @Override
+    public void mouse(int x, int y, int buttons) {
+        if (computer != null && hasPs2Mouse()) {
+            computer.submit(machine -> machine.moveMouse(x, y, buttons));
+        } else if (computer != null && serialMouse() != null) {
+            serialMouse().move(x, y, buttons);
         }
     }
 
@@ -256,6 +301,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         }
         if (computer != null) {
             ticksOn = Math.min(ticksOn + 1, SPIN_UP_TICKS);
+            if (hasPs2Mouse() != mouseTold) {
+                mouseTold = !mouseTold;
+                boolean there = mouseTold;
+                computer.submit(machine -> machine.setMouse(there));
+            }
             computer.tick();
             if (computer.hasFailed()) {
                 TactCraft.LOG.error("The computer at {} crashed and was switched off", worldPosition);
@@ -356,7 +406,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         double ambient = CaseHeat.ambient(level.getBiome(worldPosition).value().getBaseTemperature(),
                 level.dimensionType().ultraWarm(), ComputerManager.get().countActiveNear(this));
         double inside = on ? parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY : 0;
-        heat.step(1, inside, ambient, on, parts.has(Connector.FAN), openSides());
+        heat.step(1, inside, ambient, on, parts.has(Kind.FAN), openSides());
         if (computer == null || !Config.OVERHEATING.get() || heat.celsius() < CaseHeat.UNSTABLE) {
             return;
         }
@@ -414,6 +464,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             driveNumbers[i] = connected ? driveCount++ : -1;
         }
         try {
+            mouseTold = false;
             computer = manager.start(this, parts, cmos.clone());
             serial.started(computer);
             parallel.started();
@@ -458,6 +509,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
 
     public CaseFront.Drive drive(int number) { return drives[number]; }
 
+    /** What kind of drive is there, or null. */
+    public FloppyType driveType(int number) { return driveTypes[number]; }
+
     private CaseFront.Drive lookAt(int drive) {
         return parts.getStackInSlot(CaseInventory.FIRST_DRIVE + drive).isEmpty() ? CaseFront.Drive.MISSING
                 : parts.getStackInSlot(CaseInventory.FIRST_FLOPPY + drive).isEmpty() ? CaseFront.Drive.EMPTY
@@ -467,7 +521,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal()});
+        tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal(),
+                driveTypes[0] == null ? -1 : driveTypes[0].ordinal(), driveTypes[1] == null ? -1 : driveTypes[1].ordinal()});
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
         parallel.save(tag);
@@ -482,7 +537,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     @Override
     public CaseBack.Card card(int position) {
         return level != null && level.isClientSide ? cards[position]
-                : CaseBack.Card.of(parts.getStackInSlot(CaseBack.slot(position)));
+                : CaseBack.Card.of(parts.getStackInSlot(CaseInventory.cardSlot(position)));
     }
 
     /** Position of the first video card, or -1. */
@@ -526,8 +581,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         boolean changed = false;
         for (int i = 0; i < CaseInventory.DRIVES; i++) {
             CaseFront.Drive now = lookAt(i);
-            changed |= now != drives[i];
+            FloppyType type = HardwareCheck.driveType(parts.getStackInSlot(CaseInventory.FIRST_DRIVE + i));
+            changed |= now != drives[i] || type != driveTypes[i];
             drives[i] = now;
+            driveTypes[i] = type;
         }
         for (int i = 0; i < CaseBack.CARDS; i++) {
             CaseBack.Card now = card(i);
@@ -595,7 +652,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         SoundPayload.State state = SoundPayload.State.OFF;
         if (computer != null) {
             RunningComputer.Output output = computer.output();
-            state = new SoundPayload.State(true, parts.has(Connector.BAY_MFM), output.activity().floppyMotors(),
+            state = new SoundPayload.State(true, parts.has(Kind.HARD_DISK), output.activity().floppyMotors(),
                     (float) output.speakerHz());
         }
         Map<UUID, SoundPayload.State> next = new HashMap<>();
@@ -649,6 +706,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             int[] front = tag.getIntArray("front");
             for (int i = 0; i < CaseInventory.DRIVES; i++) {
                 drives[i] = CaseFront.Drive.values()[front[i]];
+                int type = front[CaseInventory.DRIVES + i];
+                driveTypes[i] = type < 0 ? null : FloppyType.values()[type];
             }
             network.load(tag);
             int[] back = tag.getIntArray("back");

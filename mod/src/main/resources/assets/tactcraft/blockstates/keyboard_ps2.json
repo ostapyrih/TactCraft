@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/keyboard_ps2"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/keyboard_ps2",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/keyboard_ps2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/keyboard_ps2",
+      "y": 270
+    }
+  }
+}

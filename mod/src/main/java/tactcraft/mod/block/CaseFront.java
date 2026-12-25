@@ -1,6 +1,5 @@
 package tactcraft.mod.block;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -9,14 +8,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.emulator.FloppyType;
+import tactcraft.mod.computer.CaseType;
 
-/** What one can press or grab at the front of an XT case. All boxes are in pixels, for a model that faces north. */
+/** What one can press or grab at the front of a case. All boxes are in pixels, for a model that faces north. */
 public enum CaseFront {
-    POWER(-1, 13.9, 0.9, 15.3, 2.3, new AABB(14.15, 1.17, -0.05, 14.9, 2.35, 0.4)),
-    EJECT_A(0, 6.2, 1.1, 8.4, 2.0, new AABB(6.4, 1.35, -0.05, 8.15, 1.95, 0.4)),
-    EJECT_B(1, 9.4, 1.1, 11.6, 2.1, new AABB(9.6, 1.35, -0.05, 11.3, 1.95, 0.4)),
-    SLOT_A(0, 1.3, 1.05, 8.65, 3.8, new AABB(1.6, 2.0, -0.05, 8.35, 2.58, 0.4)),
-    SLOT_B(1, 9.2, 1.05, 14.2, 2.85, new AABB(9.5, 2.3, -0.05, 14.1, 2.82, 0.4));
+    POWER(-1), RESET(-1), EJECT_A(0), EJECT_B(1), SLOT_A(0), SLOT_B(1);
 
     /** State of a drive as players see it. */
     public enum Drive {
@@ -25,38 +22,86 @@ public enum CaseFront {
         EJECTED
     }
 
-    private static final List<CaseFront> ALL = List.of(values());
-
     /** Which floppy drive it belongs to, or -1. */
     public final int drive;
-    private final double x1, y1, x2, y2;
-    private final AABB outline;
 
-    CaseFront(int drive, double x1, double y1, double x2, double y2, AABB outline) {
+    CaseFront(int drive) {
         this.drive = drive;
-        this.x1 = x1;
-        this.y1 = y1;
-        this.x2 = x2;
-        this.y2 = y2;
-        this.outline = outline;
     }
 
     public boolean isLever() { return this == EJECT_A || this == EJECT_B; }
+
+    /** The front of a drive in an AT or a tower: its plate, slot and lever. */
+    public record Face(AABB plate, AABB slot, AABB lever) {
+        /** @param drive counted from the top; the third one of a tower is always empty */
+        public static Face of(CaseType type, int drive, FloppyType floppies) {
+            double x1 = type == CaseType.AT ? 1.4 : 3.7, x2 = type == CaseType.AT ? 8.35 : 12.3;
+            double y2 = type == CaseType.AT ? drive == 0 ? 4.2 : 2.76 : 14.0 - 1.9 * drive, y1 = y2 - (type == CaseType.AT ? 1.4 : 1.6);
+            boolean small = floppies == FloppyType.F720K || floppies == FloppyType.F1440K;
+            double middle = (x1 + x2) / 2, half = (x2 - x1) * (small ? 0.3 : 0.46), slot = y2 - 0.55;
+            return new Face(new AABB(x1, y1, 0.05, x2, y2, 0.6),
+                    new AABB(middle - half, slot - 0.12, 0, middle + half, slot + 0.12, 0.3),
+                    small ? new AABB(middle + half - 0.9, y1 + 0.15, -0.06, middle + half - 0.1, y1 + 0.45, 0.3)
+                            : new AABB(middle + half - 1.7, y1 + 0.15, -0.06, middle + half - 0.1, y1 + 0.5, 0.3));
+        }
+    }
+
+    /** Where one can click it, or null when this case has no such part. */
+    private AABB area(CaseType type, PcCaseBlockEntity computer) {
+        if (type != CaseType.XT) {
+            if (drive >= 0) {
+                Face face = Face.of(type, drive, computer.driveType(drive));
+                return isLever() ? face.lever.inflate(0.12) : face.plate;
+            }
+            return outline(type, computer).inflate(0.15);
+        }
+        return switch (this) {
+            case POWER -> new AABB(13.9, 0.9, 0, 15.3, 2.3, 0);
+            case RESET -> null;
+            case EJECT_A -> new AABB(6.2, 1.1, 0, 8.4, 2.0, 0);
+            case EJECT_B -> new AABB(9.4, 1.1, 0, 11.6, 2.1, 0);
+            case SLOT_A -> new AABB(1.3, 1.05, 0, 8.65, 3.8, 0);
+            case SLOT_B -> new AABB(9.2, 1.05, 0, 14.2, 2.85, 0);
+        };
+    }
+
+    private AABB outline(CaseType type, PcCaseBlockEntity computer) {
+        if (type != CaseType.XT && drive >= 0) {
+            Face face = Face.of(type, drive, computer.driveType(drive));
+            return (isLever() ? face.lever : face.slot).inflate(0.06);
+        }
+        return switch (this) {
+            case POWER -> switch (type) {
+                case XT -> new AABB(14.15, 1.17, -0.05, 14.9, 2.35, 0.4);
+                case AT -> new AABB(13.4, 1.5, 0.05, 14.3, 2.55, 0.45);
+                case TOWER -> new AABB(10.5, 2, 0.25, 11.7, 3.4, 0.9);
+            };
+            case RESET -> type == CaseType.AT ? new AABB(11.3, 1.55, 0, 12.1, 2.35, 0.45) : null;
+            case EJECT_A -> new AABB(6.4, 1.35, -0.05, 8.15, 1.95, 0.4);
+            case EJECT_B -> new AABB(9.6, 1.35, -0.05, 11.3, 1.95, 0.4);
+            case SLOT_A -> new AABB(1.6, 2.0, -0.05, 8.35, 2.58, 0.4);
+            case SLOT_B -> new AABB(9.5, 2.3, -0.05, 14.1, 2.82, 0.4);
+        };
+    }
 
     /** The part under the cross-hair, or null. */
     public static CaseFront at(BlockGetter level, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PcCaseBlock) || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)
-                || PcCaseBlock.hitsMonitor(pos, hit) || !(level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer)) {
+        if (!(state.getBlock() instanceof PcCaseBlock pcCase) || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)
+                || pcCase.hitsMonitor(pos, hit) || !(level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer)) {
             return null;
         }
         // Model x grows to the viewer's left.
         Direction left = hit.getDirection().getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
-        for (CaseFront part : ALL) {
-            if (x >= part.x1 && x <= part.x2 && y >= part.y1 && y <= part.y2) {
+        for (CaseFront part : values()) {
+            if (part == RESET && pcCase.type() != CaseType.AT) {
+                continue;
+            }
+            AABB area = part.area(pcCase.type(), computer);
+            if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
                 Drive drive = part.drive < 0 ? null : computer.drive(part.drive);
                 if (drive == Drive.MISSING) {
                     return null;
@@ -69,7 +114,9 @@ public enum CaseFront {
     }
 
     /** The box to highlight, in blocks relative to the corner of the case. */
-    public AABB outline(Direction facing) { return turned(outline, facing); }
+    public AABB outline(PcCaseBlockEntity computer) {
+        return turned(outline(computer.type(), computer), computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
+    }
 
     /** Turns a box of a model that faces north, in pixels, into blocks. */
     public static AABB turned(AABB box, Direction facing) {

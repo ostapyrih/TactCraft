@@ -15,9 +15,12 @@ import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.ComputerHost;
+import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
+import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
+import tactcraft.mod.network.MousePayload;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Sitting at the computer: its picture fills the window and every key goes to it. Shift+Esc gets up. */
@@ -31,10 +34,16 @@ final class TerminalScreen extends Screen {
     private boolean showsPicture = true;
     private String problem;
     private Button reset, ctrlAltDel;
+    private final boolean isAt;
+    /** Whether the mouse moves the one of the computer. */
+    private boolean captured;
+    private double lastX = Double.NaN, lastY = Double.NaN, moveX, moveY;
+    private int buttons;
 
     TerminalScreen(BlockPos pcCase) {
         super(Minecraft.getInstance().level.getBlockState(pcCase).getBlock().getName());
         this.pcCase = pcCase;
+        isAt = Minecraft.getInstance().level.getBlockState(pcCase).getBlock() instanceof PcCaseBlock block && block.type() != CaseType.XT;
     }
 
     @Override
@@ -79,6 +88,9 @@ final class TerminalScreen extends Screen {
             onClose();
         } else {
             lookAround();
+            if (captured) {
+                sendMouse(false);
+            }
         }
     }
 
@@ -117,6 +129,13 @@ final class TerminalScreen extends Screen {
         int side = left + pictureWidth + GAP;
         graphics.fill(side, top + 2, side + 6, top + 8, on ? 0xFF38E048 : 0xFF4A4D4B);
         graphics.drawString(font, Component.translatable(on ? "gui.tactcraft.on" : "gui.tactcraft.off"), side + 9, top + 1, 0xFFE0E0E0);
+        if (minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost computer && computer.hasMouse()) {
+            int y = top + 82;
+            for (var line : font.split(Component.translatable(captured ? "gui.tactcraft.mouse_release" : "gui.tactcraft.mouse_capture"), PANEL)) {
+                graphics.drawString(font, line, side, y, 0xFFA0A0A0);
+                y += 10;
+            }
+        }
         graphics.drawString(font, "Shift+Esc", side, top + pictureHeight - 29, 0xFFA0A0A0);
         if (on && showsPicture) {
             screen.smooth();
@@ -129,7 +148,12 @@ final class TerminalScreen extends Screen {
         }
     }
 
+    private int code(int key) { return isAt ? ScanCodes.ofAt(key) : ScanCodes.of(key); }
+
     private void send(int scanCode) {
+        if ((scanCode & ScanCodes.PREFIXED) != 0) {
+            PacketDistributor.sendToServer(new KeyPayload(pcCase, (byte) 0xE0));
+        }
         PacketDistributor.sendToServer(new KeyPayload(pcCase, (byte) scanCode));
     }
 
@@ -139,7 +163,7 @@ final class TerminalScreen extends Screen {
             onClose();
             return true;
         }
-        int code = ScanCodes.of(key);
+        int code = code(key);
         if (code != 0) {
             held.add(code);
             send(code);  // also for the repeats the operating system generates
@@ -149,15 +173,86 @@ final class TerminalScreen extends Screen {
 
     @Override
     public boolean keyReleased(int key, int scan, int modifiers) {
-        int code = ScanCodes.of(key);
+        int code = code(key);
         if (code != 0 && held.remove(code)) {
             send(code | 0x80);
         }
         return true;
     }
 
+    // ---- The mouse of the computer ----
+
+    private void capture(boolean value) {
+        if (captured != value) {
+            captured = value;
+            buttons = 0;
+            long window = minecraft.getWindow().getWindow();
+            GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, value ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
+            lastX = lastY = Double.NaN;
+            moveX = moveY = 0;
+            sendMouse(true);
+        }
+    }
+
+    @Override
+    public void mouseMoved(double x, double y) {
+        if (captured) {
+            if (!Double.isNaN(lastX)) {
+                double scale = minecraft.getWindow().getGuiScale();
+                moveX += (x - lastX) * scale;
+                moveY += (y - lastY) * scale;
+            }
+            lastX = x;
+            lastY = y;
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) { return captured || super.mouseDragged(x, y, button, dx, dy); }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (captured) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+                capture(false);
+            } else if (button < 2) {
+                buttons |= 1 << button;
+                sendMouse(true);
+            }
+            return true;
+        }
+        if (showsPicture && button == 0 && x >= left && x < left + pictureWidth && y >= top && y < top + pictureHeight
+                && minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost computer && computer.hasMouse()) {
+            capture(true);
+            return true;
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        if (captured) {
+            if (button < 2 && (buttons >> button & 1) != 0) {
+                buttons &= ~(1 << button);
+                sendMouse(true);
+            }
+            return true;
+        }
+        return super.mouseReleased(x, y, button);
+    }
+
+    private void sendMouse(boolean always) {
+        int x = Math.clamp((long) moveX, -MousePayload.LIMIT, MousePayload.LIMIT), y = Math.clamp((long) moveY, -MousePayload.LIMIT, MousePayload.LIMIT);
+        if (always || x != 0 || y != 0) {
+            moveX -= x;
+            moveY -= y;
+            PacketDistributor.sendToServer(new MousePayload(pcCase, (short) x, (short) y, (byte) buttons));
+        }
+    }
+
     @Override
     public void removed() {
+        capture(false);
         held.forEach(code -> send(code | 0x80));  // or the computer would think they are still down
         held.clear();
     }

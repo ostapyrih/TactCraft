@@ -37,6 +37,7 @@ import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.computer.Battery;
 import tactcraft.mod.computer.CaseHeat;
 import tactcraft.mod.computer.CaseInventory;
+import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.HardwareCheck;
 
 @GameTestHolder(TactCraft.ID)
@@ -52,7 +53,7 @@ public final class ComputerTests {
     }
 
     /** Presses the switch as soon as there is power. */
-    private static GameTestSequence switchOn(GameTestHelper test, PcCaseBlockEntity computer) {
+    static GameTestSequence switchOn(GameTestHelper test, PcCaseBlockEntity computer) {
         return test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(computer.mains().isPresent(), "no power"))
                 .thenExecute(() -> {
@@ -274,7 +275,7 @@ public final class ComputerTests {
                     test.assertTrue(computer.drive(1) == CaseFront.Drive.EJECTED, "the lever should eject it");
                     test.assertTrue(computer.parts().readableFloppy(1).isEmpty(), "still readable");
                     var saved = computer.parts().serializeNBT(test.getLevel().registryAccess());
-                    CaseInventory loaded = new CaseInventory();
+                    CaseInventory loaded = new CaseInventory(CaseType.XT);
                     loaded.deserializeNBT(test.getLevel().registryAccess(), saved);
                     test.assertTrue(loaded.isEjected(1) && !loaded.isEjected(0), "should be saved");
                     click(player, pos, Direction.NORTH, 12, 2.5);
@@ -388,7 +389,9 @@ public final class ComputerTests {
 
     /** At the middle of a bracket at the back. */
     static void clickPort(ServerPlayer player, BlockPos pos, int position) {
-        click(player, pos, Direction.SOUTH, 16 - CaseBack.x(position), CaseBack.MIDDLE);
+        CaseType type = ((PcCaseBlock) player.level().getBlockState(pos).getBlock()).type();
+        Vec3 middle = CaseBack.box(type, position).getCenter();
+        click(player, pos, Direction.SOUTH, 16 - middle.x, middle.y);
     }
 
     /** Plugs go where they are pointed, only into ports that they fit, and out with their card. */
@@ -694,7 +697,7 @@ public final class ComputerTests {
         var registries = test.getLevel().registryAccess();
         var tag = parts.serializeNBT(registries);
         tag.putInt("Size", 18);
-        CaseInventory loaded = new CaseInventory();
+        CaseInventory loaded = new CaseInventory(CaseType.XT);
         loaded.deserializeNBT(registries, tag);
         test.assertTrue(loaded.getSlots() == CaseInventory.SIZE, loaded.getSlots() + " slots");
         test.assertTrue(loaded.getStackInSlot(14).is(Registry.HARD_DRIVE_20MB.get()), "the hard disk moved");
@@ -736,7 +739,7 @@ public final class ComputerTests {
 
     @GameTest(template = "empty")
     public static void partsFitOnlyTheirConnectors(GameTestHelper test) {
-        CaseInventory parts = new CaseInventory();
+        CaseInventory parts = new CaseInventory(CaseType.XT);
         test.assertFalse(parts.isItemValid(1, Registry.CPU_8086.toStack()), "a CPU needs a motherboard");
         parts.setStackInSlot(0, Registry.MOTHERBOARD_XT.toStack());
         test.assertTrue(parts.isItemValid(1, Registry.CPU_8086.toStack()), "the CPU should fit its socket");

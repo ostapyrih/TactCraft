@@ -1,6 +1,8 @@
 package tactcraft.mod.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -20,13 +22,23 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.client.ClientAccess;
 
+/** A keyboard with a cord of its own. */
 public final class KeyboardBlock extends FacingBlock implements EntityBlock {
-    private static final MapCodec<KeyboardBlock> CODEC = simpleCodec(KeyboardBlock::new);
+    private static final MapCodec<KeyboardBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(propertiesCodec(),
+            Codec.STRING.xmap(Kind::valueOf, Kind::name).fieldOf("kind").forGetter(KeyboardBlock::kind)).apply(i, KeyboardBlock::new));
     private static final VoxelShape[] SHAPES = shapes(0.2, 0, 3.7, 15.8, 2.2, 12.7);
 
-    public KeyboardBlock(Properties properties) {
+    /** XT and AT share a plug but not a language. The third speaks like an AT through a smaller plug. */
+    public enum Kind { XT, AT, PS2 }
+
+    private final Kind kind;
+
+    public KeyboardBlock(Properties properties, Kind kind) {
         super(properties);
+        this.kind = kind;
     }
+
+    public Kind kind() { return kind; }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }

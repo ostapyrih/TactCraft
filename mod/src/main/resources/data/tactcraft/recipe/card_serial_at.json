@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "gQG",
+    "CCO"
+  ],
+  "key": {
+    "g": {
+      "tag": "c:dyes/gray"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "O": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:card_serial_at",
+    "count": 1
+  }
+}

@@ -126,23 +126,20 @@ public final class ComputerManager {
         try {
             if (HardwareCheck.hasFloppyController(parts)) {
                 for (int i = 0; i < CaseInventory.DRIVES; i++) {
-                    if (!parts.getStackInSlot(CaseInventory.FIRST_DRIVE + i).isEmpty()) {
-                        drives.add(FloppyType.F360K);
+                    FloppyType drive = HardwareCheck.driveType(parts.getStackInSlot(CaseInventory.FIRST_DRIVE + i));
+                    if (drive != null) {
+                        drives.add(drive);
                         floppies.add(disks.open(parts.readableFloppy(i)));
                     }
                 }
             }
             if (HardwareCheck.hasHardDiskController(parts)) {
-                for (int i = 0; i < CaseInventory.SLOTS.size(); i++) {
-                    if (CaseInventory.SLOTS.get(i) == Connector.BAY_MFM) {
-                        Disk disk = disks.open(parts.getStackInSlot(i));
-                        if (disk != null) {
-                            hardDisks.add(disk);
-                        }
-                    }
+                Disk disk = disks.open(parts.getStackInSlot(CaseInventory.HARD_DISK));
+                if (disk != null) {
+                    hardDisks.add(disk);
                 }
             }
-            Machine.Config config = new Machine.Config(Config.XT_SPEED.get(), HardwareCheck.ramKib(parts),
+            Machine.Config config = new Machine.Config(parts.type().processor, parts.type().speed(), HardwareCheck.ramKib(parts),
                     HardwareCheck.video(parts), drives, hardDisks,
                     HardwareCheck.ports(parts), cmos, LocalDateTime::now);
             Machine machine = wake(owner.computerId(), config, floppies);

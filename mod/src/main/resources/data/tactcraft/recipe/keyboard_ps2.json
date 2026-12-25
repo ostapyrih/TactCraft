@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "IgI"
+  ],
+  "key": {
+    "B": {
+      "tag": "minecraft:buttons"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "g": {
+      "tag": "c:dyes/gray"
+    }
+  },
+  "result": {
+    "id": "tactcraft:keyboard_ps2",
+    "count": 1
+  }
+}

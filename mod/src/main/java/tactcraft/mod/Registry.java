@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.AntennaBlock;
 import tactcraft.mod.block.KeyboardBlock;
@@ -38,12 +40,16 @@ import tactcraft.mod.block.KeyboardBlockEntity;
 import tactcraft.mod.block.MastBlock;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
+import tactcraft.mod.block.MouseBlock;
+import tactcraft.mod.block.MouseBlockEntity;
+import tactcraft.mod.block.SerialMouseBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.block.SoftwareCounterBlock;
 import tactcraft.mod.computer.CaseMenu;
+import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.Connector;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.computer.PartItem;
@@ -136,13 +142,31 @@ public final class Registry {
             b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
 
     public static final DeferredBlock<PcCaseBlock> PC_CASE_XT = block("pc_case_xt",
-            () -> new PcCaseBlock(plastic().dynamicShape()));
+            () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.XT));
+    /** For a 286. */
+    public static final DeferredBlock<PcCaseBlock> PC_CASE_AT = block("pc_case_at",
+            () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.AT));
+    /** For a 386. */
+    public static final DeferredBlock<PcCaseBlock> PC_CASE_TOWER = block("pc_case_tower",
+            () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.TOWER));
     public static final DeferredBlock<MonitorBlock> MONITOR_MONO =
             block("monitor_mono", () -> new MonitorBlock(plastic(), VideoCard.MDA));
     public static final DeferredBlock<MonitorBlock> MONITOR_COLOR =
             block("monitor_color", () -> new MonitorBlock(plastic(), VideoCard.CGA));
     public static final DeferredBlock<KeyboardBlock> KEYBOARD_XT = block("keyboard_xt",
-            () -> new KeyboardBlock(plastic()));
+            () -> new KeyboardBlock(plastic(), KeyboardBlock.Kind.XT));
+    public static final DeferredBlock<KeyboardBlock> KEYBOARD_AT = block("keyboard_at",
+            () -> new KeyboardBlock(plastic(), KeyboardBlock.Kind.AT));
+    public static final DeferredBlock<KeyboardBlock> KEYBOARD_PS2 = block("keyboard_ps2",
+            () -> new KeyboardBlock(plastic(), KeyboardBlock.Kind.PS2));
+    public static final DeferredBlock<MonitorBlock> MONITOR_EGA =
+            block("monitor_ega", () -> new MonitorBlock(plastic(), VideoCard.EGA));
+    public static final DeferredBlock<MonitorBlock> MONITOR_VGA =
+            block("monitor_vga", () -> new MonitorBlock(plastic(), VideoCard.VGA));
+    public static final DeferredBlock<MouseBlock> MOUSE_PS2 = block("mouse_ps2", () -> new MouseBlock(plastic(), false));
+    public static final DeferredBlock<MouseBlock> MOUSE_SERIAL = BLOCKS.register("mouse_serial", () -> new MouseBlock(plastic(), true));
+    public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
+            () -> new BlockItem(MOUSE_SERIAL.get(), new Item.Properties()));
 
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
@@ -217,12 +241,43 @@ public final class Registry {
     public static final DeferredItem<PartItem> CARD_MFM_XT = part("card_mfm_xt", Connector.ISA_8, PowerUse.constant(9));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_360K = part("floppy_drive_360k", Connector.BAY_FLOPPY_525, PowerUse.between(3, 12));
     public static final DeferredItem<PartItem> HARD_DRIVE_20MB = part("hard_drive_mfm_20mb", Connector.BAY_MFM, new PowerUse(12, 15, 30));
-    public static final DeferredItem<PartItem> PSU_XT_63W = supply("psu_xt_63w", 63);
-    public static final DeferredItem<PartItem> PSU_XT_130W = supply("psu_xt_130w", 130);
+    public static final DeferredItem<PartItem> PSU_XT_63W = supply("psu_xt_63w", Connector.PSU_XT, 63);
+    public static final DeferredItem<PartItem> PSU_XT_130W = supply("psu_xt_130w", Connector.PSU_XT, 130);
+
+    // The 286 of 1984 to 1989.
+    public static final DeferredItem<PartItem> MOTHERBOARD_286 = part("motherboard_286", Connector.BOARD_AT, PowerUse.constant(25));
+    public static final DeferredItem<PartItem> CPU_286 = part("cpu_286", Connector.CPU_PGA68, PowerUse.between(2, 3));
+    public static final DeferredItem<PartItem> RAM_SIPP_256K = part("ram_sipp_256k", Connector.RAM_SIPP, PowerUse.between(1.5, 2.5));
+    public static final DeferredItem<PartItem> RAM_SIPP_1MB = part("ram_sipp_1mb", Connector.RAM_SIPP, PowerUse.between(2, 3.5));
+    public static final DeferredItem<PartItem> CARD_EGA = part("card_ega", Connector.ISA_16, PowerUse.constant(9));
+    /** Floppies and MFM hard disks on one card. */
+    public static final DeferredItem<PartItem> CARD_DISK_AT = part("card_disk_at", Connector.ISA_16, PowerUse.constant(10));
+    /** One RS-232 port, DE-9 at the back. */
+    public static final DeferredItem<PartItem> CARD_SERIAL_AT = part("card_serial_at", Connector.ISA_16, PowerUse.constant(2));
+    public static final DeferredItem<PartItem> FLOPPY_DRIVE_1200K = part("floppy_drive_1200k", Connector.BAY_FLOPPY_AT, PowerUse.between(3, 10));
+    public static final DeferredItem<PartItem> FLOPPY_DRIVE_720K = part("floppy_drive_720k", Connector.BAY_FLOPPY_AT, PowerUse.between(1, 4));
+    public static final DeferredItem<PartItem> HARD_DRIVE_40MB = part("hard_drive_mfm_40mb", Connector.BAY_MFM, new PowerUse(10, 13, 28));
+    public static final DeferredItem<PartItem> PSU_AT_200W = supply("psu_at_200w", Connector.PSU_AT, 200);
+
+    // The 386 of 1986 to 1993.
+    public static final DeferredItem<PartItem> MOTHERBOARD_386 = part("motherboard_386", Connector.BOARD_386, PowerUse.constant(20));
+    public static final DeferredItem<PartItem> CPU_386 = part("cpu_386", Connector.CPU_PGA132, PowerUse.between(1.5, 3));
+    public static final DeferredItem<PartItem> RAM_SIMM_1MB = part("ram_simm_1mb", Connector.RAM_SIMM, PowerUse.between(1.5, 3));
+    public static final DeferredItem<PartItem> RAM_SIMM_4MB = part("ram_simm_4mb", Connector.RAM_SIMM, PowerUse.between(2, 4.5));
+    public static final DeferredItem<PartItem> CARD_VGA = part("card_vga", Connector.ISA_16, PowerUse.constant(7));
+    /** Floppies and IDE hard disks on one card. */
+    public static final DeferredItem<PartItem> CARD_IDE = part("card_ide", Connector.ISA_16, PowerUse.constant(4));
+    public static final DeferredItem<PartItem> FLOPPY_DRIVE_1440K = part("floppy_drive_1440k", Connector.BAY_FLOPPY_HD, PowerUse.between(0.5, 3));
+    public static final DeferredItem<PartItem> HARD_DRIVE_100MB = part("hard_drive_ide_100mb", Connector.BAY_IDE, new PowerUse(4, 6, 15));
+    public static final DeferredItem<PartItem> PSU_AT_250W = supply("psu_at_250w", Connector.PSU_AT, 250);
+
+    public static final DeferredItem<FloppyItem> FLOPPY_BLANK_1200K = ITEMS.register("floppy_1200k_blank", () -> new FloppyItem(FloppyType.F1200K));
+    public static final DeferredItem<FloppyItem> FLOPPY_BLANK_720K = ITEMS.register("floppy_720k_blank", () -> new FloppyItem(FloppyType.F720K));
+    public static final DeferredItem<FloppyItem> FLOPPY_BLANK_1440K = ITEMS.register("floppy_1440k_blank", () -> new FloppyItem(FloppyType.F1440K));
     public static final DeferredItem<PartItem> CASE_FAN = part("case_fan", Connector.FAN, PowerUse.constant(2));
     public static final DeferredItem<PartItem> UPS = part("ups", Connector.UPS, PowerUse.constant(0));
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK =
-            ITEMS.register("floppy_360k_blank", () -> new FloppyItem());
+            ITEMS.register("floppy_360k_blank", () -> new FloppyItem(FloppyType.F360K));
     public static final DeferredItem<FloppyItem> FLOPPY_FREEDOS =
             ITEMS.register("floppy_360k_freedos", () -> new FloppyItem("freedos/fdsetup", Firm.MIDSOFT, "distributed_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_PBX =
@@ -259,8 +314,12 @@ public final class Registry {
     public static final DeferredItem<MobileItem.SimCardItem> SIM_CARD = ITEMS.register("sim_card", MobileItem.SimCardItem::new);
     /** Eight channels for a tower. */
     public static final DeferredItem<Item> BTS_CARRIER_MODULE = ITEMS.registerSimpleItem("bts_carrier_module");
-    /** For the nine-pin DE-9 port that MDA and CGA cards share. */
+    /** For the nine-pin DE-9 port that MDA, CGA and EGA cards share. */
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
+    /** Fifteen pins. */
+    public static final DeferredItem<Item> VGA_CABLE = ITEMS.registerSimpleItem("vga_cable");
+    /** Between the COM ports with nine pins and plugs with twenty-five, either way. */
+    public static final DeferredItem<Item> ADAPTER = ITEMS.registerSimpleItem("adapter_db25_de9");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
     /** From the cradle for mobile telephones to a serial port. */
@@ -286,13 +345,17 @@ public final class Registry {
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 
     public static final Supplier<BlockEntityType<PcCaseBlockEntity>> PC_CASE_ENTITY = BLOCK_ENTITIES.register(
-            "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get()).build(null));
+            "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
-            "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get())
+            "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get(), MONITOR_EGA.get(), MONITOR_VGA.get())
                     .build(null));
 
     public static final Supplier<BlockEntityType<KeyboardBlockEntity>> KEYBOARD_ENTITY = BLOCK_ENTITIES.register(
-            "keyboard", () -> BlockEntityType.Builder.of(KeyboardBlockEntity::new, KEYBOARD_XT.get()).build(null));
+            "keyboard", () -> BlockEntityType.Builder.of(KeyboardBlockEntity::new, KEYBOARD_XT.get(), KEYBOARD_AT.get(), KEYBOARD_PS2.get()).build(null));
+    public static final Supplier<BlockEntityType<MouseBlockEntity>> MOUSE_ENTITY = BLOCK_ENTITIES.register(
+            "mouse_ps2", () -> BlockEntityType.Builder.of(MouseBlockEntity::new, MOUSE_PS2.get()).build(null));
+    public static final Supplier<BlockEntityType<SerialMouseBlockEntity>> SERIAL_MOUSE_ENTITY = BLOCK_ENTITIES.register(
+            "mouse_serial", () -> BlockEntityType.Builder.of(SerialMouseBlockEntity::new, MOUSE_SERIAL.get()).build(null));
 
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
@@ -436,7 +499,7 @@ public final class Registry {
         return ITEMS.register(name, () -> new PartItem(connector, use, 0));
     }
 
-    private static DeferredItem<PartItem> supply(String name, double watts) {
-        return ITEMS.register(name, () -> new PartItem(Connector.PSU_XT, PowerUse.constant(0), watts));
+    private static DeferredItem<PartItem> supply(String name, Connector connector, double watts) {
+        return ITEMS.register(name, () -> new PartItem(connector, PowerUse.constant(0), watts));
     }
 }

@@ -16,7 +16,7 @@ public final class PartItem extends Item {
 
     /** @param supplies what a power supply can give, W; 0 for other parts */
     public PartItem(Connector connector, PowerUse use, double supplies) {
-        super(connector == Connector.BAY_MFM || connector == Connector.UPS ? new Properties().stacksTo(1) : new Properties().stacksTo(16));
+        super(connector.kind == Connector.Kind.HARD_DISK || connector == Connector.UPS ? new Properties().stacksTo(1) : new Properties().stacksTo(16));
         this.connector = connector;
         this.use = use;
         this.supplies = supplies;

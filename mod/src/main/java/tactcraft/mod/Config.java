@@ -7,7 +7,7 @@ import tactcraft.emulator.Machine;
 public final class Config {
     public static final ModConfigSpec.IntValue WORKER_THREADS;
     public static final ModConfigSpec.IntValue MAX_RUNNING;
-    public static final ModConfigSpec.IntValue XT_SPEED;
+    public static final ModConfigSpec.IntValue XT_SPEED, AT_SPEED, SPEED_386;
     public static final ModConfigSpec.BooleanValue OVERHEATING;
     public static final ModConfigSpec.DoubleValue RADIO_SCALE;
     public static final ModConfigSpec.DoubleValue RADIO_FADING;
@@ -22,6 +22,10 @@ public final class Config {
                 .defineInRange("maxRunningComputers", 64, 0, 4096);
         XT_SPEED = b.comment("Instructions per second of an 8086. The real one managed about 330000.")
                 .defineInRange("xtSpeed", Machine.XT_SPEED, 50_000, 10_000_000);
+        AT_SPEED = b.comment("Instructions per second of a 286. The real one managed about 1200000.")
+                .defineInRange("atSpeed", Machine.AT_SPEED, 50_000, 20_000_000);
+        SPEED_386 = b.comment("Instructions per second of a 386. The real one managed about 4000000. Lower it if many of them run at once.")
+                .defineInRange("speed386", Machine.SPEED_386, 50_000, 40_000_000);
         OVERHEATING = b.comment("Whether a computer that is too hot makes errors and stops.")
                 .define("overheating", true);
         RADIO_SCALE = b.comment("How many metres a block counts for radio waves. More makes every range shorter in blocks.")

@@ -13,6 +13,10 @@ import tactcraft.mod.network.ScreenPayload;
 public final class ScreenSender {
     private static final double WATCH_DISTANCE = 32;
 
+    /** Bytes per tick. The pictures of a VGA card are large, so when everything moves they come less often. */
+    private static final int RATE = 12_000;
+
+    private long busyUntil;
     /** The last frame each player has received. */
     private Map<UUID, ScreenFrame> watchers = new HashMap<>();
 
@@ -21,7 +25,11 @@ public final class ScreenSender {
         if (frame == null && watchers.isEmpty()) {
             return;
         }
+        if (frame != null && level.getGameTime() < busyUntil) {
+            return;
+        }
         Map<UUID, ScreenFrame> next = new HashMap<>();
+        int longest = 0;
         for (ServerPlayer player : level.players()) {
             if (!player.blockPosition().closerThan(pos, WATCH_DISTANCE) || !player.connection.hasChannel(ScreenPayload.TYPE)) {
                 continue;
@@ -35,9 +43,12 @@ public final class ScreenSender {
             }
             next.put(player.getUUID(), frame);
             if (known != frame) {
-                player.connection.send(ScreenPayload.of(pos, known, frame));
+                ScreenPayload payload = ScreenPayload.of(pos, known, frame);
+                player.connection.send(payload);
+                longest = Math.max(longest, payload.delta().length);
             }
         }
+        busyUntil = level.getGameTime() + longest / RATE;
         watchers = next;
     }
 }

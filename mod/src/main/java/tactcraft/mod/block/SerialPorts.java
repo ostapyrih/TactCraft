@@ -27,6 +27,8 @@ public final class SerialPorts implements SerialPeer {
 
     private final ComputerHost owner;
     private final End[] cables = new End[MAX];
+    /** Ports with an adapter, which has the other kind of plug. */
+    private final boolean[] adapters = new boolean[MAX];
     /** Lines that our machine drives. */
     private final int[] linesOut = new int[MAX];
     /** Lines that our machine has been told of. */
@@ -38,12 +40,12 @@ public final class SerialPorts implements SerialPeer {
 
     /** COM ports are numbered from the first card on. Returns 0 to 3, or -1 if there is no port that works. */
     private int address(int port) {
-        if (owner.card(port) != CaseBack.Card.SERIAL) {
+        if (!owner.card(port).isSerial()) {
             return -1;
         }
         int before = 0;
         for (int i = 0; i < port; i++) {
-            before += owner.card(i) == CaseBack.Card.SERIAL ? 1 : 0;
+            before += owner.card(i).isSerial() ? 1 : 0;
         }
         return before < MOST_ADDRESSES ? before : -1;
     }
@@ -56,6 +58,16 @@ public final class SerialPorts implements SerialPeer {
             }
         }
         return -1;
+    }
+
+    /** Whether a plug with nine pins fits, not one with twenty-five. */
+    public boolean isSmall(int port) { return owner.card(port) == CaseBack.Card.SERIAL_AT != adapters[port]; }
+
+    public boolean hasAdapter(int port) { return adapters[port]; }
+
+    void setAdapter(int port, boolean value) {
+        adapters[port] = value;
+        owner.cablesChanged();
     }
 
     @Override
@@ -111,13 +123,24 @@ public final class SerialPorts implements SerialPeer {
             if (cables[i] != null) {
                 drop(i);
             }
+            dropAdapter(i);
         }
     }
 
     private void drop(int port) {
         DeferredItem<Item> item = cableItem(port);
+        boolean loose = !(other(port) instanceof SerialMouseBlockEntity);
         disconnect(port);
-        Cables.drop(owner.getLevel(), owner.getBlockPos(), item);
+        if (loose) {
+            Cables.drop(owner.getLevel(), owner.getBlockPos(), item);
+        }
+    }
+
+    private void dropAdapter(int port) {
+        if (adapters[port]) {
+            setAdapter(port, false);
+            Cables.drop(owner.getLevel(), owner.getBlockPos(), Registry.ADAPTER);
+        }
     }
 
     /** Looks for cables whose other end is gone, and for ports whose card is. */
@@ -127,6 +150,9 @@ public final class SerialPorts implements SerialPeer {
         }
         for (int i = 0; i < MAX; i++) {
             End end = cables[i];
+            if (address(i) < 0) {
+                dropAdapter(i);
+            }
             if (end == null) {
                 continue;
             }
@@ -222,10 +248,18 @@ public final class SerialPorts implements SerialPeer {
             }
         }
         tag.put("serial", list);
+        int bits = 0;
+        for (int i = 0; i < MAX; i++) {
+            bits |= adapters[i] ? 1 << i : 0;
+        }
+        tag.putInt("serial_adapters", bits);
     }
 
     public void load(CompoundTag tag) {
         Arrays.fill(cables, null);
+        for (int i = 0; i < MAX; i++) {
+            adapters[i] = (tag.getInt("serial_adapters") >> i & 1) != 0;
+        }
         for (Tag entry : tag.getList("serial", Tag.TAG_COMPOUND)) {
             CompoundTag cable = (CompoundTag) entry;
             int port = cable.getByte("port"), to = cable.getByte("to_port");

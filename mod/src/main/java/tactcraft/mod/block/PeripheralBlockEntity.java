@@ -18,7 +18,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     static final int CHECK_INTERVAL = 4;
 
     /** The ports at the back of a case that take one device each. */
-    public enum Port { VIDEO, KEYBOARD }
+    public enum Port { VIDEO, KEYBOARD, MOUSE }
 
     private BlockPos computer;
     /** Not so for a block from a version without cables: whatever stood next to a case belonged to it then. */
@@ -32,6 +32,12 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
 
     /** Length of the cable in blocks. */
     public abstract int cableLength();
+
+    /** Whether its plug fits that computer, and the computer understands it. */
+    boolean suits(PcCaseBlockEntity computer) { return true; }
+
+    /** Which socket of {@link CaseBack} its cord goes to, or -1 for a card. */
+    public int socket() { return -1; }
 
     /** The cable was pulled because the computer or its card is gone. */
     void onCableLoose() { }
@@ -71,14 +77,14 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
             setChanged();
             for (Direction side : Direction.values()) {
                 if (computer == null && level.getBlockEntity(worldPosition.relative(side)) instanceof PcCaseBlockEntity c
-                        && (port() != Port.VIDEO || c.videoCard() >= 0) && c.device(port()) == null) {
+                        && suits(c) && c.device(port()) == null) {
                     connect(c.getBlockPos());
                 }
             }
         }
         if (computer != null && level.isLoaded(computer)) {
             PcCaseBlockEntity other = computer();
-            if (other == null || port() == Port.VIDEO && other.videoCard() < 0 || !other.attach(this)) {
+            if (other == null || !suits(other) || !other.attach(this)) {
                 connect(null);
                 onCableLoose();
             }

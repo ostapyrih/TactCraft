@@ -1,36 +1,52 @@
 package tactcraft.mod.computer;
 
-import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import tactcraft.emulator.Activity;
+import tactcraft.emulator.FloppyType;
+import tactcraft.mod.computer.Connector.Kind;
 
-/** What is inside an XT case: one item per connector, then the floppies in the drives. */
+/** What is inside a case: one item per connector, then the floppies in the drives. */
 public class CaseInventory extends ItemStackHandler {
-    public static final List<Connector> SLOTS = List.of(
-            Connector.BOARD_XT, Connector.CPU_DIP40, Connector.BIOS_DIP28,
-            Connector.RAM_DIP, Connector.RAM_DIP, Connector.RAM_DIP, Connector.RAM_DIP,
-            Connector.ISA_8, Connector.ISA_8, Connector.ISA_8, Connector.ISA_8, Connector.ISA_8,
-            Connector.BAY_FLOPPY_525, Connector.BAY_FLOPPY_525, Connector.BAY_MFM, Connector.PSU_XT);
     public static final int DRIVES = 2;
     /** First slot that holds a floppy; the drive for it is at {@link #FIRST_DRIVE} plus the same index. */
-    public static final int FIRST_FLOPPY = SLOTS.size();
-    public static final int FIRST_DRIVE = SLOTS.indexOf(Connector.BAY_FLOPPY_525);
+    public static final int FIRST_FLOPPY = CaseType.PLACES.size();
+    public static final int FIRST_DRIVE = CaseType.PLACES.indexOf(Kind.FLOPPY_DRIVE);
+    public static final int BOARD = 0, CPU = 1, BIOS = 2, HARD_DISK = CaseType.PLACES.indexOf(Kind.HARD_DISK),
+            SUPPLY = CaseType.PLACES.indexOf(Kind.SUPPLY);
+    private static final int FIRST_CARD = CaseType.PLACES.indexOf(Kind.CARD), CARDS_IN_ROW = 5;
     /** Added after the first release, hence behind the floppies: old worlds keep their slots. */
     public static final int FAN = FIRST_FLOPPY + DRIVES, UPS = FAN + 1;
     /** Three more card slots, since 0.4: an XT has eight. */
     public static final int MORE_CARDS = UPS + 1, SIZE = MORE_CARDS + 3;
-    private static final int LAST_ON_BOARD = SLOTS.lastIndexOf(Connector.ISA_8);
+    private static final int LAST_ON_BOARD = CaseType.PLACES.lastIndexOf(Kind.CARD);
 
     /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
     private final boolean[] ejected = new boolean[DRIVES];
 
-    public CaseInventory() {
+    private final CaseType type;
+
+    public CaseInventory(CaseType type) {
         super(SIZE);
+        this.type = type;
     }
+
+    public CaseType type() { return type; }
+
+    static Kind kind(int slot) {
+        return slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
+    }
+
+    /** Which of the eight cards is in a slot, or -1. */
+    static int cardPosition(int slot) {
+        return slot >= MORE_CARDS ? slot - MORE_CARDS + CARDS_IN_ROW : slot >= FIRST_CARD && slot < FIRST_CARD + CARDS_IN_ROW ? slot - FIRST_CARD : -1;
+    }
+
+    /** The inventory slot of a card. Three were added later, so they are not in one row. */
+    public static int cardSlot(int position) { return position < CARDS_IN_ROW ? FIRST_CARD + position : MORE_CARDS + position - CARDS_IN_ROW; }
 
     public static boolean isFloppy(int slot) { return slot >= FIRST_FLOPPY && slot < FAN; }
 
@@ -75,10 +91,7 @@ public class CaseInventory extends ItemStackHandler {
     }
 
     /** What fits into a slot that is not for floppies. */
-    public static Connector connector(int slot) {
-        return slot == FAN ? Connector.FAN : slot == UPS ? Connector.UPS
-                : slot >= MORE_CARDS ? Connector.ISA_8 : SLOTS.get(slot);
-    }
+    public Connector connector(int slot) { return type.connector(slot); }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
@@ -98,9 +111,10 @@ public class CaseInventory extends ItemStackHandler {
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
         if (isFloppy(slot)) {
-            return stack.getItem() instanceof FloppyItem && !getStackInSlot(slot - FIRST_FLOPPY + FIRST_DRIVE).isEmpty();
+            FloppyType drive = HardwareCheck.driveType(getStackInSlot(slot - FIRST_FLOPPY + FIRST_DRIVE));
+            return drive != null && stack.getItem() instanceof FloppyItem floppy && drive.reads(floppy.type());
         }
-        return stack.getItem() instanceof PartItem part && part.connector() == connector(slot)
+        return stack.getItem() instanceof PartItem part && connector(slot).takes(part.connector())
                 && (!isOnBoard(slot) || !getStackInSlot(0).isEmpty());
     }
 
@@ -134,13 +148,13 @@ public class CaseInventory extends ItemStackHandler {
             if (part == null) {
                 continue;
             }
-            watts += switch (part.connector()) {
-                case CPU_DIP40, RAM_DIP -> part.use().at(activity.cpu());
-                case BAY_FLOPPY_525 -> {
+            watts += switch (part.connector().kind) {
+                case CPU, MEMORY -> part.use().at(activity.cpu());
+                case FLOPPY_DRIVE -> {
                     int drive = driveNumbers[slot - FIRST_DRIVE];
                     yield part.use().at(drive >= 0 && activity.floppyMotor(drive) ? 1 : 0);
                 }
-                case BAY_MFM -> spinningUp ? part.use().start() : part.use().at(activity.hardDisk() ? 1 : 0);
+                case HARD_DISK -> spinningUp ? part.use().start() : part.use().at(activity.hardDisk() ? 1 : 0);
                 default -> part.use().idle();
             };
         }
@@ -149,12 +163,12 @@ public class CaseInventory extends ItemStackHandler {
 
     /** What the power supply can give, W; 0 without one. */
     public double capacity() {
-        PartItem supply = part(SLOTS.indexOf(Connector.PSU_XT));
+        PartItem supply = part(SUPPLY);
         return supply == null ? 0 : supply.supplies();
     }
 
-    public boolean has(Connector connector) {
-        return IntStream.range(0, SIZE).mapToObj(this::part).anyMatch(part -> part != null && part.connector() == connector);
+    public boolean has(Kind kind) {
+        return IntStream.range(0, SIZE).mapToObj(this::part).anyMatch(part -> part != null && part.connector().kind == kind);
     }
 
     private PartItem part(int slot) { return getStackInSlot(slot).getItem() instanceof PartItem part ? part : null; }

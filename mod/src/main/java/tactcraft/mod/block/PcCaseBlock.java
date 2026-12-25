@@ -1,6 +1,8 @@
 package tactcraft.mod.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import tactcraft.mod.Registry;
+import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.FloppyItem;
 import tactcraft.mod.ethernet.NetworkCabling;
 
@@ -35,17 +38,30 @@ import tactcraft.mod.ethernet.NetworkCabling;
  * that sticks out. A screwdriver opens the case. With electricity, sneaking takes the mains plug.
  */
 public final class PcCaseBlock extends FacingBlock implements EntityBlock {
+    /** Of the case of an XT. A monitor sinks this deep into the block above, also on an AT, which is only a little higher. */
     public static final double HEIGHT = 5.35;
     public static final BooleanProperty ON = BooleanProperty.create("on");
     public static final BooleanProperty DISK = BooleanProperty.create("disk");
 
-    private static final MapCodec<PcCaseBlock> CODEC = simpleCodec(PcCaseBlock::new);
-    private static final VoxelShape[] SHAPES = shapes(0.5, 0, 0, 15.5, HEIGHT, 15.4);
+    private static final MapCodec<PcCaseBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(propertiesCodec(),
+            Codec.STRING.xmap(CaseType::valueOf, CaseType::name).fieldOf("type").forGetter(PcCaseBlock::type)).apply(i, PcCaseBlock::new));
 
-    public PcCaseBlock(Properties properties) {
+    private final CaseType type;
+    private final double height;
+    private final VoxelShape[] shapes;
+
+    public PcCaseBlock(Properties properties, CaseType type) {
         super(properties);
+        this.type = type;
+        height = type == CaseType.XT ? HEIGHT : type == CaseType.AT ? 5.72 : 15.7;
+        shapes = type == CaseType.TOWER ? shapes(3, 0, 0, 13, height, 15.4) : shapes(0.5, 0, 0, 15.5, height, 15.4);
         registerDefaultState(defaultBlockState().setValue(ON, false).setValue(DISK, false));
     }
+
+    public CaseType type() { return type; }
+
+    /** Whether a monitor on top reaches down into this block. */
+    public boolean isFlat() { return type != CaseType.TOWER; }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
@@ -59,7 +75,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     /** Includes the part of a monitor that reaches down into this block, or one could not click it there. */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape shape = SHAPES[state.getValue(FACING).get2DDataValue()];
+        VoxelShape shape = shapes[state.getValue(FACING).get2DDataValue()];
         BlockState above = level.getBlockState(pos.above());
         if (above.getBlock() instanceof MonitorBlock && above.getValue(MonitorBlock.ON_CASE)) {
             shape = Shapes.or(shape, above.getShape(level, pos.above(), context).move(0, 1, 0));
@@ -69,7 +85,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES[state.getValue(FACING).get2DDataValue()];
+        return shapes[state.getValue(FACING).get2DDataValue()];
     }
 
     /**
@@ -79,23 +95,24 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) { return true; }
 
-    static boolean hitsMonitor(BlockPos pos, BlockHitResult hit) {
-        return hit.getLocation().y - pos.getY() > HEIGHT / 16 + 1e-4;
+    boolean hitsMonitor(BlockPos pos, BlockHitResult hit) {
+        return hit.getLocation().y - pos.getY() > height / 16 + 1e-4;
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean screwdriver = stack.is(Registry.SCREWDRIVER.get());
-        boolean cable = stack.is(Registry.VIDEO_CABLE.get());
+        boolean cable = stack.is(Registry.VIDEO_CABLE.get()) || stack.is(Registry.VGA_CABLE.get());
         if (hitsMonitor(pos, hit)) {
             // As if the monitor had been clicked.
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
         }
         boolean serial = stack.is(Registry.SERIAL_CABLE.get()) || stack.is(Registry.PHONE_DATA_CABLE.get());
+        boolean adapter = stack.is(Registry.ADAPTER.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
-        if (!screwdriver && !cable && !serial && !parallel && !network && !(stack.getItem() instanceof FloppyItem)) {
+        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -104,6 +121,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 if (!Cables.unscrew(player, computer, port)) {
                     player.openMenu(computer, pos);
                 }
+            } else if (adapter) {
+                Cables.useAdapter(player, stack, computer, port);
             } else if (serial) {
                 Cables.useSerialCable(player, stack, computer, port);
             } else if (parallel) {
@@ -134,7 +153,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
             int port = CaseBack.at(level, hit);
-            if (Cables.plugIn(player, computer)) {
+            if (Cables.plugIn(player, computer, port)) {
                 return InteractionResult.CONSUME;
             }
             if (computer.network().isPort(port)) {
@@ -150,7 +169,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     public static void mainsClick(PlayerInteractEvent.RightClickBlock event) {
         BlockPos pos = event.getPos(), above = pos.above();
         Player player = event.getEntity();
-        if (!(event.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock) || !hitsMonitor(pos, event.getHitVec())) {
+        if (!(event.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase) || !pcCase.hitsMonitor(pos, event.getHitVec())) {
             return;
         }
         ItemStack stack = player.getItemInHand(event.getHand());

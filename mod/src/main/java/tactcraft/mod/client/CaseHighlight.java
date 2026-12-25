@@ -26,7 +26,7 @@ final class CaseHighlight {
     static void outline(RenderHighlightEvent.Block event) {
         var level = Minecraft.getInstance().level;
         BlockHitResult hit = event.getTarget();
-        if (level == null || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof PcCaseBlock)) {
+        if (level == null || !(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
             return;
         }
         Direction facing = level.getBlockState(hit.getBlockPos()).getValue(HorizontalDirectionalBlock.FACING);
@@ -36,7 +36,7 @@ final class CaseHighlight {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
-        AABB box = (part != null ? part.outline(facing) : CaseFront.turned(CaseBack.box(port).inflate(0, 0, 0.1), facing))
+        AABB box = (part != null ? part.outline(computer) : CaseFront.turned(CaseBack.box(computer.type(), port).inflate(0, 0, 0.1), facing))
                 .move(hit.getBlockPos()).move(camera.reverse());
         LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 1, 1, 0.6F, 0.9F);
         event.setCanceled(true);
@@ -68,17 +68,24 @@ final class CaseHighlight {
         if (port == CaseBack.KEYBOARD) {
             return Component.translatable("gui.tactcraft.port_keyboard");
         }
+        if (port == CaseBack.KEYBOARD_PS2 || port == CaseBack.MOUSE) {
+            return Component.translatable(port == CaseBack.MOUSE ? "gui.tactcraft.port_mouse" : "gui.tactcraft.port_keyboard_ps2");
+        }
         return switch (computer.card(port)) {
             case NONE -> null;
             case MDA -> Component.translatable("gui.tactcraft.port_mda");
             case CGA -> Component.translatable("gui.tactcraft.port_cga");
-            case SERIAL -> Component.translatable(computer.serial().cable(port) == null ? "gui.tactcraft.port_com"
+            case EGA -> Component.translatable("gui.tactcraft.port_ega");
+            case VGA -> Component.translatable("gui.tactcraft.port_vga");
+            case SERIAL, SERIAL_AT -> Component.translatable(computer.serial().cable(port) == null ? "gui.tactcraft.port_com"
                     : "gui.tactcraft.port_com_taken", computer.serial().number(port));
             case PARALLEL -> Component.translatable(computer.parallel().cable(port) == null ? "gui.tactcraft.port_lpt"
                     : "gui.tactcraft.port_lpt_taken", computer.parallel().number(port));
             case ETHERNET -> Component.translatable("gui.tactcraft.port_network", Component.translatable("message.tactcraft.network_"
                     + computer.network().state(port).name().toLowerCase(java.util.Locale.ROOT)));
             case FLOPPY -> Component.translatable("item.tactcraft.card_floppy_xt");
+            case DISK_AT -> Component.translatable("item.tactcraft.card_disk_at");
+            case IDE -> Component.translatable("item.tactcraft.card_ide");
             case DISK -> Component.translatable("item.tactcraft.card_mfm_xt");
         };
     }
@@ -86,6 +93,9 @@ final class CaseHighlight {
     private static String key(CaseFront part, PcCaseBlockEntity computer) {
         if (part == CaseFront.POWER) {
             return "gui.tactcraft.power";
+        }
+        if (part == CaseFront.RESET) {
+            return "gui.tactcraft.reset";
         }
         Drive drive = computer.drive(part.drive);
         return drive == Drive.EJECTED ? "gui.tactcraft.take_floppy"

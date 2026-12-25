@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kCk",
+    " g "
+  ],
+  "key": {
+    "k": {
+      "tag": "c:nuggets/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "g": {
+      "tag": "c:dyes/gray"
+    }
+  },
+  "result": {
+    "id": "tactcraft:adapter_db25_de9",
+    "count": 1
+  }
+}

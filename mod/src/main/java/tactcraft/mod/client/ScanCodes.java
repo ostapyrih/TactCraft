@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import java.util.Set;
 import org.lwjgl.glfw.GLFW;
 
 /** Maps physical keys to the scan codes of the 83-key XT keyboard. */
@@ -35,7 +36,20 @@ final class ScanCodes {
         }
     }
 
+    /** Keys that came with the AT and send 0E0h before their code. */
+    private static final Set<Integer> GREY = Set.of(GLFW.GLFW_KEY_RIGHT_CONTROL, GLFW.GLFW_KEY_RIGHT_ALT, GLFW.GLFW_KEY_KP_ENTER,
+            GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_HOME, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_PAGE_UP, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT,
+            GLFW.GLFW_KEY_END, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_PAGE_DOWN, GLFW.GLFW_KEY_INSERT, GLFW.GLFW_KEY_DELETE);
+    /** Added to the codes of those keys. */
+    static final int PREFIXED = 0x100;
+
     private ScanCodes() { }
+
+    /** As {@link #of}, for a computer that knows the newer keys. */
+    static int ofAt(int glfwKey) {
+        return glfwKey == GLFW.GLFW_KEY_F11 ? 0x57 : glfwKey == GLFW.GLFW_KEY_F12 ? 0x58
+                : of(glfwKey) | (GREY.contains(glfwKey) ? PREFIXED : 0);
+    }
 
     private static void row(int first, String keys) {
         for (int i = 0; i < keys.length(); i++) {

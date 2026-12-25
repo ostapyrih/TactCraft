@@ -27,7 +27,7 @@ public final class DiskStore {
 
     /** Gives a disk item its identity the first time it is used. Call on the server thread. */
     public static void identify(ItemStack stack) {
-        boolean storesData = stack.is(Registry.HARD_DRIVE_20MB.get()) || stack.is(Registry.FLOPPY_BLANK.get())
+        boolean storesData = hardDisk(stack) != null || stack.getItem() instanceof FloppyItem floppy && floppy.image() == null
                 || stack.is(Registry.PALMTOP_ITEM.get());
         if (storesData && !stack.has(Registry.DISK_ID.get())) {
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
@@ -47,7 +47,14 @@ public final class DiskStore {
             installSystem(stack.get(Registry.DISK_ID.get()));
             return open(stack, DiskGeometry.PALMTOP_2MB);
         }
-        return stack.isEmpty() ? null : open(stack, DiskGeometry.HARD_DISK_20MB);
+        DiskGeometry geometry = hardDisk(stack);
+        return geometry == null ? null : open(stack, geometry);
+    }
+
+    private static DiskGeometry hardDisk(ItemStack stack) {
+        return stack.is(Registry.HARD_DRIVE_20MB.get()) ? DiskGeometry.HARD_DISK_20MB
+                : stack.is(Registry.HARD_DRIVE_40MB.get()) ? DiskGeometry.HARD_DISK_40MB
+                : stack.is(Registry.HARD_DRIVE_100MB.get()) ? DiskGeometry.HARD_DISK_100MB : null;
     }
 
     /** A new palmtop comes with DOS. */

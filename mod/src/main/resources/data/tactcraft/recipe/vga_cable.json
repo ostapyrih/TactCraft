@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kCk",
+    "bCb"
+  ],
+  "key": {
+    "k": {
+      "tag": "c:nuggets/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "b": {
+      "tag": "c:dyes/blue"
+    }
+  },
+  "result": {
+    "id": "tactcraft:vga_cable",
+    "count": 1
+  }
+}

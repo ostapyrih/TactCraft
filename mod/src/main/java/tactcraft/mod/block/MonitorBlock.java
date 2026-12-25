@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Registry;
 
@@ -43,8 +45,8 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
     private static final VoxelShape[] LOW_SHAPES = shapes(0.8, -DROP, 0.35, 15.2, 15.7 - DROP, 15);
     private static final MapCodec<MonitorBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             propertiesCodec(),
-            com.mojang.serialization.Codec.BOOL.fieldOf("mono").forGetter(b -> b.signal == VideoCard.MDA)
-    ).apply(i, (properties, mono) -> new MonitorBlock(properties, mono ? VideoCard.MDA : VideoCard.CGA)));
+            com.mojang.serialization.Codec.STRING.xmap(VideoCard::valueOf, VideoCard::name).fieldOf("signal").forGetter(MonitorBlock::signal)
+    ).apply(i, MonitorBlock::new));
 
     private final VideoCard signal;
 
@@ -58,8 +60,16 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
 
     /** What it takes from the outlet, W. The beam and its high voltage are most of the difference. */
     public double watts(boolean picture) {
-        return signal == VideoCard.MDA ? picture ? 25 : 18 : picture ? 60 : 45;
+        return switch (signal) {
+            case MDA -> picture ? 25 : 18;
+            case CGA -> picture ? 60 : 45;
+            case EGA -> picture ? 75 : 55;
+            case VGA -> picture ? 90 : 65;
+        };
     }
+
+    /** The cable that fits its socket: VGA has fifteen pins, all others nine. */
+    public DeferredItem<Item> cable() { return signal == VideoCard.VGA ? Registry.VGA_CABLE : Registry.VIDEO_CABLE; }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
@@ -73,14 +83,14 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState below = context.getLevel().getBlockState(context.getClickedPos().below());
-        return super.getStateForPlacement(context).setValue(ON_CASE, below.getBlock() instanceof PcCaseBlock);
+        return super.getStateForPlacement(context).setValue(ON_CASE, below.getBlock() instanceof PcCaseBlock pcCase && pcCase.isFlat());
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
                                      BlockPos pos, BlockPos neighbourPos) {
         return direction == Direction.DOWN
-                ? state.setValue(ON_CASE, neighbour.getBlock() instanceof PcCaseBlock) : state;
+                ? state.setValue(ON_CASE, neighbour.getBlock() instanceof PcCaseBlock pcCase && pcCase.isFlat()) : state;
     }
 
     @Override
@@ -110,7 +120,7 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof MonitorBlockEntity monitor
                 && monitor.computerPos() != null) {
-            Cables.drop(level, pos, Registry.VIDEO_CABLE);
+            Cables.drop(level, pos, cable());
         }
         super.onRemove(state, level, pos, next, moved);
     }
@@ -118,7 +128,7 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean cable = stack.is(Registry.VIDEO_CABLE.get());
+        boolean cable = stack.is(Registry.VIDEO_CABLE.get()) || stack.is(Registry.VGA_CABLE.get());
         if (!cable && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BRB",
+    "IkI"
+  ],
+  "key": {
+    "B": {
+      "tag": "minecraft:buttons"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "k": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "result": {
+    "id": "tactcraft:mouse_serial",
+    "count": 1
+  }
+}

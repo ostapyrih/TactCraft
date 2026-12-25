@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MRM",
+    "NNN"
+  ],
+  "key": {
+    "M": {
+      "item": "tactcraft:ram_64k"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:ram_sipp_256k",
+    "count": 1
+  }
+}

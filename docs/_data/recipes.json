@@ -347,6 +347,496 @@
   ]
  },
  {
+  "id": "at",
+  "en": "286 computer",
+  "uk": "Комп'ютер 286",
+  "recipes": [
+   {
+    "id": "pc_case_at",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "motherboard_286",
+    "count": 1,
+    "grid": [
+     "green_dye",
+     "gold_ingot",
+     "green_dye",
+     "redstone",
+     "iron_ingot",
+     "redstone",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cpu_286",
+    "count": 1,
+    "grid": [
+     "gold_nugget",
+     "quartz",
+     "gold_nugget",
+     "quartz",
+     "cpu_8086",
+     "quartz",
+     "gold_nugget",
+     "quartz",
+     "gold_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_sipp_256k",
+    "count": 1,
+    "grid": [
+     "ram_64k",
+     "redstone",
+     "ram_64k",
+     "gold_nugget",
+     "gold_nugget",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_sipp_1mb",
+    "count": 1,
+    "grid": [
+     "ram_sipp_256k",
+     "ram_sipp_256k",
+     "",
+     "ram_sipp_256k",
+     "ram_sipp_256k",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "psu_at_200w",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "psu_xt_130w",
+     "redstone",
+     "copper_ingot",
+     "iron_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_ega",
+    "count": 1,
+    "grid": [
+     "yellow_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_disk_at",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_serial_at",
+    "count": 1,
+    "grid": [
+     "gray_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_drive_1200k",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "piston",
+     "gold_ingot",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_drive_720k",
+    "count": 1,
+    "grid": [
+     "",
+     "iron_ingot",
+     "",
+     "piston",
+     "redstone",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "hard_drive_mfm_40mb",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "diamond",
+     "gold_ingot",
+     "piston",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "monitor_ega",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "iron_ingot",
+     "yellow_dye",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "keyboard_at",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "stone_button",
+     "stone_button",
+     "iron_ingot",
+     "gold_nugget",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "mouse_serial",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "redstone",
+     "stone_button",
+     "iron_ingot",
+     "slime_ball",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
+  "id": "386",
+  "en": "386 computer",
+  "uk": "Комп'ютер 386",
+  "recipes": [
+   {
+    "id": "pc_case_tower",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_bars",
+     "iron_ingot",
+     "iron_ingot",
+     "stone_button",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "motherboard_386",
+    "count": 1,
+    "grid": [
+     "green_dye",
+     "gold_ingot",
+     "green_dye",
+     "redstone",
+     "iron_ingot",
+     "redstone",
+     "gold_ingot",
+     "copper_ingot",
+     "gold_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cpu_386",
+    "count": 1,
+    "grid": [
+     "gold_ingot",
+     "quartz",
+     "gold_ingot",
+     "quartz",
+     "cpu_286",
+     "quartz",
+     "gold_ingot",
+     "quartz",
+     "gold_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_simm_1mb",
+    "count": 1,
+    "grid": [
+     "ram_256k",
+     "redstone",
+     "ram_256k",
+     "gold_ingot",
+     "gold_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "ram_simm_4mb",
+    "count": 1,
+    "grid": [
+     "ram_simm_1mb",
+     "ram_simm_1mb",
+     "",
+     "ram_simm_1mb",
+     "ram_simm_1mb",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "psu_at_250w",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "psu_at_200w",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_vga",
+    "count": 1,
+    "grid": [
+     "purple_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_ide",
+    "count": 1,
+    "grid": [
+     "cyan_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_drive_1440k",
+    "count": 1,
+    "grid": [
+     "",
+     "iron_ingot",
+     "",
+     "piston",
+     "gold_ingot",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "hard_drive_ide_100mb",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "gold_ingot",
+     "iron_ingot",
+     "diamond",
+     "redstone",
+     "piston",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "monitor_vga",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "iron_ingot",
+     "purple_dye",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "keyboard_ps2",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "stone_button",
+     "stone_button",
+     "iron_ingot",
+     "gray_dye",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "mouse_ps2",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "gold_nugget",
+     "stone_button",
+     "iron_ingot",
+     "slime_ball",
+     "iron_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",
@@ -361,6 +851,23 @@
      "black_dye",
      "copper_ingot",
      "black_dye",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "vga_cable",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "blue_dye",
+     "copper_ingot",
+     "blue_dye",
      "",
      "",
      ""
@@ -395,6 +902,23 @@
      "copper_ingot",
      "gray_dye",
      "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "adapter_db25_de9",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "",
+     "gray_dye",
+     "",
      "",
      "",
      ""
@@ -557,6 +1081,57 @@
      "paper",
      "",
      "dried_kelp",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_1200k_blank",
+    "count": 1,
+    "grid": [
+     "dried_kelp",
+     "",
+     "",
+     "redstone",
+     "",
+     "",
+     "paper",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_720k_blank",
+    "count": 1,
+    "grid": [
+     "paper",
+     "dried_kelp",
+     "paper",
+     "",
+     "iron_nugget",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "floppy_1440k_blank",
+    "count": 1,
+    "grid": [
+     "paper",
+     "dried_kelp",
+     "paper",
+     "iron_nugget",
+     "redstone",
+     "iron_nugget",
+     "",
+     "",
      ""
     ],
     "optional": false,

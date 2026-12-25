@@ -1,5 +1,6 @@
 package tactcraft.mod.computer;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -10,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import tactcraft.mod.Registry;
+import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 
 /** The open case. Parts can be changed only while the computer is off; floppies at any time. */
@@ -38,7 +40,11 @@ public final class CaseMenu extends AbstractContainerMenu {
 
     /** Client side. */
     public CaseMenu(int window, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(window, inventory, new CaseInventory(), null, ContainerLevelAccess.NULL);
+        this(window, inventory, new CaseInventory(typeAt(inventory.player, data.readBlockPos())), null, ContainerLevelAccess.NULL);
+    }
+
+    private static CaseType typeAt(Player player, BlockPos pos) {
+        return player.level().getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase ? pcCase.type() : CaseType.XT;
     }
 
     public CaseMenu(int window, Inventory inventory, CaseInventory parts, PcCaseBlockEntity computer,
@@ -124,7 +130,7 @@ public final class CaseMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, Registry.PC_CASE_XT.get());
+        return access.evaluate((level, pos) -> level.getBlockState(pos).getBlock() instanceof PcCaseBlock && player.canInteractWithBlock(pos, 4), true);
     }
 
     /** A connector inside the case. */
@@ -144,7 +150,7 @@ public final class CaseMenu extends AbstractContainerMenu {
 
         public String translationKey() {
             return CaseInventory.isFloppy(getSlotIndex()) ? "connector.tactcraft.floppy"
-                    : CaseInventory.connector(getSlotIndex()).translationKey();
+                    : parts.connector(getSlotIndex()).translationKey();
         }
 
         @Override

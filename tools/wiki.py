@@ -42,9 +42,13 @@ TAGS = {
 GROUPS = [
     ('computer', 'Computer', "Комп'ютер", '''screwdriver pc_case_xt motherboard_xt cpu_8086 bios_chip ram_64k ram_256k psu_xt_63w psu_xt_130w
         card_mda card_cga card_floppy_xt floppy_drive_360k card_mfm_xt hard_drive_mfm_20mb case_fan ups monitor_mono monitor_color keyboard_xt'''),
-    ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable card_serial serial_cable card_parallel parallel_cable
+    ('at', '286 computer', "Комп'ютер 286", '''pc_case_at motherboard_286 cpu_286 ram_sipp_256k ram_sipp_1mb psu_at_200w card_ega card_disk_at card_serial_at
+        floppy_drive_1200k floppy_drive_720k hard_drive_mfm_40mb monitor_ega keyboard_at mouse_serial'''),
+    ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
+        floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
+    ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator'''),
-    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank software_counter floppy_360k_freedos'),
+    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem

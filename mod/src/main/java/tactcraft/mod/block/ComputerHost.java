@@ -32,6 +32,12 @@ public interface ComputerHost {
     /** A key event from a player, as an XT scan code. */
     void key(int scanCode);
 
+    /** Whether a mouse is connected, also for clients. */
+    default boolean hasMouse() { return false; }
+
+    /** @param x to the right @param y down @param buttons bit 0 left, bit 1 right */
+    default void mouse(int x, int y, int buttons) { }
+
     void togglePower(Player player);
 
     void reset();

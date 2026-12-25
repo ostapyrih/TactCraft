@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MM",
+    "MM"
+  ],
+  "key": {
+    "M": {
+      "item": "tactcraft:ram_sipp_256k"
+    }
+  },
+  "result": {
+    "id": "tactcraft:ram_sipp_1mb",
+    "count": 1
+  }
+}

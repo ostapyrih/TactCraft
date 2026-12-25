@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.ScreenFrame;
+import tactcraft.emulator.VideoCard;
 import tactcraft.mod.Registry;
 import tactcraft.mod.power.MainsPower;
 
@@ -32,15 +33,24 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
     @Override
     public Port port() { return Port.VIDEO; }
 
+    /** The plug has to fit; a picture appears only when the signal is right, too. */
+    @Override
+    boolean suits(PcCaseBlockEntity computer) {
+        int card = computer.videoCard();
+        return card >= 0 && (computer.card(card).signal() == VideoCard.VGA) == (block().signal() == VideoCard.VGA);
+    }
+
     @Override
     public int cableLength() { return 4; }
 
     @Override
-    void onCableLoose() { Cables.drop(level, worldPosition, Registry.VIDEO_CABLE); }
+    void onCableLoose() { Cables.drop(level, worldPosition, block().cable()); }
+
+    public MonitorBlock block() { return (MonitorBlock) getBlockState().getBlock(); }
 
     private double demand() { return wanted ? wattsWhenOn() : 0; }
 
-    private double wattsWhenOn() { return ((MonitorBlock) getBlockState().getBlock()).watts(picture); }
+    private double wattsWhenOn() { return block().watts(picture); }
 
     public boolean isLit() { return getBlockState().getValue(MonitorBlock.LIT); }
 
@@ -58,7 +68,7 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
         PcCaseBlockEntity computer = computer();
         wanted = computer != null && computer.isOn();
         ScreenFrame frame = wanted ? computer.frame() : null;
-        picture = frame != null && !frame.isBlank() && frame.card() == ((MonitorBlock) getBlockState().getBlock()).signal();
+        picture = frame != null && !frame.isBlank() && frame.card() == block().signal();
         boolean carriedOver = isLit() && wanted && (computer.isOnBattery() || ticksSinceLoad < WAKE_PATIENCE);
         boolean lit = wanted && (mains.isPresent() || carriedOver);
         if (lit != isLit()) {
