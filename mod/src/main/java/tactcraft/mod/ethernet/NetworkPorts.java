@@ -17,13 +17,15 @@ import tactcraft.emulator.RunningComputer;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.radio.Airwaves;
+import tactcraft.mod.radio.Airwaves.RadioCard;
 import tactcraft.mod.ethernet.Coax.Line;
 import tactcraft.mod.ethernet.Coax.Node;
 import tactcraft.mod.ethernet.Coax.State;
 import tactcraft.mod.ethernet.Coax.Tee;
 
-/** The network cards of a computer. {@link Coax} knows the cables; here frames go in and out. */
-public final class NetworkPorts {
+/** The network cards of a computer. {@link Coax} and {@link TwistedPairs} know the cables; here frames go in and out. */
+public final class NetworkPorts implements NetworkDevice {
     private static final int CHECK_INTERVAL = 20;
 
     private final PcCaseBlockEntity owner;
@@ -38,34 +40,48 @@ public final class NetworkPorts {
         Arrays.fill(states, State.NO_TEE);
     }
 
+    private final RadioCard[] radios = new RadioCard[CaseBack.CARDS];
+
+    private TwistedPairs pairs() { return TwistedPairs.of((ServerLevel) owner.getLevel()); }
+
     private Coax coax() { return Coax.of((ServerLevel) owner.getLevel()); }
 
+    @Override
     public Node node(int port) { return new Node(owner.getBlockPos(), port); }
 
     /** Addresses go to the cards in the order of their slots. Null for a card too many, or for no card. */
-    private IoPort address(int port) {
-        if (owner.card(port) != CaseBack.Card.ETHERNET) {
-            return null;
-        }
-        int before = 0;
-        for (int i = 0; i < port; i++) {
-            before += owner.card(i) == CaseBack.Card.ETHERNET ? 1 : 0;
-        }
-        return before < HardwareCheck.NETWORK.size() ? HardwareCheck.NETWORK.get(before) : null;
-    }
+    private IoPort address(int port) { return HardwareCheck.networkPort(owner::card, port); }
 
+    /** Whether there is a network card that works. */
     public boolean isPort(int port) { return port >= 0 && port < CaseBack.CARDS && address(port) != null; }
+
+    @Override
+    public boolean hasBnc(int port) { return isPort(port) && owner.card(port) != CaseBack.Card.WAVELAN; }
+
+    @Override
+    public boolean hasRj45(int port) { return isPort(port) && owner.card(port) == CaseBack.Card.NE2000; }
+
+    @Override
+    public void cablesChanged() { owner.cablesChanged(); }
 
     public Tee tee(int port) { return owner.getLevel().isClientSide ? tees[port] : coax().tee(node(port)); }
 
-    public State state(int port) { return owner.getLevel().isClientSide ? states[port] : coax().state(node(port)); }
+    public State state(int port) {
+        return owner.getLevel().isClientSide ? states[port] : owner.card(port) == CaseBack.Card.WAVELAN ? State.RADIO : pairs().state(node(port));
+    }
 
-    /** Tells a player how the line at a card is. */
+    @Override
     public void describe(Player player, int port) {
         State state = state(port);
         Component text = Component.translatable("message.tactcraft.network_" + state.name().toLowerCase(java.util.Locale.ROOT));
         if (state == State.NO_TEE) {
             text = Component.translatable("gui.tactcraft.port_network", text);
+        } else if (state == State.RADIO) {
+            RadioCard radio = radios[port];
+            text = radio == null ? Component.translatable("message.tactcraft.network_radio_off")
+                    : Component.translatable("message.tactcraft.network_radio_on", radio.heardStations());
+        } else if (pairs().other(node(port)) != null) {
+            text = state == State.GOOD ? Component.translatable("message.tactcraft.network_hub", pairs().domain(node(port)).cards().size()) : text;
         } else {
             Line line = coax().line(node(port));
             text = Component.translatable("message.tactcraft.network_line", text, line.nodes().size(), line.length());
@@ -78,25 +94,30 @@ public final class NetworkPorts {
         if (owner.getLevel().getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
-        Coax coax = coax();
         for (int i = 0; i < CaseBack.CARDS; i++) {
-            if (coax.tee(node(i)) == null) {
-                continue;
-            }
-            if (!isPort(i)) {
+            Node pair = pairs().other(node(i));
+            boolean tee = coax().tee(node(i)) != null;
+            if (pair != null && !hasRj45(i) || tee && !hasBnc(i)) {
                 strip(i);
                 continue;
             }
-            for (Node other : coax.line(node(i)).nodes()) {
-                if (owner.getLevel().isLoaded(other.pos()) && !(owner.getLevel().getBlockEntity(other.pos()) instanceof PcCaseBlockEntity)) {
-                    while (!coax.pull(other).isEmpty()) { }
+            if (pair != null && isGone(pair)) {
+                pairs().pull(pair);
+            }
+            if (tee) {
+                for (Node other : coax().line(node(i)).nodes()) {
+                    if (isGone(other)) {
+                        while (!coax().pull(other).isEmpty()) { }
+                    }
                 }
             }
         }
     }
 
+    private boolean isGone(Node node) { return owner.getLevel().isLoaded(node.pos()) && NetworkDevice.at(owner.getLevel(), node.pos()) == null; }
+
     private void strip(int port) {
-        for (ItemStack part; !(part = coax().pull(node(port))).isEmpty(); ) {
+        for (ItemStack part; !(part = NetworkCabling.pull((ServerLevel) owner.getLevel(), node(port))).isEmpty(); ) {
             Block.popResource(owner.getLevel(), owner.getBlockPos(), part);
         }
     }
@@ -114,11 +135,22 @@ public final class NetworkPorts {
     public void started(RunningComputer computer) {
         Arrays.fill(told, false);
         int id = owner.computerId().hashCode();
-        for (IoPort port : HardwareCheck.networkPorts(owner.parts())) {
+        List<IoPort> ports = HardwareCheck.networkPorts(owner.parts());
+        for (IoPort port : ports) {
             // The first three bytes were Novell's, whose card this is.
-            int number = id * 2 + HardwareCheck.NETWORK.indexOf(port);
+            int number = id * 2 + ports.indexOf(port);
             byte[] address = {0, 0, 0x1B, (byte) (number >> 16), (byte) (number >> 8), (byte) number};
             computer.submit(machine -> machine.setNetworkAddress(port, address));
+        }
+    }
+
+    /** The machine is off. */
+    public void stopped() {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (radios[i] != null) {
+                radios[i].close();
+                radios[i] = null;
+            }
         }
     }
 
@@ -130,15 +162,30 @@ public final class NetworkPorts {
             if (address == null) {
                 continue;
             }
-            boolean works = state(i) == State.GOOD;
+            State state = state(i);
+            boolean works = state == State.GOOD || state == State.RADIO;
             if (works != told[i]) {
                 told[i] = works;
                 computer.submit(machine -> machine.setNetworkCable(address, works));
+                cablesChanged();  // so that clients know, too
+            }
+            if (state == State.RADIO) {
+                if (radios[i] == null) {
+                    radios[i] = Airwaves.of((ServerLevel) owner.getLevel()).openCard(Airwaves.point(owner.getBlockPos()));
+                }
+                List<EthernetFrame> heard = radios[i].takeHeard();
+                if (!heard.isEmpty()) {
+                    receive(i, heard);
+                }
             }
             if (works) {
                 for (RunningComputer.SentFrames frames : sent) {
                     if (frames.port() == address) {
-                        send(node(i), frames.frames());
+                        if (radios[i] != null) {
+                            radios[i].send(frames.frames());
+                        } else {
+                            send(node(i), frames.frames());
+                        }
                     }
                 }
             }
@@ -146,20 +193,21 @@ public final class NetworkPorts {
     }
 
     private void send(Node from, List<EthernetFrame> frames) {
-        Line line = coax().line(from);
+        TwistedPairs.Domain network = pairs().domain(from);
         int bytes = frames.stream().mapToInt(frame -> frame.data().length + EthernetFrame.OVERHEAD).sum();
-        if (!line.carries(bytes, owner.getLevel().getGameTime())) {
+        if (!network.carries(bytes, owner.getLevel().getGameTime())) {
             return;
         }
-        for (Node node : line.nodes()) {
+        for (Node node : network.cards()) {
             if (!node.equals(from) && owner.getLevel().isLoaded(node.pos())
-                    && owner.getLevel().getBlockEntity(node.pos()) instanceof PcCaseBlockEntity other) {
-                other.network().receive(node.port(), frames);
+                    && NetworkDevice.at(owner.getLevel(), node.pos()) instanceof NetworkDevice other) {
+                other.receive(node.port(), frames);
             }
         }
     }
 
-    private void receive(int port, List<EthernetFrame> frames) {
+    @Override
+    public void receive(int port, List<EthernetFrame> frames) {
         RunningComputer computer = owner.running();
         IoPort address = address(port);
         if (computer != null && address != null) {
@@ -173,11 +221,13 @@ public final class NetworkPorts {
         ListTag list = new ListTag();
         for (int i = 0; i < CaseBack.CARDS; i++) {
             Tee tee = isPort(i) ? tee(i) : null;
-            if (tee != null) {
+            if (tee != null || state(i) != State.NO_TEE) {
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("port", (byte) i);
                 entry.putByte("state", (byte) state(i).ordinal());
-                Tee.CODEC.encodeStart(NbtOps.INSTANCE, tee).ifSuccess(t -> entry.put("tee", t));
+                if (tee != null) {
+                    Tee.CODEC.encodeStart(NbtOps.INSTANCE, tee).ifSuccess(t -> entry.put("tee", t));
+                }
                 list.add(entry);
             }
         }
@@ -190,7 +240,9 @@ public final class NetworkPorts {
         for (Tag t : tag.getList("network", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) t;
             int port = entry.getByte("port");
-            Tee.CODEC.parse(NbtOps.INSTANCE, entry.get("tee")).ifSuccess(tee -> tees[port] = tee);
+            if (entry.contains("tee")) {
+                Tee.CODEC.parse(NbtOps.INSTANCE, entry.get("tee")).ifSuccess(tee -> tees[port] = tee);
+            }
             states[port] = State.values()[entry.getByte("state")];
         }
     }

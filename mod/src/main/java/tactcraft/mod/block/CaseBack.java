@@ -27,7 +27,7 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN;
 
         public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
 
@@ -36,8 +36,10 @@ public final class CaseBack {
 
         public boolean isSerial() { return this == SERIAL || this == SERIAL_AT; }
 
+        public boolean isNetwork() { return this == ETHERNET || this == NE2000 || this == WAVELAN; }
+
         /** Half the height of its port in pixels, or 0 without one. */
-        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : 0; }
+        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : this == NE2000 ? 1.3 : 0; }
 
         public static Card of(ItemStack stack) {
             return stack.is(Registry.CARD_MDA.get()) ? MDA : stack.is(Registry.CARD_CGA.get()) ? CGA
@@ -45,7 +47,8 @@ public final class CaseBack {
                     : stack.is(Registry.CARD_MFM_XT.get()) ? DISK : stack.is(Registry.CARD_PARALLEL.get()) ? PARALLEL
                     : stack.is(Registry.CARD_NE1000.get()) ? ETHERNET : stack.is(Registry.CARD_EGA.get()) ? EGA
                     : stack.is(Registry.CARD_VGA.get()) ? VGA : stack.is(Registry.CARD_SERIAL_AT.get()) ? SERIAL_AT
-                    : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE : NONE;
+                    : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE
+                    : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN : NONE;
         }
     }
 
@@ -82,6 +85,16 @@ public final class CaseBack {
         return FacingBlock.turned(pcCase.getValue(HorizontalDirectionalBlock.FACING),
                 new Vec3(x(type, position), y(type, position), wall(type) + SOCKET_OUT));
     }
+
+    /** As {@link #socket}, for one of several sockets on a bracket. @param up pixels from its middle to the upper end */
+    public static Vec3 socket(BlockState pcCase, int position, double up) {
+        CaseType type = ((PcCaseBlock) pcCase.getBlock()).type();
+        return socket(pcCase, position).add(FacingBlock.turned(pcCase.getValue(HorizontalDirectionalBlock.FACING),
+                isLying(type) ? new Vec3(8 - up, 0, 8) : new Vec3(8, up, 8)).subtract(0.5, 0, 0.5));
+    }
+
+    /** Where the two sockets of an NE2000 are, for {@link #socket}. */
+    public static final double BNC_UP = 0.8, RJ45_UP = -0.7;
 
     /** The bracket or socket under the cross-hair, or -1. */
     public static int at(BlockGetter level, BlockHitResult hit) {

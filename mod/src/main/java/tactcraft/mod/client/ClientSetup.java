@@ -36,6 +36,7 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.MOBILE_SWITCH_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.HOME_REGISTER_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.DISH_ENTITY.get(), context -> new WireRenderer<>());
+            event.registerBlockEntityRenderer(Registry.HUB_ENTITY.get(), context -> new NetworkRenderer());
             event.registerBlockEntityRenderer(Registry.PHONE_MODEM_ENTITY.get(), context -> new WireRenderer<>());
             event.registerBlockEntityRenderer(Registry.CHARGER_ENTITY.get(), ChargerRenderer::new);
             event.registerBlockEntityRenderer(Registry.PALMTOP_ENTITY.get(), context -> new PalmtopRenderer());

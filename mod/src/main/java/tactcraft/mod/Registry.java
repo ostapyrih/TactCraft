@@ -93,6 +93,8 @@ import tactcraft.mod.walkie.WalkieSettings;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.PhoneBlock;
 import tactcraft.mod.telephone.PhoneBlockEntity;
+import tactcraft.mod.ethernet.HubBlock;
+import tactcraft.mod.ethernet.HubBlockEntity;
 import tactcraft.mod.telephone.PhoneModemBlock;
 import tactcraft.mod.telephone.PhoneModemBlockEntity;
 import tactcraft.mod.telephone.PoleBlock;
@@ -168,6 +170,7 @@ public final class Registry {
     public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
             () -> new BlockItem(MOUSE_SERIAL.get(), new Item.Properties()));
 
+    public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(plastic()));
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
@@ -267,6 +270,10 @@ public final class Registry {
     public static final DeferredItem<PartItem> CARD_VGA = part("card_vga", Connector.ISA_16, PowerUse.constant(7));
     /** Floppies and IDE hard disks on one card. */
     public static final DeferredItem<PartItem> CARD_IDE = part("card_ide", Connector.ISA_16, PowerUse.constant(4));
+    /** Ethernet for a 16-bit slot, BNC and RJ-45 at the back. */
+    public static final DeferredItem<PartItem> CARD_NE2000 = part("card_ne2000", Connector.ISA_16, PowerUse.constant(4));
+    /** Ethernet over radio at 915 MHz. */
+    public static final DeferredItem<PartItem> CARD_WAVELAN = part("card_wavelan", Connector.ISA_16, PowerUse.constant(7));
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_1440K = part("floppy_drive_1440k", Connector.BAY_FLOPPY_HD, PowerUse.between(0.5, 3));
     public static final DeferredItem<PartItem> HARD_DRIVE_100MB = part("hard_drive_ide_100mb", Connector.BAY_IDE, new PowerUse(4, 6, 15));
     public static final DeferredItem<PartItem> PSU_AT_250W = supply("psu_at_250w", Connector.PSU_AT, 250);
@@ -330,6 +337,8 @@ public final class Registry {
     public static final DeferredItem<PrintoutItem> PRINTOUT = ITEMS.register("printout", PrintoutItem::new);
     /** From a radio set to its antenna. */
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
+    /** Twisted pair with RJ-45 plugs, between a network card and a hub. */
+    public static final DeferredItem<Item> NETWORK_UTP_CABLE = ITEMS.registerSimpleItem("network_utp_cable");
     /** Between the T-pieces of network cards. */
     public static final DeferredItem<Item> NETWORK_COAX_CABLE = ITEMS.registerSimpleItem("network_coax_cable");
     public static final DeferredItem<Item> BNC_TEE = ITEMS.registerSimpleItem("bnc_tee");
@@ -357,6 +366,8 @@ public final class Registry {
     public static final Supplier<BlockEntityType<SerialMouseBlockEntity>> SERIAL_MOUSE_ENTITY = BLOCK_ENTITIES.register(
             "mouse_serial", () -> BlockEntityType.Builder.of(SerialMouseBlockEntity::new, MOUSE_SERIAL.get()).build(null));
 
+    public static final Supplier<BlockEntityType<HubBlockEntity>> HUB_ENTITY = BLOCK_ENTITIES.register(
+            "network_hub", () -> BlockEntityType.Builder.of(HubBlockEntity::new, NETWORK_HUB.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(

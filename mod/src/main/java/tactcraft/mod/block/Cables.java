@@ -341,7 +341,7 @@ public final class Cables {
             player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
             return true;
         }
-        return unscrewSerial(player, computer, port) || NetworkCabling.unscrew(player, computer, port);
+        return unscrewSerial(player, computer, port) || NetworkCabling.unscrew(player, computer.network(), port);
     }
 
     /** Takes a cable out of a COM port. Returns false when there is none. */

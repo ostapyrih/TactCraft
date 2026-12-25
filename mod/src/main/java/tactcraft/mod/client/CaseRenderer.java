@@ -79,64 +79,19 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         }
     }
 
-    /** Where a cable or terminator goes onto a T-piece, from the middle of the socket behind it, in pixels. */
-    private static final double BRANCH = 1.3, BRANCH_OUT = 0.84, PLUG = 1.15;
-    private static final int NETWORK_CABLE = 0xFF2B2B2B;
-
-    private static Vec3 branch(Level level, BlockPos pos, int port, int side) {
-        return CaseBack.socket(level.getBlockState(pos), port).add(CableRenderer.step(back(level, pos), BRANCH_OUT / 16))
-                .add(up(level, pos).scale((side == 0 ? BRANCH : -BRANCH) / 16));
-    }
-
-    /** Where the upper end of a T-piece points: to the side when the cards lie. */
-    private static Vec3 up(Level level, BlockPos pos) {
-        return isLying(level, pos) ? CableRenderer.step(back(level, pos).getClockWise(), 1) : new Vec3(0, 1, 0);
-    }
-
     private static boolean isLying(Level level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase && CaseBack.isLying(pcCase.type());
     }
 
-    private static Vec3 cableEnd(Level level, BlockPos pos, int side) {
-        return isLying(level, pos) ? up(level, pos).scale((side == 0 ? PLUG : -PLUG) / 16) : new Vec3(0, (side == 0 ? PLUG : -PLUG + 0.9) / 16, 0);
-    }
-
     private static void network(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
-        Level level = computer.getLevel();
-        BlockPos pos = computer.getBlockPos();
-        Direction back = back(level, pos);
         for (int port = 0; port < CaseBack.CARDS; port++) {
             Coax.Tee tee = computer.network().tee(port);
-            if (tee == null) {
-                continue;
-            }
-            PartModels.tee(level, pos, pose, buffers, CaseBack.socket(computer.getBlockState(), port), back, isLying(level, pos));
-            for (int side = 0; side < Coax.SIDES; side++) {
-                Vec3 from = branch(level, pos, port, side);
-                Coax.Side on = tee.side(side);
-                if (!on.isFree()) {
-                    PartModels.onTee(on.terminated(), side == 0, level, pos, pose, buffers, from, back, isLying(level, pos));
-                }
-                Coax.End end = on.cable().orElse(null);
-                if (end == null) {
-                    continue;
-                }
-                // The other end draws the cable if it can and comes first.
-                boolean there = level.getBlockState(end.node().pos()).getBlock() instanceof PcCaseBlock;
-                int order = end.node().pos().compareTo(pos);
-                if (there && (order < 0 || order == 0 && end.node().port() < port)) {
-                    continue;
-                }
-                Vec3 start = from.add(cableEnd(level, pos, side));
-                Vec3 to = Vec3.atLowerCornerOf(end.node().pos().subtract(pos));
-                to = there ? to.add(branch(level, end.node().pos(), end.node().port(), end.side()))
-                        .add(cableEnd(level, end.node().pos(), end.side())) : to.add(0.5, 0.1, 0.5);
-                Direction otherBack = there ? back(level, end.node().pos()) : back;
-                CableRenderer.draw(level, pos, pose, buffers, start, to, CableRenderer.step(back, 0.2).add(CableRenderer.step(otherBack, 0.2)),
-                        Math.min(0.25, 0.08 * start.distanceTo(to)), 0.018, NETWORK_CABLE);
+            if (tee != null) {
+                NetworkRenderer.tee(computer.getLevel(), new Coax.Node(computer.getBlockPos(), port), tee, pose, buffers);
             }
         }
     }
+
 
     /** Each cable is drawn once, by the end that comes first. */
     private static void cables(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {

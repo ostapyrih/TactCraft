@@ -1061,6 +1061,74 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "card_ne2000",
+    "count": 1,
+    "grid": [
+     "white_dye",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "network_utp_cable",
+    "count": 2,
+    "grid": [
+     "iron_nugget",
+     "blue_dye",
+     "iron_nugget",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "network_hub",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "quartz",
+     "redstone",
+     "quartz",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_wavelan",
+    "count": 1,
+    "grid": [
+     "ender_pearl",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },

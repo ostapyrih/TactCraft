@@ -471,7 +471,16 @@ public final class ClientDemo {
                 mc.player.closeContainer();
                 ClientAccess.openTerminal(TOWER);
             });
-            case 1007 -> when(true, 20, () -> shoot("tower_terminal"));
+            case 1007 -> when(true, 20, () -> {
+                shoot("tower_terminal");
+                mc.setScreen(null);
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, AT.getX() + 0.5, -59.8, AT.getZ() + 2.2, 0, 40));
+            });
+            case 1008 -> when(true, 20, () -> {
+                shoot("hub_front");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, AT.getX() + 0.5, -59.8, AT.getZ() + 6.2, 180, 40));
+            });
+            case 1009 -> when(true, 20, () -> shoot("hub_back"));
             default -> mc.stop();
         }
     }
@@ -713,6 +722,21 @@ public final class ClientDemo {
             ComputerTests.click(player, mouse, Direction.UP, 0.1);
             player.setShiftKeyDown(false);
             ComputerTests.click(player, pos, Direction.WEST, 0.2);
+        }
+        // An NE2000 in each goes to a hub, which also ends a coaxial line; the tower has a wireless card, too.
+        BlockPos hub = AT.south(4);
+        level.setBlockAndUpdate(hub, Registry.NETWORK_HUB.get().defaultBlockState());
+        TestPower.connect(level, hub, Direction.NORTH, hub);
+        var pairs = tactcraft.mod.ethernet.TwistedPairs.of(level);
+        for (BlockPos pos : new BlockPos[] {AT, TOWER}) {
+            TestComputer.put(computer(level, pos), 11, Registry.CARD_NE2000);
+            pairs.connect(new tactcraft.mod.ethernet.Coax.Node(pos, 4), new tactcraft.mod.ethernet.Coax.Node(hub, pos == AT ? 0 : 3));
+        }
+        TestComputer.put(computer(level, TOWER), 10, Registry.CARD_WAVELAN);
+        var coax = tactcraft.mod.ethernet.Coax.of(level);
+        for (var node : new tactcraft.mod.ethernet.Coax.Node[] {new tactcraft.mod.ethernet.Coax.Node(AT, 4), new tactcraft.mod.ethernet.Coax.Node(hub, 6)}) {
+            coax.addTee(node);
+            coax.terminate(node, 0);
         }
         player.getAbilities().flying = true;
         player.onUpdateAbilities();

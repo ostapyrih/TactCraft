@@ -564,6 +564,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
             ComputerManager.get().stop(this, computer, driveCount, asleep);
             computer = null;
             serial.stopped();
+            network.stopped();
             keysDown.clear();
         }
     }

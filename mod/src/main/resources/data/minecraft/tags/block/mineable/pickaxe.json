@@ -38,6 +38,7 @@
     "tactcraft:keyboard_at",
     "tactcraft:keyboard_ps2",
     "tactcraft:mouse_ps2",
-    "tactcraft:mouse_serial"
+    "tactcraft:mouse_serial",
+    "tactcraft:network_hub"
   ]
 }

@@ -47,7 +47,7 @@ GROUPS = [
     ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_parallel parallel_cable
-        printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator'''),
+        printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),

@@ -109,6 +109,11 @@
   "uk": "Мережева карта (NE1000)",
   "own": true
  },
+ "card_ne2000": {
+  "en": "NE2000 Network Card",
+  "uk": "Мережева карта NE2000",
+  "own": true
+ },
  "card_parallel": {
   "en": "Printer card (LPT)",
   "uk": "Карта принтера (LPT)",
@@ -127,6 +132,11 @@
  "card_vga": {
   "en": "VGA Card",
   "uk": "Відеокарта VGA",
+  "own": true
+ },
+ "card_wavelan": {
+  "en": "WaveLAN Wireless Card",
+  "uk": "Бездротова карта WaveLAN",
   "own": true
  },
  "case_fan": {
@@ -438,6 +448,16 @@
  "network_coax_cable": {
   "en": "Network Cable (Coaxial)",
   "uk": "Мережевий кабель (коаксіал)",
+  "own": true
+ },
+ "network_hub": {
+  "en": "Network Hub",
+  "uk": "Мережевий хаб",
+  "own": true
+ },
+ "network_utp_cable": {
+  "en": "Twisted Pair Cable",
+  "uk": "Вита пара",
   "own": true
  },
  "note_block": {

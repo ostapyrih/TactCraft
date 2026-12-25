@@ -128,10 +128,10 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             } else if (parallel) {
                 Cables.useParallelCable(player, stack, computer, port);
             } else if (network) {
-                if (Cables.isWrongPort(computer, port, CaseBack.Card.ETHERNET)) {
+                if (Cables.isWrongPort(computer, port, CaseBack.Card.ETHERNET, CaseBack.Card.NE2000)) {
                     Cables.say(player, "wrong_port");
                 } else {
-                    NetworkCabling.use(player, stack, computer, port);
+                    NetworkCabling.use(player, stack, computer.network(), port);
                 }
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer, port);

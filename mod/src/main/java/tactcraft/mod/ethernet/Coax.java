@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import tactcraft.mod.Registry;
-import tactcraft.mod.block.PcCaseBlockEntity;
 
 /**
  * The thin Ethernet cabling (10BASE2) of one dimension. Each network card carries a T-piece, cables run from one to
@@ -31,9 +30,9 @@ public final class Coax extends SavedData {
     public static final int SIDES = 2;
 
     /** How a line is. */
-    public enum State { NO_TEE, GOOD, OPEN, LOOP, TOO_LONG, TOO_MANY }
+    public enum State { NO_TEE, GOOD, OPEN, LOOP, TOO_LONG, TOO_MANY, HUB_OFF, HUB_LOOP, TOO_MANY_HUBS, RADIO }
 
-    /** A network card: its case and the position of its bracket. */
+    /** A network card, by its case and the position of its bracket, or a socket of a hub. */
     public record Node(BlockPos pos, int port) {
         static final Codec<Node> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(Node::pos), Codec.INT.fieldOf("port").forGetter(Node::port)).apply(i, Node::new));
@@ -77,9 +76,6 @@ public final class Coax extends SavedData {
         private final List<Node> nodes;
         private final int length;
         private final State state;
-        private long tick;
-        private int bytes;
-
         private Line(List<Node> nodes, int length, State state) {
             this.nodes = nodes;
             this.length = length;
@@ -91,16 +87,6 @@ public final class Coax extends SavedData {
         public int length() { return length; }
 
         public State state() { return state; }
-
-        /** Whether the line still has time for this much in the tick. All stations share its ten megabits. */
-        boolean carries(int size, long now) {
-            if (tick != now) {
-                tick = now;
-                bytes = 0;
-            }
-            bytes += size;
-            return bytes <= 10_000_000 / 8 / 20;
-        }
     }
 
     private record Entry(Node node, Tee tee) {
@@ -171,12 +157,13 @@ public final class Coax extends SavedData {
 
     private void changed(Set<Node> nodes) {
         lines.clear();
+        TwistedPairs.of(level).forget();
         setDirty();
         Set<Node> all = new LinkedHashSet<>(nodes);
         nodes.stream().filter(tees::containsKey).forEach(node -> all.addAll(line(node).nodes));
         all.stream().map(Node::pos).distinct().forEach(pos -> {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
-                computer.cablesChanged();
+            if (level.isLoaded(pos) && NetworkDevice.at(level, pos) instanceof NetworkDevice device) {
+                device.cablesChanged();
             }
         });
     }

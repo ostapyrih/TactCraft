@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kbk",
+    "CCC"
+  ],
+  "key": {
+    "k": {
+      "tag": "c:nuggets/iron"
+    },
+    "b": {
+      "tag": "c:dyes/blue"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "tactcraft:network_utp_cable",
+    "count": 2
+  }
+}

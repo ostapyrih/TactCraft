@@ -2,7 +2,9 @@ package tactcraft.mod.computer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -100,10 +102,18 @@ public final class HardwareCheck {
     /** Addresses of printer cards, in the order of their numbers. */
     public static final List<IoPort> PARALLEL = List.of(IoPort.LPT_FIRST, IoPort.LPT_SECOND);
 
-    /** Addresses of network cards, in the order of their slots. */
-    public static final List<IoPort> NETWORK = List.of(IoPort.NET_FIRST, IoPort.NET_SECOND);
+    /** The address of a network card, in the order of their slots; null for a card too many, or for another one. */
+    public static IoPort networkPort(IntFunction<Card> cards, int position) {
+        int before = (int) IntStream.range(0, position).filter(i -> cards.apply(i).isNetwork()).count();
+        Card card = cards.apply(position);
+        return !card.isNetwork() || before > 1 ? null : card == Card.ETHERNET ? before == 0 ? IoPort.NET_FIRST : IoPort.NET_SECOND
+                : before == 0 ? IoPort.NET_FIRST_16 : IoPort.NET_SECOND_16;
+    }
 
-    public static List<IoPort> networkPorts(CaseInventory parts) { return first(NETWORK, parts, card -> card == Card.ETHERNET); }
+    public static List<IoPort> networkPorts(CaseInventory parts) {
+        IntFunction<Card> cards = i -> Card.of(parts.getStackInSlot(CaseInventory.cardSlot(i)));
+        return IntStream.range(0, CaseBack.CARDS).mapToObj(i -> networkPort(cards, i)).filter(Objects::nonNull).toList();
+    }
 
     /** All ports that the machine gets. */
     public static List<IoPort> ports(CaseInventory parts) {

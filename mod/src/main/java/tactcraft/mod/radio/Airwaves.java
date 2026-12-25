@@ -22,6 +22,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import tactcraft.emulator.EthernetFrame;
 import tactcraft.mod.Config;
 import tactcraft.mod.TactCraft;
 import tactcraft.radio.Antenna;
@@ -78,6 +79,7 @@ public final class Airwaves {
     private final List<Placed> workingPlaced = new ArrayList<>();
     /** Those of the towers. */
     final List<CellSet> cells = new ArrayList<>();
+    private final List<RadioCard> cards = new ArrayList<>();
     private long time;
     private boolean failed;
 
@@ -189,6 +191,9 @@ public final class Airwaves {
     /** Watches a radio link between two dishes. */
     public DishLink openLink(Point from, Point to) { return open(new DishLink(this, from, to)); }
 
+    /** Opens a wireless network card. */
+    public RadioCard openCard(Point at) { return open(new RadioCard(at)); }
+
     private void tick() {
         if (stations.isEmpty() && placed.isEmpty() && tasks.isEmpty()) {
             return;
@@ -222,8 +227,12 @@ public final class Airwaves {
             task.run();
         }
         for (int i = 0; i < STEPS_PER_TICK; i++) {
-            time += PacketModem.STEP;
-            ether.advance(time);
+            for (long end = time + PacketModem.STEP; time < end; ) {
+                // Wireless cards need finer steps, but only while they have something to say.
+                time = cards.stream().anyMatch(RadioCard::isBusy) ? time + RadioCard.STEP : end;
+                ether.advance(time);
+                cards.forEach(RadioCard::run);
+            }
             for (Station station : working) {
                 station.modem.run();
             }
@@ -370,6 +379,96 @@ public final class Airwaves {
 
         /** Keeps the transmitter of the same station out of this receiver. */
         public void keepOut(VoiceSet transmitter) { tasks.add(() -> receiver.keepOut(transmitter.site)); }
+    }
+
+    /** A wireless network card: Ethernet frames at two megabits in the band from 902 to 928 MHz. */
+    public final class RadioCard extends Placed {
+        /** Between two looks at the channel, microseconds. */
+        private static final long STEP = 1_000;
+        private static final double MHZ = 915, WATTS = 0.25, DETECT_DB = 3;
+        private static final int WAITING = 64, LONGEST_PAUSE = 8;
+        /** Preamble, network number and checksum, bytes. */
+        private static final int OVERHEAD = 30;
+        private static final Antenna ANTENNA = Antenna.whip(0, MHZ);
+        private static final long MEMORY_MILLIS = 60_000;
+
+        private final Queue<EthernetFrame> heard = new ConcurrentLinkedQueue<>();
+        /** Addresses of the others, and when they were last heard. */
+        private final Map<Long, Long> stations = new java.util.concurrent.ConcurrentHashMap<>();
+
+        // Only the radio thread touches these.
+        private final java.util.ArrayDeque<byte[]> queue = new java.util.ArrayDeque<>();
+        private Receiver receiver;
+        private Transmission sending;
+        private long nextLook;
+
+        private RadioCard(Point position) { super(position); }
+
+        @Override
+        void start() {
+            receiver = ether.addPacketReceiver(site, ANTENNA, Mode.WAVELAN, MHZ, NOISE_FIGURE_DB, packet -> hear((byte[]) packet.content()));
+            cards.add(this);
+        }
+
+        @Override
+        void end() {
+            cards.remove(this);
+            ether.removePacketReceiver(receiver);
+            if (sending != null) {
+                ether.stop(sending, ether.now());
+            }
+        }
+
+        @Override
+        void work() { }
+
+        private boolean isBusy() { return sending != null || !queue.isEmpty(); }
+
+        private void run() {
+            long now = ether.now();
+            if (sending != null && now >= sending.end()) {
+                sending = null;
+            }
+            if (sending != null || queue.isEmpty() || now < nextLook) {
+                return;
+            }
+            nextLook = now + STEP * random.nextInt(1, LONGEST_PAUSE);
+            if (ether.listen(receiver).sinrDb() < DETECT_DB) {
+                byte[] frame = queue.remove();
+                sending = ether.send(site, ANTENNA, Mode.WAVELAN, MHZ, Decibels.fromWatts(WATTS), now, frame.length + OVERHEAD, frame);
+                nextLook = sending.end() + STEP * random.nextInt(1, LONGEST_PAUSE);
+            }
+        }
+
+        private void hear(byte[] frame) {
+            long from = 0;
+            for (int i = 6; i < 12; i++) {
+                from = from << 8 | frame[i] & 0xFF;
+            }
+            stations.put(from, System.currentTimeMillis());
+            if (heard.size() < WAITING) {
+                heard.add(new EthernetFrame(0, frame));
+            }
+        }
+
+        public void send(List<EthernetFrame> frames) {
+            tasks.add(() -> frames.stream().filter(f -> f.data().length >= 12 && queue.size() < WAITING).forEach(f -> queue.add(f.data())));
+        }
+
+        /** What came in since the last call. */
+        public List<EthernetFrame> takeHeard() {
+            List<EthernetFrame> frames = new ArrayList<>();
+            for (EthernetFrame frame; (frame = heard.poll()) != null; ) {
+                frames.add(frame);
+            }
+            return frames;
+        }
+
+        /** How many other cards were heard in the last minute. */
+        public int heardStations() {
+            stations.values().removeIf(time -> System.currentTimeMillis() - time > MEMORY_MILLIS);
+            return stations.size();
+        }
     }
 
     /** A receiver that belongs to nobody whom it hears. */
