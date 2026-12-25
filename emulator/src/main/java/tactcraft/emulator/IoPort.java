@@ -9,7 +9,9 @@ public enum IoPort {
     LPT_MONO(0x3BC, 3, 7),
     LPT_FIRST(0x378, 3, 7), LPT_SECOND(0x278, 3, 5),
     /** Network cards. */
-    NET_FIRST(0x300, 32, 5), NET_SECOND(0x340, 32, 2);
+    NET_FIRST(0x300, 32, 5), NET_SECOND(0x340, 32, 2),
+    /** The same places, for a card with sixteen data lines. */
+    NET_FIRST_16(0x300, 32, 5), NET_SECOND_16(0x340, 32, 2);
 
     final int base, size, irq;
 
@@ -19,7 +21,9 @@ public enum IoPort {
         this.irq = irq;
     }
 
-    public boolean isNetwork() { return this == NET_FIRST || this == NET_SECOND; }
+    public boolean isNetwork() { return ordinal() >= NET_FIRST.ordinal(); }
+
+    boolean isWide() { return ordinal() >= NET_FIRST_16.ordinal(); }
 
     public boolean isSerial() { return ordinal() <= COM4.ordinal(); }
 }

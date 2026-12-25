@@ -83,6 +83,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("palmtop")) {
                     server(ClientDemo::buildPalmtop);
                     step = 899;
+                } else if (SHOW.equals("eras")) {
+                    server(ClientDemo::buildEras);
+                    step = 999;
                 } else if (SHOW.equals("stations")) {
                     server(ClientDemo::buildStations);
                     step = 299;
@@ -438,6 +441,37 @@ public final class ClientDemo {
                 server(level -> stand(level, 7.5, 0.3, -2.2, 0, 35));
             });
             case 118 -> when(true, 20, () -> shoot("exchanges"));
+            case 1000 -> when(true, 40, () -> {
+                mc.options.fov().set(50);
+                server(level -> {
+                    for (BlockPos pos : new BlockPos[] {AT, TOWER}) {
+                        computer(level, pos).togglePower(level.getServer().getPlayerList().getPlayers().getFirst());
+                    }
+                });
+            });
+            case 1001 -> when(true, 160, () -> shoot("eras"));
+            case 1002 -> when(true, 5, () -> server(level -> {
+                computer(level, AT).parts().eject(0);
+                level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 0.7, -60.3, -0.4, 0, 30);
+            }));
+            case 1003 -> when(true, 20, () -> {
+                shoot("at_front");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 0.5, -60, 4.6, 180, 38));
+            });
+            case 1004 -> when(true, 20, () -> {
+                shoot("at_back");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 3.5, -60, 5, 180, 26));
+            });
+            case 1005 -> when(true, 20, () -> {
+                shoot("tower_back");
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().openMenu(computer(level, TOWER), TOWER));
+            });
+            case 1006 -> when(true, 20, () -> {
+                shoot("tower_case");
+                mc.player.closeContainer();
+                ClientAccess.openTerminal(TOWER);
+            });
+            case 1007 -> when(true, 20, () -> shoot("tower_terminal"));
             default -> mc.stop();
         }
     }
@@ -662,6 +696,27 @@ public final class ClientDemo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.teleportTo(level, 1.0, -59.4, -0.4, 8, 42);
+    }
+
+    private static final BlockPos AT = new BlockPos(0, -60, 2), TOWER = AT.east(3);
+
+    /** A 286 and a 386, each with a mouse, a serial card and floppies. */
+    private static void buildEras(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        TestComputer.build(level, AT, Direction.NORTH, tactcraft.mod.computer.CaseType.AT).insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        TestComputer.build(level, TOWER, Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER).insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        for (BlockPos pos : new BlockPos[] {AT, TOWER}) {
+            BlockPos mouse = pos.north().west();
+            level.setBlockAndUpdate(mouse, (pos == AT ? Registry.MOUSE_SERIAL : Registry.MOUSE_PS2).get().defaultBlockState());
+            player.setShiftKeyDown(true);
+            ComputerTests.click(player, mouse, Direction.UP, 0.1);
+            player.setShiftKeyDown(false);
+            ComputerTests.click(player, pos, Direction.WEST, 0.2);
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(level, 1.9, -59.6, -1.9, 0, 22);
     }
 
     private static final BlockPos STATION = new BlockPos(0, -59, 2);

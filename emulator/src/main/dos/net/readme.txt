@@ -1,7 +1,7 @@
 Network for DOS, collected by Hayloft
 =====================================
 
-You need a network card (NE1000), a T-connector on it and coaxial cable to
+You need a network card (NE1000 or NE2000), a T-connector on it and coaxial cable to
 the next computer. Both ends of the whole cable need a terminator.
 
 INSTALL       copies everything to C:\NET. Without a hard disk use a copy of
@@ -31,7 +31,7 @@ baud first: TERM, then BAUD 9600. GATE 1 7 uses link number 7, for others on
 the same frequency. A null modem cable works too. Never join the same two
 networks twice.
 
-NE1000.COM is a Crynwr packet driver, free under the GNU GPL version 1, see
+NE1000.COM and NE2000.COM are Crynwr packet drivers, free under the GNU GPL version 1, see
 COPYING.DOC.
 PING, FTP, FTPSRV, NC and PKTTOOL are mTCP by Michael B. Brutman, free under
 the GNU GPL version 3, see COPYING.TXT. Both come unchanged and without any

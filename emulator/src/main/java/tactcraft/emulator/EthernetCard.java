@@ -9,13 +9,13 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * An NE1000: a DP8390 network controller with 8 KB of its own memory and a chip with the address of the card.
+ * An NE1000 or NE2000: a DP8390 network controller with 8 or 16 KB of its own memory and a chip with the address of
+ * the card. The NE2000 moves two bytes at a time, so a program sees each byte of the address chip twice.
  *
  * <p>Registers: 0 to 0Fh belong to the controller, in pages; 10h to 17h are the window to the memory; reading 18h to
  * 1Fh resets the controller. The memory holds the frames to send and a ring for received ones, in pages of 256 bytes.
  */
 final class EthernetCard implements Card {
-    private static final int MEMORY = 0x2000, MEMORY_SIZE = 0x2000;
     // Command register
     private static final int STOP = 1, START = 2, TRANSMIT = 4, REMOTE_READ = 1, REMOTE_WRITE = 2;
     // Interrupt status
@@ -29,7 +29,7 @@ final class EthernetCard implements Card {
 
     private final IoPort port;
     private final byte[] prom = new byte[16];
-    private final byte[] memory = new byte[MEMORY_SIZE];
+    private final byte[] memory;
 
     private int command, interrupts, mask;
     private int start, stop, boundary, current;
@@ -48,6 +48,7 @@ final class EthernetCard implements Card {
 
     EthernetCard(IoPort port) {
         this.port = port;
+        memory = new byte[port.isWide() ? 0x4000 : 0x2000];  // it begins at the address that equals its size
         prom[14] = prom[15] = 0x57;
         reset(0);
     }
@@ -182,13 +183,13 @@ final class EthernetCard implements Card {
 
     private int peek(int at) {
         at &= 0xFFFF;
-        return at < MEMORY ? prom[at & 15] & 0xFF : at < MEMORY + MEMORY_SIZE ? memory[at - MEMORY] & 0xFF : 0xFF;
+        return at < memory.length ? prom[(port.isWide() ? at >> 1 : at) & 15] & 0xFF : at < memory.length * 2 ? memory[at - memory.length] & 0xFF : 0xFF;
     }
 
     private void poke(int at, int value) {
         at &= 0xFFFF;
-        if (at >= MEMORY && at < MEMORY + MEMORY_SIZE) {
-            memory[at - MEMORY] = (byte) value;
+        if (at >= memory.length && at < memory.length * 2) {
+            memory[at - memory.length] = (byte) value;
         }
     }
 

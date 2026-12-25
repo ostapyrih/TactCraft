@@ -161,12 +161,14 @@ class NetworkTest {
     /** Computers on one cable. What one sends in a tick, the others get in the next. */
     private static void exchange(List<Console> cable) {
         for (Console from : cable) {
-            List<EthernetFrame> sent = from.machine.takeFrames(NET);
+            List<EthernetFrame> sent = from.machine.takeFrames(port(from));
             if (!sent.isEmpty()) {
-                cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(NET, sent));
+                cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c), sent));
             }
         }
     }
+
+    private static IoPort port(Console c) { return c.machine.networkPorts().getFirst(); }
 
     private final List<List<Console>> cables = new ArrayList<>();
     private Runnable link = () -> { };
@@ -195,10 +197,12 @@ class NetworkTest {
         }
     }
 
-    private static Console computer(int number, MemoryDisk[] disks) throws Exception {
-        Console c = new Console(new Machine(config()));
-        c.machine.setNetworkAddress(NET, address(number));
-        c.machine.setNetworkCable(NET, true);
+    private static Console computer(int number, MemoryDisk[] disks) throws Exception { return computer(number, disks, NET, config()); }
+
+    private static Console computer(int number, MemoryDisk[] disks, IoPort port, Machine.Config config) throws Exception {
+        Console c = new Console(new Machine(config));
+        c.machine.setNetworkAddress(port, address(number));
+        c.machine.setNetworkCable(port, true);
         c.machine.insertFloppy(0, disk("freedos.image", ""));
         c.machine.insertFloppy(1, disks[number] = disk("software", "net.img"));
         c.await("Press any key", 60);
@@ -220,6 +224,34 @@ class NetworkTest {
 
     private static MemoryDisk disk(String property, String name) throws Exception {
         return new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty(property), name)), false);
+    }
+
+    /** An 8086 with an NE1000, and a 286 and a 386 with an NE2000, on one cable. */
+    @Test
+    void wideCardsTalkToNarrowOnes() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[4];
+        List<Processor> processors = List.of(Processor.I8086, Processor.I80286, Processor.I80386);
+        List<Console> all = IntStream.rangeClosed(1, 3).parallel().mapToObj(i -> {
+            Processor processor = processors.get(i - 1);
+            IoPort port = i == 1 ? NET : IoPort.NET_FIRST_16;
+            try {
+                return computer(i, disks, port, new Machine.Config(processor, i == 1 ? Machine.XT_SPEED : Machine.AT_SPEED, 640, VideoCard.CGA,
+                        List.of(FloppyType.F360K, FloppyType.F360K), List.of(), List.of(port), new byte[128],
+                        () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }).toList();
+        cables.add(new ArrayList<>(all));
+        type(all.get(0), "share\r");
+        await(all.get(0), "to end the server", 60);
+        for (Console client : all.subList(1, 3)) {
+            type(client, "ping 192.168.1.1\r");
+            await(client, "Replies received: 4", 30);
+        }
+        type(all.get(1), "cls\r");
+        fetch(all.get(1), "ping.exe", 30);
+        assertTrue(all.get(1).screen().contains("29,239"), all.get(1).screen());
     }
 
     /** The first computers go on the first cable, the others on the second. */

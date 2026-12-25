@@ -57,5 +57,6 @@ nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o 
 cp $fonts/font_8x8.bin "$work/disk/FONT_8X8.BIN"
 build_floppy vikna MIDSOFTVIKN vikna/readme.txt vikna/install.bat vikna.asm vikna.icn
 assemble gate
-cp tools/network/crynwr/NE1000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"
+assemble netcard
+cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"
 build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt

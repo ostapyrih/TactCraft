@@ -23,8 +23,20 @@ goto end
 echo Go to the drive with the Network floppy first, for example B:
 goto end
 :load
+rem The NE1000 is for 8-bit slots and the NE2000 for 16-bit ones
+%NETDIR%NETCARD
+if errorlevel 2 goto wide
+if errorlevel 1 goto none
 %NETDIR%NE1000 0x60 5 0x300
-if errorlevel 1 echo Is there a network card in this computer, or is the network already running?
+goto loaded
+:wide
+%NETDIR%NE2000 0x60 5 0x300
+goto loaded
+:none
+echo There is no network card in this computer.
+goto end
+:loaded
+if errorlevel 1 echo Is the network already running?
 echo.
 type %MTCPCFG%
 :end
