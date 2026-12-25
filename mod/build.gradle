@@ -82,6 +82,18 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+// The server reports success even when the mod did not load, so look for the result of the tests.
+tasks.named('runGameTestServer') {
+    def log = file('run/logs/latest.log')
+    def start = 0L
+    doFirst { start = System.currentTimeMillis() }
+    doLast {
+        if (!log.exists() || log.lastModified() < start || !(log.text =~ /All \d+ required tests passed/)) {
+            throw new GradleException("The tests in the game did not pass or did not run, see $log")
+        }
+    }
+}
+
 processResources {
     mustRunAfter ':emulator:freedosFloppy'
     inputs.property 'version', version

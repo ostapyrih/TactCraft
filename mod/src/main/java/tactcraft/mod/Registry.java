@@ -365,6 +365,8 @@ public final class Registry {
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_RETURN = sound("printer_return");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_PRINTER_FEED = sound("printer_feed");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_RING = sound("mobile_ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_RING_GSM = sound("mobile_ring_gsm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_NO_NETWORK = sound("mobile_no_network");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_SMS = sound("mobile_sms");
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOBILE_KEY = sound("mobile_key");
     /** The speaker of a telephone modem; the client makes it. */

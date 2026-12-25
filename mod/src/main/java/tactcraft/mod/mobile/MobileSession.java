@@ -268,6 +268,9 @@ final class MobileSession {
             leaveCall();
             before.detach(this);
             network = null;
+            if (next == Phase.NO_NETWORK) {
+                play(Registry.SOUND_MOBILE_NO_NETWORK.get(), 0.4F);
+            }
         }
         if (phase.isCall()) {
             finish(next);
@@ -354,7 +357,7 @@ final class MobileSession {
         Sms sms = subscriber.waiting().getFirst();
         network.received(subscriber);
         MobileItem.remember(stack, MobileItem.memory(stack).received(sms.from(), sms.text()));
-        play(Registry.SOUND_MOBILE_SMS.get());
+        play(Registry.SOUND_MOBILE_SMS.get(), 0.6F);
         say("sms_received");
     }
 
@@ -369,9 +372,9 @@ final class MobileSession {
         }
     }
 
-    private void play(SoundEvent sound) {
+    private void play(SoundEvent sound, float volume) {
         Vec3 at = holder.phonePosition();
-        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, 0.6F, 1);
+        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, 1);
     }
 
     // ---- What the player does ----
@@ -533,7 +536,7 @@ final class MobileSession {
             enter(network == null ? Phase.NO_NETWORK : Phase.READY);
         }
         if (phase == Phase.INCOMING && phaseTicks % 40 == 1) {
-            play(Registry.SOUND_MOBILE_RING.get());
+            play(model.isGsm() ? Registry.SOUND_MOBILE_RING_GSM.get() : Registry.SOUND_MOBILE_RING.get(), 0.7F);
         }
         if (holder.dataPort() != null) {
             holder.dataPort().tick(this);

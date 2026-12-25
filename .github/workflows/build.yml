@@ -20,6 +20,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and build
         run: ./gradlew :emulator:test :radio:test :telephone:test :mod:build :mod:runGameTestServer
+      - name: Test without VoltCraft
+        run: ./gradlew :mod:runGameTestServer -PwithoutVoltcraft
       - uses: actions/upload-artifact@v4
         with:
           name: tactcraft

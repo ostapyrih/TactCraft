@@ -363,6 +363,7 @@
   "gui.tactcraft.mobile_phase_lost": "Signal lost",
   "gui.tactcraft.mobile_phase_ended": "Call ended",
   "subtitles.tactcraft.mobile_ring": "Mobile phone rings",
+  "subtitles.tactcraft.mobile_no_network": "Mobile phone loses the network",
   "subtitles.tactcraft.mobile_sms": "Message arrives",
   "block.tactcraft.battery_cabinet": "48 V Battery Cabinet",
   "message.tactcraft.cabinet_full": "All four places are taken",

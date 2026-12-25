@@ -363,6 +363,7 @@
   "gui.tactcraft.mobile_phase_lost": "Зв'язок зник",
   "gui.tactcraft.mobile_phase_ended": "Кінець",
   "subtitles.tactcraft.mobile_ring": "Дзвонить мобільний",
+  "subtitles.tactcraft.mobile_no_network": "Телефон загубив мережу",
   "subtitles.tactcraft.mobile_sms": "Прийшло повідомлення",
   "block.tactcraft.battery_cabinet": "Батарейна шафа 48 В",
   "message.tactcraft.cabinet_full": "Усі чотири місця зайняті",

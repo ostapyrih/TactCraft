@@ -60,12 +60,14 @@ public interface MainsPower {
         return ELECTRICITY ? VoltCraftPower.battery(owner, demand) : new NoPower();
     }
 
+    // The classes of VoltCraftItems must not be named here: Java would load them, and without VoltCraft that fails.
+
     /** With VoltCraft its battery is one of that mod. */
-    static WalkieItem walkie(Band band) { return ELECTRICITY ? new VoltCraftItems.Walkie(band) : new WalkieItem(band); }
+    static WalkieItem walkie(Band band) { return ELECTRICITY ? VoltCraftItems.walkie(band) : new WalkieItem(band); }
 
-    static MobileItem mobile(MobileItem.Model model) { return ELECTRICITY ? new VoltCraftItems.Mobile(model) : new MobileItem(model); }
+    static MobileItem mobile(MobileItem.Model model) { return ELECTRICITY ? VoltCraftItems.mobile(model) : new MobileItem(model); }
 
-    static PalmtopItem palmtop() { return ELECTRICITY ? new VoltCraftItems.Palmtop() : new PalmtopItem(); }
+    static PalmtopItem palmtop() { return ELECTRICITY ? VoltCraftItems.palmtop() : new PalmtopItem(); }
 
     static void register(IEventBus bus) {
         if (ELECTRICITY) {

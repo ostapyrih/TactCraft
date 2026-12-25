@@ -146,27 +146,31 @@
   "mobile_ring": {
     "subtitle": "subtitles.tactcraft.mobile_ring",
     "sounds": [
-      {
-        "name": "tactcraft:ups_beep",
-        "pitch": 1.6
-      }
+      "tactcraft:phone_ring_1"
+    ]
+  },
+  "mobile_ring_gsm": {
+    "subtitle": "subtitles.tactcraft.mobile_ring",
+    "sounds": [
+      "tactcraft:phone_ring_2"
+    ]
+  },
+  "mobile_no_network": {
+    "subtitle": "subtitles.tactcraft.mobile_no_network",
+    "sounds": [
+      "tactcraft:phone_no_network"
     ]
   },
   "mobile_sms": {
     "subtitle": "subtitles.tactcraft.mobile_sms",
     "sounds": [
-      {
-        "name": "tactcraft:pc_beep",
-        "pitch": 1.5
-      }
+      "tactcraft:phone_sms"
     ]
   },
   "mobile_key": {
     "subtitle": "subtitles.tactcraft.key",
     "sounds": [
-      "tactcraft:key_press_1",
-      "tactcraft:key_press_2",
-      "tactcraft:key_press_3"
+      "tactcraft:phone_key"
     ]
   }
 }

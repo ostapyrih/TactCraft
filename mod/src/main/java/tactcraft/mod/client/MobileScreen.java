@@ -246,7 +246,7 @@ final class MobileScreen extends Screen {
         }
     }
 
-    private void click() { minecraft.player.playSound(Registry.SOUND_MOBILE_KEY.get(), 0.4F, 1); }
+    private void click() { minecraft.player.playSound(Registry.SOUND_MOBILE_KEY.get(), 0.3F, 1); }
 
     @Override
     public boolean charTyped(char c, int modifiers) {

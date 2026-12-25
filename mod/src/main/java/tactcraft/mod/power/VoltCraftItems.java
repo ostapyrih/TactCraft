@@ -35,6 +35,12 @@ final class VoltCraftItems {
         public BuiltInBattery builtInBattery() { return battery; }
     }
 
+    static WalkieItem walkie(Band band) { return new Walkie(band); }
+
+    static MobileItem mobile(MobileItem.Model model) { return new Mobile(model); }
+
+    static PalmtopItem palmtop() { return new Palmtop(); }
+
     static final class Palmtop extends PalmtopItem implements Pack {
         private final BuiltInBattery battery = Pack.of(this);
 
