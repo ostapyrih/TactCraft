@@ -29,10 +29,13 @@ OTHERS = {
     'black_dye': ('Black dye', 'Чорний барвник'), 'blue_dye': ('Blue dye', 'Синій барвник'),
     'green_dye': ('Green dye', 'Зелений барвник'), 'lime_dye': ('Lime dye', 'Лаймовий барвник'),
     'gray_dye': ('Gray dye', 'Сірий барвник'), 'white_dye': ('White dye', 'Білий барвник'), 'red_dye': ('Red dye', 'Червоний барвник'),
+    'amethyst_shard': ('Amethyst shard', 'Аметистовий уламок'), 'chest': ('Chest', 'Скриня'), 'leather': ('Leather', 'Шкіра'),
+    'lightning_rod': ('Lightning rod', 'Громовідвід'), 'red_stained_glass_pane': ('Red stained glass pane', 'Червона скляна панель'),
 }
 TAGS = {
     'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget',
     'c:dusts/redstone': 'redstone', 'c:dusts/glowstone': 'glowstone_dust', 'c:gems/quartz': 'quartz', 'c:gems/diamond': 'diamond',
+    'c:gems/amethyst': 'amethyst_shard',
     'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
     'minecraft:planks': 'oak_planks', 'minecraft:buttons': 'stone_button',
 }
@@ -46,6 +49,8 @@ GROUPS = [
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
         phone_pole phone_pole_top phone_junction_box phone_distribution_box phone_cable_multi trunk_cable'''),
+    ('mobile', 'Mobile network', 'Мобільна мережа', '''msc_rack hlr_rack bts_cabinet bts_carrier_module cell_antenna_omni cell_antenna_sector
+        mast_light microwave_dish sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager'''),
 ]
 
 

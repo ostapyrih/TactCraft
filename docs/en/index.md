@@ -13,6 +13,7 @@ TactCraft adds real computers: you build them from parts, install DOS, and conne
 <li><a href="network.html"><img src="../images/items/bnc_tee.png" alt=""><span>Build a network<small>shared files, chat, a bridge by radio</small></span></a></li>
 <li><a href="walkies.html"><img src="../images/items/walkie_vhf.png" alt=""><span>Talk by radio<small>channels, repeater, antennas</small></span></a></li>
 <li><a href="telephones.html"><img src="../images/items/phone_rotary.png" alt=""><span>Set up telephones<small>exchange, poles, numbers</small></span></a></li>
+<li><a href="mobile.html"><img src="../images/items/phone_gsm_candybar.png" alt=""><span>Run a mobile network<small>towers, SIM cards, SMS</small></span></a></li>
 <li><a href="modem.html"><img src="../images/items/phone_modem.png" alt=""><span>Call with a computer<small>modem and your own BBS</small></span></a></li>
 <li><a href="printer.html"><img src="../images/items/printer_dot_matrix.png" alt=""><span>Print<small>printer and paper</small></span></a></li>
 <li><a href="power.html"><img src="../images/items/ups.png" alt=""><span>Supply power<small>sockets, UPS, overheating</small></span></a></li>

@@ -24,6 +24,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, твоя дошка оголошень |
+| {% include i.html id="floppy_360k_operator" %} | Sota Telecom | 2 | 18 | `MSC` і `HLR` для [мобільної мережі](mobile.html) |
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [мережа](network.html): спільні файли, чат, міст по радіо |
 
 ## Перенести програму на жорсткий диск

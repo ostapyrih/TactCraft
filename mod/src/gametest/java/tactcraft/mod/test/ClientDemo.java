@@ -271,10 +271,10 @@ public final class ClientDemo {
                 shoot("coax");
                 mc.stop();
             });
-            case 700 -> when(true, 60, () -> { });
+            case 700 -> when(true, 60, () -> mc.options.hideGui = true);
             case 701 -> when(true, 20, () -> {
                 shoot("mobile_network");
-                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 1, -58.6, 6.2, 180, 22));
+                server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 2.2, -58.2, 4.4, 150, 25));
             });
             case 702 -> when(true, 20, () -> {
                 shoot("mobile_back");

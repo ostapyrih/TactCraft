@@ -24,6 +24,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` for a telephone exchange |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` for calls with a modem, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, your own bulletin board |
+| {% include i.html id="floppy_360k_operator" %} | Sota Telecom | 2 | 18 | `MSC` and `HLR` for a [mobile network](mobile.html) |
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [network](network.html): shared files, chat, a bridge by radio |
 
 ## Moving a program to the hard disk

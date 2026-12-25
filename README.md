@@ -29,6 +29,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 - **Real ports:** the back of the case shows the cards you put in, and each cable goes into a particular connector.
 - **Radio:** frequencies, noise, interference, distance and terrain. Radio modems carry chat and files between computers.
 - **Telephones:** a 24-line exchange that is only hardware. A program on a computer decides who gets connected, and you can write your own.
+- **Mobile networks:** build towers, run the switching centre from a computer, hand out SIM cards. Calls and SMS go over the same simulated spectrum.
 - **Power, heat and sound:** consumption follows the load, computers overheat, and drives sound like what they are doing.
 - **Made for servers:** emulation runs in its own threads, players receive only what changed on a screen, and a computer in an unloaded chunk sleeps and later continues where it was.
 
@@ -43,6 +44,8 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | <img src="docs/images/poles.png" width="400" alt="Telephone poles from two exchanges to a house"> | <img src="docs/images/printer.png" width="400" alt="A printer next to a computer"> |
 | **Base station, repeater, analyser, jammer** | **The spectrum analyser** |
 | <img src="docs/images/stations.png" width="400" alt="Four radio devices on a table with antennas behind them"> | <img src="docs/images/analyzer.png" width="400" alt="Two signals on the screen of the analyser"> |
+| **Your own mobile network** | **SMS on a GSM telephone** |
+| <img src="docs/images/towers.png" width="400" alt="A tower with its cabinet and the racks of the operator"> | <img src="docs/images/mobile.png" width="400" alt="A message on the screen of a mobile telephone"> |
 
 ## Roadmap
 
@@ -60,7 +63,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📻 | Walkie-talkies for CB, VHF and UHF with voice | ✅ done |
 | 📶 | Repeaters, base stations, spectrum analyser, jammer | ✅ done |
 | 🔌 | Ethernet and TCP/IP over coaxial cable and radio | ✅ done |
-| 📱 | Towers, GSM, mobile phones, SMS | planned |
+| 📱 | Towers, 1G and GSM, mobile telephones, pagers, SMS | ✅ done |
 | 🖥️ | 286, 386, VGA | planned |
 | 🗄️ | Servers, SCSI | planned |
 | 📺 | FM radio and television with studios and towers | later |
@@ -174,6 +177,15 @@ A lifted telephone keeps its exchange and the computer there running when nobody
 **Run a bulletin board.** The BBS floppy is protected, so copy it first with `DISKCOPY` to a blank one, or copy its files to the hard disk. Start `BBS` there. Callers get a name and a password, leave messages, and upload and download files. Your greeting goes into `BBS.TXT`, files into the `FILES` directory. L logs you in at the computer itself.
 
 The modem obeys the usual Hayes commands, so other DOS terminal programs that use a COM port at 9600 baud should work as well. They are listed in [`modem.txt`](emulator/src/main/dos/modem.txt), and the sources of [COMM](emulator/src/main/dos/comm.asm) and [BBS](emulator/src/main/dos/bbs.asm) are on their floppies.
+
+### Mobile telephones
+
+1. Place the **switching centre**, the **subscriber register** and a **base station cabinet** and join the centre with the other two by trunk cables. The cabinet needs a three-phase socket, a carrier module and a cell antenna on a mast, connected with a coaxial cable.
+2. Connect COM1 of a computer to the centre and COM2 to the register. Buy the **Operator** floppy from a programmer of Sota Telecom, copy it to the hard disk and leave `MSC` running.
+3. Click the register with a SIM card, take the card into the other hand and sneak and use a GSM telephone. Telephones of the first generation and pagers are clicked on the register themselves.
+4. Use the telephone, switch it on with the green button and dial.
+
+Neighbouring towers need different carriers (`CHAN` on the COM port of the cabinet). Microwave dishes carry the trunk where no cable can go. With a trunk to the telephone exchange, mobiles and landlines call each other. The [wiki](https://ostapyrih.github.io/TactCraft/en/mobile.html) has all the details.
 
 ### Talking by radio
 

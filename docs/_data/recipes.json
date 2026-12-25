@@ -1087,5 +1087,284 @@
     "shapeless": false
    }
   ]
+ },
+ {
+  "id": "mobile",
+  "en": "Mobile network",
+  "uk": "Мобільна мережа",
+  "recipes": [
+   {
+    "id": "msc_rack",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "comparator",
+     "redstone",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "hlr_rack",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "quartz",
+     "iron_ingot",
+     "redstone",
+     "chest",
+     "redstone",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "bts_cabinet",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "iron_ingot",
+     "lightning_rod",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "bts_carrier_module",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "amethyst_shard",
+     "copper_ingot",
+     "redstone",
+     "quartz",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cell_antenna_omni",
+    "count": 1,
+    "grid": [
+     "",
+     "copper_ingot",
+     "",
+     "iron_ingot",
+     "copper_ingot",
+     "iron_ingot",
+     "",
+     "copper_ingot",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cell_antenna_sector",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "copper_ingot",
+     "",
+     "iron_ingot",
+     "copper_ingot",
+     "",
+     "iron_ingot",
+     "copper_ingot",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "mast_light",
+    "count": 1,
+    "grid": [
+     "red_stained_glass_pane",
+     "",
+     "",
+     "glowstone_dust",
+     "",
+     "",
+     "iron_ingot",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "microwave_dish",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "",
+     "iron_ingot",
+     "copper_ingot",
+     "redstone",
+     "",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "sim_card",
+    "count": 2,
+    "grid": [
+     "white_dye",
+     "gold_nugget",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_bag",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "glass_pane",
+     "redstone",
+     "redstone_block",
+     "leather",
+     "leather",
+     "leather"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_brick",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "glass_pane",
+     "stone_button",
+     "",
+     "redstone",
+     "iron_ingot",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_compact",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "",
+     "",
+     "glass_pane",
+     "",
+     "",
+     "comparator",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_flip",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "glass_pane",
+     "",
+     "comparator",
+     "stone_button",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_gsm_candybar",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "glass_pane",
+     "",
+     "amethyst_shard",
+     "stone_button",
+     "",
+     "redstone",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_gsm_brick",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "glass_pane",
+     "",
+     "amethyst_shard",
+     "stone_button",
+     "",
+     "redstone",
+     "iron_ingot",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "pager",
+    "count": 1,
+    "grid": [
+     "glass_pane",
+     "redstone",
+     "",
+     "iron_ingot",
+     "stone_button",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
  }
 ]

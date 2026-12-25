@@ -13,6 +13,7 @@ TactCraft додає справжні комп'ютери: ти складаєш
 <li><a href="network.html"><img src="../images/items/bnc_tee.png" alt=""><span>З'єднати комп'ютери в мережу<small>спільні файли, чат, міст по радіо</small></span></a></li>
 <li><a href="walkies.html"><img src="../images/items/walkie_vhf.png" alt=""><span>Говорити по рації<small>канали, ретранслятор, антени</small></span></a></li>
 <li><a href="telephones.html"><img src="../images/items/phone_rotary.png" alt=""><span>Провести телефон<small>станція, стовпи, номери</small></span></a></li>
+<li><a href="mobile.html"><img src="../images/items/phone_gsm_candybar.png" alt=""><span>Зробити мобільний зв'язок<small>вишки, SIM-картки, SMS</small></span></a></li>
 <li><a href="modem.html"><img src="../images/items/phone_modem.png" alt=""><span>Подзвонити комп'ютером<small>модем і своя BBS</small></span></a></li>
 <li><a href="printer.html"><img src="../images/items/printer_dot_matrix.png" alt=""><span>Надрукувати<small>принтер і папір</small></span></a></li>
 <li><a href="power.html"><img src="../images/items/ups.png" alt=""><span>Провести струм<small>розетки, ДБЖ, перегрів</small></span></a></li>

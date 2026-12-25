@@ -22,6 +22,10 @@ One rule for everything: **click the first device with the cable, then the secon
 | Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |
 | Second exchange | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 per span | |
+| {% include i.html id="msc_rack" %} | a computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="hlr_rack" %} | a computer, only to set it up | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="hlr_rack" %}, {% include i.html id="bts_cabinet" %}, {% include i.html id="phone_exchange" %} | {% include i.html id="msc_rack" %} | {% include i.html id="trunk_cable" %} | 64 per span | |
+| {% include i.html id="cell_antenna_omni" %}, {% include i.html id="cell_antenna_sector" %} | {% include i.html id="bts_cabinet" %} | {% include i.html id="coax_cable" %} | 32 | |
 | Computer, monitor and everything else on the mains | VoltCraft socket | [mains cord](power.html) | 3 | |
 
 ## Typical setups
@@ -57,6 +61,10 @@ One rule for everything: **click the first device with the cable, then the secon
 **Repeater:** first the antenna that receives, then the one that sends
 
 {% include chain.html c="antenna_whip|coax_cable:32|repeater|coax_cable:32|antenna_whip" %}
+
+**[Mobile network](mobile.html)**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|msc_rack|trunk_cable:64|bts_cabinet|coax_cable:32|cell_antenna_omni" %}
 
 **Printer**
 

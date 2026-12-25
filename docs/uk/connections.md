@@ -22,6 +22,10 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 | Телефон, таксофон, телефонний модем | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 на проміжок | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 на проміжок | |
 | Друга станція | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 на проміжок | |
+| {% include i.html id="msc_rack" %} | комп'ютер | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="hlr_rack" %} | комп'ютер, лише для налаштування | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
+| {% include i.html id="hlr_rack" %}, {% include i.html id="bts_cabinet" %}, {% include i.html id="phone_exchange" %} | {% include i.html id="msc_rack" %} | {% include i.html id="trunk_cable" %} | 64 на проміжок | |
+| {% include i.html id="cell_antenna_omni" %}, {% include i.html id="cell_antenna_sector" %} | {% include i.html id="bts_cabinet" %} | {% include i.html id="coax_cable" %} | 32 | |
 | Комп'ютер, монітор і все інше від мережі | розетка VoltCraft | [мережевий шнур](power.html) | 3 | |
 
 ## Типові схеми
@@ -57,6 +61,10 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 **Ретранслятор:** спершу антена приймання, потім передавання
 
 {% include chain.html c="antenna_whip|coax_cable:32|repeater|coax_cable:32|antenna_whip" %}
+
+**[Мобільна мережа](mobile.html)**
+
+{% include chain.html c="pc_case_xt|serial_cable:12|msc_rack|trunk_cable:64|bts_cabinet|coax_cable:32|cell_antenna_omni" %}
 
 **Принтер**
 

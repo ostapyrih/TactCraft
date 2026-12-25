@@ -1,4 +1,8 @@
 {
+ "amethyst_shard": {
+  "en": "Amethyst shard",
+  "uk": "Аметистовий уламок"
+ },
  "antenna_whip": {
   "en": "Whip Antenna",
   "uk": "Штирова антена",
@@ -45,6 +49,16 @@
   "en": "Brick",
   "uk": "Цеглина"
  },
+ "bts_cabinet": {
+  "en": "Base Station Cabinet",
+  "uk": "Шафа базової станції",
+  "own": true
+ },
+ "bts_carrier_module": {
+  "en": "Carrier Module",
+  "uk": "Модуль несної",
+  "own": true
+ },
  "card_cga": {
   "en": "CGA Video Card",
   "uk": "Відеокарта CGA",
@@ -84,6 +98,20 @@
   "en": "Case Fan",
   "uk": "Вентилятор корпуса",
   "own": true
+ },
+ "cell_antenna_omni": {
+  "en": "Omnidirectional Cell Antenna",
+  "uk": "Кругова антена стільникового зв'язку",
+  "own": true
+ },
+ "cell_antenna_sector": {
+  "en": "Sector Cell Antenna",
+  "uk": "Секторна антена стільникового зв'язку",
+  "own": true
+ },
+ "chest": {
+  "en": "Chest",
+  "uk": "Скриня"
  },
  "coax_cable": {
   "en": "Antenna Cable",
@@ -159,6 +187,11 @@
   "uk": "Дискета «Офіс»",
   "own": true
  },
+ "floppy_360k_operator": {
+  "en": "Operator Floppy",
+  "uk": "Дискета «Оператор»",
+  "own": true
+ },
  "floppy_360k_pbx": {
   "en": "PBX floppy",
   "uk": "Дискета PBX",
@@ -199,6 +232,11 @@
   "uk": "Жорсткий диск MFM 20 МБ",
   "own": true
  },
+ "hlr_rack": {
+  "en": "Subscriber Register",
+  "uk": "Реєстр абонентів",
+  "own": true
+ },
  "iron_block": {
   "en": "Block of iron",
   "uk": "Блок заліза"
@@ -221,13 +259,31 @@
   "uk": "Клавіатура XT",
   "own": true
  },
+ "leather": {
+  "en": "Leather",
+  "uk": "Шкіра"
+ },
+ "lightning_rod": {
+  "en": "Lightning rod",
+  "uk": "Громовідвід"
+ },
  "lime_dye": {
   "en": "Lime dye",
   "uk": "Лаймовий барвник"
  },
+ "mast_light": {
+  "en": "Mast Light",
+  "uk": "Вогник щогли",
+  "own": true
+ },
  "mast_section": {
   "en": "Mast Section",
   "uk": "Секція щогли",
+  "own": true
+ },
+ "microwave_dish": {
+  "en": "Microwave Dish",
+  "uk": "Радіорелейна тарілка",
   "own": true
  },
  "monitor_color": {
@@ -243,6 +299,11 @@
  "motherboard_xt": {
   "en": "XT Motherboard",
   "uk": "Материнська плата XT",
+  "own": true
+ },
+ "msc_rack": {
+  "en": "Mobile Switching Centre",
+  "uk": "Комутатор мобільного зв'язку",
   "own": true
  },
  "network_coax_cable": {
@@ -261,6 +322,11 @@
  "oak_planks": {
   "en": "Any planks",
   "uk": "Будь-які дошки"
+ },
+ "pager": {
+  "en": "Pager",
+  "uk": "Пейджер",
+  "own": true
  },
  "paper": {
   "en": "Paper",
@@ -281,6 +347,16 @@
   "uk": "Корпус комп'ютера XT",
   "own": true
  },
+ "phone_bag": {
+  "en": "Bag Phone",
+  "uk": "Телефон у сумці",
+  "own": true
+ },
+ "phone_brick": {
+  "en": "Brick Phone",
+  "uk": "Телефон-цеглина",
+  "own": true
+ },
  "phone_cable": {
   "en": "Telephone cable",
   "uk": "Телефонний кабель",
@@ -296,6 +372,11 @@
   "uk": "Зарядна підставка",
   "own": true
  },
+ "phone_compact": {
+  "en": "Compact Mobile Phone",
+  "uk": "Компактний мобільний телефон",
+  "own": true
+ },
  "phone_desk": {
   "en": "Push-button telephone",
   "uk": "Кнопковий телефон",
@@ -309,6 +390,21 @@
  "phone_exchange": {
   "en": "Telephone exchange, 24 lines",
   "uk": "Телефонна станція на 24 лінії",
+  "own": true
+ },
+ "phone_flip": {
+  "en": "Flip Phone",
+  "uk": "Розкладний телефон",
+  "own": true
+ },
+ "phone_gsm_brick": {
+  "en": "GSM Brick Phone",
+  "uk": "GSM-цеглина",
+  "own": true
+ },
+ "phone_gsm_candybar": {
+  "en": "GSM Phone",
+  "uk": "Телефон GSM",
   "own": true
  },
  "phone_junction_box": {
@@ -398,6 +494,10 @@
   "en": "Red dye",
   "uk": "Червоний барвник"
  },
+ "red_stained_glass_pane": {
+  "en": "Red stained glass pane",
+  "uk": "Червона скляна панель"
+ },
  "redstone": {
   "en": "Redstone dust",
   "uk": "Редстоуновий пил"
@@ -419,6 +519,11 @@
  "serial_cable": {
   "en": "COM Cable",
   "uk": "Кабель COM",
+  "own": true
+ },
+ "sim_card": {
+  "en": "SIM Card",
+  "uk": "SIM-картка",
   "own": true
  },
  "software_counter": {
