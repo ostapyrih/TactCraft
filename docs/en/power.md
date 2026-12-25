@@ -12,7 +12,7 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 | Cord of VoltCraft | Recipe | For |
 |---|---|---|
 | **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything |
-| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem and charger |
+| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, charger and palmtop |
 
 **To pull a cord out,** press <kbd>Shift</kbd> + use with an empty hand on the device. You get the cord back.
 
@@ -27,6 +27,7 @@ The mains feed computers, monitors, printers, radio modems, telephone modems, ex
 - The computer goes off. What was in memory is lost, **files on disks stay**.
 - The {% include i.html id="ups" %} goes into the case and keeps a computer with a green monitor running for about **13 minutes**. It beeps while there is no power and charges while there is.
 - The {% include i.html id="exchange_battery" %} does the same for a telephone exchange: click the exchange with it.
+- The {% include i.html id="battery_cabinet" %} feeds towers, centres, dishes, repeaters and exchanges, see [Mobile network](mobile.html#when-the-power-fails).
 
 ## How much it takes
 

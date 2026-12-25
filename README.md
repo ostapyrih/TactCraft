@@ -64,6 +64,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📶 | Repeaters, base stations, spectrum analyser, jammer | ✅ done |
 | 🔌 | Ethernet and TCP/IP over coaxial cable and radio | ✅ done |
 | 📱 | Towers, 1G and GSM, mobile telephones, pagers, SMS | ✅ done |
+| 📟 | DOS palmtop, data calls by mobile telephone, roaming, battery cabinet | ✅ done |
 | 🖥️ | 286, 386, VGA | planned |
 | 🗄️ | Servers, SCSI | planned |
 | 📺 | FM radio and television with studios and towers | later |
@@ -184,6 +185,8 @@ The modem obeys the usual Hayes commands, so other DOS terminal programs that us
 2. Connect COM1 of a computer to the centre and COM2 to the register. Buy the **Operator** floppy from a programmer of Sota Telecom, copy it to the hard disk and leave `MSC` running.
 3. Click the register with a SIM card, take the card into the other hand and sneak and use a GSM telephone. Telephones of the first generation and pagers are clicked on the register themselves.
 4. Use the telephone, switch it on with the green button and dial.
+
+A telephone in its charger works as a modem for a computer at the **data cable**, and the **palmtop** is a DOS computer that fits into a pocket. Together they send files and messages from anywhere with coverage. Two operators can agree on roaming, and a battery cabinet keeps a tower on when the mains fail.
 
 Neighbouring towers need different carriers (`CHAN` on the COM port of the cabinet). Microwave dishes carry the trunk where no cable can go. With a trunk to the telephone exchange, mobiles and landlines call each other. The [wiki](https://ostapyrih.github.io/TactCraft/en/mobile.html) has all the details.
 

@@ -21,6 +21,7 @@
     - {id: spectrum, uk: Аналізатор і глушилка, en: Analyser and jammer}
     - {id: telephones, uk: Телефони, en: Telephones}
     - {id: mobile, uk: "Мобільна мережа", en: Mobile network}
+    - {id: palmtop, uk: "Кишеньковий комп'ютер", en: Palmtop}
     - {id: modem, uk: Модем і BBS, en: Modem and BBS}
 - title: {uk: Довідка, en: Reference}
   pages:

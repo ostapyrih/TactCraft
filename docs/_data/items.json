@@ -18,6 +18,11 @@
   "uk": "Напрямлена антена",
   "own": true
  },
+ "battery_cabinet": {
+  "en": "48 V Battery Cabinet",
+  "uk": "Батарейна шафа 48 В",
+  "own": true
+ },
  "bios_chip": {
   "en": "BIOS Chip",
   "uk": "Мікросхема BIOS",
@@ -215,6 +220,10 @@
   "en": "Glowstone dust",
   "uk": "Світлопил"
  },
+ "gold_ingot": {
+  "en": "Gold ingot",
+  "uk": "Золотий злиток"
+ },
  "gold_nugget": {
   "en": "Gold nugget",
   "uk": "Золотий самородок"
@@ -328,6 +337,11 @@
   "uk": "Пейджер",
   "own": true
  },
+ "palmtop_dos": {
+  "en": "DOS Palmtop",
+  "uk": "Кишеньковий комп'ютер",
+  "own": true
+ },
  "paper": {
   "en": "Paper",
   "uk": "Папір"
@@ -375,6 +389,11 @@
  "phone_compact": {
   "en": "Compact Mobile Phone",
   "uk": "Компактний мобільний телефон",
+  "own": true
+ },
+ "phone_data_cable": {
+  "en": "Phone Data Cable",
+  "uk": "Кабель даних телефону",
   "own": true
  },
  "phone_desk": {

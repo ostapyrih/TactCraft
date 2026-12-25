@@ -52,7 +52,7 @@ Then open the telephone with a right click and switch it on with the green butto
 | {% include i.html id="phone_gsm_brick" %} | GSM | 5 W | SMS, reaches farther |
 | {% include i.html id="pager" %} | both | only receives | shows who called, and SMS |
 
-A tower serves **either** GSM **or** 1G. The {% include i.html id="phone_charger" %} charges them all.
+A tower serves **either** GSM **or** 1G. The {% include i.html id="phone_charger" %} charges them all. The batteries are nickel-cadmium, as they were then. With VoltCraft a new telephone comes only a third full, and its battery wears with time.
 
 ## Call and write
 
@@ -116,6 +116,26 @@ DOS runs one program at a time, so the network stands still while you use `HLR`.
 ## Calls to ordinary telephones
 
 Connect the [telephone exchange](telephones.html) to the centre with a trunk cable. The computer of the exchange has to run the **new** `PBX` 1.2. From a mobile dial the number of the line, such as `101`, and from an ordinary telephone the mobile number, such as `5001`.
+
+## Two networks: roaming
+
+To let the subscribers of two operators use each other's towers:
+
+1. Join the **switching centres** with a trunk cable or dishes.
+2. Type `ROAM NORD ON` in the `HLR` of the first network, where `NORD` is the name of the second. Allow the first one in the second in the same way. Both have to agree.
+3. The numbers must differ: `FIRST 6001` tells a new register where to begin.
+
+A guest sees an `R` after the name of the network. At home a telephone returns to its own network by itself. `ROAM NORD OFF` ends it.
+
+## When the power fails
+
+Put a {% include i.html id="battery_cabinet" %} **right beside** the cabinet of a tower, the centre, the register, a dish, a repeater or a telephone exchange and click it with batteries, {% include i.html id="exchange_battery" %}, up to four. Its neighbour charges it while there is power.
+
+Batteries of VoltCraft work, too, with **48 V** DC: plus to the terminal at the back, minus to the one on top.
+
+## Telephone and computer
+
+A telephone in its charger can be a modem and send messages from your programs, see [Palmtop](palmtop.html).
 
 ## No signal?
 

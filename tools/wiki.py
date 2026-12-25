@@ -16,7 +16,7 @@ DEMO = ROOT / 'mod/run/demo'
 # What stands for a tag in a recipe: icon, English, Ukrainian.
 OTHERS = {
     'iron_ingot': ('Iron ingot', 'Залізний злиток'), 'iron_nugget': ('Iron nugget', 'Залізний самородок'),
-    'copper_ingot': ('Copper ingot', 'Мідний злиток'), 'gold_nugget': ('Gold nugget', 'Золотий самородок'),
+    'copper_ingot': ('Copper ingot', 'Мідний злиток'), 'gold_nugget': ('Gold nugget', 'Золотий самородок'), 'gold_ingot': ('Gold ingot', 'Золотий злиток'),
     'redstone': ('Redstone dust', 'Редстоуновий пил'), 'quartz': ('Nether quartz', 'Незерський кварц'),
     'diamond': ('Diamond', 'Діамант'), 'glowstone_dust': ('Glowstone dust', 'Світлопил'),
     'glass_pane': ('Any glass pane', 'Будь-яка скляна панель'), 'redstone_block': ('Block of redstone', 'Блок редстоуну'),
@@ -33,7 +33,7 @@ OTHERS = {
     'lightning_rod': ('Lightning rod', 'Громовідвід'), 'red_stained_glass_pane': ('Red stained glass pane', 'Червона скляна панель'),
 }
 TAGS = {
-    'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget',
+    'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget', 'c:ingots/gold': 'gold_ingot',
     'c:dusts/redstone': 'redstone', 'c:dusts/glowstone': 'glowstone_dust', 'c:gems/quartz': 'quartz', 'c:gems/diamond': 'diamond',
     'c:gems/amethyst': 'amethyst_shard',
     'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
@@ -50,7 +50,7 @@ GROUPS = [
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
         phone_pole phone_pole_top phone_junction_box phone_distribution_box phone_cable_multi trunk_cable'''),
     ('mobile', 'Mobile network', 'Мобільна мережа', '''msc_rack hlr_rack bts_cabinet bts_carrier_module cell_antenna_omni cell_antenna_sector
-        mast_light microwave_dish sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager'''),
+        mast_light microwave_dish battery_cabinet sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager phone_data_cable palmtop_dos'''),
 ]
 
 

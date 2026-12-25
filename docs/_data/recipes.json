@@ -1230,6 +1230,23 @@
     "shapeless": false
    },
    {
+    "id": "battery_cabinet",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "copper_ingot",
+     "",
+     "copper_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
     "id": "sim_card",
     "count": 2,
     "grid": [
@@ -1361,6 +1378,40 @@
      "",
      "",
      ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "phone_data_cable",
+    "count": 1,
+    "grid": [
+     "serial_cable",
+     "gold_nugget",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": true
+   },
+   {
+    "id": "palmtop_dos",
+    "count": 1,
+    "grid": [
+     "gold_ingot",
+     "glass_pane",
+     "floppy_360k_freedos",
+     "cpu_8086",
+     "ram_256k",
+     "bios_chip",
+     "copper_ingot",
+     "redstone",
+     "copper_ingot"
     ],
     "optional": false,
     "shapeless": false

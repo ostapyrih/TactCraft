@@ -15,6 +15,7 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 | mouse wheel | wider or narrower |
 | drag, or the arrows <kbd>←</kbd> <kbd>→</kbd> | move |
 | point | frequency and level there |
+| click | **listen** to this frequency; click again for silence |
 | buttons below | jump to CB, VHF, UHF, 900 MHz |
 
 ![The screen of the analyser](../images/analyzer.png)
@@ -25,9 +26,13 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 2. Place it facing one way, then another, and remember where the level is highest. The source is there.
 3. Repeat it from another place. The transmitter is where the two directions cross.
 
+### Listening in
+
+Click the signal of a radio or of a **1G** telephone: 1G is not encrypted, so everybody near the analyser hears the call. On the frequency of the telephone you hear the one who speaks into it, 45 MHz higher both. **GSM** is encrypted and gives only noise. This needs Simple Voice Chat.
+
 ### From a computer
 
-A COM cable and `TERM`: `FREQ 145`, `SPAN 2`, `SCAN`, `PEAK`. `HELP` shows the rest.
+A COM cable and `TERM`: `FREQ 145`, `SPAN 2`, `SCAN`, `PEAK`, `LISTEN 895.4`, `LISTEN OFF`. `HELP` shows the rest.
 
 ## Jammer
 
