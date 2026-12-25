@@ -18,8 +18,6 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 
 **The monitor is plugged in apart** from the computer and needs a cord of its own.
 
-Before VoltCraft 0.8 there were no cords to craft: <kbd>Shift</kbd> + use with an empty hand takes the plug, then click a socket.
-
 The mains feed computers, monitors, printers, radio modems, telephone modems, exchanges, chargers, base stations, repeaters, analysers and jammers. Telephones get theirs from the exchange.
 
 ## When the power fails
@@ -35,7 +33,7 @@ A computer with a hard disk and a green monitor takes about 110 W, and 25 W more
 
 ## Heat
 
-The case window shows the temperature too. From VoltCraft 0.7.1 its multimeter, oscilloscope and thermal camera do as well.
+The case window shows the temperature too. The VoltCraft multimeter, oscilloscope and thermal camera do as well.
 
 | Temperature | What happens |
 |---|---|

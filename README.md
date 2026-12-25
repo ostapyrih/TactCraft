@@ -82,7 +82,7 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 
 Optional mods:
 
-- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. Version 0.8 or newer is recommended: there you craft the mains cords. Older ones with sockets and plugs (API 1.1) work too.
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. It needs version 0.8 or newer. Older ones with sockets and plugs (API 1.1) work too.
 - **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and all radios. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
