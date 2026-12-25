@@ -53,9 +53,10 @@ import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
+import tactcraft.mod.radio.AntennaUser;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost, MenuProvider, MainsPower.Appliance {
+public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     /** Comes before the codes of the keys that an XT did not have. */
     private static final int PREFIX = 0xE0;
@@ -375,6 +376,20 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
 
     public NetworkPorts network() { return network; }
 
+    // ---- The antenna of a wireless card. Its number is that of the slot. ----
+
+    @Override
+    public boolean usesAntenna(BlockPos antenna) { return network.usesAntenna(antenna); }
+
+    @Override
+    public boolean takes(AntennaBlock.Kind kind) { return true; }
+
+    @Override
+    public void connectAntenna(int socket, BlockPos pos) { network.connectAntenna(socket, pos); }
+
+    @Override
+    public String connectedMessage(int socket) { return "connected"; }
+
     /** The machine, or null when it is not running. */
     @Override
     public RunningComputer running() { return computer; }
@@ -568,6 +583,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         serial.save(tag);
         parallel.save(tag);
         network.save(tag);
+        network.saveAntennas(tag);
         return tag;
     }
 
@@ -666,6 +682,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     public void onLoad() {
         super.onLoad();
         mains.attach();
+        if (!level.isClientSide) {
+            LOADED.add(this);
+        }
     }
 
     @Override
@@ -677,6 +696,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
     @Override
     public void setRemoved() {
         super.setRemoved();
+        LOADED.remove(this);
         stop(false);  // does nothing after onChunkUnloaded
         mains.detach();
     }
@@ -736,6 +756,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         mains.save(tag);
         serial.save(tag);
         parallel.save(tag);
+        network.saveAntennas(tag);
         if (!Double.isNaN(heat.celsius())) {
             tag.putDouble("celsius", heat.celsius());
         }
@@ -746,6 +767,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements ComputerHost
         super.loadAdditional(tag, registries);
         serial.load(tag);
         parallel.load(tag);
+        network.loadAntennas(tag);
         if (tag.contains("front")) {  // sent to a client, which knows nothing else
             int[] front = tag.getIntArray("front");
             for (int i = 0; i < CaseInventory.DRIVES; i++) {

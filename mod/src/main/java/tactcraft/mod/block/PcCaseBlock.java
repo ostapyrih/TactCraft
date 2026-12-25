@@ -113,8 +113,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         boolean adapter = stack.is(Registry.ADAPTER.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
-        boolean card = stack.getItem() instanceof MemoryCardItem;
-        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !(stack.getItem() instanceof FloppyItem)) {
+        boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get());
+        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -134,6 +134,14 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                     Cables.say(player, "wrong_port");
                 } else {
                     NetworkCabling.use(player, stack, computer.network(), port);
+                }
+            } else if (coax) {
+                if (Cables.isWrongPort(computer, port, CaseBack.Card.WAVELAN)) {
+                    Cables.say(player, "wrong_port");
+                } else if (computer.network().hasAntennaSocket(port) || computer.network().freeAntennaSocket() >= 0) {
+                    Cables.useCoax(player, stack, pos, port);
+                } else {
+                    Cables.say(player, "no_antenna_port");
                 }
             } else if (card) {
                 computer.insertMemoryCard(player, stack);

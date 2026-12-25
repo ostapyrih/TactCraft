@@ -24,6 +24,8 @@ public final class CaseBack {
     /** The bracket of the first card in an XT, which is how its model is drawn. */
     public static final double BRACKET_X = 0.95, BRACKET_Y = 0.75, BRACKET_Z = 15;
     private static final double PITCH = 1.15, WIDTH = 1.0, LENGTH = 3.3, SOCKET_OUT = 0.4;
+    /** The antenna socket of a wireless card, in pixels from the middle of its bracket. */
+    public static final double ANTENNA_UP = -1.15;
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {

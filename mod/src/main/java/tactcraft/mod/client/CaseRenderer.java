@@ -94,6 +94,11 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
 
     private static void network(PcCaseBlockEntity computer, PoseStack pose, MultiBufferSource buffers) {
         for (int port = 0; port < CaseBack.CARDS; port++) {
+            BlockPos antenna = computer.network().antenna(port);
+            if (antenna != null) {
+                RadioDeviceRenderer.cable(computer.getLevel(), computer.getBlockPos(), pose, buffers,
+                        CaseBack.socket(computer.getBlockState(), port, CaseBack.ANTENNA_UP), back(computer.getBlockState()), antenna, CaseBack.isLying(computer.type()));
+            }
             Coax.Tee tee = computer.network().tee(port);
             if (tee != null) {
                 NetworkRenderer.tee(computer.getLevel(), new Coax.Node(computer.getBlockPos(), port), tee, pose, buffers);

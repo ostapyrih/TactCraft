@@ -2,9 +2,11 @@ package tactcraft.mod.ethernet;
 
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +16,9 @@ import net.minecraft.world.level.block.Block;
 import tactcraft.emulator.EthernetFrame;
 import tactcraft.emulator.IoPort;
 import tactcraft.emulator.RunningComputer;
+import tactcraft.mod.Registry;
+import tactcraft.mod.block.AntennaBlock;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.HardwareCheck;
@@ -23,6 +28,7 @@ import tactcraft.mod.ethernet.Coax.Line;
 import tactcraft.mod.ethernet.Coax.Node;
 import tactcraft.mod.ethernet.Coax.State;
 import tactcraft.mod.ethernet.Coax.Tee;
+import tactcraft.mod.radio.Mount;
 
 /** The network cards of a computer. {@link Coax} and {@link TwistedPairs} know the cables; here frames go in and out. */
 public final class NetworkPorts implements NetworkDevice {
@@ -41,6 +47,8 @@ public final class NetworkPorts implements NetworkDevice {
     }
 
     private final RadioCard[] radios = new RadioCard[CaseBack.CARDS];
+    /** Those at the wireless cards, or null. */
+    private final BlockPos[] antennas = new BlockPos[CaseBack.CARDS];
 
     private TwistedPairs pairs() { return TwistedPairs.of((ServerLevel) owner.getLevel()); }
 
@@ -57,6 +65,8 @@ public final class NetworkPorts implements NetworkDevice {
 
     @Override
     public boolean hasBnc(int port) { return isPort(port) && owner.card(port) != CaseBack.Card.WAVELAN; }
+
+    public boolean hasAntennaSocket(int port) { return isPort(port) && owner.card(port) == CaseBack.Card.WAVELAN; }
 
     @Override
     public boolean hasRj45(int port) { return isPort(port) && owner.card(port) == CaseBack.Card.NE2000; }
@@ -79,7 +89,7 @@ public final class NetworkPorts implements NetworkDevice {
         } else if (state == State.RADIO) {
             RadioCard radio = radios[port];
             text = radio == null ? Component.translatable("message.tactcraft.network_radio_off")
-                    : Component.translatable("message.tactcraft.network_radio_on", radio.heardStations());
+                    : Component.translatable(antennas[port] == null ? "message.tactcraft.network_radio_on" : "message.tactcraft.network_radio_antenna", radio.heardStations());
         } else if (pairs().other(node(port)) != null) {
             text = state == State.GOOD ? Component.translatable("message.tactcraft.network_hub", pairs().domain(node(port)).cards().size()) : text;
         } else {
@@ -96,6 +106,11 @@ public final class NetworkPorts implements NetworkDevice {
         }
         for (int i = 0; i < CaseBack.CARDS; i++) {
             Node pair = pairs().other(node(i));
+            BlockPos antenna = antennas[i];
+            if (antenna != null && (!hasAntennaSocket(i)
+                    || owner.getLevel().isLoaded(antenna) && !(owner.getLevel().getBlockState(antenna).getBlock() instanceof AntennaBlock))) {
+                dropAntenna(i);
+            }
             boolean tee = coax().tee(node(i)) != null;
             if (pair != null && !hasRj45(i) || tee && !hasBnc(i)) {
                 strip(i);
@@ -126,6 +141,59 @@ public final class NetworkPorts implements NetworkDevice {
     public void disconnectAll() {
         for (int i = 0; i < CaseBack.CARDS; i++) {
             strip(i);
+            dropAntenna(i);
+        }
+    }
+
+    // ---- Antennas of wireless cards ----
+
+    /** Position of the antenna at a card, or null. */
+    public BlockPos antenna(int port) { return antennas[port]; }
+
+    public boolean usesAntenna(BlockPos antenna) { return Arrays.asList(antennas).contains(antenna); }
+
+    /** The first wireless card without a cable, or -1. */
+    public int freeAntennaSocket() {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (hasAntennaSocket(i) && antennas[i] == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** @param pos an antenna that is free, or null */
+    public void connectAntenna(int port, BlockPos pos) {
+        antennas[port] = pos == null ? null : pos.immutable();
+        closeRadio(port);  // opens again with the new antenna on the next tick
+        cablesChanged();
+    }
+
+    private void dropAntenna(int port) {
+        if (antennas[port] != null) {
+            connectAntenna(port, null);
+            Cables.drop(owner.getLevel(), owner.getBlockPos(), Registry.COAX_CABLE);
+        }
+    }
+
+    private void closeRadio(int port) {
+        if (radios[port] != null) {
+            radios[port].close();
+            radios[port] = null;
+        }
+    }
+
+    public void saveAntennas(CompoundTag tag) {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (antennas[i] != null) {
+                tag.put("antenna" + i, NbtUtils.writeBlockPos(antennas[i]));
+            }
+        }
+    }
+
+    public void loadAntennas(CompoundTag tag) {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            antennas[i] = NbtUtils.readBlockPos(tag, "antenna" + i).orElse(null);
         }
     }
 
@@ -147,10 +215,7 @@ public final class NetworkPorts implements NetworkDevice {
     /** The machine is off. */
     public void stopped() {
         for (int i = 0; i < CaseBack.CARDS; i++) {
-            if (radios[i] != null) {
-                radios[i].close();
-                radios[i] = null;
-            }
+            closeRadio(i);
         }
     }
 
@@ -170,8 +235,12 @@ public final class NetworkPorts implements NetworkDevice {
                 cablesChanged();  // so that clients know, too
             }
             if (state == State.RADIO) {
+                if (radios[i] == null && antennas[i] != null && !owner.getLevel().isLoaded(antennas[i])) {
+                    continue;
+                }
                 if (radios[i] == null) {
-                    radios[i] = Airwaves.of((ServerLevel) owner.getLevel()).openCard(Airwaves.point(owner.getBlockPos()));
+                    radios[i] = Airwaves.of((ServerLevel) owner.getLevel()).openCard(Airwaves.point(owner.getBlockPos()),
+                            antennas[i] == null ? null : Mount.of(owner.getLevel(), antennas[i], owner.getBlockPos()));
                 }
                 List<EthernetFrame> heard = radios[i].takeHeard();
                 if (!heard.isEmpty()) {
@@ -248,5 +317,5 @@ public final class NetworkPorts implements NetworkDevice {
     }
 
     /** Whether a cable leads far away, for drawing. */
-    public boolean hasCables() { return Arrays.stream(tees).anyMatch(tee -> tee != null); }
+    public boolean hasCables() { return Arrays.stream(tees).anyMatch(tee -> tee != null) || Arrays.stream(antennas).anyMatch(antenna -> antenna != null); }
 }

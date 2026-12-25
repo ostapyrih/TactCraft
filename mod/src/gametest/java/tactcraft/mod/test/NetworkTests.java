@@ -344,6 +344,22 @@ public final class NetworkTests {
         BlockPos posA = test.absolutePos(ComputerTests.POS), posB = posA.above(2);
         ServerPlayer player = enter(test);
         PcCaseBlockEntity a = at(player, posA, CaseType.AT, Registry.CARD_WAVELAN), b = at(player, posB, CaseType.AT, Registry.CARD_WAVELAN);
-        ping(test, player, a, b, () -> a.togglePower(player));
+        // Blocks that were just placed are known a tick later.
+        test.runAfterDelay(5, () -> {
+            BlockPos antenna = posA.above(4);
+            test.getLevel().setBlockAndUpdate(antenna, Registry.CELL_ANTENNA_OMNI.get().defaultBlockState());
+            hold(player, Registry.COAX_CABLE);
+            clickPort(player, posA, PORT);
+            ComputerTests.click(player, antenna, Direction.NORTH, 0.5);
+            test.assertTrue(player.getMainHandItem().isEmpty() && antenna.equals(a.network().antenna(PORT)), "no antenna");
+            hold(player, Registry.COAX_CABLE);
+            clickPort(player, posB, PORT);
+            ComputerTests.click(player, antenna, Direction.NORTH, 0.5);
+            test.assertTrue(b.network().antenna(PORT) == null, "one antenna for two computers");
+            put(player, Registry.SCREWDRIVER, posA, PORT);
+            test.assertTrue(a.network().antenna(PORT) == null, "the cable should be off");
+            a.connectAntenna(PORT, antenna);
+            ping(test, player, a, b, () -> a.togglePower(player));
+        });
     }
 }

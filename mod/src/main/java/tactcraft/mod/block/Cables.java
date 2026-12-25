@@ -18,7 +18,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkCabling;
+import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.printer.PrinterBlockEntity;
+import tactcraft.mod.radio.AntennaUser;
 import tactcraft.mod.radio.RadioDeviceBlockEntity;
 
 /** What players do with the cables between a computer and its devices. Everything here runs on the server. */
@@ -284,30 +286,44 @@ public final class Cables {
     // ---- Coaxial cable: from a radio to its antenna ----
 
     /** A click with the cable on a radio or an antenna. */
-    public static void useCoax(Player player, ItemStack cable, BlockPos clicked) {
+    public static void useCoax(Player player, ItemStack cable, BlockPos clicked) { useCoax(player, cable, clicked, -1); }
+
+    /** @param port the card that was pointed at, or -1 */
+    static void useCoax(Player player, ItemStack cable, BlockPos clicked, int port) {
         Level level = player.level();
         Held held = HELD.get(player);
         BlockPos first = held != null && held.dimension() == level.dimension() && level.isLoaded(held.pos()) ? held.pos() : null;
         boolean toAntenna = level.getBlockState(clicked).getBlock() instanceof AntennaBlock;
         BlockPos antenna = toAntenna ? clicked : first, radio = toAntenna ? first : clicked;
         if (antenna == null || radio == null || !(level.getBlockState(antenna).getBlock() instanceof AntennaBlock)
-                || !(level.getBlockEntity(radio) instanceof RadioDeviceBlockEntity device)
+                || !(level.getBlockEntity(radio) instanceof AntennaUser device)
                 || !device.takes(((AntennaBlock) level.getBlockState(antenna).getBlock()).kind())) {
-            hold(player, clicked);
+            hold(player, clicked, port);
             click(level, clicked, 1);
             say(player, toAntenna ? "cable_to_radio" : "cable_to_antenna");
-        } else if (device.freeSocket() < 0 || RadioDeviceBlockEntity.isTaken(level, antenna)) {
+            return;
+        }
+        int socket = antennaSocket(device, toAntenna ? held.port() : port);
+        if (socket < 0 || AntennaUser.isTaken(level, antenna)) {
             say(player, "port_taken");
         } else if (!radio.closerThan(antenna, RadioDeviceBlockEntity.COAX_LENGTH + 0.5)) {
             say(player, "cable_short");
         } else {
-            int socket = device.freeSocket();
             device.connectAntenna(socket, antenna);
             HELD.remove(player);
             cable.consume(1, player);
             click(level, clicked, 1.2F);
             say(player, device.connectedMessage(socket));
         }
+    }
+
+    /** A free socket, the wanted one if possible, or -1. */
+    private static int antennaSocket(AntennaUser device, int wanted) {
+        if (device instanceof RadioDeviceBlockEntity radio) {
+            return radio.freeSocket();
+        }
+        NetworkPorts network = ((PcCaseBlockEntity) device).network();
+        return !network.hasAntennaSocket(wanted) ? network.freeAntennaSocket() : network.antenna(wanted) == null ? wanted : -1;
     }
 
     /** A screwdriver on a radio takes off its cables, one by one. */
@@ -339,6 +355,12 @@ public final class Cables {
             computer.parallel().disconnect(port);
             click(player.level(), computer.getBlockPos(), 0.8F);
             player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
+            return true;
+        }
+        if (computer.network().antenna(port) != null) {
+            computer.connectAntenna(port, null);
+            click(player.level(), computer.getBlockPos(), 0.8F);
+            player.getInventory().placeItemBackInInventory(Registry.COAX_CABLE.toStack());
             return true;
         }
         return unscrewSerial(player, computer, port) || NetworkCabling.unscrew(player, computer.network(), port);

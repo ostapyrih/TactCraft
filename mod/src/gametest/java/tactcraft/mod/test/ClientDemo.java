@@ -284,7 +284,11 @@ public final class ClientDemo {
             case 919 -> when(true, 30, () -> shoot("drives_reset"));
             case 920 -> when(true, 1, () -> server(level -> at(level, 7.74, -60.0, 1.0, 0, 54.7F)));
             case 921 -> when(true, 30, () -> shoot("drives_analyzer"));
-            case 922 -> when(true, 1, mc::stop);
+            case 922 -> when(true, 1, () -> server(level -> at(level, 12.4, -60.0, 4.1, 180, 45)));
+            case 923 -> when(true, 30, () -> shoot("wavelan_close"));
+            case 924 -> when(true, 1, () -> server(level -> at(level, 9.5, -59.0, 5.5, 215, 20)));
+            case 925 -> when(true, 30, () -> shoot("wavelan"));
+            case 926 -> when(true, 1, mc::stop);
             case 500 -> when(true, 60, () -> server(level -> computer(level, MONO)
                     .togglePower(level.getServer().getPlayerList().getPlayers().getFirst())));
             case 501 -> when(true, 500, () -> server(level -> stand(level, -1.35, -0.1, -3.6, -27, 13)));
@@ -837,6 +841,13 @@ public final class ClientDemo {
         MobileTests.place(level, pc.east(4), Registry.ANALYZER, Direction.NORTH);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         ComputerTests.click(player, pc.east(4), Direction.NORTH, 11.9, 3);
+        BlockPos wireless = pc.east(8);
+        TestComputer.put(TestComputer.build(level, wireless, Direction.NORTH, tactcraft.mod.computer.CaseType.AT), 10, Registry.CARD_WAVELAN);
+        MobileTests.place(level, wireless.offset(-2, 0, 0), Registry.CELL_ANTENNA_SECTOR, Direction.NORTH);
+        PhoneTests.hold(player, Registry.COAX_CABLE);
+        ComputerTests.click(player, wireless.offset(-2, 0, 0), Direction.UP, 0.5);
+        ComputerTests.click(player, wireless, Direction.WEST, 0.2);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         at(level, 1.0, -59.4, -0.4, 8, 42);

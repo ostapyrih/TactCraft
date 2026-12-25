@@ -1,16 +1,12 @@
 package tactcraft.mod.radio;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -24,15 +20,12 @@ import tactcraft.radio.Antenna;
 import tactcraft.radio.Point;
 
 /** A device on the mains with cables to one or two antennas, and maybe one to a computer. */
-public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity {
+public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity implements AntennaUser {
     public static final int COAX_LENGTH = 32;
     /** After a chunk loads, its power network needs a moment. */
     private static final int WAKE_PATIENCE = 100;
     /** Without an antenna only somebody in the same room hears it. */
     private static final double NO_ANTENNA_DB = -40;
-
-    /** All that are loaded on the server, to know which antennas are in use. */
-    private static final Set<RadioDeviceBlockEntity> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private final List<Vec3> sockets;
     /** Where its serial port is, or null. */
@@ -62,7 +55,7 @@ public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity {
     /** Position of an antenna, or null. */
     public BlockPos antennaPos(int socket) { return antennas[socket]; }
 
-    /** Whether an antenna of this kind makes sense here. */
+    @Override
     public boolean takes(AntennaBlock.Kind kind) { return !kind.isCell(); }
 
     /** The first socket without a cable, or -1. */
@@ -75,14 +68,13 @@ public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity {
         return -1;
     }
 
-    /** What to tell somebody who has just connected an antenna. */
+    @Override
     public String connectedMessage(int socket) { return "connected"; }
 
-    public static boolean isTaken(Level level, BlockPos antenna) {
-        return LOADED.stream().anyMatch(device -> device.getLevel() == level && Arrays.asList(device.antennas).contains(antenna));
-    }
+    @Override
+    public boolean usesAntenna(BlockPos antenna) { return Arrays.asList(antennas).contains(antenna); }
 
-    /** @param pos an antenna that is free, or null */
+    @Override
     public void connectAntenna(int socket, BlockPos pos) {
         antennas[socket] = pos == null ? null : pos.immutable();
         close();  // opens again with the new antenna on the next tick

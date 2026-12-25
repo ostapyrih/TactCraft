@@ -484,5 +484,9 @@
   "message.tactcraft.monitor_switched_off": "The monitor is switched off at its button",
   "message.tactcraft.analyzer_off": "The analyzer is off. Press its power button",
   "gui.tactcraft.take_card": "Take out the memory card",
-  "gui.tactcraft.card_slot": "Slot for a memory card"
+  "gui.tactcraft.card_slot": "Slot for a memory card",
+  "message.tactcraft.network_radio_antenna": "WaveLAN is on the air with an antenna. Other computers heard within a minute: %s",
+  "message.tactcraft.no_antenna_port": "This computer has no free antenna socket. A WaveLAN card has one",
+  "gui.tactcraft.port_antenna": "WaveLAN: antenna socket",
+  "gui.tactcraft.port_antenna_taken": "WaveLAN: antenna connected"
 }

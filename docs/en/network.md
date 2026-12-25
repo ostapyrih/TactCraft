@@ -35,7 +35,18 @@ When one cable breaks, the others keep working. Hubs can be joined, at most **fo
 
 ## Without cables
 
-{% include i.html id="card_wavelan" %} joins computers by radio at 915 MHz. There is nothing to plug in, just put a card into each. Distance and walls make the signal weaker; a click on the card with an empty hand says whether it hears anybody. Radios and a jammer can disturb it.
+{% include i.html id="card_wavelan" %} joins computers by radio at 915 MHz. Just put a card into each; with its own little antenna it reaches about 470 blocks on a plain and 60 in the mountains. Distance and walls make the signal weaker; a click on the card with an empty hand says whether it hears anybody. Radios and a jammer can disturb it.
+
+**An antenna on a mast reaches farther.** The bracket of the card has a socket: click it with {% include i.html id="coax_cable" text="antenna cable" %}, then the antenna, up to 32 blocks away. It takes the antennas of mobile phone towers:
+
+| Antenna at both ends | Plain, blocks | Mountains, blocks |
+|---|---|---|
+| its own, on the card | 470 | 60 |
+| {% include i.html id="cell_antenna_omni" %} 10 blocks up | 1200 | 160 |
+| {% include i.html id="cell_antenna_omni" %} 25 blocks up | 1100 | 500 |
+| {% include i.html id="cell_antenna_sector" %} 25 blocks up | 1700 | 590 |
+
+The sector antenna works only forwards, so turn the two to each other. Antennas for walkie-talkies are cut for other frequencies and hear almost nothing at 915 MHz. To take the cable off, click the socket with a screwdriver.
 
 The commands are the same for all cards: `NET` finds out which one there is.
 

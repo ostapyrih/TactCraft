@@ -192,7 +192,10 @@ public final class Airwaves {
     public DishLink openLink(Point from, Point to) { return open(new DishLink(this, from, to)); }
 
     /** Opens a wireless network card. */
-    public RadioCard openCard(Point at) { return open(new RadioCard(at)); }
+    /** @param mount its antenna, or null for the little one on the card itself */
+    public RadioCard openCard(Point at, Mount mount) {
+        return open(mount == null ? new RadioCard(at, RadioCard.OWN_ANTENNA) : new RadioCard(mount.point(), mount.antenna(RadioCard.MHZ)));
+    }
 
     private void tick() {
         if (stations.isEmpty() && placed.isEmpty() && tasks.isEmpty()) {
@@ -389,7 +392,7 @@ public final class Airwaves {
         private static final int WAITING = 64, LONGEST_PAUSE = 8;
         /** Preamble, network number and checksum, bytes. */
         private static final int OVERHEAD = 30;
-        private static final Antenna ANTENNA = Antenna.whip(0, MHZ);
+        private static final Antenna OWN_ANTENNA = Antenna.whip(0, MHZ);
         private static final long MEMORY_MILLIS = 60_000;
 
         private final Queue<EthernetFrame> heard = new ConcurrentLinkedQueue<>();
@@ -398,15 +401,19 @@ public final class Airwaves {
 
         // Only the radio thread touches these.
         private final java.util.ArrayDeque<byte[]> queue = new java.util.ArrayDeque<>();
+        private final Antenna antenna;
         private Receiver receiver;
         private Transmission sending;
         private long nextLook;
 
-        private RadioCard(Point position) { super(position); }
+        private RadioCard(Point position, Antenna antenna) {
+            super(position);
+            this.antenna = antenna;
+        }
 
         @Override
         void start() {
-            receiver = ether.addPacketReceiver(site, ANTENNA, Mode.WAVELAN, MHZ, NOISE_FIGURE_DB, packet -> hear((byte[]) packet.content()));
+            receiver = ether.addPacketReceiver(site, antenna, Mode.WAVELAN, MHZ, NOISE_FIGURE_DB, packet -> hear((byte[]) packet.content()));
             cards.add(this);
         }
 
@@ -435,7 +442,7 @@ public final class Airwaves {
             nextLook = now + STEP * random.nextInt(1, LONGEST_PAUSE);
             if (ether.listen(receiver).sinrDb() < DETECT_DB) {
                 byte[] frame = queue.remove();
-                sending = ether.send(site, ANTENNA, Mode.WAVELAN, MHZ, Decibels.fromWatts(WATTS), now, frame.length + OVERHEAD, frame);
+                sending = ether.send(site, antenna, Mode.WAVELAN, MHZ, Decibels.fromWatts(WATTS), now, frame.length + OVERHEAD, frame);
                 nextLook = sending.end() + STEP * random.nextInt(1, LONGEST_PAUSE);
             }
         }

@@ -484,5 +484,9 @@
   "message.tactcraft.monitor_switched_off": "Монітор вимкнено його кнопкою",
   "message.tactcraft.analyzer_off": "Аналізатор вимкнено. Натисни кнопку живлення на ньому",
   "gui.tactcraft.take_card": "Вийняти картку пам'яті",
-  "gui.tactcraft.card_slot": "Щілина для картки пам'яті"
+  "gui.tactcraft.card_slot": "Щілина для картки пам'яті",
+  "message.tactcraft.network_radio_antenna": "WaveLAN в ефірі з антеною. Чути інших комп'ютерів за хвилину: %s",
+  "message.tactcraft.no_antenna_port": "У цьому комп'ютері немає вільного гнізда для антени. Воно є на карті WaveLAN",
+  "gui.tactcraft.port_antenna": "WaveLAN: гніздо антени",
+  "gui.tactcraft.port_antenna_taken": "WaveLAN: антену під'єднано"
 }
