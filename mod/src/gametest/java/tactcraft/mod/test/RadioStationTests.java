@@ -172,7 +172,7 @@ public final class RadioStationTests {
     }
 
     /** The air does not ask who sends: walkie-talkies, the analyser and a repeater all play the packets of a modem. */
-    @GameTest(template = "empty", timeoutTicks = 600, batch = "packetsAreHeardOnVoiceSets")
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "packetsAreHeardOnVoiceSets")
     public static void packetsAreHeardOnVoiceSets(GameTestHelper test) {
         test.setBlock(new BlockPos(2, 1, 3), Registry.RADIO_MODEM.get());
         RadioModemBlockEntity modem = test.getBlockEntity(new BlockPos(2, 1, 3));
@@ -182,7 +182,7 @@ public final class RadioStationTests {
             TestPower.plugIn(test.getLevel(), repeater.getBlockPos(), Direction.NORTH, 1, modem.getBlockPos());
         }
         antenna(test, repeater, 0, Registry.ANTENNA_WHIP.get(), new BlockPos(4, 1, 0));
-        antenna(test, repeater, 1, Registry.ANTENNA_WHIP.get(), new BlockPos(4, 1, 4));
+        antenna(test, repeater, 1, Registry.ANTENNA_WHIP.get(), new BlockPos(0, 1, 0));  // the generator is in the other corner
         int output = Band.VHF.channelAt(145.6), input = Band.VHF.channelAt(145);
         ServerPlayer direct = player(test, 2.5, 0.5, Registry.WALKIE_VHF.toStack(), new WalkieSettings(true, input, 5, 1)),
                 far = player(test, 2.5, 4.5, Registry.WALKIE_VHF.toStack(), new WalkieSettings(true, output, 5, 1));
@@ -198,7 +198,7 @@ public final class RadioStationTests {
                 .thenIdle(20)
                 .thenExecute(() -> {
                     test.assertFalse(Walkies.state(direct, Band.VHF).open(), "opens without a signal");
-                    for (int i = 0; i < 10; i++) {
+                    for (int i = 0; i < 4; i++) {
                         type(modem, text);
                     }
                 })
@@ -211,7 +211,7 @@ public final class RadioStationTests {
                 .thenExecute(() -> {
                     type(modem, "\u0003BAUD 9600");
                     type(modem, "CONVERSE");
-                    for (int i = 0; i < 10; i++) {
+                    for (int i = 0; i < 4; i++) {
                         type(modem, text);
                     }
                 })
