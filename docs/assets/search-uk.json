@@ -3,8 +3,10 @@ layout: null
 lang: uk
 ---
 [{%- for section in site.data.pages -%}{%- for p in section.pages -%}{%- assign path = page.lang | append: '/' | append: p.id | append: '.md' -%}
-{%- for q in site.pages -%}{%- if q.path == path -%}{"u":{{ q.url | prepend: site.baseurl | jsonify }},"t":{{ p[page.lang] | jsonify }},"x":{%- if p.id == 'recipes' -%}""{%- else -%}{{ q.content | markdownify | strip_html | normalize_whitespace | jsonify }}{%- endif -%}},{%- endif -%}{%- endfor -%}
+{%- for q in site.pages -%}{%- if q.path == path -%}{"u":{{ q.url | prepend: site.baseurl | jsonify }},"t":{{ p[page.lang] | jsonify }},"x":{%- if p.id == 'recipes' or p.id == 'programs' or p.id == 'items' -%}""{%- else -%}{{ q.content | markdownify | strip_html | normalize_whitespace | jsonify }}{%- endif -%}},{%- endif -%}{%- endfor -%}
 {%- endfor -%}{%- endfor -%}
 {%- assign dir = page.lang | append: '/items/' -%}
 {%- for q in site.pages -%}{%- if q.path contains dir -%}{%- assign id = q.name | split: '.' | first -%}{"n":"{{ id }}","u":{{ q.url | prepend: site.baseurl | jsonify }},"t":{{ site.data.items[id][page.lang] | jsonify }},"x":{{ q.content | markdownify | strip_html | normalize_whitespace | prepend: ' ' | prepend: q.description | jsonify }},"i":"{{ site.baseurl }}/images/items/{{ id }}.png"},{%- endif -%}{%- endfor -%}
-{%- for entry in site.data.items -%}{%- assign id = entry[0] -%}{%- if entry[1].software -%}{"n":"{{ id }}","u":"{{ site.baseurl }}/{{ page.lang }}/software.html","t":{{ entry[1][page.lang] | jsonify }},"x":"","i":"{{ site.baseurl }}/images/items/{{ id }}.png"},{%- endif -%}{%- endfor -%}null]
+{%- assign dir = page.lang | append: '/programs/' -%}
+{%- for q in site.pages -%}{%- if q.path contains dir -%}{"u":{{ q.url | prepend: site.baseurl | jsonify }},"t":{{ q.heading | jsonify }},"x":{{ q.content | markdownify | strip_html | normalize_whitespace | prepend: ' ' | prepend: q.description | jsonify }},"i":"{{ site.baseurl }}/images/items/floppy_360k_blank.png"},{%- endif -%}{%- endfor -%}
+{%- for entry in site.data.items -%}{%- assign id = entry[0] -%}{%- if entry[1].software -%}{"n":"{{ id }}","u":"{{ site.baseurl }}/{{ page.lang }}/programs.html#{{ id | split: '_' | last }}","t":{{ entry[1][page.lang] | jsonify }},"x":"","i":"{{ site.baseurl }}/images/items/{{ id }}.png"},{%- endif -%}{%- endfor -%}null]

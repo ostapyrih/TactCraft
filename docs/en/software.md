@@ -32,6 +32,8 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [network](network.html): shared files, chat, a bridge by radio |
 | {% include i.html id="floppy_360k_drives" %} | Hayloft | 2 | 6 | drivers for [memory cards, the portable floppy drive](palmtop.html#memory-cards) and the drives of another computer |
 
+What each program does, with its commands and keys: [Every program](programs.html).
+
 ## Which floppy to buy
 
 Almost every program is sold in two kinds at the same price. The names of 3.5" floppies say so. Floppies only for Vikna are 5.25" with 1.2 MB and 3.5" with 720 KB.

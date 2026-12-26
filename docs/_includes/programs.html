@@ -1,0 +1,11 @@
+{%- comment -%} Every program, floppy by floppy. {%- endcomment -%}
+{%- assign words = site.data.words[page.lang] -%}
+{%- for f in site.data.programs -%}{%- assign size = f.sizes | first %}
+<h2 id="{{ f.id }}">{{ site.data.items[size][page.lang] }}</h2>
+<p><small>{{ f.firm | default: words.anybody }}, {{ words.level }} {{ f.level }}, {{ words.price }}: {{ f.emeralds }}</small></p>
+<ul class="goals things">
+{%- for p in f.programs %}
+<li><a href="programs/{{ p.id }}.html"><img src="{{ site.baseurl }}/images/items/{{ size }}.png" alt="" width="48" height="48"><span>{{ p.name[page.lang] }}<small>{{ p[page.lang] }}</small></span></a></li>
+{%- endfor %}
+</ul>
+{%- endfor -%}

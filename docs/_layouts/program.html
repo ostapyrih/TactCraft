@@ -1,0 +1,16 @@
+---
+layout: page
+---
+{%- assign words = site.data.words[page.lang] -%}
+{%- assign id = page.name | split: '.' | first -%}
+<p class="lead">{{ page.description }}</p>
+{% if page.run %}<p>{{ words.start }}: <code>{{ page.run }}</code></p>
+{% endif %}{{ content }}
+<h2>{{ words.floppy }}</h2>
+<ul>{% for key in page.floppies %}{% for f in site.data.programs %}{% if f.id == key %}<li>{% for size in f.sizes %}{% include i.html id=size %} {% endfor %}<br><small>{{ f.firm | default: words.anybody }}, {{ words.level }} {{ f.level }}, {{ words.price }}: {{ f.emeralds }}</small></li>{% endif %}{% endfor %}{% endfor %}</ul>
+{% if page.with %}<h2>{{ words.with }}</h2>
+<p class="items">{% for other in page.with %}{% include i.html id=other %} {% endfor %}</p>
+{% endif %}{% if page.programs %}<h2>{{ words.related }}</h2>
+<p>{% for other in page.programs %}{% assign seen = false %}{% for f in site.data.programs %}{% for p in f.programs %}{% if p.id == other and seen == false %}{% assign seen = true %}<a href="{{ site.baseurl }}/{{ page.lang }}/programs/{{ other }}.html">{{ p.name[page.lang] }}</a>{% endif %}{% endfor %}{% endfor %}{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+{% endif %}<h2>{{ words.more }}</h2>
+<ul>{% for guide in page.guides %}{% for section in site.data.pages %}{% for p in section.pages %}{% if p.id == guide %}<li><a href="{{ site.baseurl }}/{{ page.lang }}/{{ p.id }}.html">{{ p[page.lang] }}</a></li>{% endif %}{% endfor %}{% endfor %}{% endfor %}</ul>

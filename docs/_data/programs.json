@@ -1,0 +1,500 @@
+[
+ {
+  "id": "freedos",
+  "firm": null,
+  "level": 1,
+  "emeralds": 5,
+  "sizes": [
+   "floppy_360k_freedos",
+   "floppy_720k_freedos"
+  ],
+  "programs": [
+   {
+    "id": "freedos",
+    "name": {
+     "en": "FreeDOS",
+     "uk": "FreeDOS"
+    },
+    "en": "The system of the computer: it starts programs and keeps files on the disk. No other program works without it.",
+    "uk": "Система комп'ютера: запускає програми й тримає файли на диску. Без неї не працює жодна інша програма."
+   },
+   {
+    "id": "term",
+    "name": {
+     "en": "TERM",
+     "uk": "TERM"
+    },
+    "en": "A talk with whatever is at a COM port: type a command, see the answer.",
+    "uk": "Розмова з будь-чим на порту COM: надрукував команду, побачив відповідь."
+   },
+   {
+    "id": "xfer",
+    "name": {
+     "en": "XFER",
+     "uk": "XFER"
+    },
+    "en": "Sends a file to another computer by cable, radio modem or telephone.",
+    "uk": "Передає файл на інший комп'ютер кабелем, радіомодемом або телефоном."
+   },
+   {
+    "id": "diskcopy",
+    "name": {
+     "en": "DISKCOPY",
+     "uk": "DISKCOPY"
+    },
+    "en": "Makes an exact copy of a whole floppy.",
+    "uk": "Робить точну копію цілої дискети."
+   }
+  ]
+ },
+ {
+  "id": "office",
+  "firm": "MidSoft",
+  "level": 2,
+  "emeralds": 7,
+  "sizes": [
+   "floppy_360k_office",
+   "floppy_720k_office"
+  ],
+  "programs": [
+   {
+    "id": "edit",
+    "name": {
+     "en": "EDIT",
+     "uk": "EDIT"
+    },
+    "en": "A text editor for letters, notices, settings and programs of your own.",
+    "uk": "Текстовий редактор: листи, оголошення, налаштування та власні програми."
+   }
+  ]
+ },
+ {
+  "id": "otaman",
+  "firm": "Otaman Computing",
+  "level": 2,
+  "emeralds": 8,
+  "sizes": [
+   "floppy_360k_otaman"
+  ],
+  "programs": [
+   {
+    "id": "oc",
+    "name": {
+     "en": "Otaman Commander",
+     "uk": "Otaman Commander"
+    },
+    "en": "Two panels with files side by side: copy and start without commands. The shell for an XT, no mouse needed.",
+    "uk": "Дві панелі з файлами поруч: копіюй і запускай без команд. Оболонка для XT, миша не потрібна."
+   }
+  ]
+ },
+ {
+  "id": "vikna2",
+  "firm": "MidSoft",
+  "level": 3,
+  "emeralds": 11,
+  "sizes": [
+   "floppy_1200k_vikna2"
+  ],
+  "programs": [
+   {
+    "id": "vikna",
+    "name": {
+     "en": "Vikna 2.1 and 3.1",
+     "uk": "Vikna 2.1 і 3.1"
+    },
+    "en": "A desktop with icons, windows and a mouse instead of commands.",
+    "uk": "Робочий стіл з іконками, вікнами й мишею замість команд."
+   },
+   {
+    "id": "mouse",
+    "name": {
+     "en": "MOUSE",
+     "uk": "MOUSE"
+    },
+    "en": "The driver for a mouse. Start it once before Vikna, and the arrow begins to move.",
+    "uk": "Драйвер миші. Запусти його один раз перед Vikna, і стрілка почне рухатися."
+   }
+  ]
+ },
+ {
+  "id": "vikna3",
+  "firm": "MidSoft",
+  "level": 4,
+  "emeralds": 16,
+  "sizes": [
+   "floppy_1440k_vikna3"
+  ],
+  "programs": [
+   {
+    "id": "vikna",
+    "name": {
+     "en": "Vikna 2.1 and 3.1",
+     "uk": "Vikna 2.1 і 3.1"
+    },
+    "en": "A desktop with icons, windows and a mouse instead of commands.",
+    "uk": "Робочий стіл з іконками, вікнами й мишею замість команд."
+   },
+   {
+    "id": "mouse",
+    "name": {
+     "en": "MOUSE",
+     "uk": "MOUSE"
+    },
+    "en": "The driver for a mouse. Start it once before Vikna, and the arrow begins to move.",
+    "uk": "Драйвер миші. Запусти його один раз перед Vikna, і стрілка почне рухатися."
+   }
+  ]
+ },
+ {
+  "id": "fun",
+  "firm": "MidSoft",
+  "level": 3,
+  "emeralds": 8,
+  "sizes": [
+   "floppy_1200k_fun",
+   "floppy_720k_fun"
+  ],
+  "programs": [
+   {
+    "id": "notepad",
+    "name": {
+     "en": "Notepad",
+     "uk": "Notepad"
+    },
+    "en": "A text editor in a window of Vikna, for texts up to 60 KB.",
+    "uk": "Блокнот у вікні Vikna для текстів до 60 КБ."
+   },
+   {
+    "id": "paint",
+    "name": {
+     "en": "Paintbrush",
+     "uk": "Paintbrush"
+    },
+    "en": "Paints in 16 colours, for Vikna.",
+    "uk": "Малювалка на 16 кольорів для Vikna."
+   },
+   {
+    "id": "calc",
+    "name": {
+     "en": "Calculator",
+     "uk": "Calculator"
+    },
+    "en": "A calculator in a window of Vikna.",
+    "uk": "Калькулятор у вікні Vikna."
+   },
+   {
+    "id": "clock",
+    "name": {
+     "en": "Clock",
+     "uk": "Clock"
+    },
+    "en": "A clock with the date in a window of Vikna.",
+    "uk": "Годинник із датою у вікні Vikna."
+   },
+   {
+    "id": "cards",
+    "name": {
+     "en": "Solitaire",
+     "uk": "Solitaire"
+    },
+    "en": "The card game for the time a floppy takes to copy.",
+    "uk": "Пасьянс, щоб не нудьгувати, поки копіюється дискета."
+   },
+   {
+    "id": "mines",
+    "name": {
+     "en": "Minesweeper",
+     "uk": "Minesweeper"
+    },
+    "en": "Open the whole field without touching a mine.",
+    "uk": "Сапер: відкрий усе поле й не зачепи міни."
+   }
+  ]
+ },
+ {
+  "id": "workgroups",
+  "firm": "MidSoft",
+  "level": 4,
+  "emeralds": 13,
+  "sizes": [
+   "floppy_1200k_workgroups",
+   "floppy_720k_workgroups"
+  ],
+  "programs": [
+   {
+    "id": "workgrp",
+    "name": {
+     "en": "Workgroups",
+     "uk": "Workgroups"
+    },
+    "en": "The other computers as icons: a common chat and copying of files in Vikna.",
+    "uk": "Сусідні комп'ютери піктограмами: спільний чат і копіювання файлів у Vikna."
+   }
+  ]
+ },
+ {
+  "id": "pbx",
+  "firm": "Dzvin Systems",
+  "level": 2,
+  "emeralds": 12,
+  "sizes": [
+   "floppy_360k_pbx",
+   "floppy_720k_pbx"
+  ],
+  "programs": [
+   {
+    "id": "pbx",
+    "name": {
+     "en": "PBX and VPBX",
+     "uk": "PBX і VPBX"
+    },
+    "en": "Runs a telephone exchange: dial tone, calls and numbers. Without it the telephones are silent.",
+    "uk": "Керує телефонною станцією: дає гудок, з'єднує дзвінки, роздає номери. Без неї телефони мовчать."
+   }
+  ]
+ },
+ {
+  "id": "comm",
+  "firm": "Hayloft",
+  "level": 2,
+  "emeralds": 7,
+  "sizes": [
+   "floppy_360k_comm",
+   "floppy_720k_comm"
+  ],
+  "programs": [
+   {
+    "id": "xfer",
+    "name": {
+     "en": "XFER",
+     "uk": "XFER"
+    },
+    "en": "Sends a file to another computer by cable, radio modem or telephone.",
+    "uk": "Передає файл на інший комп'ютер кабелем, радіомодемом або телефоном."
+   },
+   {
+    "id": "comm",
+    "name": {
+     "en": "COMM and VCOMM",
+     "uk": "COMM і VCOMM"
+    },
+    "en": "Calls another computer or a BBS by modem. It has a telephone book and sends files.",
+    "uk": "Дзвонить модемом на інший комп'ютер або BBS. Має телефонну книгу й передає файли."
+   }
+  ]
+ },
+ {
+  "id": "bbs",
+  "firm": "Hayloft",
+  "level": 3,
+  "emeralds": 14,
+  "sizes": [
+   "floppy_360k_bbs",
+   "floppy_720k_bbs"
+  ],
+  "programs": [
+   {
+    "id": "xfer",
+    "name": {
+     "en": "XFER",
+     "uk": "XFER"
+    },
+    "en": "Sends a file to another computer by cable, radio modem or telephone.",
+    "uk": "Передає файл на інший комп'ютер кабелем, радіомодемом або телефоном."
+   },
+   {
+    "id": "bbs",
+    "name": {
+     "en": "BBS and VBBS",
+     "uk": "BBS і VBBS"
+    },
+    "en": "Your own notice board: others call by modem, leave messages and exchange files.",
+    "uk": "Твоя дошка оголошень: інші дзвонять модемом, лишають повідомлення й обмінюються файлами."
+   }
+  ]
+ },
+ {
+  "id": "operator",
+  "firm": "Sota Telecom",
+  "level": 2,
+  "emeralds": 18,
+  "sizes": [
+   "floppy_360k_operator",
+   "floppy_720k_operator"
+  ],
+  "programs": [
+   {
+    "id": "term",
+    "name": {
+     "en": "TERM",
+     "uk": "TERM"
+    },
+    "en": "A talk with whatever is at a COM port: type a command, see the answer.",
+    "uk": "Розмова з будь-чим на порту COM: надрукував команду, побачив відповідь."
+   },
+   {
+    "id": "msc",
+    "name": {
+     "en": "MSC and VMSC",
+     "uk": "MSC і VMSC"
+    },
+    "en": "Runs a mobile network: connects calls and passes SMS on. The network works while it is running.",
+    "uk": "Керує мобільною мережею: з'єднує дзвінки й передає SMS. Мережа працює, доки вона запущена."
+   },
+   {
+    "id": "hlr",
+    "name": {
+     "en": "HLR",
+     "uk": "HLR"
+    },
+    "en": "The subscribers of a mobile network: change a number, bar somebody, name the network.",
+    "uk": "Список абонентів мобільної мережі: змінити номер, заблокувати, назвати мережу."
+   }
+  ]
+ },
+ {
+  "id": "net",
+  "firm": "Hayloft",
+  "level": 3,
+  "emeralds": 10,
+  "sizes": [
+   "floppy_360k_net",
+   "floppy_720k_net"
+  ],
+  "programs": [
+   {
+    "id": "net",
+    "name": {
+     "en": "NET",
+     "uk": "NET"
+    },
+    "en": "Starts the network and gives the computer a number. No network program works without it.",
+    "uk": "Вмикає мережу й дає комп'ютеру номер. Без неї не працює жодна мережева програма."
+   },
+   {
+    "id": "ping",
+    "name": {
+     "en": "PING",
+     "uk": "PING"
+    },
+    "en": "Checks whether another computer in the network answers.",
+    "uk": "Перевіряє, чи відповідає інший комп'ютер у мережі."
+   },
+   {
+    "id": "share",
+    "name": {
+     "en": "SHARE",
+     "uk": "SHARE"
+    },
+    "en": "Opens your directory to other computers: they take files with FTP.",
+    "uk": "Відкриває твою папку іншим комп'ютерам: вони беруть файли через FTP."
+   },
+   {
+    "id": "ftp",
+    "name": {
+     "en": "FTP",
+     "uk": "FTP"
+    },
+    "en": "Takes files from another computer in the network and leaves yours there.",
+    "uk": "Бере файли з іншого комп'ютера в мережі й кладе туди свої."
+   },
+   {
+    "id": "chat",
+    "name": {
+     "en": "CHAT",
+     "uk": "CHAT"
+    },
+    "en": "Two computers talk over the network.",
+    "uk": "Розмова двох комп'ютерів через мережу."
+   },
+   {
+    "id": "gate",
+    "name": {
+     "en": "GATE",
+     "uk": "GATE"
+    },
+    "en": "Joins two networks through a radio modem or a COM cable.",
+    "uk": "З'єднує дві мережі через радіомодем або кабель COM."
+   },
+   {
+    "id": "pkttool",
+    "name": {
+     "en": "PKTTOOL",
+     "uk": "PKTTOOL"
+    },
+    "en": "Shows everything that goes over the network cable, for finding faults and writing programs.",
+    "uk": "Показує все, що йде мережевим кабелем. Для тих, хто шукає несправність або пише свої програми."
+   }
+  ]
+ },
+ {
+  "id": "drives",
+  "firm": "Hayloft",
+  "level": 2,
+  "emeralds": 6,
+  "sizes": [
+   "floppy_360k_drives",
+   "floppy_720k_drives"
+  ],
+  "programs": [
+   {
+    "id": "drvlink",
+    "name": {
+     "en": "DRVLINK",
+     "uk": "DRVLINK"
+    },
+    "en": "The drives of another computer, or a portable floppy drive, over a COM cable, with ordinary drive letters.",
+    "uk": "Диски іншого комп'ютера або портативний дисковод через кабель COM, як звичайні літери дисків."
+   },
+   {
+    "id": "carddrv",
+    "name": {
+     "en": "CARDDRV",
+     "uk": "CARDDRV"
+    },
+    "en": "The driver of the card reader: a memory card becomes a drive of a desktop computer.",
+    "uk": "Драйвер читача карток: картка пам'яті стає диском звичайного комп'ютера."
+   },
+   {
+    "id": "battery",
+    "name": {
+     "en": "BATTERY",
+     "uk": "BATTERY"
+    },
+    "en": "How much charge a palmtop has left, and how long it lasts.",
+    "uk": "Скільки заряду лишилося в кишенькового комп'ютера і на скільки його вистачить."
+   }
+  ]
+ },
+ {
+  "id": "dev",
+  "firm": "Borshland",
+  "level": 2,
+  "emeralds": 9,
+  "sizes": [
+   "floppy_360k_dev",
+   "floppy_720k_dev"
+  ],
+  "programs": [
+   {
+    "id": "edit",
+    "name": {
+     "en": "EDIT",
+     "uk": "EDIT"
+    },
+    "en": "A text editor for letters, notices, settings and programs of your own.",
+    "uk": "Текстовий редактор: листи, оголошення, налаштування та власні програми."
+   },
+   {
+    "id": "build",
+    "name": {
+     "en": "BUILD",
+     "uk": "BUILD"
+    },
+    "en": "Turns a text in assembly language into a program that runs.",
+    "uk": "Перетворює текст на асемблері на програму, яку можна запустити."
+   }
+  ]
+ }
+]

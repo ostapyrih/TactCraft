@@ -13,3 +13,7 @@ defaults:
     values: {layout: thing, lang: uk}
   - scope: {path: en/items}
     values: {layout: thing, lang: en}
+  - scope: {path: uk/programs}
+    values: {layout: program, lang: uk}
+  - scope: {path: en/programs}
+    values: {layout: program, lang: en}

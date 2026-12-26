@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Prepares the wiki in docs/ from the files of the mod: names and recipes, and pictures of items.
 Every block and item has a page of its own in docs/uk/items and docs/en/items; its description says what it is for.
+Every program has one in docs/uk/programs and docs/en/programs, which names the floppies it is on.
 
     python3 tools/wiki.py            names and recipes; run it after changing either
     python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons on a screen of 1920x1080; needs Pillow
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -104,13 +106,14 @@ def recipes():
     write('items.json', dict(sorted(items.items())))
     write('recipes.json', groups)
     things(items)
+    programs(items)
     missing = [name for name in items if not (DOCS / f'images/items/{name}.png').exists()]
     if missing and '--icons' not in sys.argv:
         print('No picture yet:', *missing)
 
 
-def purpose(name, lang):
-    path = DOCS / lang / 'items' / f'{name}.md'
+def purpose(name, lang, kind='items'):
+    path = DOCS / lang / kind / f'{name}.md'
     if not path.exists():
         sys.exit(f'Write a page: {path.relative_to(ROOT)}')
     return json.loads(next(line for line in path.read_text(encoding='utf-8').splitlines() if line.startswith('description: '))[13:])
@@ -124,6 +127,40 @@ def things(items):
     if left:
         sys.exit('Put these into a group: ' + ' '.join(left))
     write('things.json', groups)
+
+
+# In the order of the list; the names of the pages. What is not here is missing in the wiki.
+PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
+    pbx comm bbs msc hlr net ping share ftp chat gate pkttool drvlink carddrv battery build'''.split()
+FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net drives dev'.split()
+
+
+def programs(items):
+    """Floppy by floppy, with who sells it, from the list of the villagers."""
+    source = (ROOT / 'mod/src/main/java/tactcraft/mod/software/Product.java').read_text(encoding='utf-8')
+    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom'}
+    sold = {name.lower(): (firms.get(firm[5:]), int(level), int(price)) for name, firm, level, price in
+            re.findall(r'new Product\(Registry\.FLOPPY_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
+    if set(sold) != set(FLOPPIES):
+        sys.exit('Compare FLOPPIES with Product.java')
+    for lang in ('en', 'uk'):
+        pages = {path.stem for path in (DOCS / lang / 'programs').glob('*.md')}
+        if pages != set(PROGRAMS):
+            sys.exit(f'Compare PROGRAMS with docs/{lang}/programs: ' + ' '.join(pages ^ set(PROGRAMS)))
+
+    def front(name, lang):
+        text = (DOCS / lang / 'programs' / f'{name}.md').read_text(encoding='utf-8')
+        return re.search(r'^floppies: \[(.*)]', text, re.M)[1].split(', '), json.loads(re.search(r'^heading: (.*)', text, re.M)[1])
+    floppies = []
+    for floppy in FLOPPIES:
+        firm, level, price = sold[floppy]
+        floppies.append({'id': floppy, 'firm': firm, 'level': level, 'emeralds': price,
+                         'sizes': sorted((name for name, item in items.items() if 'software' in item and name.endswith('_' + floppy)),
+                                         key=lambda name: name.startswith('floppy_720k')),
+                         'programs': [{'id': name, 'name': {lang: front(name, lang)[1] for lang in ('en', 'uk')},
+                                       **{lang: purpose(name, lang, 'programs') for lang in ('en', 'uk')}}
+                                      for name in PROGRAMS if floppy in front(name, 'en')[0]]})
+    write('programs.json', floppies)
 
 
 def icons():

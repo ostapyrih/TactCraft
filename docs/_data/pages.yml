@@ -12,6 +12,7 @@
     - {id: newer-computers, uk: "286, 386 і миша", en: "286, 386 and the mouse"}
     - {id: power, uk: Струм і нагрів, en: Power and heat}
     - {id: software, uk: Дискети й програми, en: Floppies and programs}
+    - {id: programs, uk: Кожна програма, en: Every program}
     - {id: dos, uk: Як користуватися DOS, en: Using DOS}
     - {id: printer, uk: Принтер, en: Printer}
     - {id: programming, uk: Свої програми, en: Your own programs}

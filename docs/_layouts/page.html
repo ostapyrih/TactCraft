@@ -6,15 +6,16 @@
 {%- assign thing = nil -%}{%- if path contains 'items/' -%}{%- assign thing = site.data.items[file] -%}{%- endif -%}
 {%- for p in flat -%}{%- if thing == nil and p.id == file -%}{%- assign entry = p -%}{%- assign at = forloop.index0 -%}{%- endif -%}{%- endfor -%}
 {%- if thing -%}{%- assign entry = thing -%}{%- assign file = 'items' -%}{%- endif -%}
+{%- assign program = nil -%}{%- if path contains 'programs/' -%}{%- assign program = page.heading -%}{%- assign file = 'programs' -%}{%- endif -%}
 {%- assign other = path | replace: '.md', '.html' -%}
 <!DOCTYPE html>
 <html lang="{{ page.lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ entry[page.lang] }} · {{ words.home }}</title>
+<title>{{ page.heading | default: entry[page.lang] }} · {{ words.home }}</title>
 <meta name="description" content="{{ page.description | escape }}">
-<meta property="og:title" content="{{ entry[page.lang] }} · {{ words.home }}">
+<meta property="og:title" content="{{ page.heading | default: entry[page.lang] }} · {{ words.home }}">
 <meta property="og:description" content="{{ page.description | escape }}">
 <meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/images/computers.png">
 <link rel="icon" href="{{ site.baseurl }}/images/items/pc_case_xt.png">
@@ -44,7 +45,7 @@
 <h1>{{ page.heading | default: entry[page.lang] }}</h1>
 {{ content }}
 <footer>
-{%- if thing %}<a href="{{ site.baseurl }}/{{ page.lang }}/items.html"><small>{{ words.previous }}</small>{{ words.all_items }}</a>{% else -%}
+{%- if program %}<a href="{{ site.baseurl }}/{{ page.lang }}/programs.html"><small>{{ words.previous }}</small>{{ words.all_programs }}</a>{% elsif thing %}<a href="{{ site.baseurl }}/{{ page.lang }}/items.html"><small>{{ words.previous }}</small>{{ words.all_items }}</a>{% else -%}
 {%- assign before = at | minus: 1 -%}{%- assign after = at | plus: 1 -%}
 {%- if at > 0 %}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if flat[before].id != 'index' %}{{ flat[before].id }}.html{% endif %}"><small>{{ words.previous }}</small>{{ flat[before][page.lang] }}</a>{% endif -%}
 {%- if flat[after] %}<a class="after" href="{{ site.baseurl }}/{{ page.lang }}/{{ flat[after].id }}.html"><small>{{ words.next }}</small>{{ flat[after][page.lang] }}</a>{% endif -%}
