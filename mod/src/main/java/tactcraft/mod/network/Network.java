@@ -22,7 +22,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("11");
+        PayloadRegistrar registrar = event.registrar("12");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -62,10 +62,10 @@ public final class Network {
                         Math.clamp(payload.y(), -MousePayload.LIMIT, MousePayload.LIMIT), payload.buttons() & 3)));
         registrar.playToServer(ButtonPayload.TYPE, ButtonPayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> {
-                    if (payload.reset()) {
-                        computer.reset();
-                    } else {
-                        computer.togglePower(context.player());
+                    switch (payload.button()) {
+                        case POWER -> computer.togglePower(context.player());
+                        case RESET -> computer.reset();
+                        case EJECT_CARD -> computer.ejectCard(context.player());
                     }
                 }));
     }

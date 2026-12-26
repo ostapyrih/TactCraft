@@ -135,6 +135,32 @@ class DrivesTest {
     }
 
     @Test
+    void batteryCommand() throws Exception {
+        Console c = palmtop();
+        c.await("A: memory card   C: disk", 90);
+        c.await("C:\\>", 60);
+        command(c, "battery", "no battery");
+        c.machine.setBattery(new BatteryGauge(70, false, false, 302));
+        command(c, "battery", "about 5 h 2 min");
+        assertTrue(c.screen().contains(" 70%") && !c.screen().contains("Low!"), c.screen());
+        c.machine.setBattery(new BatteryGauge(7, false, false, 30));
+        command(c, "battery", "Low!");
+        assertTrue(c.screen().contains("about 30 min"), c.screen());
+        c.machine.setBattery(new BatteryGauge(100, true, false, BatteryGauge.UNKNOWN));
+        command(c, "battery", "battery full");
+
+        // The floppy gives it to an older one.
+        Console desktop = computer(Processor.I80286, Machine.AT_SPEED, List.of(FloppyType.F1200K), IoPort.COM1);
+        desktop.machine.insertFloppy(0, floppy(FloppyType.F360K, "drives.img"));
+        desktop.await("C:\\>", 90);
+        command(desktop, "del freedos\\battery.com", "C:\\>");
+        desktop.type("a:\rinstall battery\r");
+        desktop.await("Ready. Type BATTERY", 60);
+        desktop.run(40);
+        command(desktop, "c:\\freedos\\battery", "no battery");
+    }
+
+    @Test
     void portableDrive() throws Exception {
         portableDrive(palmtop());
 

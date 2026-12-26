@@ -43,6 +43,14 @@ final class TestPower {
         }
     }
 
+    /** Puts four cells into a device that runs on them, for example "zinc_carbon". */
+    static ItemStack cells(ItemStack device, String kind, double charge) {
+        if (exists()) {
+            Outlet.cells(device, kind, charge);
+        }
+        return device;
+    }
+
     /** Another socket, where it would be for a computer at the given place. */
     static void connect(Level level, BlockPos place, Direction facing, BlockPos device) {
         if (exists()) {
@@ -180,6 +188,19 @@ final class TestPower {
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
             }
+        }
+
+        static void cells(ItemStack device, String kind, double charge) {
+            java.util.List<ItemStack> cells = new java.util.ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                ItemStack cell = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("voltcraft:battery_cell_" + kind)));
+                if (!com.ostapyrih.voltcraft.item.tool.BatteryBay.accepts(com.ostapyrih.voltcraft.item.tool.BatteryBay.spec(device), cell, cells)) {
+                    throw new IllegalStateException(kind + " does not fit");
+                }
+                com.ostapyrih.voltcraft.item.battery.BatteryCellItem.setCharge(cell, charge);
+                cells.add(cell);
+            }
+            com.ostapyrih.voltcraft.item.tool.BatteryBay.setCells(device, cells);
         }
 
         static boolean hasCords() { return BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("voltcraft:cord_schuko")); }

@@ -26,6 +26,10 @@ THE DRIVES OF ANOTHER COMPUTER
   DIR, COPY and INSTALL work there as everywhere, only slower: about 8 KB
   a second. While nobody lends a drive it is "not ready".
 
+BATTERY OF A PALMTOP
+  BATTERY shows how full it is and how long it lasts. New palmtops have it.
+             INSTALL BATTERY      for an older one
+
 COM PORT IN USE  The driver needs the port only while you use its drives.
                  A modem at the same port has to be unplugged.
 

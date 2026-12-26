@@ -22,22 +22,20 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.DiskStore;
-import tactcraft.mod.power.MainsPower;
-import tactcraft.mod.walkie.Rechargeable;
 
-/** A 3.5" floppy drive at a COM port, on the mains or its battery. DRVLINK.SYS makes a drive of it. */
+/** A 3.5" floppy drive at a COM port, on the cells in it. DRVLINK.SYS makes a drive of it. */
 public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
-    private static final double IDLE_WATTS = 0.05, BUSY_WATTS = 2.5, EFFICIENCY = 0.8;
+    private static final double IDLE_WATTS = 0.05, BUSY_WATTS = PortableDriveItem.BUSY_WATTS;
     private static final int SECOND = 20;
 
     private final PortableDrive drive = new PortableDrive();
     private ItemStack item = Registry.PORTABLE_DRIVE_ITEM.toStack();
     private ItemStack floppy = ItemStack.EMPTY;
     private Disk disk;
-    private boolean started;
+    private boolean started, powered;
 
     public PortableDriveBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.PORTABLE_DRIVE_ENTITY.get(), pos, state, new MainsPower.Inlet(5.2, 1.1, 13.6, MainsPower.Plug.FLAT));
+        super(Registry.PORTABLE_DRIVE_ENTITY.get(), pos, state, null);
     }
 
     @Override
@@ -45,13 +43,14 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
 
     private double watts() { return drive.isTurning() ? BUSY_WATTS : cable(0) == null ? 0 : IDLE_WATTS; }
 
-    private double wanted() { return item.getItem() instanceof Rechargeable battery ? battery.wantedWatts(item) : 0; }
+    @Override
+    protected double demand() { return 0; }
 
     @Override
-    protected double demand() { return (watts() + wanted()) / EFFICIENCY; }
+    protected boolean isWorking() { return powered; }
 
-    @Override
-    protected boolean isWorking() { return mains().isPresent() || Rechargeable.charge(item) > 0; }
+    /** Asked when the cells or their charge may have changed, not all the time. */
+    private void checkPower() { powered = item.getItem() instanceof PortableDriveItem drive && drive.hasPower(item); }
 
     @Override
     protected void receive(byte[] characters) { }
@@ -69,6 +68,7 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
         floppy = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
         stack.remove(DataComponents.CONTAINER);
         item = stack;
+        checkPower();
         setChanged();
     }
 
@@ -80,6 +80,7 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
             stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(floppy)));
         }
         item = floppy = ItemStack.EMPTY;
+        powered = false;
         return stack;
     }
 
@@ -118,9 +119,10 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
     }
 
     Component describe() {
-        return !isWorking() ? Component.translatable("message.tactcraft.battery_empty")
+        PortableDriveItem kind = (PortableDriveItem) Registry.PORTABLE_DRIVE_ITEM.get();
+        return !isWorking() ? Component.translatable("message.tactcraft.drive_needs_cells")
                 : Component.translatable(cable(0) == null ? "message.tactcraft.portable_drive_loose" : "message.tactcraft.portable_drive_empty",
-                        Rechargeable.percent(item));
+                        kind.percent(item));
     }
 
     // ---- Work ----
@@ -130,6 +132,7 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
     void serverTick() {
         if (!started) {
             started = true;
+            checkPower();
             drive.start(level.random.nextInt());
         }
         boolean fullSecond = isCheckTime(this);
@@ -153,15 +156,11 @@ public final class PortableDriveBlockEntity extends SerialDeviceBlockEntity {
     }
 
     private void useBattery() {
-        if (mains().isPresent()) {
-            if (wanted() > 0) {
-                ((Rechargeable) item.getItem()).fill(item, wanted(), SECOND);
-                setChanged();
-            }
-        } else if (watts() > 0) {
-            Rechargeable.drain(item, watts() * SECOND / 72_000, SECOND);
+        if (watts() > 0 && item.getItem() instanceof PortableDriveItem drive) {
+            drive.drain(item, watts(), SECOND);
             setChanged();
         }
+        checkPower();
     }
 
     /** Takes the serial cable off. Returns false when there is none. */

@@ -488,5 +488,14 @@
   "message.tactcraft.network_radio_antenna": "WaveLAN is on the air with an antenna. Other computers heard within a minute: %s",
   "message.tactcraft.no_antenna_port": "This computer has no free antenna socket. A WaveLAN card has one",
   "gui.tactcraft.port_antenna": "WaveLAN: antenna socket",
-  "gui.tactcraft.port_antenna_taken": "WaveLAN: antenna connected"
+  "gui.tactcraft.port_antenna_taken": "WaveLAN: antenna connected",
+  "gui.tactcraft.eject_card": "Eject Card",
+  "gui.tactcraft.take_card_a": "Take out the memory card, drive A:",
+  "gui.tactcraft.palmtop_a": "A: memory card",
+  "gui.tactcraft.palmtop_c": "C: own disk",
+  "gui.tactcraft.palmtop_d": "D: portable drive",
+  "message.tactcraft.card_is_a": "The memory card is drive A:",
+  "message.tactcraft.drive_needs_cells": "It needs four good AA cells. Sneak and click to take it, then click in the air",
+  "tooltip.tactcraft.no_cells": "No cells",
+  "tooltip.tactcraft.change_cells": "Click in the air to change its four AA cells"
 }

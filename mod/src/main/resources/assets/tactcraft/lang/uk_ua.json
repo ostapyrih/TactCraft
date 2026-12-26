@@ -488,5 +488,14 @@
   "message.tactcraft.network_radio_antenna": "WaveLAN в ефірі з антеною. Чути інших комп'ютерів за хвилину: %s",
   "message.tactcraft.no_antenna_port": "У цьому комп'ютері немає вільного гнізда для антени. Воно є на карті WaveLAN",
   "gui.tactcraft.port_antenna": "WaveLAN: гніздо антени",
-  "gui.tactcraft.port_antenna_taken": "WaveLAN: антену під'єднано"
+  "gui.tactcraft.port_antenna_taken": "WaveLAN: антену під'єднано",
+  "gui.tactcraft.eject_card": "Вийняти картку",
+  "gui.tactcraft.take_card_a": "Вийняти картку пам'яті, диск A:",
+  "gui.tactcraft.palmtop_a": "A: картка пам'яті",
+  "gui.tactcraft.palmtop_c": "C: свій диск",
+  "gui.tactcraft.palmtop_d": "D: портативний дисковод",
+  "message.tactcraft.card_is_a": "Картка пам'яті тепер диск A:",
+  "message.tactcraft.drive_needs_cells": "Потрібні чотири заряджені батарейки AA. Забери дисковод (Shift + клік) і клацни ним у повітрі",
+  "tooltip.tactcraft.no_cells": "Без батарейок",
+  "tooltip.tactcraft.change_cells": "Клацни в повітрі, щоб змінити чотири батарейки AA"
 }

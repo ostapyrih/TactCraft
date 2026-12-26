@@ -15,16 +15,24 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 
 | Question | Answer |
 |---|---|
-| Battery | two rechargeable AA cells, enough for a few hours of work |
+| Battery | two built-in rechargeable cells, enough for a few hours of work. The command `BATTERY` tells how much is left |
 | Charging | plug it in with a [flat cord](power.html). It does not fit into the charger |
 | How to bring programs | on a [memory card](#memory-cards), with the [portable floppy drive](#portable-floppy-drive) or [by cable from another computer](#the-drives-of-another-computer) |
+
+**Which drive is which:**
+
+| Drive | What it is |
+|---|---|
+| `A:` | the [memory card](#memory-cards) |
+| `C:` | its own disk, which starts DOS |
+| `D:` | the [portable floppy drive](#portable-floppy-drive) or the [disk of another computer](#the-drives-of-another-computer) |
 
 ## Memory cards
 
 {% include i.html id="memory_card_512k" %} and {% include i.html id="memory_card_1mb" %} are small disks without cables. The files are on the card itself, so you can give it to somebody.
 
 - **Into a palmtop:** click it with the card. It is drive `A:` and needs no driver.
-- **Take it out:** click the side where the card sticks out, with an empty hand.
+- **Take it out:** press **Eject Card** at the right of the screen. Or point at the card that sticks out and click with an empty hand.
 
 **To write cards on a desktop computer:**
 
@@ -41,7 +49,9 @@ Now, for example, `copy c:\freedos\pbx.com d:`. Cards need no formatting.
 
 ![A palmtop with a portable floppy drive and a memory card](../images/drives.png)
 
-The {% include i.html id="portable_floppy_drive" %} reads **3.5" floppies of 720 KB** and runs on its battery or a [thin cord](power.html).
+The {% include i.html id="portable_floppy_drive" %} reads **3.5" floppies of 720 KB** and runs on four AA cells of VoltCraft. It needs no outlet.
+
+**Cells:** take the drive into your hand, click in the air and put in four **of the same kind**. Zinc-carbon, alkaline and rechargeable NiCd and NiMH cells fit, and the charger of VoltCraft fills the last two. Without VoltCraft the drive just runs.
 
 1. Click the drive with a {% include i.html id="serial_cable" text="serial cable" %}, then the palmtop.
 2. Click the drive with a floppy. An empty hand takes the floppy out, <kbd>Shift</kbd> and an empty hand take the drive along.
@@ -62,6 +72,8 @@ It is slower than a built-in drive, and no computer can start from it. For 5.25"
 | `F:` | its drive B: |
 
 `DRVLINK` is on the {% include i.html id="floppy_360k_drives" %}, and palmtops have it already. A desktop computer that wants to see the drives of another one, or a portable drive, needs `install link` once, or `install link 2` for COM2.
+
+**Is the palmtop older than version 0.13?** Install the command `BATTERY` from the Drives floppy in a portable drive: `d:`, then `install battery`.
 
 **A palmtop from before version 0.12?** It has no driver yet. Copy the Drives floppy to a card, insert the card and type `a:`, then `install link`.
 

@@ -1,8 +1,13 @@
 package tactcraft.mod.power;
 
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
+import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
+import com.ostapyrih.voltcraft.api.item.BatteryPowered;
 import com.ostapyrih.voltcraft.api.item.BuiltInBattery;
+import com.ostapyrih.voltcraft.api.item.CellSize;
 import com.ostapyrih.voltcraft.api.item.RechargeableItem;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import tactcraft.mod.Registry;
 import tactcraft.mod.mobile.MobileItem;
@@ -51,11 +56,28 @@ final class VoltCraftItems {
 
     static PortableDriveItem portableDrive() { return new Drive(); }
 
-    static final class Drive extends PortableDriveItem implements Pack {
-        private final BuiltInBattery battery = Pack.of(this);
+    /** All AA cells fit, also those that can be charged. */
+    static final class Drive extends PortableDriveItem implements BatteryPowered {
+        private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AA, 4, BUSY_WATTS, 3.6);
 
         @Override
-        public BuiltInBattery builtInBattery() { return battery; }
+        public BatteryBaySpec batteryBay() { return BAY; }
+
+        @Override
+        public boolean hasCells() { return true; }
+
+        @Override
+        public boolean hasPower(ItemStack stack) { return batteryStatus(stack, 1) == BatteryBaySpec.Status.READY; }
+
+        @Override
+        public int percent(ItemStack stack) { return (int) Math.ceil(100 * batteryCharge(stack)); }
+
+        /** In the time of the player, as for the batteries below. */
+        @Override
+        public void drain(ItemStack stack, double watts, int ticks) { drainBattery(stack, watts / VoltcraftApi.TIME_SCALE, ticks); }
+
+        @Override
+        protected void openCells(Player player, InteractionHand hand) { openBatteryBay(player, hand); }
     }
 
     /** Between the two interfaces. An item from before VoltCraft was installed uses up its old charge first. */

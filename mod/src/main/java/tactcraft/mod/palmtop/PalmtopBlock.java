@@ -2,6 +2,10 @@ package tactcraft.mod.palmtop;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,7 +38,8 @@ import tactcraft.mod.computer.MemoryCardItem;
 /** A palmtop on a table. The lid is open while it works. */
 public final class PalmtopBlock extends FacingBlock implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
-    private static final VoxelShape[] CLOSED_SHAPES = shapes(1, 0, 3.4, 15.1, 3.1, 12.9), OPEN_SHAPES = shapes(1, 0, 3.4, 15.1, 10.6, 13.2);
+    private static final VoxelShape[] CLOSED_SHAPES = shapes(1, 0, 3.4, 15.1, 3.1, 12.9), OPEN_SHAPES = shapes(1, 0, 3.4, 15.1, 10.6, 13.2),
+            CARD_SHAPES = shapes(0, 0, 7.9, 1.1, 1.8, 10.7);
     private static final MapCodec<PalmtopBlock> CODEC = simpleCodec(PalmtopBlock::new);
 
     public PalmtopBlock(Properties properties) {
@@ -53,11 +58,25 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return (state.getValue(OPEN) ? OPEN_SHAPES : CLOSED_SHAPES)[state.getValue(FACING).get2DDataValue()];
+        int facing = state.getValue(FACING).get2DDataValue();
+        VoxelShape shape = (state.getValue(OPEN) ? OPEN_SHAPES : CLOSED_SHAPES)[facing];
+        return level.getBlockEntity(pos) instanceof PalmtopBlockEntity palmtop && palmtop.hasCard() ? Shapes.or(shape, CARD_SHAPES[facing]) : shape;
     }
 
     /** Where the slot for memory cards is, on the right of somebody who uses it. */
     public static Direction cardSide(BlockState state) { return state.getValue(FACING).getCounterClockWise(); }
+
+    /** The card that sticks out, or the opening for it, when something points at them; else null. Relative to the block. */
+    public static AABB cardAt(BlockGetter level, BlockHitResult hit) {
+        BlockState state = level.getBlockState(hit.getBlockPos());
+        if (!(level.getBlockEntity(hit.getBlockPos()) instanceof PalmtopBlockEntity palmtop)) {
+            return null;
+        }
+        AABB card = CARD_SHAPES[state.getValue(FACING).get2DDataValue()].bounds();
+        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(hit.getBlockPos()));
+        boolean pointed = hit.getDirection() == cardSide(state) || palmtop.hasCard() && card.inflate(0.01).contains(at);
+        return pointed ? card : null;
+    }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PalmtopBlockEntity(pos, state); }
@@ -99,6 +118,7 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PalmtopBlockEntity palmtop) {
             if (card) {
                 ItemStack before = palmtop.swapCard(stack.split(1));
+                player.displayClientMessage(Component.translatable("message.tactcraft.card_is_a"), true);
                 player.getInventory().placeItemBackInInventory(before);
             } else if (cable) {
                 Cables.useSerialCable(player, stack, palmtop, -1);
@@ -109,13 +129,13 @@ public final class PalmtopBlock extends FacingBlock implements EntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Opens the lid and looks at the screen, or takes the memory card out at its side. When sneaking, puts the palmtop into the pocket. */
+    /** Opens the lid and looks at the screen, or takes the memory card out where it sticks out. When sneaking, puts the palmtop into the pocket. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (hit.getDirection() == cardSide(state) && !player.isSecondaryUseActive() && player.getMainHandItem().isEmpty()
+        if (cardAt(level, hit) != null && !player.isSecondaryUseActive() && player.getMainHandItem().isEmpty()
                 && level.getBlockEntity(pos) instanceof PalmtopBlockEntity palmtop && palmtop.hasCard()) {
             if (!level.isClientSide) {
-                player.getInventory().placeItemBackInInventory(palmtop.swapCard(ItemStack.EMPTY));
+                palmtop.ejectCard(player);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

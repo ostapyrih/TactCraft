@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import java.util.List;
 import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,7 +35,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     private int left, top, pictureWidth, pictureHeight;
     private boolean showsPicture = true;
     private String problem;
-    private Button reset, ctrlAltDel;
+    private Button reset, ctrlAltDel, eject;
     private final boolean isAt;
     /** Whether the mouse moves the one of the computer. */
     private boolean captured;
@@ -54,9 +55,10 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         pictureWidth = pictureHeight * 4 / 3;
         left = (width - pictureWidth - GAP - PANEL) / 2;
         top = (height - pictureHeight) / 2;
-        button("gui.tactcraft.power", 0, () -> press(false));
-        reset = button("gui.tactcraft.reset", 1, () -> press(true));
+        button("gui.tactcraft.power", 0, () -> press(ButtonPayload.Button.POWER));
+        reset = button("gui.tactcraft.reset", 1, () -> press(ButtonPayload.Button.RESET));
         ctrlAltDel = button("Ctrl+Alt+Del", 2, this::restart);
+        eject = palmtop() == null ? null : button("gui.tactcraft.eject_card", 3, () -> press(ButtonPayload.Button.EJECT_CARD));
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(left + pictureWidth + GAP, top + pictureHeight - 18, PANEL, 18).build());
     }
@@ -68,9 +70,12 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         }).bounds(left + pictureWidth + GAP, top + 14 + row * 21, PANEL, 18).build());
     }
 
-    private void press(boolean reset) {
-        PacketDistributor.sendToServer(new ButtonPayload(pcCase, reset));
+    private void press(ButtonPayload.Button button) {
+        PacketDistributor.sendToServer(new ButtonPayload(pcCase, button));
     }
+
+    /** Null for other computers. */
+    private PalmtopBlockEntity palmtop() { return minecraft.level.getBlockEntity(pcCase) instanceof PalmtopBlockEntity palmtop ? palmtop : null; }
 
     private void restart() {
         int[] keys = {0x1D, 0x38, 0x53};
@@ -135,6 +140,16 @@ final class TerminalScreen extends Screen implements KeyGrabber {
             for (var line : font.split(Component.translatable(captured ? "gui.tactcraft.mouse_release" : "gui.tactcraft.mouse_capture"), PANEL)) {
                 graphics.drawString(font, line, side, y, 0xFFA0A0A0);
                 y += 10;
+            }
+        }
+        if (eject != null && palmtop() != null) {
+            eject.active = palmtop().hasCard();
+            int y = top + 104;
+            for (String drive : List.of("gui.tactcraft.palmtop_a", "gui.tactcraft.palmtop_c", "gui.tactcraft.palmtop_d")) {
+                for (var line : font.split(Component.translatable(drive), PANEL)) {
+                    graphics.drawString(font, line, side, y, 0xFFA0A0A0);
+                    y += 10;
+                }
             }
         }
         graphics.drawString(font, "Shift+Esc", side, top + pictureHeight - 29, 0xFFA0A0A0);

@@ -27,9 +27,10 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
     private final MainsPower mains;
     private End cable;
 
+    /** @param inlet null for a device without a cord */
     protected SerialDeviceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, MainsPower.Inlet inlet) {
         super(type, pos, state);
-        mains = MainsPower.of(this, this::demand, inlet);
+        mains = inlet == null ? MainsPower.none() : MainsPower.of(this, this::demand, inlet);
     }
 
     /** Where the serial port is in pixels of the model that faces north; null when somebody else draws the cable. */

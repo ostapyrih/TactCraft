@@ -21,6 +21,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import tactcraft.emulator.BatteryGauge;
 import tactcraft.emulator.Machine;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.mod.Registry;
@@ -54,6 +55,8 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
     private RunningComputer computer;
+    /** What the programs have heard about the battery. */
+    private BatteryGauge shown;
 
     public PalmtopBlockEntity(BlockPos pos, BlockState state) { super(Registry.PALMTOP_ENTITY.get(), pos, state); }
 
@@ -123,6 +126,13 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         return before;
     }
 
+    @Override
+    public void ejectCard(Player player) {
+        if (!card.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(swapCard(ItemStack.EMPTY));
+        }
+    }
+
     // ---- What players do ----
 
     @Override
@@ -164,6 +174,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         serial.check();
         if (level.getGameTime() % SECOND == 0) {
             useBattery();
+            showBattery();
         }
         if (on && computer == null) {
             start();
@@ -202,6 +213,19 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         }
     }
 
+    /** For the command BATTERY and programs of players. */
+    private void showBattery() {
+        if (computer == null) {
+            return;
+        }
+        BatteryGauge gauge = new BatteryGauge(Rechargeable.percent(item), mains.isPresent(), mains.isPresent() && wanted() > 0,
+                mains.isPresent() ? BatteryGauge.UNKNOWN : (int) Math.min(6000, Rechargeable.charge(item) / WATTS * 60));
+        if (!gauge.equals(shown)) {
+            shown = gauge;
+            computer.submit(machine -> machine.setBattery(gauge));
+        }
+    }
+
     private void start() {
         DiskStore.identify(item);
         ComputerManager manager = ComputerManager.get();
@@ -211,6 +235,8 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         try {
             computer = manager.startPalmtop(this, item, card, cmos.clone());
             serial.started(computer);
+            shown = null;
+            showBattery();
             setChanged();
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The palmtop at {} cannot start", worldPosition, e);

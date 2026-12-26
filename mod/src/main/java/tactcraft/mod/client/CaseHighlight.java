@@ -19,6 +19,8 @@ import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.palmtop.PalmtopBlock;
+import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Outlines the button or port of a case under the cross-hair and says what it is. */
 final class CaseHighlight {
@@ -31,6 +33,13 @@ final class CaseHighlight {
         if (button != null) {
             LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
                     button.box().move(button.pos()).move(event.getCamera().getPosition().reverse()), 1, 1, 0.6F, 0.9F);
+            event.setCanceled(true);
+            return;
+        }
+        AABB card = level == null ? null : PalmtopBlock.cardAt(level, hit);
+        if (card != null) {
+            LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
+                    card.move(hit.getBlockPos()).move(event.getCamera().getPosition().reverse()), 1, 1, 0.6F, 0.9F);
             event.setCanceled(true);
             return;
         }
@@ -64,6 +73,10 @@ final class CaseHighlight {
 
     /** What is under the cross-hair, or null for nothing special. */
     private static Component label(Level level, BlockHitResult hit, int port) {
+        if (PalmtopBlock.cardAt(level, hit) != null) {
+            return Component.translatable(((PalmtopBlockEntity) level.getBlockEntity(hit.getBlockPos())).hasCard()
+                    ? "gui.tactcraft.take_card_a" : "gui.tactcraft.card_slot");
+        }
         if (!(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
             return null;
         }

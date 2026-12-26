@@ -85,7 +85,8 @@ sizes="360 720"
 assemble drvlink
 nasm -Wall -Werror -dDRIVER -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/disk/DRVLINK.SYS"
 nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/carddrv.asm -o "$work/disk/CARDDRV.SYS"
-build_floppy drives HAYLOFTDRV drives/readme.txt drives/install.bat drvlink.asm drvlink.inc carddrv.asm blockdrv.inc
+assemble battery
+build_floppy drives HAYLOFTDRV drives/readme.txt drives/install.bat drvlink.asm drvlink.inc carddrv.asm blockdrv.inc battery.asm
 sizes=360
 assemble oc
 build_floppy otaman OTAMAN_OC otaman/readme.txt otaman/install.bat oc.asm shell.inc

@@ -40,6 +40,9 @@ public interface ComputerHost {
 
     void togglePower(Player player);
 
+    /** Gives the memory card out of a slot in the computer itself. */
+    default void ejectCard(Player player) { }
+
     void reset();
 
     /** Freezes the machine until the chunk or the server comes back. */

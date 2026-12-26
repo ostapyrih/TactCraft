@@ -37,7 +37,12 @@ final class PalmtopDisk {
             c.type("cls\ra:\rinstall link\r");
             c.await("Ready. Restart", 60);
             c.run(60);
+            c.type("install battery\r");
+            c.await("Ready. Type BATTERY", 60);
+            c.run(60);
             c.type("c:\r");
+            c.run(20);
+            c.type("echo echo A: memory card   C: disk   D: portable drive or other computer>> \\fdauto.bat\r");
             c.run(20);
             c.type("cls\rdir \\freedos\r");
             c.await("bytes free", 30);

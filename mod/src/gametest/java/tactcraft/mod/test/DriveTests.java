@@ -58,12 +58,24 @@ public final class DriveTests {
                 .thenIdle(60)
                 .thenExecute(() -> {
                     empty(player);
-                    click(player, first.getBlockPos(), Direction.WEST, 0.05);
+                    // The front where it sticks out, and later the button on the screen.
+                    click(player, first.getBlockPos(), Direction.NORTH, 0.5, 0.5);
+                    test.assertTrue(first.hasCard(), "the front is not the card");
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(first.getBlockPos()).add(0.03, 0.1, 0.6),
+                            Direction.UP, first.getBlockPos(), false);
+                    player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
                     test.assertTrue(!first.hasCard() && player.getMainHandItem().is(Registry.MEMORY_CARD_512K.get()), "card in " + player.getMainHandItem());
                     click(player, second.getBlockPos(), Direction.UP, 0.1);
                     type(second, "dir a:fd*.*\r");
                 })
                 .thenWaitUntil(() -> see(test, second, "FDCONFIG SYS"))
+                .thenExecute(() -> {
+                    second.ejectCard(player);
+                    test.assertTrue(!second.hasCard() && player.getMainHandItem().is(Registry.MEMORY_CARD_512K.get()), "the button does nothing");
+                    click(player, second.getBlockPos(), Direction.UP, 0.1);
+                    type(second, "battery\r");
+                })
+                .thenWaitUntil(() -> see(test, second, TestPower.exists() ? "Time left" : "battery full"))
                 .thenExecute(() -> {
                     test.getLevel().destroyBlock(second.getBlockPos(), true);
                     ItemStack item = test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
@@ -105,13 +117,44 @@ public final class DriveTests {
                 .thenSucceed();
     }
 
+    /** As if the player had put this drive down. */
+    static void place(ServerPlayer player, BlockPos at, ItemStack stack) {
+        MobileTests.place(player.serverLevel(), at, Registry.PORTABLE_DRIVE, Direction.NORTH);
+        var state = player.level().getBlockState(at);
+        state.getBlock().setPlacedBy(player.level(), at, state, player, stack);
+    }
+
+    /** All kinds of AA cells run the drive, until they are flat. */
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "portableCells")
+    public static void cellsRunTheDrive(GameTestHelper test) {
+        ItemStack stack = Registry.PORTABLE_DRIVE_ITEM.toStack();
+        var item = Registry.PORTABLE_DRIVE_ITEM.get();
+        if (!TestPower.exists()) {
+            test.assertTrue(item.hasPower(stack) && !item.hasCells(), "it needs cells without VoltCraft");
+            test.succeed();
+            return;
+        }
+        test.assertFalse(item.hasPower(stack), "works without cells");
+        for (String kind : new String[] {"alkaline", "zinc_carbon", "nicd", "nimh"}) {
+            TestPower.cells(stack, kind, 1);
+            test.assertTrue(item.hasPower(stack) && item.percent(stack) == 100, kind);
+            int minutes = 0;
+            for (; item.hasPower(stack) && minutes < 10_000; minutes++) {
+                item.drain(stack, tactcraft.mod.palmtop.PortableDriveItem.BUSY_WATTS, 1200);
+            }
+            TactCraft.LOG.info("The portable drive turns {} minutes on {}", minutes, kind);
+            test.assertTrue(minutes > 20 && minutes < 600, kind + " for " + minutes + " minutes");
+        }
+        test.succeed();
+    }
+
     /** New palmtops know the drive already. */
     @GameTest(template = "empty", timeoutTicks = 3000, batch = "portableDrive")
     public static void portableDriveIsDriveD(GameTestHelper test) {
         ServerPlayer player = ComputerTests.enter(test);
         PalmtopBlockEntity palmtop = palmtop(test, FIRST);
         BlockPos drive = test.absolutePos(SECOND);
-        MobileTests.place(test.getLevel(), drive, Registry.PORTABLE_DRIVE, Direction.NORTH);
+        place(player, drive, TestPower.cells(Registry.PORTABLE_DRIVE_ITEM.toStack(), "zinc_carbon", 1));
         PhoneTests.hold(player, Registry.SERIAL_CABLE);
         click(player, drive, Direction.UP, 0.1);
         click(player, palmtop.getBlockPos(), Direction.UP, 0.1);

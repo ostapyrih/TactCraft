@@ -102,6 +102,7 @@ public final class Machine {
     private long slots;
     private Activity activity = Activity.IDLE;
     private List<HeadMove> headMoves = List.of();
+    private BatteryGauge battery;
 
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
@@ -278,6 +279,9 @@ public final class Machine {
 
     /** Puts a memory card into the reader, or takes it out when null. Returns what was there before, also null without a reader. */
     public Disk insertCard(Disk card) { return cardAt[IoPort.CARD_READER.base] instanceof CardReader reader ? reader.insert(card) : null; }
+
+    /** Tells programs about the battery; null when there is none. */
+    public void setBattery(BatteryGauge gauge) { battery = gauge; }
 
     // ---- Ports ----
 
@@ -580,6 +584,9 @@ public final class Machine {
             port &= 0x3FF;  // the XT decodes ten address lines
             if (port >= DiskController.BASE && port < DiskController.BASE + 16) {
                 return disks.read(port - DiskController.BASE);
+            }
+            if (battery != null && port >= BatteryGauge.BASE && port < BatteryGauge.BASE + BatteryGauge.SIZE) {
+                return battery.read(port - BatteryGauge.BASE);
             }
             Card card = cardAt[port];
             if (card != null) {

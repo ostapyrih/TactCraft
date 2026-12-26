@@ -56,6 +56,9 @@ public interface MainsPower {
         return ELECTRICITY ? new VoltCraftPower(owner, demand, inlet, celsius) : new FreePower();
     }
 
+    /** For a device without a cord. */
+    static MainsPower none() { return new NoPower(); }
+
     /** Terminals for 48 V from a battery. Nothing comes from them without VoltCraft. */
     static MainsPower battery(BlockEntity owner, DoubleSupplier demand) {
         return ELECTRICITY ? VoltCraftPower.battery(owner, demand) : new NoPower();

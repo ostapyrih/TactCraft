@@ -6,9 +6,12 @@ if "%1"=="CARD" goto card
 if "%1"=="card" goto card
 if "%1"=="LINK" goto link
 if "%1"=="link" goto link
+if "%1"=="BATTERY" goto battery
+if "%1"=="battery" goto battery
 echo INSTALL CARD      in a computer with a memory card reader
 echo INSTALL LINK      for a portable floppy drive, or the drives of another computer, at COM1
 echo INSTALL LINK 2    the same at COM2
+echo INSTALL BATTERY   the BATTERY command, for a palmtop from before version 0.13
 echo.
 echo To lend the drives of this computer you need no driver. Type DRVLINK
 copy /Y DRVLINK.COM C:\FREEDOS
@@ -31,6 +34,13 @@ copy /Y DRVLINK.SYS C:\FREEDOS
 if errorlevel 1 goto failed
 copy /Y DRVLINK.COM C:\FREEDOS
 if errorlevel 1 goto failed
+goto ready
+:battery
+copy /Y BATTERY.COM C:\FREEDOS
+if errorlevel 1 goto failed
+echo.
+echo Ready. Type BATTERY
+goto end
 :ready
 echo.
 echo Ready. Restart the computer with Ctrl+Alt+Del. The drive gets the next free letter, for example D:

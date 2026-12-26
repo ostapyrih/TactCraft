@@ -23,7 +23,6 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.palmtop.PalmtopItem;
-import tactcraft.mod.palmtop.PortableDriveItem;
 
 public final class ChargerBlock extends FacingBlock implements EntityBlock {
     private static final VoxelShape[] SHAPES = shapes(3.3, 0, 3.4, 12.7, 5, 12.9);
@@ -32,8 +31,7 @@ public final class ChargerBlock extends FacingBlock implements EntityBlock {
     public ChargerBlock(Properties properties) { super(properties); }
 
     /** A palmtop does not fit. It has a socket of its own. */
-    private static boolean isFor(ItemStack stack) { return stack.getItem() instanceof Rechargeable && !(stack.getItem() instanceof PalmtopItem)
-            && !(stack.getItem() instanceof PortableDriveItem); }
+    private static boolean isFor(ItemStack stack) { return stack.getItem() instanceof Rechargeable && !(stack.getItem() instanceof PalmtopItem); }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }

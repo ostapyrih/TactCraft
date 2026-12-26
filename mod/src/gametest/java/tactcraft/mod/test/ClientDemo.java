@@ -268,7 +268,14 @@ public final class ClientDemo {
                 server(level -> ComputerTests.type(palmtop(level), "dir d:/w\r"));
             });
             case 911 -> when(true, 60, () -> shoot("drives"));
-            case 912 -> when(true, 1, () -> server(level -> at(level, -0.6, -59.7, 1.0, -75, 45)));
+            case 912 -> when(true, 1, () -> {
+                mc.options.hideGui = false;
+                // From the left, at the card that sticks out.
+                server(level -> {
+                    double x = PALMTOP.getX() - 0.8, z = PALMTOP.getZ() + 0.58;
+                    at(level, x, PALMTOP.getY() - 0.6, z, -90, (float) Math.toDegrees(Math.atan2(1.62 - 0.6 - 0.05, 0.84)));
+                });
+            });
             case 913 -> when(true, 30, () -> shoot("drives_card"));
             case 914 -> when(true, 1, () -> {
                 mc.options.hideGui = false;
@@ -288,7 +295,20 @@ public final class ClientDemo {
             case 923 -> when(true, 30, () -> shoot("wavelan_close"));
             case 924 -> when(true, 1, () -> server(level -> at(level, 9.5, -59.0, 5.5, 215, 20)));
             case 925 -> when(true, 30, () -> shoot("wavelan"));
-            case 926 -> when(true, 1, mc::stop);
+            case 926 -> when(true, 1, () -> server(level -> {
+                at(level, PALMTOP.getX() + 0.5, PALMTOP.getY() - 0.5, PALMTOP.getZ() - 0.9, 0, 40);
+                ComputerTests.type(palmtop(level), "cls\rbattery\r");
+                level.getServer().getPlayerList().getPlayers().getFirst().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        TestPower.cells(Registry.PORTABLE_DRIVE_ITEM.toStack(), "nimh", 0.8));
+            }));
+            case 927 -> when(true, 40, () -> ClientAccess.openTerminal(PALMTOP));
+            case 928 -> when(true, 40, () -> shoot("battery"));
+            case 929 -> when(true, 1, () -> {
+                mc.setScreen(null);
+                mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
+            case 930 -> when(true, 30, () -> shoot("cells"));
+            case 931 -> when(true, 1, mc::stop);
             case 500 -> when(true, 60, () -> server(level -> computer(level, MONO)
                     .togglePower(level.getServer().getPlayerList().getPlayers().getFirst())));
             case 501 -> when(true, 500, () -> server(level -> stand(level, -1.35, -0.1, -3.6, -27, 13)));
@@ -823,7 +843,7 @@ public final class ClientDemo {
             level.setBlockAndUpdate(PALMTOP.offset(x, -1, 0), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
         }
         MobileTests.place(level, PALMTOP, Registry.PALMTOP, Direction.NORTH);
-        MobileTests.place(level, PALMTOP.east(), Registry.PORTABLE_DRIVE, Direction.NORTH);
+        DriveTests.place(player, PALMTOP.east(), TestPower.cells(Registry.PORTABLE_DRIVE_ITEM.toStack(), "alkaline", 1));
         PhoneTests.hold(player, Registry.SERIAL_CABLE);
         ComputerTests.click(player, PALMTOP, Direction.UP, 0.2);
         ComputerTests.click(player, PALMTOP.east(), Direction.UP, 0.1);
