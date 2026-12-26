@@ -223,6 +223,56 @@ public final class RadioStationTests {
                 .thenSucceed();
     }
 
+    /** Clicks the front of a device that faces north, at a place in pixels. */
+    private static void clickFront(ServerPlayer player, BlockEntity device, double x, double y) {
+        BlockPos pos = device.getBlockPos();
+        player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(new Vec3(pos.getX() + x / 16, pos.getY() + y / 16, pos.getZ() + 0.1), Direction.NORTH, pos, false));
+    }
+
+    /** Sneaking belongs to the cord of VoltCraft, so everything a device can do works without it and leaves the cord in. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "devicesOnTheMainsCanBeSetUp")
+    public static void devicesOnTheMainsCanBeSetUp(GameTestHelper test) {
+        JammerBlockEntity jammer = place(test, Registry.JAMMER.get(), new BlockPos(2, 1, 2));
+        ServerPlayer player = player(test, 2.5, 0.5, ItemStack.EMPTY, null);
+        jammer.tune(Band.UHF, new WalkieSettings(false, 300, 1, 0));
+        clickFront(player, jammer, 4.3, 2.8);
+        test.assertTrue(jammer.settings().on(), "the power button does not switch it on");
+        clickFront(player, jammer, 10, 3);
+        test.assertTrue(jammer.settings().on(), "a click for the panel switches it off");
+        clickFront(player, jammer, 4.3, 2.8);
+        test.assertFalse(jammer.settings().on(), "the power button does not switch it off");
+
+        test.setBlock(new BlockPos(2, 1, 2), Registry.REPEATER.get());
+        RepeaterBlockEntity repeater = test.getBlockEntity(new BlockPos(2, 1, 2));
+        clickFront(player, repeater, 6, 5);
+        test.assertTrue(repeater.repeater().settings().on(), "a click for the state switches it off");
+        clickFront(player, repeater, 10.3, 9.4);
+        test.assertFalse(repeater.repeater().settings().on(), "the lamp is no switch");
+
+        test.setBlock(new BlockPos(2, 1, 2), Registry.BASE_STATION.get());
+        BaseStationBlockEntity station = test.getBlockEntity(new BlockPos(2, 1, 2));
+        station.tune(Band.UHF, new WalkieSettings(true, 300, 5, 5));
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(station.state().on(), "station is off"))
+                .thenExecute(() -> clickFront(player, station, 5, 3.4))
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    test.assertFalse(station.state().talking(), "the display talks");
+                    clickFront(player, station, 10, 2);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    test.assertTrue(station.state().talking(), "the station does not talk");
+                    BlockPos pos = station.getBlockPos();
+                    if (TestPower.exists()) {
+                        test.assertTrue(pos.equals(TestPower.plugged(test.getLevel(), pos, Direction.NORTH, 0)), "the cord is out");
+                    }
+                    leave(player);
+                })
+                .thenSucceed();
+    }
+
     /** Noise covers a channel, and the analyser shows where it is. */
     @GameTest(template = "empty", timeoutTicks = 500, batch = "jammerCoversAChannelAndTheAnalyzerShowsIt")
     public static void jammerCoversAChannelAndTheAnalyzerShowsIt(GameTestHelper test) {

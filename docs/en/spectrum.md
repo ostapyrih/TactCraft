@@ -41,8 +41,8 @@ A COM cable and `TERM`: `FREQ 145`, `SPAN 2`, `SCAN`, `PEAK`, `LISTEN 895.4`, `L
 
 {% include chain.html c="jammer|coax_cable:32|antenna_whip" %}
 
-- **Use** switches it on and off.
-- <kbd>Shift</kbd> **+ use** opens its panel: channel, band, power up to 20 W.
+- **The power button** at the front switches it on and off.
+- **A click anywhere else** opens its panel: channel, band, power up to 20 W.
 - **One channel** gets all the power. **1 MHz** covers many channels, each of them less.
 
 It disturbs your own radios and radio modems too. And the analyser shows it, so you can be found.

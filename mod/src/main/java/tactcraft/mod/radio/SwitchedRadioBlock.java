@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.server.level.ServerLevel;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.client.ClientAccess;
 
 /** A repeater or a jammer: a box with a lamp that shows whether it works. */
@@ -42,6 +43,8 @@ public final class SwitchedRadioBlock extends RadioDeviceBlock {
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
 
+    public boolean isJammer() { return kind == Kind.JAMMER; }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
@@ -64,14 +67,15 @@ public final class SwitchedRadioBlock extends RadioDeviceBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         BlockEntity entity = level.getBlockEntity(pos);
-        if (kind == Kind.JAMMER && player.isSecondaryUseActive()) {
-            if (level.isClientSide) {
+        boolean power = DeviceButton.at(level, hit) != null;
+        if (level.isClientSide) {
+            if (kind == Kind.JAMMER && !power) {
                 ClientAccess.openRadio(pos);
             }
-        } else if (!level.isClientSide && entity instanceof JammerBlockEntity jammer) {
+        } else if (entity instanceof JammerBlockEntity jammer && power) {
             jammer.toggle(player);
-        } else if (!level.isClientSide && entity instanceof RepeaterBlockEntity repeater) {
-            repeater.click(player, player.isSecondaryUseActive());
+        } else if (entity instanceof RepeaterBlockEntity repeater) {
+            repeater.click(player, power);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

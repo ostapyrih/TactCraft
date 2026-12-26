@@ -1,5 +1,6 @@
 package tactcraft.mod.block;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -10,17 +11,23 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.radio.AnalyzerBlock;
+import tactcraft.mod.radio.BaseStationBlock;
+import tactcraft.mod.radio.SwitchedRadioBlock;
 
 /**
- * The power button at the front of a monitor or a spectrum analyser.
+ * A part at the front of a device that one clicks: mostly its power button. Sneaking is not free for this, because VoltCraft pulls
+ * the cord of a device then.
  *
+ * @param label key of its name
  * @param pos the device
  * @param box relative to it, in blocks
  */
-public record DeviceButton(BlockPos pos, AABB box) {
+public record DeviceButton(String label, BlockPos pos, AABB box) {
     /** In pixels, for models that face north. */
     private static final AABB MONO = new AABB(12.15, 3.3, 0.55, 13.55, 4.17, 0.95), COLOUR = new AABB(12.15, 2.6, 0.4, 13.35, 3.2, 0.85),
-            ANALYZER = new AABB(11.45, 2.55, 0.7, 12.35, 3.42, 1.05);
+            ANALYZER = new AABB(11.45, 2.55, 0.7, 12.35, 3.42, 1.05), JAMMER = new AABB(3.6, 2, 1.6, 5.1, 3.6, 1.85),
+            REPEATER = new AABB(10, 9.05, 1.05, 10.65, 9.7, 1.3), STATION_DISPLAY = new AABB(1.3, 2.5, 1.3, 8.8, 4.4, 1.5),
+            STATION_KNOB = new AABB(11.5, 1.6, 0.9, 13.9, 3.9, 1.5);
     /** One need not hit it exactly. */
     private static final double MARGIN = 0.25;
 
@@ -31,16 +38,27 @@ public record DeviceButton(BlockPos pos, AABB box) {
             pos = pos.above();
         }
         BlockState state = level.getBlockState(pos);
-        AABB box = state.getBlock() instanceof AnalyzerBlock ? ANALYZER : !(state.getBlock() instanceof MonitorBlock monitor) ? null
-                : (monitor.signal() == VideoCard.MDA ? MONO : COLOUR).move(0, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP : 0, 0);
-        if (box == null || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)) {
+        List<AABB> boxes = switch (state.getBlock()) {
+            case AnalyzerBlock analyzer -> List.of(ANALYZER);
+            case SwitchedRadioBlock radio -> List.of(radio.isJammer() ? JAMMER : REPEATER);
+            case BaseStationBlock station -> List.of(STATION_DISPLAY, STATION_KNOB);
+            case MonitorBlock monitor -> List.of((monitor.signal() == VideoCard.MDA ? MONO : COLOUR)
+                    .move(0, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP : 0, 0));
+            default -> List.of();
+        };
+        if (boxes.isEmpty() || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)) {
             return null;
         }
         Direction left = hit.getDirection().getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
-        AABB area = box.inflate(MARGIN);
-        return x < area.minX || x > area.maxX || y < area.minY || y > area.maxY ? null
-                : new DeviceButton(pos, CaseFront.turned(box, hit.getDirection()));
+        String label = state.getBlock() instanceof BaseStationBlock ? "gui.tactcraft.settings" : "gui.tactcraft.power";
+        for (AABB box : boxes) {
+            AABB area = box.inflate(MARGIN);
+            if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
+                return new DeviceButton(label, pos, CaseFront.turned(box, hit.getDirection()));
+            }
+        }
+        return null;
     }
 }

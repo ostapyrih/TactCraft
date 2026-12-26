@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseFront;
 import tactcraft.mod.block.DeviceButton;
+import tactcraft.mod.radio.BaseStationBlock;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
@@ -64,7 +65,9 @@ final class CaseHighlight {
         if (mc.options.hideGui || mc.screen != null || mc.level == null || !(mc.hitResult instanceof BlockHitResult hit)) {
             return;
         }
-        Component text = DeviceButton.at(mc.level, hit) != null ? Component.translatable("gui.tactcraft.power")
+        DeviceButton button = DeviceButton.at(mc.level, hit);
+        Component text = button != null ? Component.translatable(button.label())
+                : mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof BaseStationBlock ? Component.translatable("gui.tactcraft.hold_to_talk")
                 : label(mc.level, hit, CaseBack.at(mc.level, hit));
         if (text != null) {
             graphics.drawCenteredString(mc.font, text, graphics.guiWidth() / 2, graphics.guiHeight() / 2 + 12, 0xFFFFFFFF);

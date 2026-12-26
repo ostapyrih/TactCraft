@@ -14,9 +14,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.client.ClientAccess;
 
-/** A radio for the table. Holding the use key on it talks, sneaking opens its panel. */
+/** A radio for the table. Holding the use key on it talks, its display and knob open the panel. */
 public final class BaseStationBlock extends RadioDeviceBlock {
     enum Lamps implements StringRepresentable {
         OFF, RX, TX;
@@ -47,7 +48,7 @@ public final class BaseStationBlock extends RadioDeviceBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player.isSecondaryUseActive()) {
+        if (DeviceButton.at(level, hit) != null) {
             if (level.isClientSide) {
                 ClientAccess.openRadio(pos);
             }

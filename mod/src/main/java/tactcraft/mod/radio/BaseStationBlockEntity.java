@@ -53,7 +53,7 @@ public final class BaseStationBlockEntity extends PanelRadioBlockEntity {
 
     void talk(Player player) {
         if (radio == null) {
-            Cables.say(player, settings().on() ? "radio_no_power" : "walkie_off");
+            Cables.say(player, settings().on() ? "radio_no_power" : "station_off");
         } else if (talker == null || talker.equals(player.getUUID())) {
             talker = player.getUUID();
             talksUntil = level.getGameTime() + KEY_TICKS;

@@ -27,7 +27,7 @@ import tactcraft.mod.radio.RadioDeviceBlock;
 import tactcraft.mod.telephone.Lines;
 import tactcraft.mod.telephone.Wire;
 
-/** The cabinet of a tower. Sneaking opens its door. */
+/** The cabinet of a tower. A click on its door opens it. */
 public final class TowerBlock extends RadioDeviceBlock {
     enum Lamp implements StringRepresentable {
         OFF, ON, ALARM;
@@ -87,10 +87,11 @@ public final class TowerBlock extends RadioDeviceBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && player.isSecondaryUseActive()) {
-            level.setBlock(pos, state.cycle(OPEN), Block.UPDATE_CLIENTS);
-            Cables.click(level, pos, state.getValue(OPEN) ? 0.7F : 0.9F);
-        } else if (!level.isClientSide && level.getBlockEntity(pos) instanceof TowerBlockEntity tower) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof TowerBlockEntity tower) {
+            if (hit.getDirection() == state.getValue(FACING)) {  // the door
+                level.setBlock(pos, state.cycle(OPEN), Block.UPDATE_CLIENTS);
+                Cables.click(level, pos, state.getValue(OPEN) ? 0.7F : 0.9F);
+            }
             player.displayClientMessage(tower.describe(), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

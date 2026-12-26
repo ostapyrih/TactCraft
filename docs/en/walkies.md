@@ -30,8 +30,8 @@ A model gave these ranges. Your world will differ.
 25 W on VHF and UHF, 4 W on CB. **Everybody within 16 blocks** hears it.
 
 1. Plug it in and connect an antenna: whip or beam for VHF and UHF, {% include i.html id="antenna_wire" text="wire" %} for CB.
-2. <kbd>Shift</kbd> + use opens its panel: the green lamp is the power, the red one changes the band.
-3. Hold use on the station to talk.
+2. **Click its display or knob** and the panel opens: the green lamp is the power, the red one changes the band.
+3. Hold use on **any other part** of it to talk.
 
 ![Radio devices](../images/stations.png)
 
@@ -43,7 +43,7 @@ It hears a weak radio and sends it on with 25 W. Put it on a hill, and two peopl
 
 1. Plug it in.
 2. Connect **two antennas**. The first receives, the second sends.
-3. Click it with an empty hand and it tells you its frequencies. At first it sends on **145.600** and listens on **145.000**.
+3. Click it with an empty hand and it tells you its frequencies. **The top lamp** at the front is its switch. At first it sends on **145.600** and listens on **145.000**.
 
 **On a VHF radio:** choose 145.600 and press the **middle lamp** of the panel. The frequency shows `R`, and the radio talks on 145.000 by itself. Those who only listen do not need the lamp.
 
