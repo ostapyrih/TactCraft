@@ -283,17 +283,42 @@ public final class Airwaves {
     private static final class Speech {
         private volatile UUID speaker;
         private volatile double quality;
+        private volatile boolean tones;
+    }
+
+    /** What comes out of the loudspeaker of a receiver for speech, whatever is on the air. Only for the radio thread. */
+    private Heard hear(Receiver receiver) {
+        double above = ether.level(receiver) - ether.emptyLevel(receiver);
+        Reception reception = above < 0.1 ? null : ether.listen(receiver);
+        if (reception == null || reception.sound() == null || reception.sound() == Mode.Sound.NOISE) {
+            return new Heard(null, false, 0, above);
+        }
+        double quality = reception.voiceQuality(receiver.mode());
+        if (reception.sound() == Mode.Sound.TONES) {
+            return new Heard(null, true, quality, above);
+        }
+        Object content = reception.strongest().content();
+        if (content instanceof Speech s) {
+            return new Heard(s.speaker, s.tones, quality * s.quality, above);
+        }
+        UUID speaker = switch (content) {
+            case MobileSet mobile -> mobile.speaker();
+            case CellSet cell -> cell.speaker(receiver.mhz());
+            case null, default -> null;
+        };
+        return new Heard(speaker, false, speaker == null ? 0 : quality, above);
     }
 
     /**
      * What a voice set hears at one moment.
      *
      * @param speaker whose voice it is, or null
-     * @param quality of the speech, 0 to 1; without a speaker, how silent the carrier is
+     * @param tones whether the tones of a packet are heard instead of a voice
+     * @param quality of the sound, 0 to 1; without a speaker or tones, how silent the carrier is
      * @param aboveNoise how far everything in the channel together stands above an empty one, dB
      */
-    public record Heard(UUID speaker, double quality, double aboveNoise) {
-        public static final Heard NOTHING = new Heard(null, 0, 0);
+    public record Heard(UUID speaker, boolean tones, double quality, double aboveNoise) {
+        public static final Heard NOTHING = new Heard(null, false, 0, 0);
     }
 
     /** A radio that carries speech one way at a time. */
@@ -337,10 +362,7 @@ public final class Airwaves {
                 heard = Heard.NOTHING;
                 return;
             }
-            double above = ether.level(receiver) - ether.emptyLevel(receiver);
-            Reception reception = above < 0.1 ? null : ether.listen(receiver);
-            heard = reception != null && reception.strongest() != null && reception.strongest().content() instanceof Speech s
-                    ? new Heard(s.speaker, reception.voiceQuality() * s.quality, above) : new Heard(null, 0, above);
+            heard = hear(receiver);
         }
 
         private void send(boolean on) {
@@ -368,6 +390,13 @@ public final class Airwaves {
         public void say(UUID speaker, double quality) {
             speech.speaker = speaker;
             speech.quality = quality;
+            speech.tones = false;
+        }
+
+        /** Sends on what another set hears. */
+        public void relay(Heard heard) {
+            say(heard.speaker(), heard.quality());
+            speech.tones = heard.tones();
         }
 
         /** Presses or releases the push-to-talk key. */
@@ -498,19 +527,7 @@ public final class Airwaves {
         void end() { }
 
         @Override
-        void work() {
-            double above = ether.level(receiver) - ether.emptyLevel(receiver);
-            Reception reception = above < 0.1 ? null : ether.listen(receiver);
-            Object content = reception == null || reception.strongest() == null ? null : reception.strongest().content();
-            UUID speaker = switch (content) {
-                case Speech s -> s.speaker;
-                case MobileSet mobile -> mobile.speaker();
-                case CellSet cell -> cell.speaker(mhz);
-                case null, default -> null;
-            };
-            heard = speaker == null ? new Heard(null, 0, above)
-                    : new Heard(speaker, reception.voiceQuality() * (content instanceof Speech s ? s.quality : 1), above);
-        }
+        void work() { heard = hear(receiver); }
 
         public Heard heard() { return heard; }
     }

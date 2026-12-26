@@ -6,6 +6,8 @@ import java.util.SplittableRandom;
 public final class SpeakerSound {
     /** Share of full volume that the hiss of an empty channel has. */
     private static final double HISS = 0.16;
+    /** The same for the tones of a packet. */
+    private static final double PACKET = 0.3;
     private static final double TAIL_SECONDS = 0.09, SMOOTH_SECONDS = 0.02;
 
     private SpeakerSound() { }
@@ -51,23 +53,27 @@ public final class SpeakerSound {
         }
     }
 
-    /** The hiss. It ends with the short burst that every FM set gives when a transmission stops. */
+    /** Everything but voices: the tones of packets, and the hiss. It ends with the short burst that every FM set gives when a transmission stops. */
     public static final class Hiss {
         private final SplittableRandom random = new SplittableRandom();
         private final double rate, smooth, high;
-        private volatile boolean fm, open;
+        private volatile boolean fm, open, tones;
+        private final Packet packet;
         private volatile double quality, volume;
         private boolean wasOpen;
-        private double level, last, soft;
+        private double level, packetLevel, last, soft;
         private int tail;
 
         public Hiss(double rate) {
             this.rate = rate;
             smooth = 1 - Math.exp(-1 / (SMOOTH_SECONDS * rate));
             high = 1 - Math.exp(-2 * Math.PI * 3200 / rate);
+            packet = new Packet(rate);
         }
 
-        public void set(boolean fm, boolean open, double quality, double volume) {
+        /** @param tones whether a packet is on the air, and not a voice */
+        public void set(boolean fm, boolean open, boolean tones, double quality, double volume) {
+            this.tones = tones;
             this.fm = fm;
             this.quality = quality;
             this.volume = volume;
@@ -86,7 +92,44 @@ public final class SpeakerSound {
             soft += (white - soft) * high;
             double sound = soft - last * 0.6;  // less bass
             last = soft;
-            return (float) Math.clamp(sound * level * 1.6, -1, 1);
+            double wantedPacket = now && tones ? PACKET * voiceLevel(fm, quality) : 0, out = sound * level * 1.6;
+            packetLevel += (wantedPacket * volume - packetLevel) * smooth;
+            if (packetLevel > 1e-4) {
+                out += packet.next() * packetLevel;
+            } else {
+                packet.restart();
+            }
+            return (float) Math.clamp(out, -1, 1);
+        }
+    }
+
+    /** The sound of AX.25 at 1200 bit/s: first the flags, which rattle evenly, and then data. A 0 changes the tone, a 1 keeps it. */
+    private static final class Packet {
+        private static final double BAUD = 1200, MARK = 1200, SPACE = 2200;
+        private static final int FLAG = 0x7E, FLAG_BITS = 300;
+        private final SplittableRandom random = new SplittableRandom();
+        private final double rate;
+        private double phase, bitTime;
+        private int bits;
+        private boolean mark;
+
+        Packet(double rate) { this.rate = rate; }
+
+        void restart() {
+            bits = 0;
+            bitTime = 0;
+        }
+
+        double next() {
+            bitTime += BAUD / rate;
+            if (bitTime >= 1) {
+                bitTime--;
+                boolean one = bits < FLAG_BITS ? (FLAG >> bits % 8 & 1) != 0 : random.nextBoolean();
+                bits = Math.min(bits + 1, FLAG_BITS);
+                mark ^= !one;
+            }
+            phase = (phase + (mark ? MARK : SPACE) / rate) % 1;
+            return Math.sin(2 * Math.PI * phase);
         }
     }
 }

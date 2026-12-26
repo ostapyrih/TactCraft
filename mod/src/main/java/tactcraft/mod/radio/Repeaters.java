@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -177,8 +176,11 @@ public final class Repeaters extends SavedData {
             boolean carrier = level >= settings.squelch * SQUELCH_DB;
             busy = carrier ? busy + 1 : 0;
             hang = carrier ? HANG_TICKS : Math.max(0, hang - 1);
-            UUID speaker = carrier ? heard.speaker() : null;
-            transmitter.say(speaker, carrier ? heard.quality() : 1);
+            if (carrier) {
+                transmitter.relay(heard);
+            } else {
+                transmitter.say(null, 1);
+            }
             transmitter.key(hang > 0 && busy <= settings.timeout * 20);
         }
 

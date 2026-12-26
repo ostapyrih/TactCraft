@@ -186,7 +186,7 @@ public final class Walkies {
             }
             int quality = open ? (int) Math.round(heard.quality() * 20) * 5 : 0;
             int meter = talking ? 0 : meter(heard);
-            RadioPayload state = new RadioPayload(band, true, talking, open, quality, meter, settings.volume());
+            RadioPayload state = new RadioPayload(band, true, talking, open, open && heard.tones(), quality, meter, settings.volume());
             if (!state.equals(sent)) {
                 sent = state;
                 send(player, state);

@@ -105,7 +105,7 @@ public final class AnalyzerBlockEntity extends RadioDeviceBlockEntity {
             Heard heard = tap.heard();
             boolean open = heard.aboveNoise() > SQUELCH_DB;
             // The band only says how it sounds: AM or FM.
-            sound = new RadioPayload(listening < 30 ? Band.CB : Band.VHF, true, false, open, open ? (int) Math.round(heard.quality() * 20) * 5 : 0,
+            sound = new RadioPayload(listening < 30 ? Band.CB : Band.VHF, true, false, open, open && heard.tones(), open ? (int) Math.round(heard.quality() * 20) * 5 : 0,
                     Walkies.meter(heard), VOLUME);
         }
         UUID speaker = sound.open() && sound.quality() > 0 ? tap.heard().speaker() : null;

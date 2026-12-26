@@ -464,4 +464,25 @@ class EtherTest {
         }
         assertEquals(hear(analyser, Mode.FM, 145.25).signalDbm(), Decibels.fromMilliwatts(total), 1.5);
     }
+
+    /** The band is shared: a voice set brings out the tones of a packet, and fast packets as noise. */
+    @Test
+    void aVoiceSetPlaysPackets() {
+        Site modem = site(0, 0), walkie = site(50, 0);
+        Transmission packet = talk(modem, Mode.AFSK_1200, VHF, FIVE_WATTS);
+        Reception heard = hear(walkie, Mode.FM, VHF);
+        assertSame(packet, heard.strongest());
+        assertEquals(Mode.Sound.TONES, heard.sound());
+        assertTrue(heard.voiceQuality(Mode.FM) > 0.95);
+        assertNull(hear(walkie, Mode.FM, VHF + 0.025).sound(), "the next channel");
+        assertNull(hear(walkie, Mode.FSK_9600, VHF).sound(), "another modem");
+        ether.stop(packet, ether.now());
+        talk(modem, Mode.FSK_9600, VHF, FIVE_WATTS);
+        assertEquals(Mode.Sound.NOISE, hear(walkie, Mode.FM, VHF).sound());
+        assertNull(hear(walkie, Mode.AM, VHF).sound(), "another modulation");
+        Receiver set = ether.addReceiver(walkie, Antenna.whip(0, VHF), Mode.FM, VHF, 7);
+        assertTrue(ether.level(set) > ether.emptyLevel(set) + 20, "it opens the squelch all the same");
+        talk(site(50, 5), Mode.FM, VHF, FIVE_WATTS);
+        assertEquals(Mode.Sound.SPEECH, hear(walkie, Mode.FM, VHF).sound());
+    }
 }

@@ -64,7 +64,7 @@ final class WalkieSound extends AbstractSoundInstance {
         if (sound != null) {
             sound.quiet = 0;
             sound.open = payload.open();
-            sound.hiss.set(payload.band().isFm(), payload.open(), payload.quality() / 100.0, payload.volume() / 10.0);
+            sound.hiss.set(payload.band().isFm(), payload.open(), payload.tones(), payload.quality() / 100.0, payload.volume() / 10.0);
         }
     }
 

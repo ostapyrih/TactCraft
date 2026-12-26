@@ -44,19 +44,30 @@ class SpeakerSoundTest {
     void goodSignalSilencesTheHiss() {
         SpeakerSound.Hiss hiss = new SpeakerSound.Hiss(RATE);
         assertTrue(hiss(hiss, 0.2) == 0);
-        hiss.set(true, true, 0, 1);
+        hiss.set(true, true, false, 0, 1);
         hiss(hiss, 0.2);
         double noise = hiss(hiss, 0.5);
         assertTrue(noise > 0.02, "noise " + noise);
-        hiss.set(true, true, 1, 1);
+        hiss.set(true, true, false, 1, 1);
         hiss(hiss, 0.3);
         assertTrue(hiss(hiss, 0.2) < noise / 50);
-        hiss.set(true, false, 0, 1);
+        hiss.set(true, false, false, 0, 1);
         assertTrue(hiss(hiss, 0.09) > noise / 2);  // the tail
         hiss(hiss, 0.3);
         assertTrue(hiss(hiss, 0.2) < noise / 50);
-        hiss.set(false, true, 1, 1);
+        hiss.set(false, true, false, 1, 1);
         hiss(hiss, 0.3);
         assertTrue(hiss(hiss, 0.2) > noise / 20);  // AM always hisses a little
+    }
+
+    @Test
+    void packetsAreHeardAsTones() {
+        SpeakerSound.Hiss speaker = new SpeakerSound.Hiss(RATE);
+        speaker.set(true, true, true, 1, 1);
+        hiss(speaker, 0.2);
+        assertTrue(hiss(speaker, 0.5) > 0.1);
+        speaker.set(true, true, false, 1, 1);
+        hiss(speaker, 0.3);
+        assertTrue(hiss(speaker, 0.2) < 0.001, "a silent carrier");
     }
 }

@@ -99,7 +99,7 @@ public final class BaseStationBlockEntity extends PanelRadioBlockEntity {
         radio.key(talking);
         Heard heard = radio.heard();
         boolean open = !talking && settings().opensAt(heard.aboveNoise());
-        state = new RadioPayload(band(), true, talking, open, open ? (int) Math.round(heard.quality() * 20) * 5 : 0,
+        state = new RadioPayload(band(), true, talking, open, open && heard.tones(), open ? (int) Math.round(heard.quality() * 20) * 5 : 0,
                 talking ? 0 : Walkies.meter(heard), settings().volume());
         if (open && heard.speaker() != null && heard.quality() > 0.02) {
             for (Player player : level.players()) {

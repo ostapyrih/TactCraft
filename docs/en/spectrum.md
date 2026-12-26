@@ -29,7 +29,9 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 
 ### Listening in
 
-Click the signal of a radio or of a **1G** telephone: 1G is not encrypted, so everybody near the analyser hears the call. On the frequency of the telephone you hear the one who speaks into it, 45 MHz higher both. **GSM** is encrypted and gives only noise. This needs Simple Voice Chat.
+Click the signal of a radio or of a **1G** telephone: 1G is not encrypted, so everybody near the analyser hears the call. On the frequency of the telephone you hear the one who speaks into it, 45 MHz higher both. **GSM** is encrypted and gives only noise. Voices need Simple Voice Chat.
+
+A radio modem at 1200 bit/s squeals and rattles, at 9600 it sounds like noise. A walkie-talkie plays the same: if it squeals, there is a modem on the channel and not a person.
 
 ### From a computer
 

@@ -38,9 +38,9 @@ public final class Receiver {
 
     public void setAntenna(Antenna antenna) { this.antenna = antenna; }
 
-    /** Near enough to the frequency to understand it, and in the same language. */
+    /** Near enough to the frequency, and something this receiver brings out. */
     boolean understands(Transmission t) {
-        return t.mode == mode && Math.abs(t.mhz - mhz) * 1e6 <= mode.bandwidth() / 4 && sharesSlot(t);
+        return mode.demodulates(t.mode) && Math.abs(t.mhz - mhz) * 1e6 <= mode.bandwidth() / 4 && sharesSlot(t);
     }
 
     boolean sharesSlot(Transmission t) {

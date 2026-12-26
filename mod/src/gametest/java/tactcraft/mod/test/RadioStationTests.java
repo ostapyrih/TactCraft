@@ -19,6 +19,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.network.RadioPayload;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
 import tactcraft.mod.radio.BaseStationBlockEntity;
@@ -167,6 +168,58 @@ public final class RadioStationTests {
                     test.assertFalse(repeater.repeater().isSending(), "stays on the air, signal " + repeater.repeater().signal() + ", speaks " + a.isUsingItem());
                     leave(a, b);
                 })
+                .thenSucceed();
+    }
+
+    /** The air does not ask who sends: walkie-talkies, the analyser and a repeater all play the packets of a modem. */
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "packetsAreHeardOnVoiceSets")
+    public static void packetsAreHeardOnVoiceSets(GameTestHelper test) {
+        test.setBlock(new BlockPos(2, 1, 3), Registry.RADIO_MODEM.get());
+        RadioModemBlockEntity modem = test.getBlockEntity(new BlockPos(2, 1, 3));
+        antenna(test, modem, 0, Registry.ANTENNA_WHIP.get(), new BlockPos(0, 1, 4));
+        RepeaterBlockEntity repeater = place(test, Registry.REPEATER.get(), new BlockPos(3, 1, 2));
+        if (TestPower.exists()) {
+            TestPower.plugIn(test.getLevel(), repeater.getBlockPos(), Direction.NORTH, 1, modem.getBlockPos());
+        }
+        antenna(test, repeater, 0, Registry.ANTENNA_WHIP.get(), new BlockPos(4, 1, 0));
+        antenna(test, repeater, 1, Registry.ANTENNA_WHIP.get(), new BlockPos(4, 1, 4));
+        int output = Band.VHF.channelAt(145.6), input = Band.VHF.channelAt(145);
+        ServerPlayer direct = player(test, 2.5, 0.5, Registry.WALKIE_VHF.toStack(), new WalkieSettings(true, input, 5, 1)),
+                far = player(test, 2.5, 4.5, Registry.WALKIE_VHF.toStack(), new WalkieSettings(true, output, 5, 1));
+        String text = "the quick brown fox ".repeat(8);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(repeater.repeater().isWorking(), "repeater is off"))
+                .thenExecute(() -> {
+                    type(repeater, "FREQ 145.6");
+                    type(modem, "MYCALL UT1ABC");
+                    type(modem, "FREQUENCY 145");
+                    type(modem, "CONVERSE");
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    test.assertFalse(Walkies.state(direct, Band.VHF).open(), "opens without a signal");
+                    for (int i = 0; i < 10; i++) {
+                        type(modem, text);
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    RadioPayload near = Walkies.state(direct, Band.VHF), relayed = Walkies.state(far, Band.VHF);
+                    test.assertTrue(near.open() && near.tones() && near.quality() > 90, "direct: " + near);
+                    test.assertTrue(relayed.open() && relayed.tones() && relayed.quality() > 50, "through the repeater: " + relayed);
+                })
+                .thenWaitUntil(() -> test.assertFalse(Walkies.state(direct, Band.VHF).open(), "the packets do not end"))
+                .thenExecute(() -> {
+                    type(modem, "\u0003BAUD 9600");
+                    type(modem, "CONVERSE");
+                    for (int i = 0; i < 10; i++) {
+                        type(modem, text);
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    RadioPayload near = Walkies.state(direct, Band.VHF);
+                    test.assertTrue(near.open() && !near.tones() && near.quality() == 0, "9600 bit/s has to hiss: " + near);
+                })
+                .thenExecute(() -> leave(direct, far))
                 .thenSucceed();
     }
 
