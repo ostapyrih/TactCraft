@@ -275,6 +275,14 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         }
     }
 
+    @Override
+    public void paste(String text) {
+        if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
+            computer.submit(machine -> machine.paste(text));
+            play(Registry.SOUND_KEY, worldPosition, 0.3F);
+        }
+    }
+
     private boolean hasPs2Mouse() { return device(PeripheralBlockEntity.Port.MOUSE) != null; }
 
     private SerialMouseBlockEntity serialMouse() {

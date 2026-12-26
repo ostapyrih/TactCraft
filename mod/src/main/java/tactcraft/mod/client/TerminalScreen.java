@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import tactcraft.emulator.PastedText;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
@@ -23,6 +24,7 @@ import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
 import tactcraft.mod.network.MousePayload;
+import tactcraft.mod.network.PastePayload;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Sitting at the computer: its picture fills the window and every key goes to it. Shift+Esc gets up. */
@@ -35,7 +37,11 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     private int left, top, pictureWidth, pictureHeight;
     private boolean showsPicture = true;
     private String problem;
-    private Button reset, ctrlAltDel, eject;
+    private Button reset, ctrlAltDel, paste, eject;
+    /** Ctrl+V is still down: what it repeats is not for the computer. */
+    private boolean pasteKeyDown;
+    private Component notice;
+    private long noticeEnd;
     private final boolean isAt;
     /** Whether the mouse moves the one of the computer. */
     private boolean captured;
@@ -58,7 +64,8 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         button("gui.tactcraft.power", 0, () -> press(ButtonPayload.Button.POWER));
         reset = button("gui.tactcraft.reset", 1, () -> press(ButtonPayload.Button.RESET));
         ctrlAltDel = button("Ctrl+Alt+Del", 2, this::restart);
-        eject = palmtop() == null ? null : button("gui.tactcraft.eject_card", 3, () -> press(ButtonPayload.Button.EJECT_CARD));
+        paste = button("gui.tactcraft.paste", 3, this::paste);
+        eject = palmtop() == null ? null : button("gui.tactcraft.eject_card", 4, () -> press(ButtonPayload.Button.EJECT_CARD));
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(left + pictureWidth + GAP, top + pictureHeight - 18, PANEL, 18).build());
     }
@@ -85,6 +92,20 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         for (int key : keys) {
             send(key | 0x80);
         }
+    }
+
+    /** Types what was copied outside Minecraft. */
+    private void paste() {
+        PastedText pasted = PastedText.of(minecraft.keyboardHandler.getClipboard());
+        releaseAll();  // Ctrl of Ctrl+V would turn the letters into commands
+        if (!pasted.text().isEmpty()) {
+            PacketDistributor.sendToServer(new PastePayload(pcCase, pasted.text()));
+        }
+        notice = pasted.text().isEmpty() ? Component.translatable("gui.tactcraft.paste_empty")
+                : pasted.cut() ? Component.translatable("gui.tactcraft.paste_cut", pasted.text().length())
+                : pasted.replaced() > 0 ? Component.translatable("gui.tactcraft.paste_replaced", pasted.replaced())
+                : Component.translatable("gui.tactcraft.paste_typing");
+        noticeEnd = System.currentTimeMillis() + 5000;
     }
 
     @Override
@@ -132,11 +153,12 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         boolean on = screen != null;
         reset.active = on;
         ctrlAltDel.active = on;
+        paste.active = on && problem == null;
         int side = left + pictureWidth + GAP;
         graphics.fill(side, top + 2, side + 6, top + 8, on ? 0xFF38E048 : 0xFF4A4D4B);
         graphics.drawString(font, Component.translatable(on ? "gui.tactcraft.on" : "gui.tactcraft.off"), side + 9, top + 1, 0xFFE0E0E0);
         if (minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost computer && computer.hasMouse()) {
-            int y = top + 82;
+            int y = top + 103;
             for (var line : font.split(Component.translatable(captured ? "gui.tactcraft.mouse_release" : "gui.tactcraft.mouse_capture"), PANEL)) {
                 graphics.drawString(font, line, side, y, 0xFFA0A0A0);
                 y += 10;
@@ -144,7 +166,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         }
         if (eject != null && palmtop() != null) {
             eject.active = palmtop().hasCard();
-            int y = top + 104;
+            int y = top + 122;
             for (String drive : List.of("gui.tactcraft.palmtop_a", "gui.tactcraft.palmtop_c", "gui.tactcraft.palmtop_d")) {
                 for (var line : font.split(Component.translatable(drive), PANEL)) {
                     graphics.drawString(font, line, side, y, 0xFFA0A0A0);
@@ -156,6 +178,13 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         if (on && showsPicture) {
             screen.smooth();
             graphics.blit(screen.texture(), left, top, pictureWidth, pictureHeight, 0, 0, 640, 200, 640, 200);
+        }
+        if (notice != null && System.currentTimeMillis() < noticeEnd) {
+            var lines = font.split(notice, pictureWidth - 12);
+            graphics.fill(left, top, left + pictureWidth, top + 7 + lines.size() * 10, 0xE0101512);
+            for (int i = 0; i < lines.size(); i++) {
+                graphics.drawCenteredString(font, lines.get(i), left + pictureWidth / 2, top + 4 + i * 10, 0xFFFFE9A8);
+            }
         }
         String hint = screen == null ? "message.tactcraft.switched_off"
                 : problem;
@@ -193,6 +222,13 @@ final class TerminalScreen extends Screen implements KeyGrabber {
             onClose();
             return true;
         }
+        if (key == GLFW.GLFW_KEY_V && (pasteKeyDown || (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_ALT)) == GLFW.GLFW_MOD_CONTROL)) {
+            if (!pasteKeyDown && paste.active) {
+                paste();
+            }
+            pasteKeyDown = true;
+            return true;
+        }
         int code = code(key);
         if (code != 0) {
             held.add(code);
@@ -203,6 +239,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
 
     @Override
     public boolean keyReleased(int key, int scan, int modifiers) {
+        if (key == GLFW.GLFW_KEY_V) {
+            pasteKeyDown = false;
+        }
         int code = code(key);
         if (code != 0 && held.remove(code)) {
             send(code | 0x80);
@@ -283,7 +322,12 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     @Override
     public void removed() {
         capture(false);
-        held.forEach(code -> send(code | 0x80));  // or the computer would think they are still down
+        releaseAll();
+    }
+
+    /** Or the computer would think they are still down. */
+    private void releaseAll() {
+        held.forEach(code -> send(code | 0x80));
         held.clear();
     }
 

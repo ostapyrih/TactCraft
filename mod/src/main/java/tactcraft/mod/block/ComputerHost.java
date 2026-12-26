@@ -32,6 +32,9 @@ public interface ComputerHost {
     /** A key event from a player, as an XT scan code. */
     void key(int scanCode);
 
+    /** Types a text that a player brought from elsewhere. */
+    void paste(String text);
+
     /** Whether a mouse is connected, also for clients. */
     default boolean hasMouse() { return false; }
 

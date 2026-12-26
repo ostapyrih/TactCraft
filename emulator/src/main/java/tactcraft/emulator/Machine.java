@@ -94,6 +94,8 @@ public final class Machine {
     private long tickStart;
 
     private final ArrayDeque<Integer> keys = new ArrayDeque<>();
+    /** Pasted text that still has to be typed. */
+    private String pasted = "";
     private int scanCode;
     private boolean scanCodeWaiting;
     private int systemControl;  // port 61
@@ -168,6 +170,7 @@ public final class Machine {
         long start = tickStart = clock();
         long end = slots + speed / TICKS_PER_SECOND;
         int executed = 0;
+        typePasted();
         while (slots < end) {
             long now = clock();
             fireEvents(now);
@@ -217,8 +220,49 @@ public final class Machine {
     /**
      * Queues a key event as an XT scan code; releases have bit 7 set. Dropped when the queue is full.
      * The keys that only later keyboards have begin with E0h, as an event of its own.
+     * While pasted text is being typed, the next key only stops that.
      */
     public void key(int code) {
+        if (!pasted.isEmpty() && (code < 0x80 || code == 0xE0)) {
+            // Shift, Ctrl and Alt would change the letters of the text.
+            if (code != 0xE0 && code != 0x2A && code != 0x36 && code != 0x1D && code != 0x38) {
+                pasted = "";
+            }
+            return;
+        }
+        typeKey(code);
+    }
+
+    /** Types a text as fast as the program reads it. See {@link PastedText}. Replaces one that is not finished. */
+    public void paste(String text) { pasted = text; }
+
+    /** Fills the keyboard buffer of the BIOS up, but never over: it would beep and lose the rest. */
+    private void typePasted() {
+        if (pasted.isEmpty() || (keyboard != null ? keyboard.hasKeys() : scanCodeWaiting || !keys.isEmpty())) {
+            return;
+        }
+        int waiting = (mem.read8(0x41C) - mem.read8(0x41A) & 0x1F) / 2;
+        boolean capsLock = (mem.read8(0x417) & 0x40) != 0;
+        int count = Math.min(pasted.length(), Math.max(0, 14 - waiting));
+        for (int i = 0; i < count; i++) {
+            char c = pasted.charAt(i);
+            int key = PastedText.key(c);
+            if (key != 0) {
+                boolean shift = (key & 0x100) != 0 ^ (capsLock && Character.isLetter(c));
+                if (shift) {
+                    typeKey(0x2A);
+                }
+                typeKey(key & 0x7F);
+                typeKey(key & 0x7F | 0x80);
+                if (shift) {
+                    typeKey(0xAA);
+                }
+            }
+        }
+        pasted = pasted.substring(count);
+    }
+
+    private void typeKey(int code) {
         if (keyboard != null) {
             keyboard.key(code, clock());
             return;
@@ -245,6 +289,7 @@ public final class Machine {
 
     /** The reset button: starts anew whatever the program is doing. */
     public void reset() {
+        pasted = "";
         keys.clear();
         scanCodeWaiting = false;
         systemControl = 0;

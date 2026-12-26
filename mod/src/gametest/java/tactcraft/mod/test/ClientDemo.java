@@ -261,8 +261,20 @@ public final class ClientDemo {
                 mc.options.hideGui = false;
                 ClientAccess.openTerminal(PALMTOP);
             });
-            case 906 -> when(true, 30, () -> shoot("palmtop_screen"));
-            case 907 -> when(true, 1, mc::stop);
+            case 906 -> when(true, 30, () -> {
+                shoot("palmtop_screen");
+                server(level -> ComputerTests.type(palmtop(level), 0x01, 0x81));
+            });
+            case 907 -> when(true, 30, () -> {
+                mc.keyboardHandler.setClipboard("cls\necho Pasted from outside: \u201CHello\u201D \u0407\n");
+                long window = mc.getWindow().getWindow();
+                for (int[] key : new int[][] {{GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_PRESS}, {GLFW.GLFW_KEY_V, GLFW.GLFW_PRESS},
+                        {GLFW.GLFW_KEY_V, GLFW.GLFW_REPEAT}, {GLFW.GLFW_KEY_V, GLFW.GLFW_RELEASE}, {GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_RELEASE}}) {
+                    mc.keyboardHandler.keyPress(window, key[0], 0, key[1], GLFW.GLFW_MOD_CONTROL);
+                }
+            });
+            case 908 -> when(true, 1, () -> shoot("palmtop_ctrl_v"));
+            case 909 -> when(true, 1, mc::stop);
             case 910 -> when(true, 200, () -> {
                 mc.options.hideGui = true;
                 server(level -> ComputerTests.type(palmtop(level), "dir d:/w\r"));

@@ -163,6 +163,13 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         }
     }
 
+    @Override
+    public void paste(String text) {
+        if (computer != null) {
+            computer.submit(machine -> machine.paste(text));
+        }
+    }
+
     // ---- Work ----
 
     private boolean hasPower() { return mains.isPresent() || Rechargeable.charge(item) > 0; }

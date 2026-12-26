@@ -72,6 +72,8 @@ final class KeyboardController {
         }
     }
 
+    boolean hasKeys() { return !keys.isEmpty(); }
+
     /** @param x to the right @param y down @param pressed bit 0 left, bit 1 right, bit 2 middle */
     void moveMouse(int x, int y, int pressed, long now) {
         if (!hasMouse || !mouseOn) {

@@ -35,11 +35,21 @@ A program starts by its name: `edit`, `term`, `xfer`.
 |---|---|
 | <kbd>Shift</kbd> + <kbd>Esc</kbd> | leave the computer, it keeps running |
 | <kbd>Ctrl</kbd> + <kbd>C</kbd> | stop a command |
+| <kbd>Ctrl</kbd> + <kbd>V</kbd> | paste text copied outside the game |
 | <kbd>F3</kbd> | repeat the last command |
 | <kbd>F8</kbd> while it starts | choose what to boot from |
 | <kbd>Del</kbd> while it starts | BIOS setup: time and order of the disks |
 
 **Power**, **Reset** and **Ctrl+Alt+Del** are buttons next to the screen.
+
+## Pasting text from outside
+
+Copy text in a browser or anywhere else, sit down at the computer and press <kbd>Ctrl</kbd>+<kbd>V</kbd> or the **Paste** button next to the screen. The computer types it as if you did, so it works everywhere: at the prompt, in `EDIT`, in `TERM`, in programs for Vikna.
+
+- **A long text** takes a while. Any key stops it.
+- **At the prompt** every line runs as a command, so look at what you paste.
+- **Letters outside the English alphabet** are not on this keyboard: accents are dropped, the rest becomes `?`.
+- **The limit** is 30,000 characters at a time.
 
 ## Starting something by itself
 
