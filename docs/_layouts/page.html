@@ -2,7 +2,11 @@
 {%- assign file = page.name | split: '.' | first -%}
 {%- assign flat = '' | split: '' -%}
 {%- for section in site.data.pages -%}{%- for p in section.pages -%}{%- assign flat = flat | push: p -%}{%- endfor -%}{%- endfor -%}
-{%- for p in flat -%}{%- if p.id == file -%}{%- assign entry = p -%}{%- assign at = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- assign path = page.path | remove_first: page.lang | remove_first: '/' -%}
+{%- assign thing = nil -%}{%- if path contains 'items/' -%}{%- assign thing = site.data.items[file] -%}{%- endif -%}
+{%- for p in flat -%}{%- if thing == nil and p.id == file -%}{%- assign entry = p -%}{%- assign at = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- if thing -%}{%- assign entry = thing -%}{%- assign file = 'items' -%}{%- endif -%}
+{%- assign other = path | replace: '.md', '.html' -%}
 <!DOCTYPE html>
 <html lang="{{ page.lang }}">
 <head>
@@ -14,7 +18,7 @@
 <meta property="og:description" content="{{ page.description | escape }}">
 <meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/images/computers.png">
 <link rel="icon" href="{{ site.baseurl }}/images/items/pc_case_xt.png">
-<link rel="alternate" hreflang="{{ words.code }}" href="{{ site.url }}{{ site.baseurl }}/{{ words.code }}/{{ page.name | replace: '.md', '.html' }}">
+<link rel="alternate" hreflang="{{ words.code }}" href="{{ site.url }}{{ site.baseurl }}/{{ words.code }}/{{ other }}">
 <link rel="stylesheet" href="{{ site.baseurl }}/assets/wiki.css">
 <script src="{{ site.baseurl }}/assets/wiki.js" defer></script>
 </head>
@@ -23,7 +27,7 @@
 <button id="menu" aria-label="{{ words.menu }}" aria-expanded="false">☰</button>
 <a class="brand" href="{{ site.baseurl }}/{{ page.lang }}/"><img src="{{ site.baseurl }}/images/items/pc_case_xt.png" alt="" width="32" height="32">TactCraft</a>
 <div class="search"><input id="search" type="search" placeholder="{{ words.search }}" aria-label="{{ words.search }}" autocomplete="off"><div id="found" hidden></div></div>
-<a class="lang" lang="{{ words.code }}" href="{{ site.baseurl }}/{{ words.code }}/{{ page.name | replace: '.md', '.html' | replace: 'index.html', '' }}">{{ words.other }}</a>
+<a class="lang" lang="{{ words.code }}" href="{{ site.baseurl }}/{{ words.code }}/{{ other | replace: 'index.html', '' }}">{{ words.other }}</a>
 </header>
 <nav id="nav">
 {%- for section in site.data.pages %}
@@ -40,9 +44,11 @@
 <h1>{{ page.heading | default: entry[page.lang] }}</h1>
 {{ content }}
 <footer>
+{%- if thing %}<a href="{{ site.baseurl }}/{{ page.lang }}/items.html"><small>{{ words.previous }}</small>{{ words.all_items }}</a>{% else -%}
 {%- assign before = at | minus: 1 -%}{%- assign after = at | plus: 1 -%}
 {%- if at > 0 %}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if flat[before].id != 'index' %}{{ flat[before].id }}.html{% endif %}"><small>{{ words.previous }}</small>{{ flat[before][page.lang] }}</a>{% endif -%}
 {%- if flat[after] %}<a class="after" href="{{ site.baseurl }}/{{ page.lang }}/{{ flat[after].id }}.html"><small>{{ words.next }}</small>{{ flat[after][page.lang] }}</a>{% endif -%}
+{%- endif -%}
 </footer>
 </main>
 </body>

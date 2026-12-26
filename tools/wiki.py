@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Prepares the wiki in docs/ from the files of the mod: names and recipes, and pictures of items.
+Every block and item has a page of its own in docs/uk/items and docs/en/items; its description says what it is for.
 
     python3 tools/wiki.py            names and recipes; run it after changing either
-    python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons; needs Pillow
+    python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons on a screen of 1920x1080; needs Pillow
 """
 import json
 import sys
@@ -80,6 +81,8 @@ def recipes():
         kind, *rest = key.split('.')
         if kind in ('item', 'block') and len(rest) == 2:
             items[rest[1]] = {'en': en, 'uk': names['uk'][key], 'own': True}
+            if rest[1].startswith('floppy_') and 'drive_' not in rest[1] and not rest[1].endswith('blank'):
+                items[rest[1]]['software'] = True  # bought, and described with the programs
 
     found = {}
     for path in sorted((MOD / 'data/tactcraft/recipe').glob('*.json')):
@@ -100,25 +103,50 @@ def recipes():
         sys.exit('Put these into a group: ' + ' '.join(found))
     write('items.json', dict(sorted(items.items())))
     write('recipes.json', groups)
+    things(items)
     missing = [name for name in items if not (DOCS / f'images/items/{name}.png').exists()]
     if missing and '--icons' not in sys.argv:
         print('No picture yet:', *missing)
+
+
+def purpose(name, lang):
+    path = DOCS / lang / 'items' / f'{name}.md'
+    if not path.exists():
+        sys.exit(f'Write a page: {path.relative_to(ROOT)}')
+    return json.loads(next(line for line in path.read_text(encoding='utf-8').splitlines() if line.startswith('description: '))[13:])
+
+
+def things(items):
+    groups = [{'id': gid, 'en': en, 'uk': uk, 'things': [{'id': name, 'en': purpose(name, 'en'), 'uk': purpose(name, 'uk')}
+              for name in ids.replace('printer_paper', 'printer_paper printout').split() if 'software' not in items[name]]} for gid, en, uk, ids in GROUPS]
+    listed = {thing['id'] for group in groups for thing in group['things']}
+    left = [name for name, item in items.items() if 'own' in item and 'software' not in item and name not in listed]
+    if left:
+        sys.exit('Put these into a group: ' + ' '.join(left))
+    write('things.json', groups)
 
 
 def icons():
     from PIL import Image, ImageChops
     columns, *names = (DEMO / 'icons.txt').read_text().split()
     black, white = (Image.open(DEMO / f'screenshots/icons_{c}.png').convert('RGB') for c in ('black', 'white'))
-    if (len(names) - 1) // int(columns) * 64 + 64 > black.height:
+    step, size = 96, 64
+    if (len(names) - 1) // int(columns) * step + step > black.height or int(columns) * step > black.width:
         sys.exit('The items do not fit on the screen')
     for i, name in enumerate(names):
-        x, y = i % int(columns) * 64, i // int(columns) * 64
-        dark, light = (image.crop((x, y, x + 64, y + 64)) for image in (black, white))
+        x, y = i % int(columns) * step, i // int(columns) * step
+        dark, light = (image.crop((x, y, x + step, y + step)) for image in (black, white))
         alpha = ImageChops.invert(ImageChops.subtract(light, dark).convert('L'))
         # On black every colour is already multiplied by its opacity.
         pixels = [tuple(min(255, c * 255 // a) for c in p) + (a,) if a else (0, 0, 0, 0) for p, a in zip(dark.getdata(), alpha.getdata())]
-        icon = Image.new('RGBA', (64, 64))
+        icon = Image.new('RGBA', (step, step))
         icon.putdata(pixels)
+        # Usually the slot in the middle; moved when a model stands out of it.
+        left, top, right, bottom = icon.getbbox()
+        side = max(size, right - left, bottom - top)
+        middle = (step - side) // 2
+        at = [min(max(middle, high - side), low) for low, high in ((left, right), (top, bottom))]
+        icon = icon.crop((*at, at[0] + side, at[1] + side))
         icon.save(DOCS / f'images/items/{name}.png', optimize=True)
 
 

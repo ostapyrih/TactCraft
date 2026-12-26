@@ -4,6 +4,7 @@
     - {id: index, uk: Що ти хочеш зробити?, en: What do you want to do?}
     - {id: first-computer, uk: "Перший комп'ютер", en: Your first computer}
     - {id: connections, uk: Що куди вмикати, en: What goes where}
+    - {id: items, uk: Блоки й предмети, en: Blocks and items}
     - {id: problems, uk: Не працює?, en: Not working?}
 - title: {uk: "Комп'ютер", en: Computer}
   pages:

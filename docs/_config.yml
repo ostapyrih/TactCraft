@@ -9,3 +9,7 @@ defaults:
     values: {layout: page, lang: uk}
   - scope: {path: en}
     values: {layout: page, lang: en}
+  - scope: {path: uk/items}
+    values: {layout: thing, lang: uk}
+  - scope: {path: en/items}
+    values: {layout: thing, lang: en}

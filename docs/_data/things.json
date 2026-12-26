@@ -1,0 +1,668 @@
+[
+ {
+  "id": "computer",
+  "en": "Computer",
+  "uk": "Комп'ютер",
+  "things": [
+   {
+    "id": "screwdriver",
+    "en": "Opens the case of a computer and takes cables off. You need it first.",
+    "uk": "Відкриває корпус комп'ютера і знімає кабелі. Знадобиться найпершою."
+   },
+   {
+    "id": "pc_case_xt",
+    "en": "The case of the first computer, an XT. All its parts go in here.",
+    "uk": "Корпус найпершого комп'ютера, XT. У нього ставлять усі деталі."
+   },
+   {
+    "id": "motherboard_xt",
+    "en": "The base of an XT computer: it joins the processor, the memory and the cards.",
+    "uk": "Основа комп'ютера XT: з'єднує процесор, пам'ять і карти."
+   },
+   {
+    "id": "cpu_8086",
+    "en": "The processor of an XT: it runs all programs. The computer does not start without it.",
+    "uk": "Процесор XT: виконує всі програми. Без нього комп'ютер не запуститься."
+   },
+   {
+    "id": "bios_chip",
+    "en": "The first program of a computer: it checks the parts and starts the system from a disk.",
+    "uk": "Перша програма комп'ютера: перевіряє деталі й запускає систему з диска."
+   },
+   {
+    "id": "ram_64k",
+    "en": "The smallest memory for an XT. Cheap, but too little for most programs on its own.",
+    "uk": "Найменша пам'ять для XT. Дешева, але сама по собі замала для більшості програм."
+   },
+   {
+    "id": "ram_256k",
+    "en": "The main memory for an XT. Two are enough for every program.",
+    "uk": "Основна пам'ять для XT. Двох досить для всіх програм."
+   },
+   {
+    "id": "psu_xt_63w",
+    "en": "A cheap power supply for an XT without a hard disk.",
+    "uk": "Дешевий блок живлення для XT без жорсткого диска."
+   },
+   {
+    "id": "psu_xt_130w",
+    "en": "The power supply for an XT with a hard disk. If in doubt, take this one.",
+    "uk": "Блок живлення для XT із жорстким диском. Якщо вагаєшся, бери цей."
+   },
+   {
+    "id": "card_mda",
+    "en": "The video card for green text. The simplest and the sharpest.",
+    "uk": "Відеокарта для зеленого тексту. Найпростіша й найчіткіша."
+   },
+   {
+    "id": "card_cga",
+    "en": "The first colour card: 16 colours of text and simple graphics.",
+    "uk": "Перша кольорова відеокарта: 16 кольорів у тексті та проста графіка."
+   },
+   {
+    "id": "card_floppy_xt",
+    "en": "Runs the floppy drives of an XT. Without it a drive does nothing.",
+    "uk": "Керує дисководами в XT. Без неї дисковод мовчить."
+   },
+   {
+    "id": "floppy_drive_360k",
+    "en": "The drive of an XT: reads and writes 5.25\" floppies of 360 KB.",
+    "uk": "Дисковод XT: читає й пише дискети 5,25\" на 360 КБ."
+   },
+   {
+    "id": "card_mfm_xt",
+    "en": "Runs the hard disk of an XT. The disk does not work without it.",
+    "uk": "Керує жорстким диском у XT. Диск без неї не працює."
+   },
+   {
+    "id": "hard_drive_mfm_20mb",
+    "en": "The 20 MB hard disk of an XT: system and files at hand, without floppies.",
+    "uk": "Жорсткий диск XT на 20 МБ: система й файли завжди під рукою, без дискет."
+   },
+   {
+    "id": "case_fan",
+    "en": "Cools the computer: it heats up almost half as much.",
+    "uk": "Охолоджує комп'ютер: нагрів майже вдвічі менший."
+   },
+   {
+    "id": "ups",
+    "en": "A battery inside the case: the computer stays on when the power fails.",
+    "uk": "Батарея всередині корпуса: комп'ютер не вимкнеться, коли зникне світло."
+   },
+   {
+    "id": "monitor_mono",
+    "en": "A green monitor for text. The cheapest, and it takes the least power.",
+    "uk": "Зелений монітор для тексту. Найдешевший і бере найменше струму."
+   },
+   {
+    "id": "monitor_color",
+    "en": "A colour monitor for an XT: 16 colours and simple graphics.",
+    "uk": "Кольоровий монітор для XT: 16 кольорів і проста графіка."
+   },
+   {
+    "id": "keyboard_xt",
+    "en": "The keyboard of an XT. Without it you cannot tell the computer anything.",
+    "uk": "Клавіатура для XT. Без неї комп'ютеру нічого не напишеш."
+   }
+  ]
+ },
+ {
+  "id": "at",
+  "en": "286 computer",
+  "uk": "Комп'ютер 286",
+  "things": [
+   {
+    "id": "pc_case_at",
+    "en": "The case of a 286 computer: about four times as fast as an XT, up to 4 MB of memory, runs Vikna 2.1.",
+    "uk": "Корпус комп'ютера 286: приблизно вчетверо швидший за XT, до 4 МБ пам'яті, працює з Vikna 2.1."
+   },
+   {
+    "id": "motherboard_286",
+    "en": "The base of a 286 computer. Put it into the case first.",
+    "uk": "Основа комп'ютера 286. Став її в корпус першою."
+   },
+   {
+    "id": "cpu_286",
+    "en": "The 286 processor: about 4 times as fast as that of an XT.",
+    "uk": "Процесор 286: приблизно в 4 рази швидший за процесор XT."
+   },
+   {
+    "id": "ram_sipp_256k",
+    "en": "Small memory for a 286. Four of them make 1 MB.",
+    "uk": "Мала пам'ять для 286. Чотири такі дають 1 МБ."
+   },
+   {
+    "id": "ram_sipp_1mb",
+    "en": "Large memory for a 286: 1 MB on one strip.",
+    "uk": "Велика пам'ять для 286: 1 МБ однією планкою."
+   },
+   {
+    "id": "psu_at_200w",
+    "en": "A 200 W power supply for a 286.",
+    "uk": "Блок живлення на 200 Вт для 286."
+   },
+   {
+    "id": "card_ega",
+    "en": "The video card of a 286: sharp colour graphics for Vikna 2.1.",
+    "uk": "Відеокарта 286: чітка кольорова графіка для Vikna 2.1."
+   },
+   {
+    "id": "card_disk_at",
+    "en": "One card for the floppy drives and the hard disk of a 286.",
+    "uk": "Одна карта на дисководи й жорсткий диск у 286."
+   },
+   {
+    "id": "card_serial_at",
+    "en": "A COM port with a small connector of 9 pins: for a mouse, modems and exchanges.",
+    "uk": "Порт COM із маленьким роз'ємом на 9 контактів: для миші, модемів і станцій."
+   },
+   {
+    "id": "floppy_drive_1200k",
+    "en": "The 5.25\" drive of a 286. It reads old and new floppies.",
+    "uk": "Дисковод 286 для дискет 5,25\". Читає і старі, і нові."
+   },
+   {
+    "id": "floppy_drive_720k",
+    "en": "The drive for small 3.5\" floppies in a 286.",
+    "uk": "Дисковод для маленьких дискет 3,5\" у 286."
+   },
+   {
+    "id": "hard_drive_mfm_40mb",
+    "en": "The 40 MB hard disk of a 286, drive `C:`.",
+    "uk": "Жорсткий диск 286 на 40 МБ, диск `C:`."
+   },
+   {
+    "id": "monitor_ega",
+    "en": "The colour monitor of a 286 with EGA.",
+    "uk": "Кольоровий монітор для 286 з EGA."
+   },
+   {
+    "id": "keyboard_at",
+    "en": "The keyboard of a 286. It fits a 386 too.",
+    "uk": "Клавіатура для 286. Підходить і до 386."
+   },
+   {
+    "id": "mouse_serial",
+    "en": "A mouse for a COM port. You use it in Vikna.",
+    "uk": "Миша для порту COM. Нею керують у Vikna."
+   }
+  ]
+ },
+ {
+  "id": "386",
+  "en": "386 computer",
+  "uk": "Комп'ютер 386",
+  "things": [
+   {
+    "id": "pc_case_tower",
+    "en": "The case of a 386 computer: the fastest, up to 16 MB of memory, runs Vikna 3.1.",
+    "uk": "Корпус комп'ютера 386: найшвидший, до 16 МБ пам'яті, працює з Vikna 3.1."
+   },
+   {
+    "id": "motherboard_386",
+    "en": "The base of a 386 computer. Put it into the case first.",
+    "uk": "Основа комп'ютера 386. Став її в корпус першою."
+   },
+   {
+    "id": "cpu_386",
+    "en": "The 386 processor: about 12 times as fast as that of an XT.",
+    "uk": "Процесор 386: приблизно в 12 разів швидший за процесор XT."
+   },
+   {
+    "id": "ram_simm_1mb",
+    "en": "1 MB of memory for a 386.",
+    "uk": "Пам'ять для 386 на 1 МБ."
+   },
+   {
+    "id": "ram_simm_4mb",
+    "en": "The largest memory in the mod: 4 MB on one strip for a 386.",
+    "uk": "Найбільша пам'ять у моді: 4 МБ однією планкою для 386."
+   },
+   {
+    "id": "psu_at_250w",
+    "en": "A 250 W power supply for a 386.",
+    "uk": "Блок живлення на 250 Вт для 386."
+   },
+   {
+    "id": "card_vga",
+    "en": "The video card of a 386: the best picture in the mod, for Vikna 3.1.",
+    "uk": "Відеокарта 386: найкраща картинка в моді, для Vikna 3.1."
+   },
+   {
+    "id": "card_ide",
+    "en": "One card for the floppy drives and the hard disk of a 386.",
+    "uk": "Одна карта на дисководи й жорсткий диск у 386."
+   },
+   {
+    "id": "floppy_drive_1440k",
+    "en": "The 3.5\" drive of a 386: the most space, and it reads older ones too.",
+    "uk": "Дисковод 386 для дискет 3,5\": найбільше місця, читає і старіші."
+   },
+   {
+    "id": "hard_drive_ide_100mb",
+    "en": "The largest hard disk: 100 MB for a 386, drive `C:`.",
+    "uk": "Найбільший жорсткий диск: 100 МБ для 386, диск `C:`."
+   },
+   {
+    "id": "monitor_vga",
+    "en": "The best monitor: a sharp colour picture for a 386.",
+    "uk": "Найкращий монітор: чітка кольорова картинка для 386."
+   },
+   {
+    "id": "keyboard_ps2",
+    "en": "The keyboard of a 386, with a small round plug.",
+    "uk": "Клавіатура для 386 з маленьким круглим штекером."
+   },
+   {
+    "id": "mouse_ps2",
+    "en": "The mouse of a 386. It leaves the COM ports free.",
+    "uk": "Миша для 386. Не займає порт COM."
+   }
+  ]
+ },
+ {
+  "id": "ports",
+  "en": "Ports, cables, printer",
+  "uk": "Порти, кабелі, принтер",
+  "things": [
+   {
+    "id": "video_cable",
+    "en": "Joins an MDA, CGA or EGA monitor to a computer.",
+    "uk": "З'єднує монітор MDA, CGA або EGA з комп'ютером."
+   },
+   {
+    "id": "vga_cable",
+    "en": "Joins a VGA monitor to a computer.",
+    "uk": "З'єднує монітор VGA з комп'ютером."
+   },
+   {
+    "id": "card_serial",
+    "en": "A COM port for a computer: modems, exchanges and other computers talk through it.",
+    "uk": "Порт COM для комп'ютера: через нього працюють модеми, станції та зв'язок з іншим комп'ютером."
+   },
+   {
+    "id": "serial_cable",
+    "en": "The cable for a COM port: two computers together, or a computer and a modem or an exchange.",
+    "uk": "Кабель для порту COM: два комп'ютери між собою або комп'ютер із модемом чи станцією."
+   },
+   {
+    "id": "adapter_db25_de9",
+    "en": "An adapter between the large and the small COM connector, 25 and 9 pins.",
+    "uk": "Перехідник між великим і малим роз'ємом COM, на 25 і на 9 контактів."
+   },
+   {
+    "id": "card_parallel",
+    "en": "The LPT port for a printer.",
+    "uk": "Порт LPT для принтера."
+   },
+   {
+    "id": "parallel_cable",
+    "en": "Joins the printer to a computer.",
+    "uk": "З'єднує принтер із комп'ютером."
+   },
+   {
+    "id": "printer_dot_matrix",
+    "en": "A dot matrix printer: puts text from the computer on paper.",
+    "uk": "Матричний принтер: друкує текст із комп'ютера на папір."
+   },
+   {
+    "id": "printer_paper",
+    "en": "Paper for the printer, 32 sheets in a pack.",
+    "uk": "Папір для принтера, 32 аркуші в пачці."
+   },
+   {
+    "id": "printout",
+    "en": "What the printer has printed. You can read it, give it away or sell it.",
+    "uk": "Те, що надрукував принтер. Можна читати, дарувати й продавати."
+   },
+   {
+    "id": "card_ne1000",
+    "en": "The network card of an XT: shared files and chat between computers on one cable.",
+    "uk": "Мережева карта для XT: спільні файли й чат між комп'ютерами на одному кабелі."
+   },
+   {
+    "id": "network_coax_cable",
+    "en": "The network cable: it runs from computer to computer in one chain.",
+    "uk": "Кабель мережі: тягнеться від комп'ютера до комп'ютера одним ланцюжком."
+   },
+   {
+    "id": "bnc_tee",
+    "en": "The T-connector: joins a computer to the network cable without breaking the line.",
+    "uk": "Трійник: під'єднує комп'ютер до мережевого кабелю, не розриваючи лінію."
+   },
+   {
+    "id": "bnc_terminator",
+    "en": "The plug for the end of a network cable. Without it the whole network is silent.",
+    "uk": "Заглушка на кінець мережевого кабелю. Без неї мовчить уся мережа."
+   },
+   {
+    "id": "card_ne2000",
+    "en": "The network card of a 286 and 386: works through a hub and with the old coax.",
+    "uk": "Мережева карта для 286 і 386: працює і через хаб, і зі старим коаксіалом."
+   },
+   {
+    "id": "network_utp_cable",
+    "en": "Twisted pair: from a computer to a hub, up to 100 blocks.",
+    "uk": "Кабель «вита пара»: від комп'ютера до хаба, до 100 блоків."
+   },
+   {
+    "id": "network_hub",
+    "en": "A hub: joins up to six computers in a network, each with its own cable.",
+    "uk": "Хаб: з'єднує до шести комп'ютерів у мережу, кожен своїм кабелем."
+   },
+   {
+    "id": "card_wavelan",
+    "en": "A network without cables: the computers find each other by radio.",
+    "uk": "Мережа без кабелів: комп'ютери бачать один одного по радіо."
+   }
+  ]
+ },
+ {
+  "id": "software",
+  "en": "Floppies",
+  "uk": "Дискети",
+  "things": [
+   {
+    "id": "floppy_360k_blank",
+    "en": "A blank 5.25\" floppy of 360 KB: for your files, for copies and to share.",
+    "uk": "Порожня дискета 5,25\" на 360 КБ: для своїх файлів, копій і обміну."
+   },
+   {
+    "id": "floppy_1200k_blank",
+    "en": "A blank 5.25\" floppy of 1.2 MB for a 286.",
+    "uk": "Порожня дискета 5,25\" на 1,2 МБ для 286."
+   },
+   {
+    "id": "floppy_720k_blank",
+    "en": "A blank 3.5\" floppy of 720 KB. The only one the portable drive reads.",
+    "uk": "Порожня дискета 3,5\" на 720 КБ. Єдина, яку читає портативний дисковод."
+   },
+   {
+    "id": "floppy_1440k_blank",
+    "en": "A blank 3.5\" floppy of 1.44 MB: the largest, for a 386.",
+    "uk": "Порожня дискета 3,5\" на 1,44 МБ: найбільша, для 386."
+   },
+   {
+    "id": "software_counter",
+    "en": "The workplace of a programmer: the villager at it sells floppies with programs.",
+    "uk": "Робоче місце програміста: селянин біля нього продає дискети з програмами."
+   }
+  ]
+ },
+ {
+  "id": "radio",
+  "en": "Radio",
+  "uk": "Радіо",
+  "things": [
+   {
+    "id": "radio_modem",
+    "en": "Joins computers by radio: messages and files over a distance, without a cable.",
+    "uk": "З'єднує комп'ютери по радіо: листування й файли на відстані, без кабелю."
+   },
+   {
+    "id": "coax_cable",
+    "en": "Joins an antenna to a radio device.",
+    "uk": "З'єднує антену з радіопристроєм."
+   },
+   {
+    "id": "mast_section",
+    "en": "A section of a mast: lifts the antenna, and the radio reaches farther.",
+    "uk": "Секція щогли: піднімає антену вище, і зв'язок дістає далі."
+   },
+   {
+    "id": "antenna_whip",
+    "en": "An antenna for all directions on VHF and UHF. If you do not know which one, take this.",
+    "uk": "Антена навсібіч для VHF і UHF. Якщо не знаєш, яку взяти, бери цю."
+   },
+   {
+    "id": "antenna_yagi",
+    "en": "A beam antenna: reaches farther, but in one direction only.",
+    "uk": "Напрямлена антена: дістає далі, але лише в один бік."
+   },
+   {
+    "id": "antenna_wire",
+    "en": "A wire antenna for the CB band, about 27 MHz.",
+    "uk": "Дротяна антена для діапазону CB, близько 27 МГц."
+   },
+   {
+    "id": "walkie_cb",
+    "en": "A CB radio: the best in mountains, but not as far over plains.",
+    "uk": "Рація CB: найкраща в горах, але чує не так далеко на рівнині."
+   },
+   {
+    "id": "walkie_vhf",
+    "en": "A VHF radio: the middle way, and the one that works with a repeater at once.",
+    "uk": "Рація VHF: золота середина, і єдина, що одразу працює з ретранслятором."
+   },
+   {
+    "id": "walkie_uhf",
+    "en": "A UHF radio: the farthest over plains and the most channels, but weak in mountains.",
+    "uk": "Рація UHF: найдалі по рівнині й найбільше каналів, але слабка в горах."
+   },
+   {
+    "id": "phone_charger",
+    "en": "Charges radios, mobile telephones and pagers. It also joins a telephone to a computer.",
+    "uk": "Заряджає рації, мобільні телефони й пейджери. А ще під'єднує телефон до комп'ютера."
+   },
+   {
+    "id": "radio_base_station",
+    "en": "A powerful radio for the table: reaches farther than the hand-held ones, and everybody near hears it.",
+    "uk": "Потужна рація на стіл: чує й говорить далі за ручні, і її чують усі поруч."
+   },
+   {
+    "id": "repeater",
+    "en": "Hears a weak radio and repeats it with 25 W. Put it on a hill and it covers everything around.",
+    "uk": "Чує слабку рацію і повторює її з 25 Вт. Постав на горі, і зв'язок накриє все довкола."
+   },
+   {
+    "id": "spectrum_analyzer",
+    "en": "Shows the whole air on a screen: who sends, on which frequency and how strongly.",
+    "uk": "Показує весь ефір на екрані: хто передає, на якій частоті й наскільки сильно."
+   },
+   {
+    "id": "jammer",
+    "en": "Drowns radio in noise. It disturbs everybody, your own devices too.",
+    "uk": "Глушить радіозв'язок шумом. Заважає всім, також і твоїм пристроям."
+   }
+  ]
+ },
+ {
+  "id": "phones",
+  "en": "Telephones",
+  "uk": "Телефони",
+  "things": [
+   {
+    "id": "phone_exchange",
+    "en": "A telephone exchange: connects up to 24 telephones. A program on a computer runs it.",
+    "uk": "Телефонна станція: з'єднує до 24 телефонів між собою. Керує нею програма на комп'ютері."
+   },
+   {
+    "id": "exchange_battery",
+    "en": "A 48 V battery: the telephone exchange and the towers work when the power fails.",
+    "uk": "Батарея 48 В: телефонна станція та вишки працюють, коли немає світла."
+   },
+   {
+    "id": "phone_cable",
+    "en": "A thin cable for one line: from the exchange to a telephone or a modem.",
+    "uk": "Тонкий кабель на одну лінію: від станції до телефону або модема."
+   },
+   {
+    "id": "phone_rotary",
+    "en": "A telephone with a dial. It calls the other telephones of the exchange.",
+    "uk": "Телефон із диском. Дзвонить на інші телефони станції."
+   },
+   {
+    "id": "phone_desk",
+    "en": "A telephone with buttons. The same as the rotary one, but quicker to dial.",
+    "uk": "Телефон із кнопками. Те саме, що дисковий, але набирати швидше."
+   },
+   {
+    "id": "phone_wall",
+    "en": "A telephone for the wall: it takes no room on a table.",
+    "uk": "Телефон на стіну: не займає стола."
+   },
+   {
+    "id": "payphone",
+    "en": "A telephone for money: others call, and you keep the coins.",
+    "uk": "Телефон за гроші: інші дзвонять, а монети лишаються тобі."
+   },
+   {
+    "id": "phone_modem",
+    "en": "A computer calls another computer over the telephone line.",
+    "uk": "Комп'ютер дзвонить іншому комп'ютеру телефонною лінією."
+   },
+   {
+    "id": "phone_pole",
+    "en": "A section of a wooden pole for a telephone line.",
+    "uk": "Секція дерев'яного стовпа для телефонної лінії."
+   },
+   {
+    "id": "phone_pole_top",
+    "en": "The top of a pole with insulators: cables are fixed here to take a line far away.",
+    "uk": "Верх стовпа з ізоляторами: тут кріпляться кабелі, щоб вести лінію далеко."
+   },
+   {
+    "id": "phone_junction_box",
+    "en": "A small box for the wall: brings one telephone line into a house.",
+    "uk": "Мала коробка на стіну: заводить одну телефонну лінію в хату."
+   },
+   {
+    "id": "phone_distribution_box",
+    "en": "A distribution box: turns one thick cable into 12 telephone sockets.",
+    "uk": "Розподільна коробка: один товстий кабель перетворює на 12 телефонних гнізд."
+   },
+   {
+    "id": "phone_cable_multi",
+    "en": "A thick telephone cable: 12 lines at once.",
+    "uk": "Товстий телефонний кабель: 12 ліній одним разом."
+   },
+   {
+    "id": "trunk_cable",
+    "en": "The main cable of communication: joins exchanges, switching centres and towers.",
+    "uk": "Головний кабель зв'язку: з'єднує станції, комутатори й вишки між собою."
+   }
+  ]
+ },
+ {
+  "id": "mobile",
+  "en": "Mobile network",
+  "uk": "Мобільна мережа",
+  "things": [
+   {
+    "id": "msc_rack",
+    "en": "The heart of a mobile network: connects the calls of telephones. A network needs one.",
+    "uk": "Серце мобільної мережі: з'єднує дзвінки між телефонами. Потрібен один на мережу."
+   },
+   {
+    "id": "hlr_rack",
+    "en": "The register of subscribers: gives numbers to mobile telephones and remembers who is in the network.",
+    "uk": "Реєстр абонентів: видає номери мобільним телефонам і пам'ятає, хто є в мережі."
+   },
+   {
+    "id": "bts_cabinet",
+    "en": "The cabinet of a tower: gives mobile telephones coverage around it.",
+    "uk": "Шафа вишки: дає мобільним телефонам покриття навколо себе."
+   },
+   {
+    "id": "bts_carrier_module",
+    "en": "A module for a tower cabinet: how many people can talk at once.",
+    "uk": "Модуль для шафи вишки: скільки людей можуть говорити водночас."
+   },
+   {
+    "id": "cell_antenna_omni",
+    "en": "A tower antenna for all directions. The simplest choice for a first tower.",
+    "uk": "Антена вишки навсібіч. Найпростіший вибір для першої вишки."
+   },
+   {
+    "id": "cell_antenna_sector",
+    "en": "A tower antenna for one direction: reaches farther than the omnidirectional one.",
+    "uk": "Антена вишки в один бік: дістає далі, ніж кругова."
+   },
+   {
+    "id": "mast_light",
+    "en": "A red light for the top of a mast. Only for looks.",
+    "uk": "Червоний вогник на верхівку щогли. Лише для краси."
+   },
+   {
+    "id": "microwave_dish",
+    "en": "A dish instead of a long cable: two of them carry the connection over mountains and water.",
+    "uk": "Тарілка замість довгого кабелю: дві передають зв'язок через гори й воду."
+   },
+   {
+    "id": "battery_cabinet",
+    "en": "A reserve of power: a tower, a switching centre or an exchange works through a power cut.",
+    "uk": "Запас струму для зв'язку: вишка, комутатор чи станція працюють без світла."
+   },
+   {
+    "id": "sim_card",
+    "en": "The number of your GSM telephone. Without it the telephone does not call.",
+    "uk": "Номер твого телефону GSM. Без неї він не дзвонить."
+   },
+   {
+    "id": "phone_bag",
+    "en": "A telephone in a bag, 1G: heavy, but the best far from a tower.",
+    "uk": "Телефон у сумці, 1G: важкий, зате найкраще ловить далеко від вишки."
+   },
+   {
+    "id": "phone_brick",
+    "en": "The first telephone that fits into a hand, 1G.",
+    "uk": "Перший телефон, що вміщається в руку, 1G."
+   },
+   {
+    "id": "phone_compact",
+    "en": "A compact 1G telephone: works like the brick, but is smaller.",
+    "uk": "Компактний телефон 1G: працює як «цеглина», але менший."
+   },
+   {
+    "id": "phone_flip",
+    "en": "A 1G flip phone: pretty, but the weakest.",
+    "uk": "Розкладний телефон 1G: гарний, але ловить найслабше."
+   },
+   {
+    "id": "phone_gsm_candybar",
+    "en": "A small GSM telephone: calls, messages and contacts. The handiest for every day.",
+    "uk": "Маленький телефон GSM: дзвінки, SMS і контакти. Найзручніший на щодень."
+   },
+   {
+    "id": "phone_gsm_brick",
+    "en": "A large GSM telephone: does what the small one does, but reaches farther.",
+    "uk": "Великий телефон GSM: вміє те саме, що малий, але ловить далі."
+   },
+   {
+    "id": "pager",
+    "en": "A pager: shows who called you and receives messages. You cannot answer with it.",
+    "uk": "Пейджер: показує, хто тобі дзвонив, і приймає SMS. Відповісти з нього не можна."
+   },
+   {
+    "id": "phone_data_cable",
+    "en": "Joins a mobile telephone to a computer: it becomes a modem and sends messages from programs.",
+    "uk": "З'єднує мобільний телефон із комп'ютером: телефон стає модемом і шле SMS із програм."
+   },
+   {
+    "id": "palmtop_dos",
+    "en": "A DOS computer for the pocket: screen, keyboard, disk and battery are already inside.",
+    "uk": "Кишеньковий комп'ютер із DOS: екран, клавіатура, диск і батарея вже всередині."
+   },
+   {
+    "id": "memory_card_512k",
+    "en": "A small disk without cables for the palmtop, 512 KB.",
+    "uk": "Маленький диск без кабелів для кишенькового комп'ютера, 512 КБ."
+   },
+   {
+    "id": "memory_card_1mb",
+    "en": "A memory card of 1 MB: twice as large, works the same way.",
+    "uk": "Картка пам'яті на 1 МБ: удвічі більша, працює так само."
+   },
+   {
+    "id": "card_memory_reader",
+    "en": "A slot for memory cards in an ordinary computer: moves files to a palmtop.",
+    "uk": "Щілина для карток пам'яті у звичайному комп'ютері: переносить файли на кишеньковий."
+   },
+   {
+    "id": "portable_floppy_drive",
+    "en": "A floppy drive on batteries for a COM port: floppies for the palmtop.",
+    "uk": "Дисковод на батарейках для порту COM: дискети для кишенькового комп'ютера."
+   }
+  ]
+ }
+]

@@ -12,7 +12,7 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 | Cord of VoltCraft | Recipe | For |
 |---|---|---|
 | **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything |
-| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, charger and palmtop |
+| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, network hub, microwave dish, charger and palmtop |
 
 **To pull a cord out,** press <kbd>Shift</kbd> + use with an empty hand on the device. You get the cord back.
 

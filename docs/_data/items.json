@@ -220,17 +220,20 @@
  "floppy_1200k_fun": {
   "en": "Entertainment Pack Floppy",
   "uk": "Дискета «Entertainment Pack»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_1200k_vikna2": {
   "en": "Vikna 2.1 Floppy",
   "uk": "Дискета «Vikna 2.1»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_1200k_workgroups": {
   "en": "Vikna for Workgroups Floppy",
   "uk": "Дискета «Vikna for Workgroups»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_1440k_blank": {
   "en": "Blank 1.44 MB Floppy",
@@ -240,12 +243,14 @@
  "floppy_1440k_vikna3": {
   "en": "Vikna 3.1 Floppy",
   "uk": "Дискета «Vikna 3.1»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_bbs": {
   "en": "BBS floppy",
   "uk": "Дискета BBS",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_blank": {
   "en": "Blank 5.25\" Floppy",
@@ -255,52 +260,62 @@
  "floppy_360k_comm": {
   "en": "COMM floppy",
   "uk": "Дискета COMM",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_dev": {
   "en": "Programming Kit Floppy",
   "uk": "Дискета «Програмування»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_drives": {
   "en": "Drives Floppy",
   "uk": "Дискета «Диски»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_freedos": {
   "en": "FreeDOS Installer Floppy",
   "uk": "Дискета-інсталятор FreeDOS",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_net": {
   "en": "Network Floppy",
   "uk": "Дискета «Мережа»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_office": {
   "en": "Office Floppy",
   "uk": "Дискета «Офіс»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_operator": {
   "en": "Operator Floppy",
   "uk": "Дискета «Оператор»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_otaman": {
   "en": "Otaman Commander Floppy",
   "uk": "Дискета «Otaman Commander»",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_360k_pbx": {
   "en": "PBX floppy",
   "uk": "Дискета PBX",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_bbs": {
   "en": "BBS floppy 3.5\"",
   "uk": "Дискета BBS 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_blank": {
   "en": "Blank 720 KB Floppy",
@@ -310,52 +325,62 @@
  "floppy_720k_comm": {
   "en": "COMM floppy 3.5\"",
   "uk": "Дискета COMM 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_dev": {
   "en": "Programming Kit Floppy 3.5\"",
   "uk": "Дискета «Програмування» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_drives": {
   "en": "Drives Floppy 3.5\"",
   "uk": "Дискета «Диски» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_freedos": {
   "en": "FreeDOS Installer Floppy 3.5\"",
   "uk": "Дискета-інсталятор FreeDOS 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_fun": {
   "en": "Entertainment Pack Floppy 3.5\"",
   "uk": "Дискета «Entertainment Pack» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_net": {
   "en": "Network Floppy 3.5\"",
   "uk": "Дискета «Мережа» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_office": {
   "en": "Office Floppy 3.5\"",
   "uk": "Дискета «Офіс» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_operator": {
   "en": "Operator Floppy 3.5\"",
   "uk": "Дискета «Оператор» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_pbx": {
   "en": "PBX floppy 3.5\"",
   "uk": "Дискета PBX 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_720k_workgroups": {
   "en": "Vikna for Workgroups Floppy 3.5\"",
   "uk": "Дискета «Vikna for Workgroups» 3,5\"",
-  "own": true
+  "own": true,
+  "software": true
  },
  "floppy_drive_1200k": {
   "en": "5.25\" Floppy Drive, 1.2 MB",

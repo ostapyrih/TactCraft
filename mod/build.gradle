@@ -51,7 +51,8 @@ neoForge {
         demo {
             client()
             systemProperty 'tactcraft.demo', project.findProperty('demo') ?: 'all'
-            programArguments.addAll '--width', project.findProperty('demo') == 'logo' ? '1000' : '1280', '--height', project.findProperty('demo') == 'logo' ? '1000' : '720'
+def size = [logo: ['1000', '1000'], icons: ['1920', '1080']].getOrDefault(project.findProperty('demo'), ['1280', '720'])
+            programArguments.addAll '--width', size[0], '--height', size[1]
             gameDirectory = project.file('run/demo')
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }

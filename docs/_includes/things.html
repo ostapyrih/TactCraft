@@ -1,0 +1,9 @@
+{%- comment -%} Every block and item with what it is for, group by group. {%- endcomment -%}
+{%- for group in site.data.things -%}
+<h2 id="{{ group.id }}">{{ group[page.lang] }}</h2>
+<ul class="goals things">
+{%- for thing in group.things %}
+<li><a href="items/{{ thing.id }}.html"><img src="{{ site.baseurl }}/images/items/{{ thing.id }}.png" alt="" width="48" height="48"><span>{{ site.data.items[thing.id][page.lang] }}<small>{{ thing[page.lang] }}</small></span></a></li>
+{%- endfor %}
+</ul>
+{%- endfor -%}

@@ -1,0 +1,24 @@
+---
+layout: page
+---
+{%- assign words = site.data.words[page.lang] -%}
+{%- assign id = page.name | split: '.' | first -%}
+{%- assign found = nil -%}{%- assign into = '' | split: '' -%}
+{%- for group in site.data.recipes -%}{%- for r in group.recipes -%}
+{%- if r.id == id -%}{%- assign found = r -%}{%- endif -%}
+{%- if r.grid contains id -%}{%- assign into = into | push: r.id -%}{%- endif -%}
+{%- endfor -%}{%- endfor -%}
+<div class="thing"><img src="{{ site.baseurl }}/images/items/{{ id }}.png" alt="" width="128" height="128"><p>{{ page.description }}</p></div>
+{{ content }}
+{% if page.with %}<h2>{{ words.with }}</h2>
+<p class="items">{% for other in page.with %}{% include i.html id=other %} {% endfor %}</p>
+{% endif %}<h2>{{ words.recipe }}</h2>
+{% if found %}{%- assign recipe = found -%}<div class="recipe one">
+{% include recipe.html %}{% if found.count > 1 %}<p>{{ words.makes }} ×{{ found.count }}</p>{% endif %}
+</div>
+{% else %}<p>{{ words.no_recipe }}.</p>
+{% endif %}{% if into.size > 0 %}<h2>{{ words.into }}</h2>
+<p class="items">{% for other in into %}{% include i.html id=other %} {% endfor %}</p>
+{% endif %}{% if page.guides %}<h2>{{ words.more }}</h2>
+<ul>{% for guide in page.guides %}{% for section in site.data.pages %}{% for p in section.pages %}{% if p.id == guide %}<li><a href="{{ site.baseurl }}/{{ page.lang }}/{{ p.id }}.html">{{ p[page.lang] }}</a></li>{% endif %}{% endfor %}{% endfor %}{% endfor %}</ul>
+{% endif %}

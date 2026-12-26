@@ -1,0 +1,12 @@
+{%- comment -%} The grid of the recipe `recipe` and what goes into it. {%- endcomment -%}
+{%- assign words = site.data.words[page.lang] -%}
+<div class="grid">
+{%- for cell in recipe.grid -%}
+{%- if cell == '' -%}<span></span>{%- else -%}{%- assign item = site.data.items[cell] -%}
+{%- if item.own -%}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if item.software %}software{% else %}items/{{ cell }}{% endif %}.html" title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></a>
+{%- else -%}<span title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></span>{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+</div>
+{%- assign kinds = recipe.grid | uniq | sort -%}
+<p>{% assign first = true %}{% for kind in kinds %}{% if kind != '' %}{% assign n = 0 %}{% for cell in recipe.grid %}{% if cell == kind %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% unless first %}, {% endunless %}{{ n }} × {{ site.data.items[kind][page.lang] | downcase }}{% assign first = false %}{% endif %}{% endfor %}{% if recipe.shapeless %} ({{ words.shapeless }}){% endif %}{% if recipe.optional %}. <em>{{ words.optional }}</em>{% endif %}</p>

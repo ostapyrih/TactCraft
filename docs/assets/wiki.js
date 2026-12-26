@@ -18,7 +18,7 @@
   function tidy(list) {
     var names = {};
     list = list.filter(Boolean);
-    list.forEach(function (entry) { if (entry.i) { names[entry.u.split('#')[1]] = entry.t; } });
+    list.forEach(function (entry) { if (entry.n) { names[entry.n] = entry.t; } });
     list.forEach(function (entry) {
       entry.x = entry.x.replace(/\{%.*?%\}/g, function (tag) {
         var text = /text=["“”«]([^"“”»]+)/.exec(tag), id = /id=["“”«](\w+)/.exec(tag);

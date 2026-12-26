@@ -7,6 +7,7 @@ TactCraft додає справжні комп'ютери: ти складаєш
 <li><a href="first-computer.html"><img src="../images/items/pc_case_xt.png" alt=""><span>Скласти комп'ютер<small>від крафту до DOS на диску</small></span></a></li>
 <li><a href="newer-computers.html"><img src="../images/items/pc_case_tower.png" alt=""><span>Скласти 286 або 386<small>миша, кольори, більше пам'яті</small></span></a></li>
 <li><a href="connections.html"><img src="../images/items/video_cable.png" alt=""><span>Зрозуміти, що куди вмикати<small>усі кабелі, порти й довжини</small></span></a></li>
+<li><a href="items.html"><img src="../images/items/card_serial.png" alt=""><span>Дізнатися, навіщо цей предмет<small>кожен блок і предмет окремо</small></span></a></li>
 <li><a href="problems.html"><img src="../images/items/screwdriver.png" alt=""><span>Полагодити<small>напис на екрані й що з ним робити</small></span></a></li>
 <li><a href="recipes.html"><img src="../images/items/motherboard_xt.png" alt=""><span>Знайти рецепт<small>усі крафти мода</small></span></a></li>
 <li><a href="software.html"><img src="../images/items/software_counter.png" alt=""><span>Купити програми<small>хто що продає і навіщо воно</small></span></a></li>
