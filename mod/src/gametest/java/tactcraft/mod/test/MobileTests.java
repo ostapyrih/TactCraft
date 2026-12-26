@@ -74,6 +74,17 @@ public final class MobileTests {
         test.assertTrue(phase(player) == phase, player.getMainHandItem() + " should be " + phase + ", but is " + phase(player));
     }
 
+    /**
+     * Whether the call has come to the exchange. The ticks of a test do not wait for the thread that works out the air, so the
+     * telephone may lose the tower on the way. Then the player dials again.
+     */
+    private static void dialled(GameTestHelper test, ServerPlayer player, MobileSwitch centre, String number) {
+        if (centre.calls() == 0 && phase(player) == Phase.READY) {
+            act(player, Action.DIAL, number, "");
+        }
+        test.assertTrue(centre.calls() == 1, "no call, the telephone is " + phase(player));
+    }
+
     /** Has a card made at the register and puts it into the telephone. */
     static void subscribe(ServerPlayer player, BlockPos register, ItemStack phone) {
         hold(player, Registry.SIM_CARD);
@@ -250,7 +261,7 @@ public final class MobileTests {
                     centre.hardware().start();  // calls count from here
                     act(anna, Action.DIAL, "101", "");
                 })
-                .thenWaitUntil(() -> test.assertTrue(centre.hardware().calls() == 1, "no call"))
+                .thenWaitUntil(() -> dialled(test, anna, centre.hardware(), "101"))
                 .thenExecute(() -> tell(centre.hardware(), "OUT 1 101"))
                 .thenWaitUntil(() -> expect(test, anna, Phase.RINGING))
                 .thenExecute(() -> {
@@ -362,7 +373,7 @@ public final class MobileTests {
                     centre.start();
                     act(anna, Action.DIAL, "6001", "");
                 })
-                .thenWaitUntil(() -> test.assertTrue(centre.calls() == 1, "no call"))
+                .thenWaitUntil(() -> dialled(test, anna, centre, "6001"))
                 .thenExecute(() -> tell(centre, "RING 1 6001"))
                 .thenWaitUntil(() -> expect(test, bohdan, Phase.INCOMING))
                 .thenExecute(() -> act(bohdan, Action.ANSWER, "", ""))
@@ -383,7 +394,7 @@ public final class MobileTests {
                 })
                 .thenWaitUntil(() -> test.assertTrue(phase(bohdan) == Phase.READY && Mobiles.state(guest).network().equals("NORD"), "not home: " + Mobiles.state(guest)))
                 .thenExecute(() -> act(anna, Action.DIAL, "6001", ""))
-                .thenWaitUntil(() -> test.assertTrue(centre.calls() == 1, "no second call"))
+                .thenWaitUntil(() -> dialled(test, anna, centre, "6001"))
                 .thenExecute(() -> tell(centre, "RING 2 6001"))
                 .thenWaitUntil(() -> expect(test, bohdan, Phase.INCOMING))
                 .thenExecute(() -> act(bohdan, Action.ANSWER, "", ""))

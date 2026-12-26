@@ -22,6 +22,22 @@ class RunningComputerTest {
     }
 
     @Test
+    void aCommandCanTryAgainInTheNextTick() {
+        int[] tries = {0};
+        RunningComputer.Command[] command = new RunningComputer.Command[1];
+        command[0] = m -> {
+            tries[0]++;
+            computer.submit(command[0]);
+        };
+        computer.submit(command[0]);
+        for (int i = 1; i <= 3; i++) {
+            computer.tick();
+            tasks.remove().run();
+            assertEquals(i, tries[0]);
+        }
+    }
+
+    @Test
     void stopRunsQueuedCommandsThenTheLastOne() {
         StringBuilder log = new StringBuilder();
         computer.tick();

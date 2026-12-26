@@ -32,6 +32,7 @@ import tactcraft.mod.block.ScreenSender;
 import tactcraft.mod.block.SerialPorts;
 import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.DiskStore;
+import tactcraft.mod.computer.MediumSlot;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.walkie.Rechargeable;
 
@@ -50,6 +51,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     private final ScreenSender screen = new ScreenSender();
     private ItemStack item = Registry.PALMTOP_ITEM.toStack();
     private ItemStack card = ItemStack.EMPTY;
+    private final MediumSlot slot = new MediumSlot((machine, disk) -> machine.insertFloppy(0, disk));
     /** On the client. */
     private boolean cardShown;
     private byte[] cmos = new byte[CMOS_SIZE];
@@ -115,12 +117,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         DiskStore.identify(card);
         level.playSound(null, worldPosition, (next.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT).get(), SoundSource.BLOCKS, 0.3F, 1.3F);
         if (computer != null) {
-            ItemStack medium = card.copy();
-            DiskStore disks = ComputerManager.get().disks();
-            computer.submit(machine -> {
-                DiskStore.close(machine.insertFloppy(0, null));
-                machine.insertFloppy(0, disks.open(medium));
-            });
+            slot.put(computer, card);
         }
         cablesChanged();
         return before;

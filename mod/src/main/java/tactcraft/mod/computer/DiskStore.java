@@ -87,6 +87,12 @@ public final class DiskStore {
         }
     }
 
+    /** Whether some computer uses this medium now. */
+    boolean isOpen(ItemStack stack) {
+        UUID id = stack.get(Registry.DISK_ID.get());
+        return id != null && open.contains(id);
+    }
+
     private Disk open(ItemStack stack, DiskGeometry geometry) throws IOException {
         UUID id = stack.get(Registry.DISK_ID.get());
         if (id == null) {

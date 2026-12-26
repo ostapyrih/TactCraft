@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.Activity;
-import tactcraft.emulator.Disk;
 import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.HeadMove;
 import tactcraft.emulator.Machine;
@@ -49,6 +48,7 @@ import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.Connector.Kind;
 import tactcraft.mod.computer.DiskStore;
+import tactcraft.mod.computer.MediumSlot;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.SoundPayload;
@@ -90,6 +90,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     private byte[] cmos = new byte[CMOS_SIZE];
     private boolean on;
     private final CaseHeat heat = new CaseHeat();
+    private final MediumSlot[] floppySlots = {new MediumSlot((machine, disk) -> machine.insertFloppy(0, disk)),
+            new MediumSlot((machine, disk) -> machine.insertFloppy(1, disk))};
+    private final MediumSlot cardSlot = new MediumSlot(Machine::insertCard);
     private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0),
             switch (type()) {
                 case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
@@ -536,13 +539,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         }
         if (computer != null && driveNumbers[bay] >= 0) {
             int drive = driveNumbers[bay];
-            ItemStack medium = parts.readableFloppy(bay).copy();
-            DiskStore disks = ComputerManager.get().disks();
-            computer.submit(machine -> {
-                DiskStore.close(machine.insertFloppy(drive, null));
-                Disk disk = disks.open(medium);
-                machine.insertFloppy(drive, disk);
-            });
+            floppySlots[drive].put(computer, parts.readableFloppy(bay));
         }
     }
 
@@ -551,12 +548,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         DiskStore.identify(stack);
         play(stack.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.3F);
         if (computer != null) {
-            ItemStack medium = stack.copy();
-            DiskStore disks = ComputerManager.get().disks();
-            computer.submit(machine -> {
-                DiskStore.close(machine.insertCard(null));
-                machine.insertCard(disks.open(medium));
-            });
+            cardSlot.put(computer, stack);
         }
     }
 

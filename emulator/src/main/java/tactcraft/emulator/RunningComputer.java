@@ -149,8 +149,9 @@ public final class RunningComputer {
     }
 
     private void runCommands() {
-        for (Command command; (command = commands.poll()) != null; ) {
-            run(command);
+        // What a command submits itself waits for the next tick.
+        for (int count = commands.size(); count > 0; count--) {
+            run(commands.remove());
         }
     }
 

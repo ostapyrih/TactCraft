@@ -65,10 +65,22 @@ public final class DriveTests {
                             Direction.UP, first.getBlockPos(), false);
                     player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
                     test.assertTrue(!first.hasCard() && player.getMainHandItem().is(Registry.MEMORY_CARD_512K.get()), "card in " + player.getMainHandItem());
+                    // Faster than the computers can close it: the last one gets it all the same.
+                    for (int i = 0; i < 10; i++) {
+                        click(player, second.getBlockPos(), Direction.UP, 0.1);
+                        second.ejectCard(player);
+                        click(player, first.getBlockPos(), Direction.UP, 0.1);
+                        first.ejectCard(player);
+                    }
                     click(player, second.getBlockPos(), Direction.UP, 0.1);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
                     type(second, "dir a:fd*.*\r");
                 })
                 .thenWaitUntil(() -> see(test, second, "FDCONFIG SYS"))
+                .thenWaitUntil(() -> see(test, second, "bytes free"))  // DIR needs the card until here
+                .thenIdle(20)
                 .thenExecute(() -> {
                     second.ejectCard(player);
                     test.assertTrue(!second.hasCard() && player.getMainHandItem().is(Registry.MEMORY_CARD_512K.get()), "the button does nothing");

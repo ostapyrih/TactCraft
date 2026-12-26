@@ -62,11 +62,13 @@ public final class WalkieTests {
                     test.assertTrue(a.isUsingItem(), "not talking");
                 })
                 .thenIdle(10)
-                .thenExecute(() -> {
+                .thenWaitUntil(() -> {
                     RadioPayload state = Walkies.state(b, Band.UHF);
                     test.assertTrue(hears(b, a, Band.UHF) && state.open() && state.quality() == 100 && state.meter() == 9, "b: " + state);
                     test.assertTrue(Walkies.state(a, Band.UHF).talking() && !Walkies.state(a, Band.UHF).open(), "a does not talk");
                     test.assertFalse(hears(other, a, Band.UHF), "wrong channel hears it");
+                })
+                .thenExecute(() -> {
                     talk(b);
                 })
                 .thenIdle(10)
@@ -75,8 +77,8 @@ public final class WalkieTests {
                     a.releaseUsingItem();
                 })
                 .thenIdle(10)
+                .thenWaitUntil(() -> test.assertTrue(hears(a, b, Band.UHF), "a does not hear b"))
                 .thenExecute(() -> {
-                    test.assertTrue(hears(a, b, Band.UHF), "a does not hear b");
                     // Somebody else on the same channel at the same strength ruins it.
                     other.getMainHandItem().set(Registry.WALKIE.get(), new WalkieSettings(true, 311, 5, 1));
                 })
@@ -90,9 +92,11 @@ public final class WalkieTests {
                     b.stopUsingItem();
                 })
                 .thenIdle(10)
-                .thenExecute(() -> {
+                .thenWaitUntil(() -> {
                     test.assertTrue(Walkies.state(b, Band.UHF) == null, "radio without a radio");
                     test.assertTrue(hears(a, other, Band.UHF), "still jammed");
+                })
+                .thenExecute(() -> {
                     a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     other.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     List.of(a, b, other).forEach(p -> p.getServer().getPlayerList().remove(p));

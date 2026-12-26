@@ -148,21 +148,20 @@ public final class RadioStationTests {
                     talk(a);
                 })
                 .thenIdle(15)
-                .thenExecute(() -> {
+                // The air is worked out on another thread, and the ticks of a test do not wait for it.
+                .thenWaitUntil(() -> {
                     test.assertTrue(repeater.repeater().isSending(), "does not send, signal " + repeater.repeater().signal());
                     test.assertTrue(hears(b, a, Band.UHF, null), "b: " + Walkies.state(b, Band.UHF));
-                    type(repeater, "OFF");
                 })
+                .thenExecute(() -> type(repeater, "OFF"))
                 .thenIdle(10)
                 .thenExecute(() -> {
                     test.assertFalse(hears(b, a, Band.UHF, null), "heard without the repeater");
                     type(repeater, "ON");
                 })
                 .thenIdle(15)
-                .thenExecute(() -> {
-                    test.assertTrue(hears(b, a, Band.UHF, null), "does not come back");
-                    a.releaseUsingItem();
-                })
+                .thenWaitUntil(() -> test.assertTrue(hears(b, a, Band.UHF, null), "does not come back"))
+                .thenExecute(a::releaseUsingItem)
                 .thenIdle(25)
                 .thenExecute(() -> {
                     test.assertFalse(repeater.repeater().isSending(), "stays on the air, signal " + repeater.repeater().signal() + ", speaks " + a.isUsingItem());
@@ -191,15 +190,11 @@ public final class RadioStationTests {
                 .thenWaitUntil(() -> test.assertTrue(analyzer.line() != null, "analyser is dark"))
                 .thenExecute(() -> talk(a))
                 .thenIdle(15)
-                .thenExecute(() -> {
-                    test.assertTrue(Walkies.state(b, Band.UHF).quality() > 90, "b: " + Walkies.state(b, Band.UHF));
-                    jammer.tune(Band.UHF, new WalkieSettings(true, 20, 10, 0));
-                })
+                .thenWaitUntil(() -> test.assertTrue(Walkies.state(b, Band.UHF).quality() > 90, "b: " + Walkies.state(b, Band.UHF)))
+                .thenExecute(() -> jammer.tune(Band.UHF, new WalkieSettings(true, 20, 10, 0)))
                 .thenIdle(20)
-                .thenExecute(() -> {
-                    test.assertTrue(Walkies.state(b, Band.UHF).quality() < 50, "jammed b: " + Walkies.state(b, Band.UHF));
-                    a.releaseUsingItem();
-                })
+                .thenWaitUntil(() -> test.assertTrue(Walkies.state(b, Band.UHF).quality() < 50, "jammed b: " + Walkies.state(b, Band.UHF)))
+                .thenExecute(a::releaseUsingItem)
                 .thenIdle(15)
                 .thenExecute(() -> {
                     float[] dbm = analyzer.line().dbm();
