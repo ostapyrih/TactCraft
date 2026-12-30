@@ -36,7 +36,7 @@ typedef struct Process {
     u32 until;                  /* 0: for ever */
     u8 used, ready;
 } Process;
-#define PROCESSES 20
+#define PROCESSES 21
 extern Process processes[PROCESSES];
 void process_start(const char *name, void (*run)(void *), void *argument);
 void yield(void);
@@ -88,6 +88,16 @@ void disk_start(void);
 #define SECTORS_PER_BLOCK 8
 int disk_read(int disk, u32 sector, u32 offset, void *to, u32 count);
 int disk_write(int disk, u32 sector, u32 offset, const void *from, u32 count);
+enum { ALONE, COPYING, COMPLETE };
+extern u8 mirror;                                            /* unless ALONE, disk 2 gets everything that disk 1 gets */
+int disk_copy_block(u32 sector);                             /* to disk 2; returns whether it was different there */
+void disk_forget(int disk);                                  /* takes it out of the cache */
+
+/* ---- mirror.c ---- */
+void mirror_mount(void);
+int mirror_has(int disk);
+void mirror_failed(void);
+void mirror_command(const char *what);
 
 /* ---- files.c: FAT16 volumes ---- */
 enum { OK, NOT_FOUND, NO_PATH, DENIED, FULL, EXISTS, BAD_NAME, DISK_ERROR, NOT_MOUNTED, NO_MORE, NOT_EMPTY, IN_USE };
@@ -230,6 +240,7 @@ void service_stop(void);                                     /* saves and closes
 int session_describe(int number, char *to, u32 size);        /* returns 0 when there is no such connection */
 int session_clear(int number);
 void session_clear_user(int user);
+void service_forget(int volume);                             /* closes its files */
 u32 session_count(void);
 
 /* ---- console.c ---- */

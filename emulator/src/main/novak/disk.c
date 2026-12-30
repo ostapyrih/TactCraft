@@ -17,6 +17,8 @@ static u16 buckets[BUCKETS];
 static u32 hand;
 static Lock controller;
 static const u8 finished;
+u8 mirror;
+static u8 other[BLOCK];                 /* a block of disk 2, to compare */
 
 static void on_disk(void) { wake(&finished); }
 
@@ -119,10 +121,45 @@ int disk_write(int disk, u32 sector, u32 offset, const void *from, u32 count) {
         memset(data + offset, 0, count);
     }
     b->loading = 1;                     /* keeps the block in its place, and others from a half-written one */
-    int error = transfer(disk, sector, (offset + count + SECTOR - 1) / SECTOR, data, 1);
+    u32 sectors = (offset + count + SECTOR - 1) / SECTOR;
+    int error = transfer(disk, sector, sectors, data, 1);
+    if (disk == 0 && mirror && transfer(1, sector, sectors, data, 1)) {
+        mirror_failed();
+    }
     b->loading = 0;
     wake(b);
     return error;
+}
+
+int disk_copy_block(u32 sector) {
+    u32 count = disks[0].sectors - sector < PER_BLOCK ? disks[0].sectors - sector : PER_BLOCK;
+    Block *b = block_of(0, sector);
+    if (!b) {
+        mirror_failed();
+        return 0;
+    }
+    b->loading = 1;                     /* nobody writes to it in between */
+    int error = transfer(1, sector, count, other, 0);
+    int differs = !error && memcmp(other, data_of(b), count * SECTOR);
+    if (differs) {
+        error = transfer(1, sector, count, data_of(b), 1);
+    }
+    b->loading = 0;
+    wake(b);
+    if (error) {
+        mirror_failed();
+    }
+    return differs;
+}
+
+void disk_forget(int disk) {
+    for (Block *b = blocks; b < blocks + cache_blocks; b++) {
+        if (b->valid && !b->loading && b->key >> 28 == (u32) disk) {
+            unlink(b);
+            b->valid = b->recent = 0;
+            cache_used--;
+        }
+    }
 }
 
 static void find_partition(int number) {

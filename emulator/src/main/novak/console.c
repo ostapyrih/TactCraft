@@ -64,6 +64,7 @@ static int mount_sys(void) {
     }
     if (!error) {
         v->root = e.cluster;
+        mirror_mount();
         users_load();
         print_start();
         service_start();
@@ -80,6 +81,12 @@ static void mount(char *rest) {
         }
         if (v->mounted && (i > 0 || v->root)) {
             print("%s is mounted already\n", v->name);
+            continue;
+        }
+        if (i > 0 && mirror_has(v->disk)) {
+            if (!same(which, "ALL")) {
+                print("Disk 2 is the mirror of disk 1, so there is no %s\n", v->name);
+            }
             continue;
         }
         if (i > 0 && !disks[v->disk].there) {
@@ -485,6 +492,8 @@ static void manage_hosts(char *rest) {
 
 static void list_leases(char *rest) { lease_command(word(&rest)); }
 
+static void manage_mirror(char *rest) { mirror_command(word(&rest)); }
+
 static void clear(char *rest) {
     (void) rest;
     clear_console();
@@ -528,6 +537,7 @@ static const Command commands[] = {
     {"LEASES", "who has which address; LEASES CLEAR forgets all", list_leases},
     {"LOAD", "NE2000, NE1000, WAVELAN, TCPIP, HTTPD, DNS, DHCP, MONITOR", load},
     {"MEMORY", "how much there is", memory},
+    {"MIRROR", "all on two disks: MIRROR START, MIRROR STOP, MIRROR", manage_mirror},
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},
     {"QUEUE", "the printer and what waits for it; QUEUE DELETE 3 cancels job 3", list_queue},
@@ -647,6 +657,7 @@ void monitor_run(void *unused) {
         put_text(MONITOR, 3, 4, 60, PANEL, "Disk cache       %u of %u KB used", cache_used * 4, cache_blocks * 4);
         put_text(MONITOR, 3, 5, 60, PANEL, "Found in cache   %u %%", all ? cache_hits / (all / 100 + 1) : 0);
         put_text(MONITOR, 3, 6, 60, PANEL, "Network          %u received, %u sent, %u lost", card.received, card.sent, card.lost);
+        put_text(MONITOR, 3, 7, 60, PANEL, mirror == COMPLETE ? "Mirror           complete" : mirror ? "Mirror           copying" : "");
         put_text(MONITOR, 3, 8, 60, 0x1E, "Volume      Size, KB    Free, KB");
         for (int i = 0; i < VOLUMES; i++) {
             Volume *v = &volumes[i];

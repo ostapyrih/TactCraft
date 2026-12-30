@@ -263,6 +263,72 @@ class NovakTest {
 
     // ---- Drive F: ----
 
+    /** Starts the server on disks that have it already. */
+    private static Console restarted(Disk... disks) throws Exception {
+        Console c = new Console(machine(8192, IoPort.NET_FIRST_16, disks));
+        c.await("C:\\>", 90);
+        c.type("cls\rserver\r");
+        c.await("TWIN:", 60);
+        return c;
+    }
+
+    /** One of two disks may get lost. */
+    @Test
+    void mirrorsADisk(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console c = install(first, second);
+            c.await("File server name:", 20);
+            c.type("Twin\r");
+            c.await("Password for the user SUPERVISOR:", 10);
+            c.type("\r");
+            c.await("TWIN:", 40);
+            c.type("cls\rmirror start\r");
+            c.await("Type YES", 10);
+            c.type("no\rvolumes\r");
+            c.await("VOL1", 10);
+            c.type("cls\rmirror start\r");
+            c.await("Type YES", 10);
+            c.type("YES\r");
+            c.await("goes on working", 10);
+            c.type("cls\rvolumes\ruser add early\r\r");  // while it copies
+            c.await("USERS\\EARLY", 20);
+            assertTrue(!c.screen().contains("VOL1"), c.screen());
+            c.await("Disk 2 is the same as disk 1 now", 300);
+            c.type("cls\ruser add late\r\r");
+            c.await("USERS\\LATE", 20);
+            c.type("cls\rmirror\rmount vol1\r");
+            c.await("All is on both", 10);
+            c.await("there is no VOL1", 10);
+
+            // The power fails and disk 1 is gone. Disk 2 starts DOS and the server, and knows everything.
+            c = restarted(second);
+            c.await("The mirror is missing", 5);
+            c.type("cls\ruser\r");
+            c.await("EARLY", 10);
+            c.await("LATE", 10);
+            c.type("user add alone\r\r");
+            c.await("USERS\\ALONE", 20);
+            c.type("cls\rdown\r");
+            c.await("The server is down", 10);
+
+            // The old disk comes back, first into the wrong place
+            c = restarted(first, second);
+            c.await("Disk 2 is newer than disk 1", 5);
+            c.type("cls\ruser\rmirror\r");
+            c.await("The mirror does not work", 10);
+            assertTrue(!c.screen().contains("ALONE"), c.screen());
+            c = restarted(second, first);
+            c.await("Disk 2 is the mirror of disk 1", 5);
+            c.await("Disk 2 is the same as disk 1 now", 300);
+            c.type("down\r");
+            c.await("The server is down", 10);
+            c = restarted(first);
+            c.type("cls\ruser\r");
+            c.await("ALONE", 10);
+        }
+    }
+
     private final List<Console> cable = new ArrayList<>();
     private final List<Console> beyond = new ArrayList<>();  // behind the second card of a router
 

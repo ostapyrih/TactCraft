@@ -13,6 +13,11 @@ SUPERVISOR, who may do everything. Disk C: holds volume SYS, in the
 directory C:\NOVAK\SYS. A second disk is VOL1. Prepare it with FDISK 2 and
 FORMAT D: before.
 
+Or let the second disk be a mirror: MIRROR START copies all of disk 1 to it
+and from then on writes everything to both. If disk 1 gets lost, put disk 2
+into its place and go on. MIRROR says how it is. The server copies what DOS
+has changed in between at its next start. Do not write to D: in DOS then.
+
 On the console of the server:
 
 USER ADD IVAN               a user with an own directory

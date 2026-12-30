@@ -989,6 +989,19 @@ int session_clear(int number) {
     return 1;
 }
 
+void service_forget(int volume) {
+    for (Handle *h = handles; h < handles + HANDLES; h++) {
+        Session *s = h->session;
+        if (h->file && h->file->volume == &volumes[volume]) {
+            take(&s->lock);
+            if (h->file && h->session == s && h->file->volume == &volumes[volume]) {
+                close(h);
+            }
+            release(&s->lock);
+        }
+    }
+}
+
 void session_clear_user(int user) {
     for (int i = 0; i < SESSIONS; i++) {
         if (sessions[i].logged_in && sessions[i].user == user) {
