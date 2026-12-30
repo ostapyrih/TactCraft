@@ -92,7 +92,10 @@ public final class HardwareCheck {
 
     /** The COM ports that the fitted cards make. Their jumpers are set in the usual order. */
     public static List<IoPort> serialPorts(CaseInventory parts) {
-        return first(List.of(IoPort.COM1, IoPort.COM2, IoPort.COM3, IoPort.COM4), parts, Card::isSerial);
+        List<IoPort> ports = new ArrayList<>(first(IoPort.SERIAL.subList(0, 4), parts, card -> card.isSerial() && card != Card.MULTI_SERIAL));
+        long several = cards(parts).filter(card -> card == Card.MULTI_SERIAL).count();
+        ports.addAll(IoPort.SERIAL.subList(4, (int) Math.min(IoPort.SERIAL.size(), 4 + several * CaseBack.SOCKETS)));
+        return ports;
     }
 
     private static List<IoPort> first(List<IoPort> addresses, CaseInventory parts, Predicate<Card> kind) {

@@ -29,19 +29,19 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER, SCSI;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL;
 
         public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
 
         /** The signal of a video card. */
         public VideoCard signal() { return VideoCard.valueOf(name()); }
 
-        public boolean isSerial() { return this == SERIAL || this == SERIAL_AT; }
+        public boolean isSerial() { return this == SERIAL || this == SERIAL_AT || this == MULTI_SERIAL; }
 
         public boolean isNetwork() { return this == ETHERNET || this == NE2000 || this == WAVELAN; }
 
         /** Half the height of its port in pixels, or 0 without one. */
-        public double port() { return this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : this == NE2000 ? 1.3 : 0; }
+        public double port() { return this == MULTI_SERIAL ? 1.5 : this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : this == NE2000 ? 1.3 : 0; }
 
         public static Card of(ItemStack stack) {
             return stack.is(Registry.CARD_MDA.get()) ? MDA : stack.is(Registry.CARD_CGA.get()) ? CGA
@@ -52,11 +52,47 @@ public final class CaseBack {
                     : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE
                     : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN
                     : stack.is(Registry.CARD_MEMORY_READER.get()) ? READER
-                    : stack.is(Registry.CARD_SCSI.get()) ? SCSI : NONE;
+                    : stack.is(Registry.CARD_SCSI.get()) ? SCSI
+                    : stack.is(Registry.CARD_MULTI_SERIAL.get()) ? MULTI_SERIAL : NONE;
         }
     }
 
+    /** How many sockets a card with several COM ports has. */
+    public static final int SOCKETS = 4;
+    private static final int SOCKET_STEP = 16;
+    private static final double SOCKET_PITCH = 0.75;
+    /** Every socket of every card is below this. */
+    public static final int PLACES = SOCKET_STEP * (SOCKETS - 1) + CARDS;
+
     private CaseBack() { }
+
+    /** A place at the back is a card, or one of the sockets on a card with several, the first of which is the card itself. */
+    public static int place(int card, int socket) { return card + SOCKET_STEP * socket; }
+
+    /** The card of a place, or the place itself if it is on the motherboard or nowhere. */
+    public static int cardOf(int place) { return place < 0 ? place : place % SOCKET_STEP; }
+
+    public static int socketOf(int place) { return place / SOCKET_STEP; }
+
+    public static boolean isCard(int place) { return place >= 0 && cardOf(place) < CARDS; }
+
+    /** Pixels from the middle of a bracket to one of its sockets. */
+    private static double up(int socket) { return SOCKET_PITCH * ((SOCKETS - 1) / 2.0 - socket); }
+
+    /** Where a cable leaves one of several sockets. */
+    public static Vec3 serialSocket(BlockState pcCase, int place) { return socket(pcCase, cardOf(place), up(socketOf(place))); }
+
+    /** The outline of a place. */
+    public static AABB outline(CaseType type, int place, boolean several) {
+        AABB box = box(type, cardOf(place));
+        if (!several) {
+            return box;
+        }
+        double up = up(socketOf(place)), half = SOCKET_PITCH / 2;
+        Vec3 middle = box.getCenter();
+        return isLying(type) ? new AABB(middle.x - up - half, box.minY, box.minZ, middle.x - up + half, box.maxY, box.maxZ)
+                : new AABB(box.minX, middle.y + up - half, box.minZ, box.maxX, middle.y + up + half, box.maxZ);
+    }
 
     /** The face of the rear wall. */
     public static double wall(CaseType type) { return type == CaseType.AT ? 15.35 : 15; }
@@ -100,7 +136,7 @@ public final class CaseBack {
     /** Where the two sockets of an NE2000 are, for {@link #socket}. */
     public static final double BNC_UP = 0.8, RJ45_UP = -0.7;
 
-    /** The bracket or socket under the cross-hair, or -1. */
+    /** The place under the cross-hair, see {@link #place}, or -1. */
     public static int at(BlockGetter level, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
@@ -116,6 +152,10 @@ public final class CaseBack {
         for (int i = 0; i <= (pcCase.type().hasPs2() ? MOUSE : KEYBOARD); i++) {
             AABB box = box(pcCase.type(), i);
             if (x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY) {
+                if (i < CARDS && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer && computer.card(i) == Card.MULTI_SERIAL) {
+                    double up = isLying(pcCase.type()) ? box.getCenter().x - x : y - box.getCenter().y;
+                    return place(i, Math.clamp(Math.round((SOCKETS - 1) / 2.0 - up / SOCKET_PITCH), 0, SOCKETS - 1));
+                }
                 return i;
             }
         }

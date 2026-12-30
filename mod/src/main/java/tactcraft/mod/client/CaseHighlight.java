@@ -54,7 +54,7 @@ final class CaseHighlight {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
-        AABB box = (part != null ? part.outline(computer) : CaseFront.turned(CaseBack.box(computer.type(), port).inflate(0, 0, 0.1), facing))
+        AABB box = (part != null ? part.outline(computer) : CaseFront.turned(CaseBack.outline(computer.type(), port, computer.serial().hasSeveral(port)).inflate(0, 0, 0.1), facing))
                 .move(hit.getBlockPos()).move(camera.reverse());
         LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()), box, 1, 1, 0.6F, 0.9F);
         event.setCanceled(true);
@@ -102,7 +102,7 @@ final class CaseHighlight {
             case CGA -> Component.translatable("gui.tactcraft.port_cga");
             case EGA -> Component.translatable("gui.tactcraft.port_ega");
             case VGA -> Component.translatable("gui.tactcraft.port_vga");
-            case SERIAL, SERIAL_AT -> Component.translatable(computer.serial().cable(port) == null ? "gui.tactcraft.port_com"
+            case SERIAL, SERIAL_AT, MULTI_SERIAL -> Component.translatable(computer.serial().cable(port) == null ? "gui.tactcraft.port_com"
                     : "gui.tactcraft.port_com_taken", computer.serial().number(port));
             case PARALLEL -> Component.translatable(computer.parallel().cable(port) == null ? "gui.tactcraft.port_lpt"
                     : "gui.tactcraft.port_lpt_taken", computer.parallel().number(port));

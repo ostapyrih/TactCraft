@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XQG",
+    "QRG",
+    "CCN"
+  ],
+  "key": {
+    "X": {
+      "tag": "c:dyes/gray"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "G": {
+      "tag": "c:dyes/green"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "N": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:card_multi_serial",
+    "count": 1
+  }
+}

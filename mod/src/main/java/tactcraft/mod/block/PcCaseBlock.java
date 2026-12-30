@@ -110,7 +110,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
         }
         boolean serial = stack.is(Registry.SERIAL_CABLE.get()) || stack.is(Registry.PHONE_DATA_CABLE.get());
-        boolean adapter = stack.is(Registry.ADAPTER.get());
+        boolean adapter = stack.is(Registry.ADAPTER.get()) || stack.is(Registry.SERIAL_RJ45_CABLE.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
         boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get());
@@ -168,7 +168,9 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
             if (Cables.plugIn(player, computer, port)) {
                 return InteractionResult.CONSUME;
             }
-            if (computer.network().isPort(port)) {
+            if (computer.serial().hasSeveral(port)) {
+                computer.press(player, null);
+            } else if (computer.network().isPort(port)) {
                 computer.network().describe(player, port);
             } else if (port >= 0 && port < CaseBack.CARDS && computer.card(port) == CaseBack.Card.READER) {
                 computer.takeMemoryCard(player);

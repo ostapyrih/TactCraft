@@ -293,6 +293,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> PSU_AT_250W = supply("psu_at_250w", Connector.PSU_AT, 250);
     /** Up to two SCSI disks and the floppy drives, as an Adaptec AHA-1542. */
     public static final DeferredItem<PartItem> CARD_SCSI = part("card_scsi", Connector.ISA_16, PowerUse.constant(8));
+    /** Four COM ports with RJ-45 at the back, as a DigiBoard PC/4. */
+    public static final DeferredItem<PartItem> CARD_MULTI_SERIAL = part("card_multi_serial", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> HARD_DRIVE_300MB = part("hard_drive_scsi_300mb", Connector.BAY_SCSI, new PowerUse(12, 17, 35));
     public static final DeferredItem<PartItem> PSU_SERVER = supply("psu_server", Connector.PSU_SERVER, 300);
 
@@ -392,6 +394,8 @@ public final class Registry {
     public static final DeferredItem<Item> VGA_CABLE = ITEMS.registerSimpleItem("vga_cable");
     /** Between the COM ports with nine pins and plugs with twenty-five, either way. */
     public static final DeferredItem<Item> ADAPTER = ITEMS.registerSimpleItem("adapter_db25_de9");
+    /** A short cable that turns the RJ-45 of a card with four COM ports into DB-25. */
+    public static final DeferredItem<Item> SERIAL_RJ45_CABLE = ITEMS.registerSimpleItem("serial_rj45_cable");
     /** RS-232. Its plugs suit whatever they are put into, so nobody has to tell straight cables from crossed ones. */
     public static final DeferredItem<Item> SERIAL_CABLE = ITEMS.registerSimpleItem("serial_cable");
     /** From the cradle for mobile telephones to a serial port. */

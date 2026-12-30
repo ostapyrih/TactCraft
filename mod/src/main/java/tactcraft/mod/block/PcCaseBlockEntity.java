@@ -596,7 +596,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
 
     /** The card behind a bracket. The client knows nothing else about the parts. */
     @Override
-    public CaseBack.Card card(int position) {
+    public CaseBack.Card card(int place) {
+        int position = CaseBack.cardOf(place);
         return level != null && level.isClientSide ? cards[position]
                 : CaseBack.Card.of(parts.getStackInSlot(CaseInventory.cardSlot(position)));
     }

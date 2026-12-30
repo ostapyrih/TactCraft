@@ -74,7 +74,7 @@ public final class Cables {
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
     static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
-        if (port >= CaseBack.CARDS) {
+        if (port >= 0 && !CaseBack.isCard(port)) {
             return true;
         }
         CaseBack.Card card = port >= 0 && clicked instanceof PcCaseBlockEntity computer ? computer.card(port) : CaseBack.Card.NONE;
@@ -165,7 +165,7 @@ public final class Cables {
 
     /** The port that was pointed at if it takes this cable, or else the first free one, or -1. */
     private static int choose(SerialPeer peer, int port) {
-        boolean pointed = port >= 0 && port < CaseBack.CARDS && peer.number(port) > 0;
+        boolean pointed = CaseBack.isCard(port) && peer.number(port) > 0;
         return !pointed ? peer.free() : peer.cable(port) == null ? port : -1;
     }
 
@@ -174,36 +174,44 @@ public final class Cables {
      * have none.
      */
     private static boolean adapt(Player player, SerialPeer peer, int port, boolean small) {
-        if (!(peer instanceof SerialPorts ports) || ports.isSmall(port) == small) {
+        if (!(peer instanceof SerialPorts ports)) {
             return true;
         }
-        if (ports.hasAdapter(port)) {  // it was what stood in the way
-            ports.setAdapter(port, false);
-            player.getInventory().placeItemBackInInventory(Registry.ADAPTER.toStack());
+        SerialPorts.Adapter fitted = ports.adapter(port), needed = ports.adapterFor(port);
+        if (needed == SerialPorts.Adapter.RJ45 ? !small && fitted != null : ports.isSmall(port) == small) {
+            return true;
+        }
+        if (needed == SerialPorts.Adapter.RJ45 && small) {
+            say(player, "wrong_plug");
+            return false;
+        }
+        if (fitted != null) {  // it was what stood in the way
+            ports.setAdapter(port, null);
+            player.getInventory().placeItemBackInInventory(fitted.item().toStack());
             return true;
         }
         var inventory = player.getInventory();
-        int slot = inventory.findSlotMatchingItem(Registry.ADAPTER.toStack());
+        int slot = inventory.findSlotMatchingItem(needed.item().toStack());
         if (slot < 0 && !player.hasInfiniteMaterials()) {
-            say(player, "need_adapter");
+            say(player, needed == SerialPorts.Adapter.RJ45 ? "need_rj45_adapter" : "need_adapter");
             return false;
         }
         if (slot >= 0) {
             inventory.getItem(slot).consume(1, player);
         }
-        ports.setAdapter(port, true);
+        ports.setAdapter(port, needed);
         return true;
     }
 
     /** Puts an adapter on a COM port without a cable. */
     static void useAdapter(Player player, ItemStack adapter, PcCaseBlockEntity computer, int port) {
         SerialPorts serial = computer.serial();
-        int at = port >= 0 && port < CaseBack.CARDS && serial.number(port) > 0 ? port : -1;
+        int at = CaseBack.isCard(port) && serial.number(port) > 0 && adapter.is(serial.adapterFor(port).item()) ? port : -1;
         if (at < 0 || serial.cable(at) != null || serial.hasAdapter(at)) {
             say(player, at < 0 ? "wrong_port" : "port_taken");
             return;
         }
-        serial.setAdapter(at, true);
+        serial.setAdapter(at, serial.adapterFor(at));
         adapter.consume(1, player);
         click(player.level(), computer.getBlockPos(), 1.2F);
     }
@@ -216,11 +224,16 @@ public final class Cables {
         return cable.is(a.cableItem() != null ? a.cableItem() : b.cableItem() != null ? b.cableItem() : Registry.SERIAL_CABLE);
     }
 
+    /** The cable of a telephone fits both sizes of a COM port. */
+    private static boolean fitsAt(ItemStack cable, SerialPeer peer, int port) {
+        return !cable.is(Registry.SERIAL_CABLE.get()) && !(peer instanceof SerialPorts ports && ports.hasSeveral(port));
+    }
+
     /** @param port the part of the back of a case that was clicked, or -1 */
     public static void useSerialCable(Player player, ItemStack cable, BlockEntity clicked, int port) {
         SerialPeer peer = SerialPeer.of(clicked), first = SerialPeer.of(held(player));
         int from = first == null ? -1 : choose(first, HELD.get(player).port), to = choose(peer, port);
-        if (isWrongPort(clicked, port, CaseBack.Card.SERIAL, CaseBack.Card.SERIAL_AT)) {
+        if (isWrongPort(clicked, port, CaseBack.Card.SERIAL, CaseBack.Card.SERIAL_AT, CaseBack.Card.MULTI_SERIAL)) {
             say(player, "wrong_port");
         } else if (!peer.hasPorts()) {
             say(player, "no_serial_port");
@@ -233,7 +246,7 @@ public final class Cables {
             say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
         } else if (!first.position().closerThan(peer.position(), SERIAL_LENGTH + 0.5)) {
             say(player, "cable_short");
-        } else if (!cable.is(Registry.SERIAL_CABLE.get()) || adapt(player, first, from, false) && adapt(player, peer, to, false)) {
+        } else if ((fitsAt(cable, first, from) || adapt(player, first, from, false)) && (fitsAt(cable, peer, to) || adapt(player, peer, to, false))) {
             SerialPeer.connect(first, from, peer, to);
             HELD.remove(player);
             cable.consume(1, player);
@@ -337,14 +350,18 @@ public final class Cables {
 
     /** A screwdriver at a port of the case. Returns false when there is nothing to take off. */
     static boolean unscrew(Player player, PcCaseBlockEntity computer, int port) {
-        if (port < 0 || port >= CaseBack.CARDS) {
+        if (!CaseBack.isCard(port)) {
             return false;
         }
         if (port >= 0 && computer.serial().cable(port) == null && computer.serial().hasAdapter(port)) {
-            computer.serial().setAdapter(port, false);
+            DeferredItem<Item> adapter = computer.serial().adapter(port).item();
+            computer.serial().setAdapter(port, null);
             click(player.level(), computer.getBlockPos(), 0.8F);
-            player.getInventory().placeItemBackInInventory(Registry.ADAPTER.toStack());
+            player.getInventory().placeItemBackInInventory(adapter.toStack());
             return true;
+        }
+        if (computer.serial().number(port) > 0) {
+            return unscrewSerial(player, computer, port);
         }
         BlockPos monitor = port == computer.videoCard() ? computer.device(PeripheralBlockEntity.Port.VIDEO) : null;
         if (monitor != null) {
@@ -363,7 +380,7 @@ public final class Cables {
             player.getInventory().placeItemBackInInventory(Registry.COAX_CABLE.toStack());
             return true;
         }
-        return unscrewSerial(player, computer, port) || NetworkCabling.unscrew(player, computer.network(), port);
+        return NetworkCabling.unscrew(player, computer.network(), port);
     }
 
     /** Takes a cable out of a COM port. Returns false when there is none. */
@@ -447,7 +464,7 @@ public final class Cables {
         }
         SerialMouseBlockEntity mouse = (SerialMouseBlockEntity) device;
         int nine = freeSmall(computer);
-        boolean pointed = port >= 0 && port < CaseBack.CARDS && computer.serial().number(port) > 0;
+        boolean pointed = CaseBack.isCard(port) && computer.serial().number(port) > 0;
         int at = pointed ? computer.serial().cable(port) == null ? port : -1 : nine >= 0 ? nine : computer.serial().free();
         if (!computer.serial().hasPorts()) {
             say(player, "no_serial_port");

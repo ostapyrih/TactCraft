@@ -19,38 +19,56 @@ import tactcraft.mod.Registry;
  * they agree. What one sends during a tick reaches the other before its next tick.
  */
 public final class SerialPorts implements SerialPeer {
-    /** Ports are counted by the position of their card, see {@link CaseBack}. */
-    public static final int MAX = CaseBack.CARDS;
-    private static final int MOST_ADDRESSES = 4;
+    /** Ports are counted by their place at the back, see {@link CaseBack#place}. */
+    public static final int MAX = CaseBack.PLACES;
+    /** COM1 to COM4 are on cards with one port, the others on two cards with four. */
+    private static final int SINGLE = 4, MOST_ADDRESSES = IoPort.SERIAL.size();
     private static final int CHECK_INTERVAL = 20;
     private static final int UNKNOWN = -1;
 
     private final ComputerHost owner;
     private final End[] cables = new End[MAX];
-    /** Ports with an adapter, which has the other kind of plug. */
-    private final boolean[] adapters = new boolean[MAX];
+    /** What makes a port fit another kind of plug, or null. */
+    private final Adapter[] adapters = new Adapter[MAX];
     /** Lines that our machine drives. */
     private final int[] linesOut = new int[MAX];
     /** Lines that our machine has been told of. */
     private final int[] linesIn = new int[MAX];
 
+    public enum Adapter {
+        /** Turns DB-25 into DE-9 and back. */
+        SIZE,
+        /** A short cable from RJ-45 to DB-25. */
+        RJ45;
+
+        public DeferredItem<Item> item() { return this == SIZE ? Registry.ADAPTER : Registry.SERIAL_RJ45_CABLE; }
+    }
+
     public SerialPorts(ComputerHost owner) {
         this.owner = owner;
     }
 
-    /** COM ports are numbered from the first card on. Returns 0 to 3, or -1 if there is no port that works. */
+    /** COM ports are numbered from the first card on. Returns 0 to 11, or -1 if there is no port that works. */
     private int address(int port) {
-        if (!owner.card(port).isSerial()) {
+        int card = CaseBack.cardOf(port), socket = CaseBack.socketOf(port);
+        if (card >= CaseBack.CARDS || !owner.card(card).isSerial() || socket > 0 && !hasSeveral(card)) {
             return -1;
         }
         int before = 0;
-        for (int i = 0; i < port; i++) {
-            before += owner.card(i).isSerial() ? 1 : 0;
+        for (int i = 0; i < card; i++) {
+            before += owner.card(i).isSerial() && hasSeveral(i) == hasSeveral(card) ? 1 : 0;
         }
-        return before < MOST_ADDRESSES ? before : -1;
+        if (hasSeveral(card)) {
+            int address = SINGLE + before * CaseBack.SOCKETS + socket;
+            return address < MOST_ADDRESSES ? address : -1;
+        }
+        return before < SINGLE ? before : -1;
     }
 
-    /** The card with this address, or -1. */
+    /** Whether the card at this port has several, with sockets for RJ-45. */
+    public boolean hasSeveral(int port) { return owner.card(port) == CaseBack.Card.MULTI_SERIAL; }
+
+    /** The port with this address, or -1. */
     private int port(int address) {
         for (int i = 0; i < MAX; i++) {
             if (address(i) == address) {
@@ -61,11 +79,16 @@ public final class SerialPorts implements SerialPeer {
     }
 
     /** Whether a plug with nine pins fits, not one with twenty-five. */
-    public boolean isSmall(int port) { return owner.card(port) == CaseBack.Card.SERIAL_AT != adapters[port]; }
+    public boolean isSmall(int port) { return !hasSeveral(port) && owner.card(port) == CaseBack.Card.SERIAL_AT != (adapters[port] == Adapter.SIZE); }
 
-    public boolean hasAdapter(int port) { return adapters[port]; }
+    public boolean hasAdapter(int port) { return adapters[port] != null; }
 
-    void setAdapter(int port, boolean value) {
+    Adapter adapter(int port) { return adapters[port]; }
+
+    /** The kind of adapter that this port can take. */
+    Adapter adapterFor(int port) { return hasSeveral(port) ? Adapter.RJ45 : Adapter.SIZE; }
+
+    void setAdapter(int port, Adapter value) {
         adapters[port] = value;
         owner.cablesChanged();
     }
@@ -137,9 +160,10 @@ public final class SerialPorts implements SerialPeer {
     }
 
     private void dropAdapter(int port) {
-        if (adapters[port]) {
-            setAdapter(port, false);
-            Cables.drop(owner.getLevel(), owner.getBlockPos(), Registry.ADAPTER);
+        Adapter adapter = adapters[port];
+        if (adapter != null) {
+            setAdapter(port, null);
+            Cables.drop(owner.getLevel(), owner.getBlockPos(), adapter.item());
         }
     }
 
@@ -150,7 +174,7 @@ public final class SerialPorts implements SerialPeer {
         }
         for (int i = 0; i < MAX; i++) {
             End end = cables[i];
-            if (address(i) < 0) {
+            if (address(i) < 0 || adapters[i] != null && adapters[i] != adapterFor(i)) {
                 dropAdapter(i);
             }
             if (end == null) {
@@ -175,7 +199,7 @@ public final class SerialPorts implements SerialPeer {
         Arrays.fill(linesIn, UNKNOWN);
         for (int i = 0; i < MAX; i++) {
             if (address(i) >= 0) {
-                IoPort port = IoPort.values()[address(i)];
+                IoPort port = IoPort.SERIAL.get(address(i));
                 computer.submit(machine -> machine.announceLines(port));
             }
         }
@@ -186,7 +210,7 @@ public final class SerialPorts implements SerialPeer {
     /** Carries what the machine has sent to the other ends, and keeps the lines right when cables come and go. */
     public void exchange(RunningComputer computer) {
         for (RunningComputer.Sent sent : computer.takeSerial()) {
-            int port = port(sent.port().ordinal());
+            int port = port(IoPort.SERIAL.indexOf(sent.port()));
             if (port < 0) {
                 continue;
             }
@@ -230,7 +254,7 @@ public final class SerialPorts implements SerialPeer {
                 linesIn[port] = event.value();
             }
         }
-        IoPort address = IoPort.values()[address(port)];
+        IoPort address = IoPort.SERIAL.get(address(port));
         computer.submit(machine -> machine.receiveSerial(address, events));
     }
 
@@ -248,17 +272,22 @@ public final class SerialPorts implements SerialPeer {
             }
         }
         tag.put("serial", list);
-        int bits = 0;
+        tag.putLong("serial_adapters", bits(Adapter.SIZE));
+        tag.putLong("serial_rj45", bits(Adapter.RJ45));
+    }
+
+    private long bits(Adapter kind) {
+        long bits = 0;
         for (int i = 0; i < MAX; i++) {
-            bits |= adapters[i] ? 1 << i : 0;
+            bits |= adapters[i] == kind ? 1L << i : 0;
         }
-        tag.putInt("serial_adapters", bits);
+        return bits;
     }
 
     public void load(CompoundTag tag) {
         Arrays.fill(cables, null);
         for (int i = 0; i < MAX; i++) {
-            adapters[i] = (tag.getInt("serial_adapters") >> i & 1) != 0;
+            adapters[i] = (tag.getLong("serial_adapters") >> i & 1) != 0 ? Adapter.SIZE : (tag.getLong("serial_rj45") >> i & 1) != 0 ? Adapter.RJ45 : null;
         }
         for (Tag entry : tag.getList("serial", Tag.TAG_COMPOUND)) {
             CompoundTag cable = (CompoundTag) entry;

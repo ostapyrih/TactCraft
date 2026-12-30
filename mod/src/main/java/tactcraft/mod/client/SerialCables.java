@@ -49,6 +49,8 @@ final class SerialCables {
             return facing == null ? null : switch (entity) {
                 case PalmtopBlockEntity palmtop -> new Socket(FacingBlock.turned(facing, new Vec3(15.1, 0.65, 9.27)), facing.getClockWise(), Plug.DE9, true);
                 case SerialMouseBlockEntity mouse -> new Socket(FacingBlock.turned(facing, new Vec3(8, 0.8, 11)), facing.getOpposite(), null, false);
+                case PcCaseBlockEntity computer when computer.serial().hasSeveral(port) ->
+                        new Socket(CaseBack.serialSocket(entity.getBlockState(), port), facing.getOpposite(), Plug.RJ45, CaseBack.isLying(computer.type()));
                 case PcCaseBlockEntity computer -> {
                     Vec3 at = CaseBack.socket(entity.getBlockState(), port);
                     Direction back = facing.getOpposite();
@@ -70,7 +72,7 @@ final class SerialCables {
         Level level = computer.getLevel();
         BlockPos pos = computer.getBlockPos();
         for (int i = 0; i < SerialPorts.MAX; i++) {
-            if (computer.serial().hasAdapter(i) && computer instanceof PcCaseBlockEntity) {
+            if (computer.serial().hasAdapter(i) && !computer.serial().hasSeveral(i) && computer instanceof PcCaseBlockEntity) {
                 Vec3 at = CaseBack.socket(computer.getBlockState(), i);
                 Direction back = computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite();
                 CableRenderer.straight(level, pos, pose, buffers, at.subtract(CableRenderer.step(back, 0.01)), at.add(CableRenderer.step(back, ADAPTER)), 0.03, COLOR);

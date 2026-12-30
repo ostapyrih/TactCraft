@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import tactcraft.emulator.Activity;
+import tactcraft.emulator.IoPort;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.CaseBack;
@@ -390,11 +392,44 @@ public final class ComputerTests {
     /** At the middle of a bracket at the back. */
     static void clickPort(ServerPlayer player, BlockPos pos, int position) {
         CaseType type = ((PcCaseBlock) player.level().getBlockState(pos).getBlock()).type();
-        Vec3 middle = CaseBack.box(type, position).getCenter();
+        boolean several = player.level().getBlockEntity(pos) instanceof PcCaseBlockEntity computer && computer.serial().hasSeveral(position);
+        Vec3 middle = CaseBack.outline(type, position, several).getCenter();
         click(player, pos, Direction.SOUTH, 16 - middle.x, middle.y);
     }
 
     /** Plugs go where they are pointed, only into ports that they fit, and out with their card. */
+    /** A card with four COM ports beside a card with one. Its sockets need another plug. */
+    @GameTest(template = "empty")
+    public static void aCardWithFourPorts(GameTestHelper test) {
+        PcCaseBlockEntity computer = build(test);
+        BlockPos pos = test.absolutePos(POS), box = pos.west();
+        ServerPlayer player = enter(test);
+        TestComputer.put(computer, 10, Registry.CARD_SERIAL);
+        TestComputer.put(computer, 11, Registry.CARD_MULTI_SERIAL);
+        test.assertTrue(HardwareCheck.serialPorts(computer.parts()).equals(List.of(IoPort.COM1, IoPort.COM5, IoPort.COM6, IoPort.COM7, IoPort.COM8)), "ports");
+        test.getLevel().setBlockAndUpdate(box, Registry.RADIO_MODEM.get().defaultBlockState());
+        SerialPorts ports = computer.serial();
+        int third = CaseBack.place(4, 2);
+        test.assertTrue(ports.number(3) == 1 && ports.number(4) == 5 && ports.number(third) == 7 && ports.number(CaseBack.place(3, 1)) == 0, "numbers");
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SERIAL_CABLE.toStack());
+        click(player, box, Direction.UP, 0.2);
+        clickPort(player, pos, third);
+        test.assertTrue(ports.cable(third) == null, "DB-25 into RJ-45");
+        player.getInventory().add(Registry.SERIAL_RJ45_CABLE.toStack());
+        clickPort(player, pos, third);
+        test.assertTrue(ports.cable(third) != null && ports.cable(4) == null && player.getMainHandItem().isEmpty()
+                && !player.getInventory().contains(Registry.SERIAL_RJ45_CABLE.toStack()), "not connected");
+        var tag = computer.saveWithoutMetadata(test.getLevel().registryAccess());
+        computer.loadWithComponents(tag, test.getLevel().registryAccess());
+        test.assertTrue(ports.cable(third) != null && ports.hasAdapter(third) && ports.free() == 3, "forgotten");
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
+        clickPort(player, pos, third);
+        clickPort(player, pos, third);
+        test.assertTrue(player.getInventory().contains(Registry.SERIAL_RJ45_CABLE.toStack())
+                && player.getInventory().contains(Registry.SERIAL_CABLE.toStack()), "both should come back");
+        test.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void cablesGoIntoThePortThatIsPointedAt(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);
