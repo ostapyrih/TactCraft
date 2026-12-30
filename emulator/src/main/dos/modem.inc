@@ -39,7 +39,11 @@ pause:                      ; CX = ticks
     call clock
     mov bx, ax
 .wait:
+%ifdef SHARES
+    call rest
+%else
     hlt
+%endif
     call clock
     sub ax, bx
     cmp ax, cx
@@ -108,6 +112,12 @@ find_xfer:                  ; XFER.COM lies next to this program, whose name fol
 ; Runs XFER with the command line that lies at `xfer_line`: its length, then text and 13.
 ; The port is closed meanwhile. Carry when XFER is missing or the file did not get through.
 run_xfer:
+%ifdef SHARES
+    cmp byte [multi], 0
+    je .alone
+    jmp run_hosted
+.alone:
+%endif
     call close_port
     mov ax, cs
     mov word [xfer_block], 0

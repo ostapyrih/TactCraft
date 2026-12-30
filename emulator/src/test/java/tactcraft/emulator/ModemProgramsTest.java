@@ -48,6 +48,169 @@ class ModemProgramsTest {
         board = computers[1];
     }
 
+    /** A second caller and a BBS with a card for four modems. The exchange has two numbers for the BBS. */
+    @Test
+    void severalLines() throws Exception {
+        Console[] cs = new Console[3];
+        Modem[] ms = {new Modem(), new Modem(), new Modem(), new Modem()};
+        List<List<IoPort>> ports = List.of(List.of(IoPort.COM1), List.of(IoPort.COM1), List.of(IoPort.COM1, IoPort.COM5, IoPort.COM6, IoPort.COM7, IoPort.COM8));
+        byte[] freedos = Files.readAllBytes(Path.of(System.getProperty("freedos.image")));
+        byte[] shared = read("bbs.img");
+        for (int i = 0; i < 3; i++) {
+            Console c = cs[i] = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA,
+                    List.of(FloppyType.F360K, FloppyType.F360K), List.of(), ports.get(i), new byte[128],
+                    () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), freedos, true));
+            c.machine.insertFloppy(1, new MemoryDisk(FloppyType.F360K.geometry(), i == 2 ? shared : read("comm.img"), false));
+            c.await("Press any key", 60);
+            c.press(0x01);
+            c.await("A:\\>", 30);
+            c.type("b:\rcls\r");
+        }
+        String[] dialled = {"", "", "", ""};
+        // Modem 0 and 1 are at the callers, 2 at COM5 and 3 at COM8. COM6 has none.
+        Runnable step = () -> {
+            for (int m = 0; m < 4; m++) {
+                Machine machine = cs[Math.min(m, 2)].machine;
+                IoPort port = m < 2 ? IoPort.COM1 : m == 2 ? IoPort.COM5 : IoPort.COM8;
+                if (m < 3) {
+                    cs[m].run(1);
+                }
+                Modem modem = ms[m], other = ms[(m + 2) % 4];
+                if (m < 2 && !modem.isOffHook()) {
+                    dialled[m] = "";
+                }
+                boolean calling = dialled[m % 2].equals("102") && ms[m % 2].isOffHook(), through = calling && ms[m % 2 + 2].isOffHook();
+                modem.tick(m >= 2 && calling && !through, m >= 2 || through ? Tone.OFF : calling ? Tone.RINGING : Tone.DIAL, through ? other : null);
+                char key = modem.takeDialled();
+                dialled[m] += key == 0 ? "" : key;
+                var sent = new java.io.ByteArrayOutputStream();
+                for (SerialEvent event : machine.takeSerial(port)) {
+                    if (event.kind() == SerialEvent.Kind.DATA) {
+                        sent.write(event.value());
+                    } else if (event.kind() == SerialEvent.Kind.LINES) {
+                        modem.dataTerminalReady((event.value() & SerialEvent.DSR) != 0);
+                    }
+                }
+                modem.receive(sent.toByteArray());
+                List<SerialEvent> answer = new ArrayList<>();
+                answer.add(SerialEvent.lines(0, SerialEvent.DSR | (modem.isReady() ? SerialEvent.CTS : 0) | (modem.hasCarrier() ? SerialEvent.DCD : 0)));
+                for (byte b : modem.takeOutput()) {
+                    answer.add(SerialEvent.data(0, b & 0xFF, 12, SerialEvent.FORMAT_8N1));
+                }
+                machine.receiveSerial(port, answer);
+            }
+        };
+        Lines l = new Lines(cs, step);
+        l.type(2, "bbs 5 5\r");
+        l.see(2, "BBS 1 5 6 7", 20);
+        l.type(2, "cls\r");
+        l.type(2, "bbs 5 6 8\r");
+        l.see(2, "BBS 1.1 waits for a call", 40);
+        for (int i = 0; i < 2; i++) {
+            l.type(i, "comm\r");
+            l.see(i, "OK", 20);
+            l.type(i, "atdt102\r");
+            l.see(i, "Your name:", 60);
+            l.type(i, (i == 0 ? "ira" : "petro") + "\r");
+            l.see(i, "Join (Y/N)?", 10);
+            l.type(i, "y");
+            l.see(i, "real one here:", 10);
+            l.type(i, "x\r");
+            l.see(i, "Once more:", 10);
+            l.type(i, "x\r");
+            l.see(i, "G goodbye\n>", 20);
+        }
+        assertFalse(cs[2].screen().contains("PETRO"));
+        cs[2].press(0x3D);
+        l.see(2, "Line 3, COM8: PETRO", 10);
+        cs[2].press(0x3C);
+        l.see(2, "Line 2, COM6: no telephone modem", 30);
+        cs[2].press(0x01);
+        l.see(2, "Somebody is on another line", 10);
+
+        // One takes a file while the other writes a message
+        l.type(0, "u");
+        l.see(0, "press Alt+S", 20);
+        l.alt(0, 0x1F);
+        l.type(0, "modem.txt\r");
+        l.type(1, "p");
+        l.see(1, "Subject:", 5);
+        l.type(1, "Two at once\r");
+        l.see(1, "ends the message", 5);
+        l.type(1, "It works.\r\r");
+        l.see(1, "Save it", 5);
+        l.type(1, "y");
+        l.see(1, "Saved as message 1.", 10);
+        assertFalse(cs[0].screen().contains("Thank you for the file."));
+        l.see(0, "Thank you for the file.", 120);
+        // Both take it at the same time
+        for (int i = 0; i < 2; i++) {
+            l.type(i, "d");
+            l.see(i, "Download which", 10);
+            l.type(i, "modem.txt\r");
+            l.see(i, "press Alt+R", 20);
+        }
+        for (int i = 0; i < 2; i++) {
+            l.alt(i, 0x13);
+            l.see(i, "Where to?", 5);
+            l.type(i, "copy" + i + ".txt\r");
+        }
+        for (int i = 0; i < 2; i++) {
+            l.see(i, "The file was sent.", 150);
+            l.type(i, "l");
+            l.see(i, "PETRO: Two at once", 20);
+            l.type(i, "g");
+            l.see(i, "NO CARRIER", 30);
+        }
+        l.run(60);
+        cs[2].press(0x01);
+        l.see(2, "Esc quit", 5);
+        l.run(60);
+        l.type(2, "cls\r");
+        l.type(2, "fc files\\modem.txt modem.txt\r");
+        l.see(2, "B:\\>", 20);
+        l.type(2, "dir files\r");
+        l.see(2, "MODEM", 20);
+        l.type(2, "bbs\r");
+        l.see(2, "No telephone modem answers at COM1", 30);
+        assertFalse(ms[2].answersCalls());
+        assertFalse(ms[3].answersCalls());
+    }
+
+    private record Lines(Console[] computers, Runnable step) {
+        void run(int ticks) {
+            for (int i = 0; i < ticks; i++) {
+                step.run();
+            }
+        }
+
+        void type(int computer, String text) {
+            for (char key : text.toCharArray()) {
+                computers[computer].type(String.valueOf(key));
+                run(2);
+            }
+        }
+
+        void alt(int computer, int key) {
+            computers[computer].machine.key(0x38);
+            computers[computer].press(key);
+            computers[computer].machine.key(0xB8);
+            run(2);
+        }
+
+        void see(int computer, String text, int seconds) {
+            for (int i = 0; i < seconds * Machine.TICKS_PER_SECOND; i++) {
+                if (computers[computer].screen().contains(text)) {
+                    return;
+                }
+                step.run();
+            }
+            throw new AssertionError("\"" + text + "\" did not appear at " + computer + ":\n"
+                    + java.util.Arrays.stream(computers).map(Console::screen).collect(java.util.stream.Collectors.joining("\n=======\n")));
+        }
+    }
+
     private void run(int ticks) {
         for (int i = 0; i < ticks; i++) {
             tick();
@@ -160,7 +323,7 @@ class ModemProgramsTest {
         see(caller, "BOHDAN: Diamonds for sale", 10);
         type(caller, "g");
         see(caller, "NO CARRIER", 30);
-        see(board, "Hayloft BBS 1.0 waits for a call.  L log in here   Esc quit\n\n", 20);
+        see(board, "Hayloft BBS 1.1 waits for a call.  L log in here   Esc quit\n\n", 20);
 
         // The owner reads and deletes it at the computer itself
         type(board, "l");

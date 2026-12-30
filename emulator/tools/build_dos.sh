@@ -72,7 +72,7 @@ build_floppy comm HAYLOFTCOMM comm/install.bat comm.asm commwin.inc pane.inc set
 assemble bbs
 assemble_window bbs
 assemble xfer
-build_floppy bbs HAYLOFT_BBS bbs/install.bat bbs.asm bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
+build_floppy bbs HAYLOFT_BBS bbs/install.bat bbs.asm bbslines.inc bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
 assemble edit
 cp tools/tinyasm/TINYASM.EXE "$work/disk/"
 # Tinyasm wants numbers like 0x4C00

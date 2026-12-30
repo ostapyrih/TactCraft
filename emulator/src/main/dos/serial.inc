@@ -26,6 +26,10 @@ find_port:                  ; BL = port, 0 to 3. Carry when the computer has no 
     ret
 
 open_port:
+%ifdef HOSTED
+    cmp word [HOST_MARK], HOST_IS
+    je set_line.done        ; the host has it open
+%endif
     ; Take over the interrupt
     mov al, [irq]
     add al, 8
@@ -38,6 +42,20 @@ open_port:
     mov dx, handler
     mov ah, 25h
     int 21h
+    call set_line
+    mov cl, [irq]
+    mov ah, 1
+    shl ah, cl
+    not ah
+    cli
+    in al, 21h
+    mov [mask], al
+    and al, ah
+    out 21h, al
+    sti
+    ret
+
+set_line:                   ; speed, format and buffers of the port at [base]
     mov dx, [base]
     add dx, 3
     mov al, 80h
@@ -65,19 +83,14 @@ open_port:
     in al, dx               ; drop what was waiting
     sub dx, 5
     in al, dx
-    mov cl, [irq]
-    mov ah, 1
-    shl ah, cl
-    not ah
-    cli
-    in al, 21h
-    mov [mask], al
-    and al, ah
-    out 21h, al
-    sti
+.done:
     ret
 
 close_port:
+%ifdef HOSTED
+    cmp word [HOST_MARK], HOST_IS
+    je set_line.done
+%endif
     cli
     mov al, [mask]
     out 21h, al
@@ -101,6 +114,13 @@ close_port:
     ret
 
 receive:                    ; the next character in AL, or carry
+%ifdef HOSTED
+    cmp word [HOST_MARK], HOST_IS
+    jne .own
+    call far [HOST_RECEIVE]
+    ret
+.own:
+%endif
     push si
     mov si, [head]
     cmp si, [tail]
@@ -123,7 +143,14 @@ send:                       ; DL = character, kept
 .wait:
     in al, dx
     test al, 20h
+%ifdef SHARES
+    jnz .empty
+    call share              ; others may work meanwhile
+    jmp .wait
+.empty:
+%else
     jz .wait
+%endif
     sub dx, 5
     mov al, ah
     out dx, al

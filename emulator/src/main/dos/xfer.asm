@@ -34,6 +34,18 @@ FESC        equ 0DBh
 TFEND       equ 0DCh
 TFESC       equ 0DDh
 
+; BBS with several lines runs this inside itself, without DOS, so that the others go on. Then there is something else
+; in our PSP where DOS has INT 21h:
+HOST_MARK    equ 50h        ; HOST_IS
+HOST_RECEIVE equ 52h        ; far routines: as `receive`,
+HOST_SHARE   equ 56h        ;     let others work,
+HOST_REST    equ 5Ah        ;     let them until something happens,
+HOST_QUIT    equ 5Eh        ;     and the way out, with 0 in AL when all went well
+HOST_BASE    equ 62h        ; the port, open already
+HOST_IS      equ 'HB'
+%define HOSTED
+%define SHARES
+
 start:
     cld
     mov si, 81h
@@ -195,6 +207,10 @@ start_port:                 ; the port number at SI, if any
     mov byte [unattended], 1
     jmp .chosen
 .switches_done:
+    mov ax, [HOST_BASE]
+    mov [base], ax
+    cmp word [HOST_MARK], HOST_IS
+    je .found
     call find_port
     jnc .found
     mov dx, msg_no_port
@@ -792,6 +808,8 @@ wait_frame:
     clc
     ret
 .idle:
+    cmp word [HOST_MARK], HOST_IS
+    je .no_key
     mov ah, 1
     int 16h
     jz .no_key
@@ -818,7 +836,7 @@ wait_frame:
     sub ax, [timer_start]
     cmp ax, [timer]
     jae .timeout
-    hlt
+    call rest
     jmp .next
 .timeout:
     xor al, al
@@ -857,12 +875,15 @@ count_blocks:               ; from [size]; carry when there are too many
     ret
 
 hook:                       ; opens the port and tells a radio modem to pass frames
+    cmp word [HOST_MARK], HOST_IS
+    je .hosted
     mov dx, ignore          ; Ctrl+C must not leave the interrupt behind
     mov ax, 2523h
     int 21h
     mov dx, critical        ; disk errors come back as errors
     mov ax, 2524h
     int 21h
+.hosted:
     call open_port
     mov si, msg_modem
 .next:
@@ -908,7 +929,7 @@ leave_failed:
 fail:
     call print
     mov ax, 4C01h
-    int 21h
+    jmp quit
 
 success:
     push dx
@@ -916,7 +937,28 @@ success:
     pop dx
     call print
     mov ax, 4C00h
+quit:                       ; AL = result
+    cmp word [HOST_MARK], HOST_IS
+    jne .dos
+    jmp far [HOST_QUIT]
+.dos:
     int 21h
+
+share:                      ; keeps everything
+    cmp word [HOST_MARK], HOST_IS
+    jne .done
+    call far [HOST_SHARE]
+.done:
+    ret
+
+rest:                       ; until something happens
+    cmp word [HOST_MARK], HOST_IS
+    je .hosted
+    hlt
+    ret
+.hosted:
+    call far [HOST_REST]
+    ret
 
 unhook:                     ; the modem goes back to commands
     mov dl, FEND
@@ -935,9 +977,12 @@ unhook:                     ; the modem goes back to commands
 
 ; ---- Text ----
 
-print:
+print:                      ; the screen belongs to the host if there is one
+    cmp word [HOST_MARK], HOST_IS
+    je .done
     mov ah, 9
     int 21h
+.done:
     ret
 
 print_named:                ; the text at DX, the name at SI and a new line
@@ -950,6 +995,8 @@ print_named:                ; the text at DX, the name at SI and a new line
 
 print_zero:
     mov si, dx
+    cmp word [HOST_MARK], HOST_IS
+    je .done
 .next:
     lodsb
     test al, al
@@ -962,6 +1009,8 @@ print_zero:
     ret
 
 show_progress:
+    cmp word [HOST_MARK], HOST_IS
+    je print.done
     mov dl, 13
     mov ah, 2
     int 21h

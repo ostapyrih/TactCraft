@@ -1,5 +1,6 @@
-; BBS: a bulletin board for callers with a telephone modem. One caller at a time.
-; Usage: BBS [port 1-4]
+; BBS: a bulletin board for callers with telephone modems.
+; Usage: BBS [port] ...
+; With one port, 1 to 4, it takes one caller at a time. With more, up to eight of 1 to 12, see bbslines.inc.
 ; Everything is in one directory, which has to allow writing. When BBS.USR is not in the current one, see
 ; settings.inc for where it is looked for:
 ;     BBS.TXT   what callers see first; write your own
@@ -14,6 +15,17 @@ org 100h
 %include "vikna.inc"
 %endif
 %include "pane.inc"
+%ifndef WINDOW              ; other lines may work while this one waits
+%define SHARES
+%unmacro LOOK 0
+%unmacro REST 0
+%macro LOOK 0
+    call look
+%endmacro
+%macro REST 0
+    call rest
+%endmacro
+%endif
 
 NAME_SIZE    equ 16         ; with a zero at the end
 USER_NAME    equ 0
@@ -48,6 +60,17 @@ start:
     call pane_open
     mov byte [pane_cursor], VK_INK^VK_PAPER
     mov byte [where], 0
+%else
+    call read_ports
+    mov si, msg_usage
+    jc fail
+    cmp cx, 1
+    ja lines
+    jb .default
+    cmp byte [ports], 4
+    jae lines
+.default:
+    mov si, 81h
 %endif
 .argument:
     lodsb
@@ -215,6 +238,8 @@ wait_for_call:
     mov sp, stack_top
 %ifdef WINDOW
     mov byte [where], 0
+%else
+    mov byte [state], LINE_WAITS
 %endif
     mov byte [local], 1
     SAY msg_waiting
@@ -246,6 +271,9 @@ wait_for_call:
     mov byte [local], 0
     jmp session
 .idle:
+%ifndef WINDOW
+    call check_leaving
+%endif
     LOOK
     jnz .key
     REST
@@ -253,7 +281,16 @@ wait_for_call:
 .key:
     TAKE
     cmp al, 27
+%ifdef WINDOW
     je quit
+%else
+    jne .not_quit
+    cmp byte [multi], 0
+    je quit
+    call leave_all
+    jmp .next
+.not_quit:
+%endif
     or al, 20h
     cmp al, 'l'
     jne .next
@@ -294,9 +331,11 @@ dropped:                    ; the caller is gone. From anywhere.
 
 session:
     mov sp, stack_top
+    mov byte [user], 0
 %ifdef WINDOW
     mov byte [where], 1
-    mov byte [user], 0
+%else
+    mov byte [state], LINE_BUSY
 %endif
     mov word [handle], 0
     SAY msg_line
@@ -864,6 +903,9 @@ list_files:
     mov dx, [dta+1Ch]
     call say_long
     SAY msg_line
+    mov dx, dta             ; another line may have changed it
+    mov ah, 1Ah
+    int 21h
     mov ah, 4Fh
     int 21h
     jnc .next
@@ -940,18 +982,9 @@ upload:
     cmp byte [local], 0
     jne files_are_here
     SAY msg_send_now
-    mov dx, files_name
-    mov ah, 3Bh
-    int 21h
-    jc .failed
     mov si, xfer_get
     call begin_line
     call transfer
-    pushf
-    mov dx, parent_name
-    mov ah, 3Bh
-    int 21h
-    popf
     jc .failed
     SAY msg_got
     ret
@@ -960,10 +993,15 @@ upload:
     ret
 
 transfer:                   ; `xfer_line` is ready up to DI. Carry when it failed.
+%ifndef WINDOW
+    cmp byte [multi], 0
+    jne .hosted             ; the port is not for XFER to choose
+%endif
     mov al, ' '
     stosb
     mov al, [port_digit]
     stosb
+.hosted:
     mov si, xfer_switches
     call add_text
     mov byte [di], 13
@@ -1061,11 +1099,14 @@ put:                        ; AL, on our screen and to the caller. Keeps all reg
 %ifdef WINDOW
     call pane_put
 %else
+    cmp byte [visible], 0
+    je .hidden
     push ax
     mov ah, 0Eh
     mov bx, 7
     int 10h
     pop ax
+.hidden:
 %endif
     cmp byte [local], 0
     jne .done
@@ -1082,7 +1123,11 @@ put:                        ; AL, on our screen and to the caller. Keeps all reg
     pop dx
     test al, 10h            ; the modem has room
     jnz .ready
+%ifdef WINDOW
     hlt
+%else
+    REST
+%endif
     jmp .wait
 .ready:
     call send
@@ -1278,6 +1323,9 @@ upper:                      ; AL
 %include "settings.inc"
 %include "serial.inc"
 %include "modem.inc"
+%ifndef WINDOW
+%include "bbslines.inc"
+%endif
 
 ; ---- Text ----
 
@@ -1289,18 +1337,18 @@ banner_name  db 'BBS.TXT', 0
 files_name   db 'FILES', 0
 files_mask   db 'FILES\*.*', 0
 files_prefix db 'FILES\', 0
-parent_name  db '..', 0
 xfer_send    db ' SEND ', 0
-xfer_get     db ' GET', 0
+xfer_get     db ' GET FILES', 0
 xfer_switches db ' /C /N', 0
 
-msg_usage    db 'BBS [1-4]: a bulletin board for callers with a modem at COM1 to COM4', 13, 10, 0
+msg_usage    db 'BBS [port]: a bulletin board for callers with a modem at COM1 to COM4', 13, 10
+             db 'BBS 1 5 6 7: with several modems, one at each of these ports', 13, 10, 0
 msg_no_port  db 'This computer has no such port.', 13, 10, 0
 msg_no_modem db 'No telephone modem answers at COM'
 msg_port     db '1. Is it switched on?', 13, 10, 0
 msg_no_files db 'Cannot write here. Copy all files of this floppy to a hard disk or to a floppy', 13, 10
              db 'that is not protected, and start BBS there.', 13, 10, 0
-msg_waiting  db 13, 10, 'Hayloft BBS 1.0 waits for a call.  L log in here   Esc quit', 13, 10, 0
+msg_waiting  db 13, 10, 'Hayloft BBS 1.1 waits for a call.  L log in here   Esc quit', 13, 10, 0
 msg_dropped  db 13, 10, 'The caller hung up.', 13, 10, 0
 msg_goodbye  db 13, 10, 'Goodbye!', 13, 10, 0
 msg_silent   db 13, 10, 'Nobody there?', 0
