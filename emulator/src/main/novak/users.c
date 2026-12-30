@@ -176,8 +176,9 @@ static void read_entry(char *line) {
             *line++ = 0;
         }
     }
-    if (same(part[0], "USER") && *part[1] && user_find(part[1]) < 0) {
-        User *user = add(part[1]);
+    if (same(part[0], "USER") && *part[1]) {                /* somebody may be there already when it comes from a cassette */
+        int known = user_find(part[1]);
+        User *user = known < 0 ? add(part[1]) : known == EVERYONE ? NULL : &users[known];
         if (user) {
             user->secret[0] = number(part[2]);
             user->secret[1] = number(part[3]);
@@ -228,6 +229,12 @@ void users_load(void) {
     if (error) {
         print_colour(RED, "The users cannot be read: %s\n", error_text(error));
     }
+}
+
+/* After USERS.TXT came from a cassette: who was here before stays */
+void users_merge(void) {
+    users_load();
+    save();
 }
 
 /* ---- Changes ---- */

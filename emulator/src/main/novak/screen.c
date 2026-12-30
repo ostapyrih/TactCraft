@@ -46,6 +46,7 @@ void clear_console(void) {
     fill(CONSOLE, 0, 0, WIDTH, HEIGHT, WHITE, ' ');
     column = row = 0;
     place_cursor();
+    line_clear();
 }
 
 static void next_line(void) {
@@ -64,6 +65,7 @@ static void next_line(void) {
 }
 
 static void print_char(u8 colour, char c) {
+    line_put(colour, c);
     if (c == '\n') {
         next_line();
     } else if (c == '\b') {

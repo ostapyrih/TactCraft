@@ -989,6 +989,8 @@ int session_clear(int number) {
     return 1;
 }
 
+int service_uses(Volume *v, const Entry *file) { return is_open(v, file); }
+
 void service_forget(int volume) {
     for (Handle *h = handles; h < handles + HANDLES; h++) {
         Session *s = h->session;

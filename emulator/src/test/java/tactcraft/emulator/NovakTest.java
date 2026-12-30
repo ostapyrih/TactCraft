@@ -273,6 +273,76 @@ class NovakTest {
     }
 
     /** One of two disks may get lost. */
+    /** Everything goes onto a cassette, and from there to the disk of another server. The console is on a terminal, too. */
+    @Test
+    void savesToTape(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"));
+             FileDisk other = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("e.img"));
+             FileDisk more = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("f.img"));
+             FileDisk tape = new FileDisk(DiskGeometry.TAPE_150MB, folder.resolve("t.img"))) {
+            Console c = install(first, second, IoPort.TAPE, IoPort.COM1);
+            c.await("File server name:", 20);
+            c.type("Safe\r");
+            c.await("SUPERVISOR:", 10);
+            c.type("key\r");
+            c.await("SAFE:", 40);
+            c.type("cls\ruser add ivan\rsecret\rtape\r");
+            c.await("no cassette", 20);
+            c.machine.insertTape(tape);
+            c.type("cls\rtape\r");
+            c.await("no backup on this cassette", 10);
+            c.type("cls\rbackup sys\r");
+            c.await("goes on", 10);
+            c.type("volumes\r");
+            c.await("VOL1", 5);
+            c.await("Backup of SYS is complete", 200);
+
+            c.machine.takeSerial(IoPort.COM1);
+            c.machine.receiveSerial(IoPort.COM1, List.of(SerialEvent.lines(0, SerialEvent.CTS | SerialEvent.DSR)));
+            c.type("cls\rconsole com1\r");
+            StringBuilder there = new StringBuilder();
+            heard(c, there, 20);
+            c.machine.receiveSerial(IoPort.COM1, "help\r".chars().mapToObj(b -> SerialEvent.data(0, b, 12, SerialEvent.FORMAT_8N1)).toList());
+            heard(c, there, 100);
+            assertTrue(there.toString().contains("also at COM1 now") && there.toString().contains("SAFE:\033[0mhelp\r\n")
+                    && there.toString().contains("runs at each start.\r\n") && there.toString().contains("VOLUMES"), there.toString());
+            c.await("runs at each start", 1);
+
+            c.machine.insertTape(null);
+            Console fresh = install(other, more, IoPort.TAPE);
+            fresh.await("File server name:", 20);
+            fresh.type("Fresh\r");
+            fresh.await("SUPERVISOR:", 10);
+            fresh.type("\r");
+            fresh.await("FRESH:", 40);
+            fresh.machine.insertTape(tape);
+            fresh.type("cls\ruser add late\r\rrestore sys\r");
+            fresh.await("Volume SYS of server SAFE, 1993-05-24", 20);
+            fresh.type("YES\r");
+            fresh.await("Restore of SYS is complete", 200);
+            fresh.type("cls\ruser\r");
+            fresh.await("IVAN", 10);
+            fresh.await("LATE", 1);
+            fresh.type("cls\rrestore sys:users\\nobody\r");
+            fresh.await("Type YES", 20);
+            fresh.type("YES\r");
+            fresh.await("Restore stopped", 200);
+        }
+    }
+
+    private static void heard(Console c, StringBuilder to, int ticks) throws Exception {
+        for (int i = 0; i < ticks; i++) {
+            c.run(1);
+            for (SerialEvent event : c.machine.takeSerial(IoPort.COM1)) {
+                if (event.kind() == SerialEvent.Kind.DATA) {
+                    assertEquals(12, event.divisor());
+                    to.append((char) event.value());
+                }
+            }
+        }
+    }
+
     @Test
     void mirrorsADisk(@TempDir Path folder) throws Exception {
         try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));

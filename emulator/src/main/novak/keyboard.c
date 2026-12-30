@@ -2,8 +2,15 @@
 
 static const char plain[] = "\0\0331234567890-=\b\tqwertyuiop[]\n\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
 static const char shifted[] = "\0\033!@#$%^&*()_+\b\tQWERTYUIOP{}\n\0ASDFGHJKL:\"~\0|ZXCVBNM<>?\0*\0 ";
-static u8 waiting[32], shift, alt, caps;
+static u8 waiting[64], shift, alt, caps;
 static volatile u32 first, last;
+
+void key_typed(char c) {
+    if (last - first < sizeof waiting) {
+        waiting[last++ % sizeof waiting] = c;
+        wake(waiting);
+    }
+}
 
 static void on_key(void) {
     u8 code = in8(0x60);
@@ -24,9 +31,8 @@ static void on_key(void) {
         }
         if (c == 27 && shown() != CONSOLE) {
             show(CONSOLE);
-        } else if (c && shown() == CONSOLE && last - first < sizeof waiting) {
-            waiting[last++ % sizeof waiting] = c;
-            wake(waiting);
+        } else if (c && shown() == CONSOLE) {
+            key_typed(c);
         }
     }
 }

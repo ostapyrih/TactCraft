@@ -148,7 +148,7 @@ public final class Machine {
 
     private static Card card(IoPort port) {
         return port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port)
-                : port == IoPort.CARD_READER ? new CardReader() : new ParallelPort(port);
+                : port == IoPort.CARD_READER ? new CardReader() : port == IoPort.TAPE ? new TapeDrive() : new ParallelPort(port);
     }
 
     private static byte[] loadBios() {
@@ -324,6 +324,19 @@ public final class Machine {
 
     /** Puts a memory card into the reader, or takes it out when null. Returns what was there before, also null without a reader. */
     public Disk insertCard(Disk card) { return cardAt[IoPort.CARD_READER.base] instanceof CardReader reader ? reader.insert(card) : null; }
+
+    /** Puts a cassette into the streamer, or takes it out when null. Returns what was there before, also null without a streamer. */
+    public Disk insertTape(Disk tape) { return cardAt[IoPort.TAPE.base] instanceof TapeDrive drive ? drive.insert(tape) : null; }
+
+    /** For a machine that has just been loaded: the cassette was in the streamer all the time. */
+    public void resumeTape(Disk tape) {
+        if (cardAt[IoPort.TAPE.base] instanceof TapeDrive drive) {
+            drive.resume(tape);
+        }
+    }
+
+    /** Whether the streamer runs. */
+    public boolean isTapeMoving() { return cardAt[IoPort.TAPE.base] instanceof TapeDrive drive && drive.isMoving(clock()); }
 
     /** Tells programs about the battery; null when there is none. */
     public void setBattery(BatteryGauge gauge) { battery = gauge; }

@@ -21,6 +21,9 @@ public record DiskGeometry(int cylinders, int heads, int sectors) {
     /** Memory cards: small enough for FAT12, with clusters of 1 KB. */
     public static final DiskGeometry CARD_512K = new DiskGeometry(32, 2, 16), CARD_1MB = new DiskGeometry(64, 2, 16);
 
+    /** A cassette with 150 MB. The streamer knows only the number of its blocks. */
+    public static final DiskGeometry TAPE_150MB = new DiskGeometry(150, 64, 32);
+
     public int totalSectors() {
         return cylinders * heads * sectors;
     }

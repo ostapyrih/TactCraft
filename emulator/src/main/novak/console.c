@@ -494,6 +494,17 @@ static void list_leases(char *rest) { lease_command(word(&rest)); }
 
 static void manage_mirror(char *rest) { mirror_command(word(&rest)); }
 
+static void show_tape(char *rest) {
+    (void) rest;
+    tape_command();
+}
+
+static void backup(char *rest) { backup_command(word(&rest)); }
+
+static void restore_files(char *rest) { restore_command(word(&rest)); }
+
+static void set_console(char *rest) { line_command(word(&rest)); }
+
 static void clear(char *rest) {
     (void) rest;
     clear_console();
@@ -527,9 +538,11 @@ static void help(char *rest);
 
 static const Command commands[] = {
     {"HELP", "this list", help},
+    {"BACKUP", "a volume onto the cassette: BACKUP SYS", backup},
     {"CLS", "clear the screen", clear},
     {"CONFIG", "name and network card", config},
     {"CONNECTIONS", "who is connected; CONNECTIONS CLEAR 3 ends number 3", connections},
+    {"CONSOLE", "also on a terminal at a serial port: CONSOLE COM1, CONSOLE OFF", set_console},
     {"DOWN", "stop the server", go_down},
     {"EXIT", "restart with DOS, after DOWN", leave},
     {"GRANT", "let somebody use a directory: GRANT RW IVAN VOL1:GAMES", grant},
@@ -541,8 +554,10 @@ static const Command commands[] = {
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},
     {"QUEUE", "the printer and what waits for it; QUEUE DELETE 3 cancels job 3", list_queue},
+    {"RESTORE", "from the cassette: RESTORE SYS, or one file: RESTORE SYS:PUBLIC\\A.TXT", restore_files},
     {"RIGHTS", "who may use what", list_rights},
     {"STARTUP", "what runs at each start; STARTUP ADD LOAD HTTPD, STARTUP DELETE 4", startup},
+    {"TAPE", "what is on the cassette", show_tape},
     {"TIME", "date and time", tell_time},
     {"USER", "USER ADD IVAN, USER DELETE IVAN, USER PASSWORD IVAN, USER", manage_users},
     {"VOLUMES", "size and free space", list_volumes},

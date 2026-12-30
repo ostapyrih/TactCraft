@@ -72,6 +72,7 @@ void read_password(char *to, u32 size, const char *prompt); /* shows stars */
 /* ---- keyboard.c ---- */
 void keyboard_start(void);
 int read_key(void);                                          /* waits */
+void key_typed(char c);                                      /* from an interrupt */
 
 /* ---- disk.c: hard disks behind a cache that fills the memory ---- */
 #define SECTOR 512
@@ -98,6 +99,16 @@ void mirror_mount(void);
 int mirror_has(int disk);
 void mirror_failed(void);
 void mirror_command(const char *what);
+
+/* ---- tape.c ---- */
+void tape_command(void);
+void backup_command(const char *volume);
+void restore_command(char *path);
+
+/* ---- line.c: the console on a terminal at a COM port ---- */
+void line_command(const char *port);
+void line_put(u8 colour, char c);
+void line_clear(void);
 
 /* ---- files.c: FAT16 volumes ---- */
 enum { OK, NOT_FOUND, NO_PATH, DENIED, FULL, EXISTS, BAD_NAME, DISK_ERROR, NOT_MOUNTED, NO_MORE, NOT_EMPTY, IN_USE };
@@ -203,6 +214,7 @@ enum { NONE, READ = 1, WRITE = 2 };
 typedef struct { char name[NAME]; u8 used; u32 secret[2]; } User;
 extern User users[USERS];
 void users_load(void);
+void users_merge(void);
 int user_find(const char *name);                             /* -1 when there is none */
 const char *user_name(int user);
 int user_add(const char *name, const char *password);
@@ -240,6 +252,7 @@ void service_stop(void);                                     /* saves and closes
 int session_describe(int number, char *to, u32 size);        /* returns 0 when there is no such connection */
 int session_clear(int number);
 void session_clear_user(int user);
+int service_uses(Volume *v, const Entry *file);              /* whether a client has it open */
 void service_forget(int volume);                             /* closes its files */
 u32 session_count(void);
 

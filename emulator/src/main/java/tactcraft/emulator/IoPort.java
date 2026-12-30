@@ -16,7 +16,9 @@ public enum IoPort {
     CARD_READER(0x3E0, 8, 5),
     /** Two cards with four serial ports each. All of them pull one interrupt line. */
     COM5(0x100, 8, 7), COM6(0x108, 8, 7), COM7(0x110, 8, 7), COM8(0x118, 8, 7),
-    COM9(0x120, 8, 7), COM10(0x128, 8, 7), COM11(0x130, 8, 7), COM12(0x138, 8, 7);
+    COM9(0x120, 8, 7), COM10(0x128, 8, 7), COM11(0x130, 8, 7), COM12(0x138, 8, 7),
+    /** The streamer of a server. It pulls no interrupt. */
+    TAPE(0x230, 8, 5);
 
     /** All serial ports, COM1 first. */
     public static final java.util.List<IoPort> SERIAL = java.util.List.of(COM1, COM2, COM3, COM4,
