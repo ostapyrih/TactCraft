@@ -73,6 +73,8 @@ description: "Сервер Novak NetWork у TactCraft: спільний диск
 
 ![Лист у вікні Vikna](../images/novak_mail.png)
 
+Сервер може показувати ще й [сайт із гостьовою книгою](sites.html#сайт-що-працює-завжди).
+
 ## Стежити й вимикати
 
 - `LOAD MONITOR` або <kbd>Alt</kbd>+<kbd>Esc</kbd> показує навантаження, пам'ять, кадри мережі й скільки людей увійшло. `CONNECTIONS` каже хто.

@@ -17,6 +17,9 @@ Only for a 386 with 2 MB of memory or more. It starts from DOS and takes the who
 | `CONNECTIONS` | who is there. `CONNECTIONS CLEAR 2` throws out the second |
 | `QUEUE` | the printer and what waits for it. `QUEUE DELETE 3` cancels job 3 |
 | `LOAD MONITOR` | how busy it is, memory, network |
+| `LOAD TCPIP ADDR=192.168.1.10` | the address of the server; it answers `PING` |
+| `LOAD HTTPD` | shows [the site](../sites.html) in `SYS:WEB` |
+| `STARTUP` | what runs at each start. `STARTUP ADD LOAD HTTPD`, `STARTUP DELETE 4` |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | disks, memory, card, time |
 | `NAME` | a new name for the server |
 | `DOWN`, then `EXIT` | shut down and go back to DOS |

@@ -114,14 +114,17 @@ build_floppy workgroups MIDSOFT_WFW workgroups/readme.txt workgroups/install.bat
 sizes="360 720"
 assemble gate
 assemble netcard
+assemble mozaika
+assemble_window mozaika
+assemble websrv
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"
-build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt
+build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt net/index.htm
 sizes=720
 tools/build_novak.sh "$work/disk/SERVER.COM"
 cp src/main/dos/novak/setup.bat "$work/disk/INSTALL.BAT"
 cp src/main/dos/novak/server.txt "$work/disk/README.TXT"
 sed -i 's/$/\r/' "$work/disk/INSTALL.BAT" "$work/disk/README.TXT"
-build_floppy novak NOVAK_NW311
+build_floppy novak NOVAK_NW311 novak/index.htm novak/guest.htm novak/guest.frm
 sizes="360 720"
 assemble nvx
 assemble netcard

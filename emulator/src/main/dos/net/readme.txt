@@ -16,12 +16,16 @@ SHARE         offers the directory C:\SHARE to all others. Without an
 FTP 192.168.1.7    opens what number 7 offers. User guest, password guest.
               DIR, CD, GET file, PUT file, QUIT
 CHAT          waits for a call; CHAT 7 calls number 7. Alt+X ends it
+MOZAIKA 192.168.1.7   shows the web pages of number 7. F1 explains the keys.
+              Vikna has the same in a window
+WEBSRV        shows your own pages to the others. They are in C:\WEB, the
+              first one is INDEX.HTM. Another directory: WEBSRV A:\
 PKTTOOL       listens to what goes over the cable: PKTTOOL SNIFF 0x60
 GATE 1        joins two networks through a radio modem at COM1
 
-DOS runs one program at a time. A computer answers PING, SHARE or CHAT only
+DOS runs one program at a time. A computer answers PING, FTP, CHAT and browsers only
 while a network program is running on it. For files that should always be
-there, leave one computer with SHARE running.
+there, leave one computer with SHARE or WEBSRV running.
 
 Vikna, the graphical shell of MidSoft, has a Network menu for all this.
 

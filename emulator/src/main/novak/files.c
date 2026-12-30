@@ -161,7 +161,7 @@ static int go_to(Volume *v, const char *path, u16 *directory, char *name) {
     while (*path == '/' || *path == '\\') {
         path++;
     }
-    *directory = v->root;
+    *directory = path == startup_path ? 0 : v->root;
     for (;;) {
         TRY(cut_name(&path, name));
         if (!*path) {

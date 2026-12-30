@@ -73,6 +73,8 @@ All commands: {% include p.html id="novak" %} and {% include p.html id="login" %
 
 ![A letter in a window of Vikna](../images/novak_mail.png)
 
+The server can show [a web site with a guest book](sites.html#a-site-that-is-always-there), too.
+
 ## Watch it and switch it off
 
 - `LOAD MONITOR` or <kbd>Alt</kbd>+<kbd>Esc</kbd> shows how busy it is, memory, network frames and how many are there. `CONNECTIONS` tells who.

@@ -61,6 +61,15 @@ class ViknaTest {
         assertFalse(c.screen().contains(text), c.screen());
     }
 
+    /** Vikna and the Network floppy together are more than one floppy holds. */
+    private static void makeRoom(Console c) {
+        for (String name : new String[] {"mozaika.com", "vmozaika.com"}) {
+            c.type("cls\rdel " + name + "\r");
+            c.await("one file removed", 20);
+            c.run(20);
+        }
+    }
+
     @Test
     void managesFiles() throws Exception {
         boot(VideoCard.MDA, true);
@@ -275,7 +284,9 @@ class ViknaTest {
         c.await("=>> a:vikna.com\nA:", 30);
         c.run(60);
         c.machine.insertFloppy(1, disk("software", "net.img"));
-        c.type("b:\rcopy a:vikna.com\r");
+        c.type("b:\r");
+        makeRoom(c);
+        c.type("cls\rcopy a:vikna.com\r");
         c.await("=>> .\\vikna.com\nB:", 60);
         c.run(60);
         c.type("cls\rvikna\r");
@@ -326,6 +337,7 @@ class ViknaTest {
         c.type("b:\rcls\rnet 5\r");
         c.await("There is no network card in this computer", 60);
         c.run(20);
+        makeRoom(c);
         c.type("cls\rcopy a:vikna.com\r");
         c.await("=>> .\\vikna.com\nB:", 60);
         c.run(60);

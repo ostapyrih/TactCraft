@@ -5,6 +5,9 @@ if not exist C:\NOVAK\NUL md C:\NOVAK
 copy /Y SERVER.COM C:\NOVAK
 if errorlevel 1 goto failed
 copy /Y README.TXT C:\NOVAK
+if not exist C:\NOVAK\SYS\NUL md C:\NOVAK\SYS
+if not exist C:\NOVAK\SYS\WEB\NUL md C:\NOVAK\SYS\WEB
+for %%f in (INDEX.HTM GUEST.HTM GUEST.FRM) do if not exist C:\NOVAK\SYS\WEB\%%f copy %%f C:\NOVAK\SYS\WEB
 echo @C:\NOVAK\SERVER> C:\FREEDOS\SERVER.BAT
 echo.
 echo Ready. Take out this floppy and type SERVER

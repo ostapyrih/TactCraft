@@ -1,6 +1,6 @@
 #include "kernel.h"
 
-#define STARTUP "NOVAK/AUTOEXEC.NCF"
+const char startup_path[] = "NOVAK/AUTOEXEC.NCF";
 
 char server_name[16] = "";
 static u32 started;
@@ -52,7 +52,7 @@ static int make(const char *path) {
 /* Volume SYS is a directory of disk C:, where DOS finds the files when the server does not run. */
 static int mount_sys(void) {
     static const char *const directories[] = {"NOVAK", "NOVAK/SYS", "NOVAK/SYS/SYSTEM", "NOVAK/SYS/PUBLIC", "NOVAK/SYS/USERS",
-            "NOVAK/SYS/MAIL", "NOVAK/SYS/SYSTEM/QUEUE"};
+            "NOVAK/SYS/MAIL", "NOVAK/SYS/SYSTEM/QUEUE", "NOVAK/SYS/WEB"};
     Volume *v = &volumes[0];
     int error = v->mounted ? OK : volume_mount(0);
     for (u32 i = 0; !error && i < COUNT(directories); i++) {
@@ -120,25 +120,79 @@ static void set_name(char *rest) {
     print("This server is %s\n", server_name);
 }
 
+/* The value of NAME=value among the options, or NULL */
+static char *option(char *rest, const char *name) {
+    static char copied[78];
+    copy(copied, rest, sizeof copied);
+    rest = copied;
+    for (char *next = word(&rest); *next; next = word(&rest)) {
+        for (char *c = next; *c; c++) {
+            if (*c == '=') {
+                *c = 0;
+                if (same(next, name)) {
+                    return c + 1;
+                }
+                break;
+            }
+        }
+    }
+    return NULL;
+}
+
+static void print_address(const char *name, const u8 *a) { print("  %s %u.%u.%u.%u\n", name, a[0], a[1], a[2], a[3]); }
+
+static void load_tcpip(char *rest) {
+    static const struct { const char *name; u8 *to; } fields[] = {{"ADDR", tcpip.address}, {"MASK", tcpip.mask}, {"GATE", tcpip.gateway}};
+    if (tcpip.loaded) {
+        print("TCPIP is loaded already\n");
+        return;
+    }
+    if (!card.loaded) {
+        print("Load the network card first\n");
+        return;
+    }
+    for (u32 i = 0; i < COUNT(fields); i++) {
+        char *value = option(rest, fields[i].name);
+        if (value ? !address_read(value, fields[i].to) : i == 0) {
+            print("Give this server an address that nobody else has, for example:\n  LOAD TCPIP ADDR=192.168.1.10\n");
+            return;
+        }
+    }
+    tcpip_start();
+    print_address("TCP/IP started. The address is", tcpip.address);
+    append_log("TCP/IP started");
+}
+
+static void load_web(char *rest) {
+    char *value = option(rest, "PORT");
+    u32 port = value ? decimal(value) : 80;
+    if (!tcpip.loaded) {
+        print("Load TCP/IP first, for example: LOAD TCPIP ADDR=192.168.1.10\n");
+    } else if (!volumes[0].mounted) {
+        print("Mount volume SYS first\n");
+    } else if (!port || port > 65535 || !web_start(port)) {
+        print("The web server runs already\n");
+    } else {
+        print("The web server shows SYS:WEB. Others see it with MOZAIKA %u.%u.%u.%u\n", tcpip.address[0], tcpip.address[1],
+                tcpip.address[2], tcpip.address[3]);
+        append_log("Web server started");
+    }
+}
+
 static void load(char *rest) {
     char *module = word(&rest);
     if (same(module, "MONITOR")) {
         show(MONITOR);
+    } else if (same(module, "TCPIP")) {
+        load_tcpip(rest);
+    } else if (same(module, "HTTPD")) {
+        load_web(rest);
     } else if (same(module, "NE2000") || same(module, "NE1000") || same(module, "WAVELAN")) {
         u32 port = 0x300, irq = 5;
-        for (char *option = word(&rest); *option; option = word(&rest)) {
-            for (char *c = option; *c; c++) {
-                if (*c == '=') {
-                    *c = 0;
-                    if (same(option, "PORT")) {
-                        port = hex(c + 1);
-                    } else if (same(option, "INT")) {
-                        irq = hex(c + 1);
-                    }
-                    break;
-                }
-            }
-        }
+        char *value = option(rest, "PORT");
+        port = value ? hex(value) : port;
+        value = option(rest, "INT");
+        irq = value ? hex(value) : irq;
         if (card.loaded) {
             print("The network card is loaded already\n");
         } else if ((port != 0x300 && port != 0x340) || irq > 15 || irq < 2) {
@@ -151,7 +205,7 @@ static void load(char *rest) {
             print_colour(RED, "There is no network card at port %x\n", port);
         }
     } else {
-        print("Modules: NE2000, NE1000, WAVELAN, MONITOR\n");
+        print("Modules: NE2000, NE1000, WAVELAN, TCPIP, HTTPD, MONITOR\n");
     }
 }
 
@@ -163,6 +217,12 @@ static void config(char *rest) {
         print("  Frames: %u received, %u sent, %u lost\n", card.received, card.sent, card.lost);
     } else {
         print("  No network card. Type LOAD NE2000\n");
+    }
+    if (tcpip.loaded) {
+        print_address("TCP/IP address", tcpip.address);
+        print_address("Mask", tcpip.mask);
+        print_address("Gateway", tcpip.gateway);
+        print("  Web server: %u requests\n", web_requests);
     }
 }
 
@@ -299,6 +359,67 @@ static void list_queue(char *rest) {
     }
 }
 
+/* STARTUP, STARTUP ADD LOAD HTTPD, STARTUP DELETE 5: the lines that run at each start */
+static void startup(char *rest) {
+    static char text[1024];
+    Entry file;
+    u32 done = 0, number = 0;
+    Volume *v = &volumes[0];
+    char *what = word(&rest);
+    if (!v->mounted) {
+        print("Mount volume SYS first\n");
+        return;
+    }
+    int error = file_find(v, startup_path, &file);
+    if (!error) {
+        error = file_read(v, &file, 0, text, sizeof text - 1, &done);
+    }
+    text[done] = 0;
+    if (!error && same(what, "ADD") && *rest) {
+        if (done && text[done - 1] != '\n') {
+            done += format(text + done, sizeof text - done, "\r\n");
+        }
+        done += format(text + done, sizeof text - done, "%s\r\n", rest);
+        error = done >= sizeof text - 1 ? FULL : file_replace(v, startup_path, text, done);
+    }
+    u32 unwanted = same(what, "DELETE") ? decimal(word(&rest)) : 0;
+    char *to = text;
+    for (char *line = text; !error && *line; ) {
+        char *end = line;
+        while (*end && *end != '\n') {
+            end++;
+        }
+        u32 size = end - line + (*end != 0);
+        if (++number != unwanted) {
+            memcpy(to, line, size);
+            to += size;
+        }
+        line += size;
+    }
+    *to = 0;
+    if (!error && unwanted) {
+        error = file_replace(v, startup_path, text, to - text);
+    }
+    if (error) {
+        print_colour(RED, "That did not work: %s\n", error_text(error));
+        return;
+    }
+    number = 0;
+    for (char *line = text; *line; ) {
+        char *end = line;
+        while (*end && *end != '\r' && *end != '\n') {
+            end++;
+        }
+        char *next = end;
+        while (*next == '\r' || *next == '\n') {
+            next++;
+        }
+        *end = 0;
+        print("  %u  %s\n", ++number, line);
+        line = next;
+    }
+}
+
 static void tell_time(char *rest) {
     (void) rest;
     Time t = now();
@@ -344,12 +465,13 @@ static const Command commands[] = {
     {"DOWN", "stop the server", go_down},
     {"EXIT", "restart with DOS, after DOWN", leave},
     {"GRANT", "let somebody use a directory: GRANT RW IVAN VOL1:GAMES", grant},
-    {"LOAD", "start a module: NE2000, NE1000, WAVELAN, MONITOR", load},
+    {"LOAD", "start a module: NE2000, NE1000, WAVELAN, TCPIP, HTTPD, MONITOR", load},
     {"MEMORY", "how much there is", memory},
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},
     {"QUEUE", "the printer and what waits for it; QUEUE DELETE 3 cancels job 3", list_queue},
     {"RIGHTS", "who may use what", list_rights},
+    {"STARTUP", "what runs at each start; STARTUP ADD LOAD HTTPD, STARTUP DELETE 4", startup},
     {"TIME", "date and time", tell_time},
     {"USER", "USER ADD IVAN, USER DELETE IVAN, USER PASSWORD IVAN, USER", manage_users},
     {"VOLUMES", "size and free space", list_volumes},
@@ -386,7 +508,7 @@ static void execute(char *line) {
 static int read_startup(char *to, u32 size) {
     Entry file;
     u32 done = 0;
-    int error = file_find(&volumes[0], STARTUP, &file);
+    int error = file_find(&volumes[0], startup_path, &file);
     if (!error) {
         error = file_read(&volumes[0], &file, 0, to, size - 1, &done);
     }
@@ -405,7 +527,7 @@ static int write_startup(char *to, u32 size) {
     } while (!*name);
     int count = format(to, size, "name %s\r\nmount all\r\nload ne2000 port=300 int=5\r\n", name);
     int error = make("NOVAK");
-    return error ? error : file_replace(&volumes[0], STARTUP, to, count);
+    return error ? error : file_replace(&volumes[0], startup_path, to, count);
 }
 
 void console_run(void *unused) {

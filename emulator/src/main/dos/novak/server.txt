@@ -22,9 +22,21 @@ GRANT RW IVAN VOL1:GAMES    let him use a directory: R only to read, NONE
 RIGHTS                      who may use what
 CONNECTIONS                 who is there
 QUEUE                       what waits for the printer at LPT1 of this computer
+LOAD TCPIP ADDR=192.168.1.10   a number for this server that nobody else has
+LOAD HTTPD                  shows the pages in SYS:WEB. Others see them with
+                            MOZAIKA 192.168.1.10 from the Network floppy
+STARTUP ADD LOAD HTTPD      do this at each start. STARTUP shows all lines
 LOAD MONITOR                how busy it is. Alt+Esc does the same
 DOWN, then EXIT             back to DOS. Always type DOWN before switching off
 HELP                        all commands
+
+Pages: SYS:WEB\INDEX.HTM is the first one. Let somebody write them with
+GRANT RW IVAN SYS:WEB. Each user has own pages, too: what IVAN puts into
+F:\SYS\USERS\IVAN\WEB is http://192.168.1.10/~IVAN/. Nobody sees files
+whose name begins with _.
+GUEST.HTM and GUEST.FRM show how forms work: the lines behind NEED, SHOW and
+ADD say what the server adds to the file. An order form is the same with
+ADD _ORDERS.TXT.
 
 To start the server together with the computer add the line
 C:\NOVAK\SERVER to C:\FDAUTO.BAT.

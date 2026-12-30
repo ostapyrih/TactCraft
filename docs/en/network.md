@@ -66,6 +66,8 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 |---|---|
 | `SHARE` | offers the directory `C:\SHARE` to everybody |
 | `FTP 192.168.1.5` | opens the files of computer 5. User `guest`, password `guest` |
+| `MOZAIKA 192.168.1.5` | shows the [web site](sites.html) of computer 5 |
+| `WEBSRV` | shows the pages in `C:\WEB` to everybody |
 | `CHAT` | waits for a call |
 | `CHAT 5` | calls computer 5. <kbd>Alt</kbd> + <kbd>X</kbd> ends it |
 | `PING 192.168.1.5` | asks whether computer 5 answers |

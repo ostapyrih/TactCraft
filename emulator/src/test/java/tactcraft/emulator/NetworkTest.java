@@ -159,9 +159,10 @@ class NetworkTest {
     // ---- Whole computers ----
 
     /** Computers on one cable. What one sends in a tick, the others get in the next. */
-    private static void exchange(List<Console> cable) {
+    private void exchange(List<Console> cable) {
         for (Console from : cable) {
-            List<EthernetFrame> sent = from.machine.takeFrames(port(from));
+            List<EthernetFrame> sent = new ArrayList<>(from.machine.takeFrames(port(from)));
+            sent.removeIf(f -> loss > 0 && ++frames % loss == 0);
             if (!sent.isEmpty()) {
                 cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c), sent));
             }
@@ -172,11 +173,12 @@ class NetworkTest {
 
     private final List<List<Console>> cables = new ArrayList<>();
     private Runnable link = () -> { };
+    private int loss, frames;  // every so manieth frame gets lost
 
     private void run(int ticks) {
         for (int i = 0; i < ticks; i++) {
             cables.forEach(cable -> cable.forEach(c -> c.run(1)));
-            cables.forEach(NetworkTest::exchange);
+            cables.forEach(this::exchange);
             link.run();
         }
     }
@@ -224,6 +226,47 @@ class NetworkTest {
 
     private static MemoryDisk disk(String property, String name) throws Exception {
         return new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty(property), name)), false);
+    }
+
+    /** One computer shows its pages, another one looks at them, also when every seventh frame gets lost. */
+    @Test
+    void pagesOfTheWeb() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[3];
+        Console server = computer(1, disks), client = computer(2, disks);
+        cables.add(new ArrayList<>(List.of(server, client)));
+        type(server, "websrv b:\\\r");
+        await(server, "MOZAIKA 192.168.1.1", 20);
+        type(client, "mozaika 192.168.1.1\r");
+        await(client, "What I sell", 60);
+        assertTrue(client.screen().contains("Mozaika - My first page"), client.screen());
+        assertTrue(client.screen().contains("a tag like <P>"), client.screen());
+        assertTrue(!client.screen().contains("comment"), client.screen());
+        client.press(0x1C);  // the first link, a text file
+        await(client, "Network for DOS", 60);
+        client.press(0x0E);
+        await(client, "What I sell", 60);
+        type(client, "g192.168.1.1/nothing.htm\r");
+        await(client, "There is no such page", 60);
+        type(client, "g192.168.1.9\r");
+        await(client, "does not answer", 60);
+        type(client, " ");
+        await(client, "There is no such page", 10);
+
+        loss = 7;
+        type(client, "g192.168.1.1/copying.doc\r");
+        await(client, "Save as: copying.doc", 60);
+        type(client, "\b".repeat(11) + "c.doc\r");
+        await(client, "Saved.", 120);
+        loss = 0;
+        type(client, " ");
+        client.press(1);
+        await(client, "B:\\>", 20);
+        String floppy = new String(disks[2].image(), java.nio.charset.StandardCharsets.ISO_8859_1);
+        int original = floppy.indexOf("GNU GENERAL PUBLIC LICENSE");
+        String text = floppy.substring(original, original + 12000);
+        assertTrue(floppy.indexOf(text, original + 1) > 0, "the copy is not the same");
+        server.press(1);
+        await(server, "B:\\>", 20);
     }
 
     /** An 8086 with an NE1000, and a 286 and a 386 with an NE2000, on one cable. */
@@ -274,6 +317,7 @@ class NetworkTest {
 
     /** Logs in and fetches a program. Returns whether it arrived whole. */
     private void fetch(Console client, String file, int seconds) {
+        type(client, "del mozaika.com\rdel vmozaika.com\r");  // the copy needs their room
         type(client, "ftp 192.168.1.1\r");
         await(client, "Userid", seconds);
         type(client, "guest\r");

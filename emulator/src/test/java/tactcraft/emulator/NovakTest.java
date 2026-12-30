@@ -518,6 +518,86 @@ class NovakTest {
         }
     }
 
+    /** Pages of the server and of a user, a guest book, and the file service at the same time. */
+    @Test
+    void showsPagesAndKeepsAGuestBook(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console server = install(first, second);
+            server.await("File server name:", 20);
+            server.type("BIG\r");
+            server.await("SUPERVISOR:", 10);
+            server.type("\r");
+            server.await("BIG:", 60);
+            Console xt = client(8, Processor.I8086, IoPort.NET_FIRST, FloppyType.F360K);
+            cable.addAll(List.of(server, xt));
+            type(server, "user add ivan\r\r");
+            await(server, "SYS:USERS\\IVAN", 5);
+            type(server, "cls\rload tcpip addr=192.168.1.10\r");
+            await(server, "address is 192.168.1.10", 5);
+            type(server, "load httpd\r");
+            await(server, "MOZAIKA 192.168.1.10", 5);
+            type(server, "cls\rstartup add load tcpip addr=192.168.1.10\rstartup add LOAD HTTPD\r");
+            await(server, "5  LOAD HTTPD", 5);
+            type(server, "cls\rstartup delete 5\r");
+            await(server, "4  load tcpip", 5);
+            type(server, "startup add load httpd\r");
+            await(server, "5  load httpd", 5);
+
+            type(xt, "novak ivan\r");
+            await(xt, "Welcome, IVAN", 60);
+            command(xt, "md f:\\sys\\users\\ivan\\web", ">");
+            command(xt, "echo Ivan sells ^<iron^>. >f:\\sys\\users\\ivan\\web\\index.htm", ">");
+            command(xt, "copy nvx.asm f:\\sys\\users\\ivan\\web\\long.txt", ">");
+            command(xt, "copy b:login.com f:\\sys\\users\\ivan\\web\\_mine.txt", ">");
+            xt.machine.insertFloppy(1, new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("software"), "net.img")), false));
+            run(20);
+            type(xt, "cls\rnet 8\r");  // the packet driver is there already
+            await(xt, "running already", 60);
+            await(xt, "FTPSRV_PASSWORD", 60);
+            command(xt, "ping 192.168.1.10", "Replies received: 4");
+
+            type(xt, "cls\rmozaika 192.168.1.10\r");
+            await(xt, "Welcome to our server", 60);
+            loss = 9;
+            xt.press(0x1C);
+            await(xt, "Your name:", 60);
+            type(xt, "Ivan & Olena\t<b>Hi</b> 100%\t");
+            await(xt, "<b>Hi</b> 100%_", 20);
+            xt.press(0x1C);
+            await(xt, "24.05.1993", 90);
+            assertTrue(xt.screen().contains("Ivan & Olena, 24.05.1993") && xt.screen().replaceAll("_", "").contains("      <b>Hi</b> 100%"), xt.screen());
+            type(xt, "Nobody\t\t");
+            xt.press(0x1C);
+            await(xt, "fill in: TEXT", 90);
+            type(xt, "g192.168.1.10/~ivan\r");
+            await(xt, "Ivan sells .", 60);
+            type(xt, "g192.168.1.10/~ivan/long.txt\r");
+            await(xt, "NVX", 90);
+            xt.press(END);
+            run(20);
+            assertTrue(xt.screen().contains("stack") || xt.screen().contains("res"), xt.screen());
+            for (String path : new String[] {"~ivan/_mine.txt", "guest.frm", "..%2fsystem/server.log", "%2e%2e/system/server.log", "~everyone/", "~ivan/../../mail/"}) {
+                type(xt, "g192.168.1.10/" + path + "\r");
+                run(40);
+                await(xt, "There is no such page", 60);
+                xt.press(0x0E);
+                run(40);
+                await(xt, "Mozaika - http://192.168.1.10/~ivan/long.txt", 60);
+            }
+            xt.press(ESC);
+            await(xt, "B:\\>", 20);
+            command(xt, "dir f:\\", "bytes free");
+            loss = 0;
+
+            // Idle again it costs next to nothing
+            run(300);
+            long before = server.executed;
+            run(200);
+            assertTrue((server.executed - before) / 200 < Machine.SPEED_386 / 20 / 50, "idle takes " + (server.executed - before) / 200);
+        }
+    }
+
     @Test
     void nothingIsLostWithABadCableAndASavedWorld(@TempDir Path folder) throws Exception {
         try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
@@ -636,6 +716,50 @@ class NovakTest {
             await(again, "Welcome, SUPERVISOR", 60);
 
             command(again, "type f:\\sys\\mail\\guest\\00000001.msg", "Vikna wrote this.");
+
+            // The pages of the server in a window
+            type(cable.get(0), "cls\rload tcpip addr=192.168.1.10\rload httpd\r");
+            await(cable.get(0), "MOZAIKA 192.168.1.10", 5);
+            again.machine.insertFloppy(0, new MemoryDisk(FloppyType.F720K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "net_720.img")), true));
+            type(again, "cls\ra:\rinstall\r");
+            await(again, "Ready", 90);
+            again.machine.insertFloppy(0, null);
+            type(again, "c:\rcls\rnet 4\r");
+            await(again, "running already", 60);
+            type(again, "vikna\r");
+            run(200);
+            VgaTest.shot(again.machine.frame(), "novak_vikna_web_icons");
+            for (int key : new int[] {END, LEFT, LEFT, ENTER}) {
+                again.press(key);
+                run(30);
+            }
+            run(100);
+            VgaTest.shot(again.machine.frame(), "mozaika_about");
+            again.press(0x3C);
+            run(40);
+            for (char key : "192.168.1.10\r".toCharArray()) {
+                type(again, String.valueOf(key));
+                run(5);
+            }
+            run(100);
+            VgaTest.shot(again.machine.frame(), "mozaika_page");
+            again.press(ENTER);
+            run(100);
+            for (char key : "Olena\tWho sells iron?\t".toCharArray()) {
+                type(again, String.valueOf(key));
+                run(5);
+            }
+            again.press(ENTER);
+            run(150);
+            VgaTest.shot(again.machine.frame(), "mozaika_guest");
+            again.press(ESC);
+            run(100);
+            again.restart();
+            await(again, "C:\\>", 90);
+            type(again, "novak supervisor\r");
+            await(again, "Welcome, SUPERVISOR", 60);
+            command(again, "type f:\\sys\\web\\guest.htm", "Who sells iron?");
 
             // Many files, more than one answer holds
             command(again, "md f:\\vol1\\many", ">");

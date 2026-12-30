@@ -17,6 +17,9 @@ programs: [novak, login]
 | `CONNECTIONS` | хто увійшов. `CONNECTIONS CLEAR 2` від'єднає другого |
 | `QUEUE` | принтер і черга друку. `QUEUE DELETE 3` скасує роботу 3 |
 | `LOAD MONITOR` | навантаження, пам'ять, мережа |
+| `LOAD TCPIP ADDR=192.168.1.10` | адреса сервера в мережі, відповідає на `PING` |
+| `LOAD HTTPD` | показує [сайт](../sites.html) з `SYS:WEB` |
+| `STARTUP` | що виконується при запуску. `STARTUP ADD LOAD HTTPD`, `STARTUP DELETE 4` |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | диски, пам'ять, карта, час |
 | `NAME` | нова назва сервера |
 | `DOWN`, потім `EXIT` | вимкнути й повернутися в DOS |

@@ -145,7 +145,33 @@ int network_send(const u8 *frame, u32 size);
 #define LARGEST 1514
 typedef struct Packet { struct Packet *next; u32 size; u8 data[LARGEST + 6]; } Packet;
 Packet *packet_take(void);                                   /* waits for a frame of ours */
+Packet *packet_take_ip(u32 most_ticks);                      /* 0 waits for ever, otherwise NULL when nothing came */
 void packet_free(Packet *packet);
+
+/* ---- tcpip.c ---- */
+#define MSS 536
+#define WINDOW (4 * MSS)
+typedef struct { u8 loaded; u8 address[4], mask[4], gateway[4]; u32 connections; } Tcpip;
+extern Tcpip tcpip;
+typedef struct Connection {
+    u8 used, open, taken, ended, reset, closing, closed, tries;
+    u8 mac[6], ip[4];
+    u16 port, own_port, longest;
+    u32 first, next, expected, sent_at;                      /* number of the first byte of `out`, of what is sent next, of theirs */
+    u32 out_size, in_size;
+    u8 out[WINDOW], in[WINDOW];
+} Connection;
+int address_read(const char *text, u8 *address);
+void tcpip_start(void);
+int tcp_listen(u16 port);                                    /* 0 when somebody listens there already */
+Connection *tcp_accept(u16 port);                            /* waits */
+u32 tcp_read(Connection *c, void *to, u32 size, u32 most_ticks); /* 0 at the end, or when nothing came */
+int tcp_write(Connection *c, const void *from, u32 count);   /* 0 when the other one is gone */
+void tcp_close(Connection *c);
+
+/* ---- web.c ---- */
+extern u32 web_requests;
+int web_start(u16 port);
 
 /* ---- users.c ---- */
 #define NAME 16
@@ -198,6 +224,7 @@ u32 session_count(void);
 /* ---- console.c ---- */
 extern char server_name[16];
 extern u8 down;
+extern const char startup_path[];                            /* the only file beside volume SYS that a volume path reaches */
 void console_run(void *unused);
 void monitor_run(void *unused);
 

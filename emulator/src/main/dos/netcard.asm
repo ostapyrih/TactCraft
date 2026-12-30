@@ -1,10 +1,23 @@
 ; NETCARD: which network card is at 300h? For NET.BAT, because each driver believes whatever it finds there.
-; Leaves the errorlevel 0 for an NE1000, 1 for none and 2 for an NE2000.
+; Leaves the errorlevel 0 for an NE1000, 1 for none, 2 for an NE2000
+; and 3 when a packet driver works with it already: looking at the card would stop it.
         cpu 8086
         org 100h
 BASE    equ 300h
 
-        mov dx, BASE + 1Fh      ; reading resets the card
+        cld
+        push es
+        mov ax, 3560h
+        int 21h
+        lea di, [bx + 3]
+        mov si, mark
+        mov cx, 4
+        repe cmpsw
+        pop es
+        jne .look
+        mov ax, 4C03h
+        int 21h
+.look:  mov dx, BASE + 1Fh      ; reading resets the card
         in al, dx
         out dx, al
         mov cx, 1000
@@ -39,6 +52,7 @@ BASE    equ 300h
 .none:  mov ax, 4C01h
         int 21h
 
+mark:   db 'PKT DRVR'
 setup:  db 0, 21h, 0Eh, 48h, 0Ch, 20h, 0Dh, 2, 0Fh, 0, 7, 0FFh, 0Ah, 32, 0Bh, 0, 8, 0, 9, 0, 0, 0Ah
 .end:
 address:

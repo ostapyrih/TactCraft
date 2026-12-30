@@ -4,8 +4,9 @@ rem NOVAK . PROGRAM asks and then starts the program: Vikna and Otaman use it.
 set NVDIR=C:\NOVAKDOS\
 if not exist %NVDIR%NVX.COM set NVDIR=
 if not exist %NVDIR%NVX.COM goto where
-rem The packet driver of the Network floppy may be there already, so its complaint does not matter
+rem NETCARD says 3 when the packet driver of the Network floppy is there already
 %NVDIR%NETCARD
+if errorlevel 3 goto loaded
 if errorlevel 2 goto wide
 if errorlevel 1 goto none
 %NVDIR%NE1000 0x60 5 0x300 >NUL

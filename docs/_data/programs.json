@@ -409,6 +409,24 @@
     "uk": "Розмова двох комп'ютерів через мережу."
    },
    {
+    "id": "mozaika",
+    "name": {
+     "en": "MOZAIKA",
+     "uk": "MOZAIKA"
+    },
+    "en": "A web browser: shows pages of other computers in the network, or of your own disk.",
+    "uk": "Браузер: показує сторінки з інших комп'ютерів мережі або з власного диска."
+   },
+   {
+    "id": "websrv",
+    "name": {
+     "en": "WEBSRV",
+     "uk": "WEBSRV"
+    },
+    "en": "Shows the pages on this computer to the whole network.",
+    "uk": "Показує сторінки з цього комп'ютера всій мережі."
+   },
+   {
     "id": "gate",
     "name": {
      "en": "GATE",

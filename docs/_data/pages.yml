@@ -21,6 +21,7 @@
     - {id: files, uk: "Комп'ютер з комп'ютером", en: Computer to computer}
     - {id: network, uk: Мережа, en: Network}
     - {id: novak, uk: "Сервер і диск F:", en: "Server and drive F:"}
+    - {id: sites, uk: Сайти, en: Web sites}
     - {id: walkies, uk: Рації та ретранслятор, en: Radios and repeater}
     - {id: spectrum, uk: Аналізатор і глушилка, en: Analyser and jammer}
     - {id: telephones, uk: Телефони, en: Telephones}

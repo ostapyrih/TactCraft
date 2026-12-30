@@ -17,7 +17,10 @@ static Lock using;
 static u8 send_page, ring, ring_end;
 static volatile u8 sending, news;
 static const u8 on_send, on_news;
-static Packet packets[PACKETS], *spare, *first, *last;
+typedef struct { Packet *first, *last; } Queue;
+enum { NOBODY, FILE_SERVICE, TCPIP, QUEUES };
+static Packet packets[PACKETS], *spare;
+static Queue queues[QUEUES];
 
 static void set(u8 where, u8 value) { out8(card.port + where, value); }
 
@@ -89,19 +92,27 @@ void packet_free(Packet *packet) {
     spare = packet;
 }
 
-Packet *packet_take(void) {
-    while (!first) {
-        wait_for(&first, 0);
+static Packet *next_of(Queue *queue, u32 most_ticks) {
+    while (!queue->first) {
+        if (!wait_for(queue, most_ticks) && most_ticks) {
+            return NULL;
+        }
     }
-    Packet *packet = first;
-    first = packet->next;
+    Packet *packet = queue->first;
+    queue->first = packet->next;
     return packet;
 }
 
-/* Returns whether the frame is for the file service. */
+Packet *packet_take(void) { return next_of(&queues[FILE_SERVICE], 0); }
+Packet *packet_take_ip(u32 most_ticks) { return next_of(&queues[TCPIP], most_ticks); }
+
+/* Returns whom the frame is for. */
 static int answer(const u8 *frame, u32 size) {
+    if (!down && size >= 42 && frame[12] == 8 && (frame[13] == 0 || frame[13] == 6) && tcpip.loaded) {
+        return TCPIP;
+    }
     if (down || size < 18 || frame[12] != 0x88 || frame[13] != 0xB5 || frame[14] != 'N' || frame[15] != 'V' || frame[16] != VERSION) {
-        return 0;
+        return NOBODY;
     }
     if (frame[17] == FIND) {
         u8 reply[60];
@@ -113,7 +124,7 @@ static int answer(const u8 *frame, u32 size) {
         copy((char *) reply + 18, server_name, sizeof server_name);
         network_send(reply, sizeof reply);
     }
-    return frame[17] == REQUEST;
+    return frame[17] == REQUEST ? FILE_SERVICE : NOBODY;
 }
 
 static void receive(void *unused) {
@@ -154,17 +165,18 @@ static void receive(void *unused) {
                 spare = packet->next;
                 packet->next = NULL;
                 packet->size = size;
-                if (!answer(packet->data, size)) {
+                Queue *queue = &queues[answer(packet->data, size)];
+                if (queue == queues) {
                     packet_free(packet);
                     continue;
                 }
-                if (first) {
-                    last->next = packet;
+                if (queue->first) {
+                    queue->last->next = packet;
                 } else {
-                    first = packet;
+                    queue->first = packet;
                 }
-                last = packet;
-                wake(&first);
+                queue->last = packet;
+                wake(queue);
             }
         }
     }

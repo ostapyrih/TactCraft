@@ -2113,6 +2113,10 @@ known:
             db 'VTALK.COM', 0, 0, 0, 0, ICON_TALK+80h, 'Talk', 0, 0, 0, 0, 0, 0, 0, 0, 0
 %endif
             db 'TALK.COM', 0, 0, 0, 0, 0, ICON_TALK, 'Talk', 0, 0, 0, 0, 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'VMOZAIKA.COM', 0, ICON_NETWORK+80h, 'Mozaika', 0, 0, 0, 0, 0, 0
+%endif
+            db 'MOZAIKA.COM', 0, 0, ICON_NETWORK, 'Mozaika', 0, 0, 0, 0, 0, 0
             db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
 .networks:                  ; OC has a menu for these
             db 'NOVAK.BAT', 0, 0, 0, 0, ICON_NETWORK, 'Novak server', 0

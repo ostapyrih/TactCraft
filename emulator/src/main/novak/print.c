@@ -58,7 +58,7 @@ int print_data(int session, const char *owner, const void *data, u32 count) {
             return FULL;
         }
         job = unused;
-        *job = (PrintJob) {.session = session, .number = ++last_number};
+        *job = (PrintJob) {.session = session, .number = ++last_number, .touched = ticks};
         copy(job->owner, owner, NAME);
         char path[40];
         path_of(job, path, sizeof path);
