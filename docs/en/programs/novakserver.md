@@ -15,6 +15,7 @@ Only for a 386 with 2 MB of memory or more. It starts from DOS and takes the who
 | `GRANT R`, `RW` or `NONE` | rights to a directory: `GRANT RW IVAN VOL1:GAMES` |
 | `RIGHTS` | who may use what |
 | `CONNECTIONS` | who is there. `CONNECTIONS CLEAR 2` throws out the second |
+| `QUEUE` | the printer and what waits for it. `QUEUE DELETE 3` cancels job 3 |
 | `LOAD MONITOR` | how busy it is, memory, network |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | disks, memory, card, time |
 | `NAME` | a new name for the server |

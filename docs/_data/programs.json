@@ -455,6 +455,33 @@
     },
     "en": "Logs in to a Novak server under your name. Also here: log out, change the password, list users.",
     "uk": "Входить на сервер Novak під твоїм ім'ям. Тут же вихід, зміна пароля та список користувачів."
+   },
+   {
+    "id": "mail",
+    "name": {
+     "en": "MAIL",
+     "uk": "MAIL"
+    },
+    "en": "Letters between the users of a Novak server. They wait in a box until the other one logs in.",
+    "uk": "Листи між користувачами сервера Novak. Чекають у скриньці, доки адресат не ввійде."
+   },
+   {
+    "id": "talk",
+    "name": {
+     "en": "TALK",
+     "uk": "TALK"
+    },
+    "en": "A chat for everybody who is logged in at a Novak server.",
+    "uk": "Чат для всіх, хто ввійшов на сервер Novak."
+   },
+   {
+    "id": "capture",
+    "name": {
+     "en": "CAPTURE",
+     "uk": "CAPTURE"
+    },
+    "en": "Prints on the printer of a Novak server from any computer of the network.",
+    "uk": "Друкує на принтері сервера Novak з будь-якого комп'ютера мережі."
    }
   ]
  },

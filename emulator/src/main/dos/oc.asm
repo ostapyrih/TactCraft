@@ -36,6 +36,8 @@ ICON_BOARD  equ 1
 ICON_EXCHANGE equ 1
 ICON_TOWER  equ 1
 ICON_NETWORK equ 1
+ICON_MAIL   equ 1
+ICON_TALK   equ 1
 
 start:
     cld

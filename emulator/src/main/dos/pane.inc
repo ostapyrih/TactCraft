@@ -28,7 +28,7 @@
 %endmacro
 
 PANE_WIDTH  equ 78
-PANE_MOST   equ 25          ; rows
+PANE_MOST   equ 27          ; rows
 
 pane_open:                  ; AL = its first row on the screen. It goes on to the frame of the window.
     mov [pane_top], al

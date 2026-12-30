@@ -36,7 +36,7 @@ typedef struct Process {
     u32 until;                  /* 0: for ever */
     u8 used, ready;
 } Process;
-#define PROCESSES 16
+#define PROCESSES 20
 extern Process processes[PROCESSES];
 void process_start(const char *name, void (*run)(void *), void *argument);
 void yield(void);
@@ -168,6 +168,23 @@ int right_set(int user, int volume, const char *path, int right);
 void rights_print(int user);
 int right_of(int user, int volume, const char *path);
 int right_below(int user, int volume, const char *path);     /* whether the user may see the way to something deeper */
+
+/* ---- mail.c ---- */
+int mail_box(int user);                                      /* makes it when there is none */
+int mail_post(int from, int to, const char *subject, Volume *v, Entry *text);
+u32 mail_new(int user);                                      /* how many letters were not read */
+u32 mail_list(int user, u32 before, char *to, u32 size);
+
+/* ---- talk.c ---- */
+void talk_say(const char *room, const char *text, ...);
+u32 talk_listen(const char *room, u32 *known, char *to, u32 size);
+
+/* ---- print.c ---- */
+void print_start(void);
+int print_data(int session, const char *owner, const void *data, u32 count);
+void print_end(int session);
+int print_cancel(u32 number, const char *owner);             /* owner: NULL may cancel all */
+int print_describe(int number, char *to, u32 size);
 
 /* ---- service.c ---- */
 #define SESSIONS 50

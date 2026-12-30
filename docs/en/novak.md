@@ -13,6 +13,7 @@ One computer keeps files for everybody. The others get a **drive `F:`**, and `DI
 | People at a time | one | up to 50 |
 | How to use a file | copy it to your computer | open it on `F:` |
 | Passwords | one for all | one for each |
+| Mail, chat, printer | only a chat for two | for everybody |
 
 ## Set up the server
 
@@ -63,6 +64,14 @@ Any computer with a network card will do, from an XT to a 386.
 - **To start it with the computer** add `CALL NOVAK` to `C:\FDAUTO.BAT`.
 
 All commands: {% include p.html id="novak" %} and {% include p.html id="login" %}.
+
+## Mail, chat and a printer for everybody
+
+- **A letter:** `mail olena`. It waits in the box until OLENA logs in. {% include p.html id="mail" %}
+- **A chat:** `talk`, and all who typed `talk`, too, see you. {% include p.html id="talk" %}
+- **Printing:** connect {% include i.html id="printer_dot_matrix" %} to the server ({% include i.html id="card_parallel" %}) and type `capture` on your own computer. {% include p.html id="capture" %}
+
+![A letter in a window of Vikna](../images/novak_mail.png)
 
 ## Watch it and switch it off
 

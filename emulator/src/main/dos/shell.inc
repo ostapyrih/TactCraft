@@ -32,7 +32,11 @@ T_DOS       equ 5
 PATH_SIZE   equ 80
 MAX_LINKS   equ 16
 %ifdef POINTER
+%if VERSION = 2
+COPY_SIZE   equ 2560            ; it has a font inside, so there is less room
+%else
 COPY_SIZE   equ 4096
+%endif
 %else
 COPY_SIZE   equ 8192
 %endif
@@ -2101,6 +2105,14 @@ known:
             db 'VMSC.COM', 0, 0, 0, 0, 0, ICON_TOWER+80h, 'Mobile net', 0, 0, 0
 %endif
             db 'MSC.COM', 0, 0, 0, 0, 0, 0, ICON_TOWER, 'Mobile net', 0, 0, 0
+%ifdef POINTER
+            db 'VMAIL.COM', 0, 0, 0, 0, ICON_MAIL+80h, 'Mail', 0, 0, 0, 0, 0, 0, 0, 0, 0
+%endif
+            db 'MAIL.COM', 0, 0, 0, 0, 0, ICON_MAIL, 'Mail', 0, 0, 0, 0, 0, 0, 0, 0, 0
+%ifdef POINTER
+            db 'VTALK.COM', 0, 0, 0, 0, ICON_TALK+80h, 'Talk', 0, 0, 0, 0, 0, 0, 0, 0, 0
+%endif
+            db 'TALK.COM', 0, 0, 0, 0, 0, ICON_TALK, 'Talk', 0, 0, 0, 0, 0, 0, 0, 0, 0
             db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
 .networks:                  ; OC has a menu for these
             db 'NOVAK.BAT', 0, 0, 0, 0, ICON_NETWORK, 'Novak server', 0

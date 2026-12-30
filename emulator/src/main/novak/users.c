@@ -238,8 +238,8 @@ int user_add(const char *name, const char *password) {
             return BAD_NAME;
         }
     }
-    if (!*name || strlen(name) > 8) {
-        return BAD_NAME;                /* the directory has the same name */
+    if (!*name || strlen(name) > 8 || same(name, "SUPERVIS")) {
+        return BAD_NAME;                /* the directories have the same name, that of SUPERVISOR is cut */
     }
     if (user_find(name) >= 0) {
         return EXISTS;

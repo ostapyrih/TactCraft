@@ -125,8 +125,12 @@ build_floppy novak NOVAK_NW311
 sizes="360 720"
 assemble nvx
 assemble netcard
-for tool in LOGIN LOGOUT SETPASS WHOAMI SLIST USERLIST; do
+for tool in LOGIN LOGOUT SETPASS WHOAMI SLIST USERLIST CAPTURE QUEUE; do
     nasm -Wall -Werror -dTOOL_$tool -i src/main/dos/ -f bin src/main/dos/novak.asm -o "$work/disk/$tool.COM"
+done
+for program in mail talk; do
+    assemble $program
+    assemble_window $program
 done
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC "$work/disk/"
 cp src/main/dos/novak/client.txt "$work/disk/README.TXT"

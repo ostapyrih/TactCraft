@@ -23,8 +23,16 @@ LOGIN IVAN    become somebody else. LOGIN BIG/IVAN takes the server BIG
 LOGOUT        before you leave the computer
 SETPASS       a new password
 WHOAMI        your name and the server
+MAIL          letters to the other users. MAIL IVAN writes to IVAN,
+              MAIL IVAN A.TXT sends a text file
+TALK          talk with everybody who is there. TALK GAMES takes a room
+CAPTURE       what you print goes to the printer of the server.
+              CAPTURE OFF: to your own again
+QUEUE         what waits for that printer. QUEUE 3 cancels job 3
 SLIST         which servers there are
 USERLIST      who is there
+
+Vikna has the icons Mail and Talk.
 
 If the server was switched off, type LOGIN again.
 Programs of your own: src/main/novak/service.c of TactCraft describes what

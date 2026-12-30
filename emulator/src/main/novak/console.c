@@ -51,7 +51,8 @@ static int make(const char *path) {
 
 /* Volume SYS is a directory of disk C:, where DOS finds the files when the server does not run. */
 static int mount_sys(void) {
-    static const char *const directories[] = {"NOVAK", "NOVAK/SYS", "NOVAK/SYS/SYSTEM", "NOVAK/SYS/PUBLIC", "NOVAK/SYS/USERS"};
+    static const char *const directories[] = {"NOVAK", "NOVAK/SYS", "NOVAK/SYS/SYSTEM", "NOVAK/SYS/PUBLIC", "NOVAK/SYS/USERS",
+            "NOVAK/SYS/MAIL", "NOVAK/SYS/SYSTEM/QUEUE"};
     Volume *v = &volumes[0];
     int error = v->mounted ? OK : volume_mount(0);
     for (u32 i = 0; !error && i < COUNT(directories); i++) {
@@ -64,6 +65,7 @@ static int mount_sys(void) {
     if (!error) {
         v->root = e.cluster;
         users_load();
+        print_start();
         service_start();
     }
     return error;
@@ -283,6 +285,20 @@ static void connections(char *rest) {
     }
 }
 
+/* QUEUE, or QUEUE DELETE 3 */
+static void list_queue(char *rest) {
+    char line[80];
+    if (same(word(&rest), "DELETE")) {
+        print(print_cancel(decimal(word(&rest)), NULL) ? "There is no such job\n" : "Done\n");
+        return;
+    }
+    for (int i = -1; i < 32; i++) {
+        if (print_describe(i, line, sizeof line)) {
+            print("  %s\n", line);
+        }
+    }
+}
+
 static void tell_time(char *rest) {
     (void) rest;
     Time t = now();
@@ -332,6 +348,7 @@ static const Command commands[] = {
     {"MEMORY", "how much there is", memory},
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},
+    {"QUEUE", "the printer and what waits for it; QUEUE DELETE 3 cancels job 3", list_queue},
     {"RIGHTS", "who may use what", list_rights},
     {"TIME", "date and time", tell_time},
     {"USER", "USER ADD IVAN, USER DELETE IVAN, USER PASSWORD IVAN, USER", manage_users},

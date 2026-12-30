@@ -21,11 +21,14 @@ import org.junit.jupiter.api.io.TempDir;
 /** Novak NetWork: the kernel on a server that FreeDOS was installed on. */
 class NovakTest {
     private static final byte[] SERVER = {0, 0, 0x1B, 1, 2, 3}, CLIENT = {0, 0, 0x1B, 1, 2, 9};
-    private static final int ALT = 0x38, ESC = 0x01, ENTER = 0x1C, HOME = 0x47, END = 0x4F, RIGHT = 0x4D;
+    private static final int ALT = 0x38, ESC = 0x01, ENTER = 0x1C, HOME = 0x47, END = 0x4F, RIGHT = 0x4D, LEFT = 0x4B;
 
-    private static Machine machine(int memory, IoPort card, Disk... disks) {
+    private static Machine machine(int memory, IoPort card, Disk... disks) { return machine(memory, List.of(card), disks); }
+
+    private static Machine machine(int memory, List<IoPort> cards, Disk... disks) {
+        IoPort card = cards.getFirst();
         Machine m = new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, memory, VideoCard.VGA, List.of(FloppyType.F1440K),
-                List.of(disks), List.of(card), new byte[128], () -> LocalDateTime.of(1993, 5, 24, 10, 30, 15)));
+                List.of(disks), cards, new byte[128], () -> LocalDateTime.of(1993, 5, 24, 10, 30, 15)));
         m.setNetworkAddress(card, SERVER);
         m.setNetworkCable(card, true);
         return m;
@@ -51,8 +54,10 @@ class NovakTest {
     }
 
     /** FreeDOS on the first disk, an empty volume on the second, and the server. */
-    private static Console install(Disk first, Disk second) throws Exception {
-        Console c = freeDos(machine(16384, IoPort.NET_FIRST_16, first, second));
+    private static Console install(Disk first, Disk second, IoPort... more) throws Exception {
+        List<IoPort> cards = new ArrayList<>(List.of(IoPort.NET_FIRST_16));
+        cards.addAll(List.of(more));
+        Console c = freeDos(machine(16384, cards, first, second));
         c.type("fdisk /auto 2\r");
         c.run(200);
         c.restart();
@@ -364,6 +369,155 @@ class NovakTest {
         }
     }
 
+    /** What the printer got until now, with every key of the buffer taken out of it. */
+    private String printed(PrinterLink printer, StringBuilder paper) {
+        for (int c = printer.poll(); c >= 0; c = printer.poll()) {
+            paper.append((char) c);
+        }
+        return paper.toString();
+    }
+
+    @Test
+    void usersWriteLettersTalkAndPrint(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console server = install(first, second, IoPort.LPT_FIRST);
+            PrinterLink printer = new PrinterLink();
+            StringBuilder paper = new StringBuilder();
+            server.machine.connect(IoPort.LPT_FIRST, printer);
+            server.await("File server name:", 20);
+            server.type("BIG\r");
+            server.await("SUPERVISOR:", 10);
+            server.type("\r");
+            server.await("BIG:", 60);
+            Console xt = client(8, Processor.I8086, IoPort.NET_FIRST, FloppyType.F360K);
+            Console at = client(9, Processor.I80286, IoPort.NET_FIRST_16, FloppyType.F720K);
+            cable.addAll(List.of(server, xt, at));
+            for (String name : List.of("ivan", "olena")) {
+                type(server, "user add " + name + "\r");
+                await(server, "may be empty:", 5);
+                type(server, "\r");
+                await(server, "SYS:USERS\\" + name.toUpperCase(), 5);
+            }
+            type(xt, "novak ivan\r");
+            await(xt, "Welcome, IVAN", 60);
+            type(at, "novak olena\r");
+            await(at, "Welcome, OLENA", 60);
+
+            // A letter, typed, and one that is a file
+            command(xt, "mail nobody a.txt", "There is no user NOBODY");
+            type(xt, "cls\rmail\r");
+            await(xt, "There are no letters", 20);
+            type(xt, "w");
+            await(xt, "To:", 5);
+            type(xt, "olena\r");
+            await(xt, "Subject:", 20);
+            type(xt, "Iron\r");
+            await(xt, "only a dot", 5);
+            run(20);
+            type(xt, "I have 64 iron.\rDo you need it?\r.\r");
+            await(xt, "in the box of OLENA", 20);
+            type(xt, " ");
+            await(xt, "There are no letters", 20);
+            xt.press(ESC);
+            await(xt, "B:\\>", 20);
+            command(xt, "mail olena b:\\readme.txt", "in the box of OLENA");
+            command(at, "dir f:\\sys\\mail\\ivan", ">");
+            assertTrue(!at.screen().contains("bytes free") || at.screen().contains("File not found"), at.screen());
+            command(xt, "type f:\\sys\\mail\\olena\\00000001.msg", ">");
+            assertTrue(!xt.screen().contains("iron"), xt.screen());
+
+            type(at, "cls\rlogin olena\r");
+            await(at, "New letters: 2", 20);
+            type(at, "cls\rmail\r");
+            await(at, "Letters: 2, new: 2", 20);
+            assertTrue(at.screen().contains("2 * IVAN") && at.screen().contains("Iron"), at.screen());
+            type(at, "2");
+            await(at, "Do you need it?", 20);
+            assertTrue(at.screen().contains("From:    IVAN\n"), at.screen());
+            type(at, "a");
+            await(at, "Re: Iron", 20);
+            run(20);
+            type(at, "Yes!\r.\r");
+            await(at, "in the box of IVAN", 20);
+            type(at, "  ");
+            await(at, "Letters: 2, new: 1", 20);
+            type(at, "1");
+            await(at, "-- more --", 20);
+            type(at, "d");
+            await(at, "Letters: 1, new: 0", 20);
+            at.press(ESC);
+            await(at, "B:\\>", 20);
+
+            // Vikna shows the same in windows, see below; now they talk
+            type(xt, "cls\rtalk\r");
+            await(xt, "* IVAN is here", 20);
+            type(at, "cls\rtalk\r");
+            await(at, "* OLENA is here", 20);
+            await(xt, "* OLENA is here", 20);
+            type(xt, "half a sen");
+            type(at, "hello\r");
+            await(xt, "OLENA: hello", 20);
+            assertTrue(xt.screen().contains("> half a sen"), xt.screen());
+            type(xt, "tence\r");
+            await(at, "IVAN: half a sentence", 20);
+            type(at, "/who\r");
+            await(at, "Logged in: IVAN  OLENA", 20);
+            type(at, "/room games\r");
+            await(at, "Room GAMES", 20);
+            await(xt, "* OLENA has left", 20);
+            type(at, "secret\r");
+            await(at, "OLENA: secret", 20);
+            run(60);
+            assertTrue(!xt.screen().contains("secret"), xt.screen());
+            at.press(ESC);
+            xt.press(ESC);
+            await(at, "B:\\>", 20);
+            await(xt, "B:\\>", 20);
+
+            // Nobody of them has a printer, and that of the server is off at first
+            command(xt, "capture", "printer of the server now");
+            command(at, "capture", "printer of the server now");
+            command(xt, "echo one from Ivan> prn", ">");
+            command(at, "copy install.bat lpt1", ">");
+            run(140);
+            command(at, "queue", "switched off");
+            assertTrue(at.screen().contains("IVAN") && at.screen().contains("OLENA"), at.screen());
+            command(at, "queue 1", "not yours");
+            type(server, "cls\rqueue\r");
+            await(server, "waiting", 5);
+            assertEquals("", printed(printer, paper));
+            printer.set(true, true);
+            run(100);
+            assertTrue(printed(printer, paper).startsWith("one from Ivan\r\n"), paper.toString());
+            for (int i = 0; i < 100; i++) {
+                run(2);
+                printed(printer, paper);
+            }
+            String batch = new String(file(floppyOf(at, 1), "INSTALL BAT"), StandardCharsets.US_ASCII);
+            assertEquals("one from Ivan\r\n" + batch, printed(printer, paper));
+            command(at, "queue", "ready");
+            command(xt, "capture off", "your own again");
+
+            // No paper. The server is switched off meanwhile and prints it afterwards
+            printer.set(true, false);
+            command(at, "echo later> prn", ">");
+            run(140);
+            command(at, "queue", "no paper");
+            type(server, "cls\rdown\r");
+            await(server, "The server is down", 10);
+            type(server, "exit\r");
+            run(100);
+            await(server, "C:\\>", 90);
+            paper.setLength(0);
+            printer.set(true, true);
+            type(server, "cls\rserver\r");
+            await(server, "BIG:", 60);
+            run(60);
+            assertEquals("later\r\n", printed(printer, paper));
+        }
+    }
+
     @Test
     void nothingIsLostWithABadCableAndASavedWorld(@TempDir Path folder) throws Exception {
         try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
@@ -439,10 +593,49 @@ class NovakTest {
                 run(100);
             }
             VgaTest.shot(again.machine.frame(), "novak_vikna_drive");
+            // Mail and Talk have windows there
+            again.press(ESC);
+            run(40);
+            again.press(END);
+            again.press(LEFT);
+            again.press(LEFT);
+            run(20);
+            VgaTest.shot(again.machine.frame(), "novak_vikna_icons");
+            again.press(ENTER);
+            run(100);
+            VgaTest.shot(again.machine.frame(), "novak_vikna_mail");
+            for (String text : new String[] {"w", "guest\r", "Hello\r", "Vikna wrote this.\r", ".\r"}) {
+                for (char key : text.toCharArray()) {  // a window draws itself anew for each
+                    type(again, String.valueOf(key));
+                    run(5);
+                }
+                run(40);
+            }
+            VgaTest.shot(again.machine.frame(), "novak_vikna_letter");
+            type(again, " ");
+            run(60);
+            again.press(ESC);
+            run(100);
+            again.press(END);
+            run(10);
+            again.press(LEFT);
+            run(10);
+            again.press(ENTER);
+            run(100);
+            for (char key : "Is anybody here?\r/who\r".toCharArray()) {
+                type(again, String.valueOf(key));
+                run(5);
+            }
+            run(60);
+            VgaTest.shot(again.machine.frame(), "novak_vikna_talk");
+            again.press(ESC);
+            run(100);
             again.restart();
             await(again, "C:\\>", 90);
             type(again, "novak supervisor\r");
             await(again, "Welcome, SUPERVISOR", 60);
+
+            command(again, "type f:\\sys\\mail\\guest\\00000001.msg", "Vikna wrote this.");
 
             // Many files, more than one answer holds
             command(again, "md f:\\vol1\\many", ">");

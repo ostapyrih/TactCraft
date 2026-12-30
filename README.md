@@ -144,7 +144,7 @@ Frequency and speed have to match on both sides. A directional antenna points wh
 
 `SHARE` offers `C:\SHARE` to the others, `FTP 192.168.1.5` opens it (user and password `guest`), `CHAT` waits for a call and `CHAT 5` makes one, `PING 192.168.1.5` asks for an answer. DOS runs one program at a time, so a computer answers only while a network program is running on it. Vikna has a Network menu for all of this.
 
-**A server.** Put FreeDOS and the **Novak NetWork** floppy on a 386, best in a server tower, and it becomes a server with users, passwords and rights. Every other computer, from an XT on, installs the Novak client, types `NOVAK` and has a shared drive `F:`. [How to set it up](https://ostapyrih.github.io/TactCraft/en/novak.html).
+**A server.** Put FreeDOS and the **Novak NetWork** floppy on a 386, best in a server tower, and it becomes a server with users, passwords and rights. Every other computer, from an XT on, installs the Novak client, types `NOVAK` and has a shared drive `F:`. Its users write each other letters with `MAIL`, chat with `TALK` and share the printer of the server after `CAPTURE`. [How to set it up](https://ostapyrih.github.io/TactCraft/en/novak.html).
 
 **Two networks by radio.** Connect a radio modem to one computer in each network, set it to 9600 baud with `TERM` and start `GATE 1` on both. It works over a COM cable, too.
 

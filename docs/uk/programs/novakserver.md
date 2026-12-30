@@ -15,6 +15,7 @@ programs: [novak, login]
 | `GRANT R`, `RW` або `NONE` | права на папку: `GRANT RW IVAN VOL1:GAMES` |
 | `RIGHTS` | кому що дозволено |
 | `CONNECTIONS` | хто увійшов. `CONNECTIONS CLEAR 2` від'єднає другого |
+| `QUEUE` | принтер і черга друку. `QUEUE DELETE 3` скасує роботу 3 |
 | `LOAD MONITOR` | навантаження, пам'ять, мережа |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | диски, пам'ять, карта, час |
 | `NAME` | нова назва сервера |

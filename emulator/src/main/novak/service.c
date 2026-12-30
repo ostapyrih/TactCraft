@@ -20,7 +20,8 @@
 
 enum { HELLO = 1, LOGIN, LOGOUT, WHO, PASSWORD, USERLIST, RIDDLE,
        OPEN = 16, CLOSE, READ_FILE, WRITE_FILE, RESIZE, SAVE, FIND_FIRST, FIND_NEXT, GET_ATTRIBUTES, SET_ATTRIBUTES,
-       MAKE_DIRECTORY, REMOVE_DIRECTORY, DELETE, RENAME, SPACE };
+       MAKE_DIRECTORY, REMOVE_DIRECTORY, DELETE, RENAME, SPACE,
+       POST = 32, SAY, LISTEN, LEAVE, PRINT, PRINT_END, QUEUE, CANCEL, LETTERS };
 #define NO_LOGIN 0xF0
 
 typedef struct { u32 used; u16 id; u8 attributes; char pattern[11]; char path[80]; } Search;
@@ -32,6 +33,7 @@ typedef struct {
     u8 parts, failed;                          /* of a write that comes in parts */
     u16 written, next_search;
     u32 searched;
+    char room[NAME];                           /* where this user talks */
     Lock lock;
     u8 kept[KEPT];
     Search searches[SEARCHES];
@@ -77,9 +79,23 @@ static void close_all(Session *s) {
     }
 }
 
+static void enter_room(Session *s, const char *room) {
+    if (!same(s->room, room)) {
+        if (*s->room) {
+            talk_say(s->room, "* %s has left", user_name(s->user));
+        }
+        copy(s->room, room, NAME);
+        if (*room) {
+            talk_say(room, "* %s is here", user_name(s->user));
+        }
+    }
+}
+
 static void end_session(Session *s) {
     if (s->used) {
         close_all(s);
+        print_end(s->number);
+        enter_room(s, "");
         if (s->logged_in) {
             append_log("%s logged out", user_name(s->user));
         }
@@ -672,12 +688,16 @@ static int login(Job *j) {
     }
     if (s->logged_in) {
         close_all(s);
+        print_end(s->number);
+        enter_room(s, "");
     }
     s->user = user;
     s->logged_in = 1;
     append_log("%s logged in from %02x:%02x:%02x:%02x:%02x:%02x", user_name(user), s->address[0], s->address[1], s->address[2],
             s->address[3], s->address[4], s->address[5]);
     j->count = format((char *) j->reply, KEPT - HEADER, user == SUPERVISOR ? "\\SYS" : "\\SYS\\USERS\\%s", user_name(user)) + 1;
+    mail_box(user);
+    j->reply[j->count++] = mail_new(user);     /* behind the path of the home */
     return OK;
 }
 
@@ -689,6 +709,8 @@ static int work(Job *j, int function) {
             return login(j);
         case LOGOUT:
             close_all(s);
+            print_end(s->number);
+            enter_room(s, "");
             if (s->logged_in) {
                 append_log("%s logged out", user_name(s->user));
             }
@@ -730,6 +752,63 @@ static int work(Job *j, int function) {
                 }
             }
             return OK;
+        case POST: {                           /* to, 48 bytes for the subject, and a file with the text */
+            char to[NAME], subject[49];
+            Place p;
+            Entry e;
+            copy(to, (char *) j->data, NAME);
+            copy(subject, (char *) j->data + NAME, sizeof subject);
+            int whom = user_find(to);
+            if (whom < 0) {
+                return NOT_FOUND;
+            }
+            int error = locate(j->data + NAME + 48, j->size > NAME + 48 ? j->size - NAME - 48 : 0, &p);
+            if (!error && (!p.volume || !may(s, &p, READ))) {
+                error = DENIED;
+            }
+            if (!error) {
+                error = file_find(p.volume, p.path, &e);
+            }
+            if (error || e.attributes & DIRECTORY) {
+                return error == NOT_FOUND ? NO_PATH : error ? error : DENIED;
+            }
+            return mail_post(s->user, whom, subject, p.volume, &e);
+        }
+        case LETTERS:
+            j->count = mail_list(s->user, long_at(j->data), (char *) j->reply, PART);
+            return OK;
+        case SAY:
+            if (!*s->room) {
+                return DENIED;
+            }
+            talk_say(s->room, "%s: %s", user_name(s->user), (char *) j->data);
+            return OK;
+        case LISTEN: {                         /* the last number the client knows, and a room */
+            char room[NAME];
+            u32 known = long_at(j->data);
+            copy(room, (char *) j->data + 4, NAME);
+            enter_room(s, room);
+            u32 count = talk_listen(room, &known, (char *) j->reply + 4, PART - 4);
+            put_long(j, known);
+            j->count = 4 + count;
+            return OK;
+        }
+        case LEAVE:
+            enter_room(s, "");
+            return OK;
+        case PRINT:
+            return print_data(s->number, user_name(s->user), j->data, j->size);
+        case PRINT_END:
+            print_end(s->number);
+            return OK;
+        case QUEUE:                            /* lines of text with a zero behind each */
+            for (int i = -1; i < 32 && j->count + 80 <= PART; i++) {
+                int count = print_describe(i, (char *) j->reply + j->count, 80);
+                j->count += count ? count + 1 : 0;
+            }
+            return OK;
+        case CANCEL:
+            return print_cancel(word_at(j->data), s->user == SUPERVISOR ? NULL : user_name(s->user));
         case OPEN: {
             take(&opening);
             int error = open(j, s);
@@ -854,7 +933,7 @@ static void serve(Packet *packet, u8 *frame) {
             j.count = 0;
         }
         send(&j, result >= 0 ? dos_error(result) : result < -256 ? 1 : -result, 0);
-        if (function != FIND_FIRST && function != FIND_NEXT && function != USERLIST) {
+        if (function != FIND_FIRST && function != FIND_NEXT && function != USERLIST && function != LISTEN && function != QUEUE && function != LETTERS) {
             s->kept_size = HEADER + j.count;
             memcpy(s->kept, frame, s->kept_size);
         }

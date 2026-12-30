@@ -8,7 +8,7 @@ echo LASTDRIVE=H>> C:\FDCONFIG.SYS
 copy /Y *.* C:\NOVAKDOS
 if errorlevel 1 goto failed
 copy /Y NOVAK.BAT C:\FREEDOS
-for %%f in (LOGIN LOGOUT SETPASS WHOAMI SLIST USERLIST) do copy /Y %%f.COM C:\FREEDOS
+for %%f in (LOGIN LOGOUT SETPASS WHOAMI SLIST USERLIST CAPTURE QUEUE MAIL TALK VMAIL VTALK) do copy /Y %%f.COM C:\FREEDOS
 echo.
 echo Ready. Take out this floppy and restart with Ctrl+Alt+Del. Then type NOVAK
 goto end

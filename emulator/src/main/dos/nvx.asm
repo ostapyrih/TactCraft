@@ -43,6 +43,15 @@ info:
 drive_letter    db 'F'
 server          times 6 db 0
 server_name     times NAME_SIZE db 0
+capture         db 0
+own_lpt1        dw 0
+
+PRINT_ROOM      equ 256
+old_17          dd 0
+old_16          dd 0
+print_count     dw 0                ; characters that wait here
+print_open      db 0                ; the server has a part of this job
+print_time      dw 0                ; of the last one
 
 old_2f          dd 0
 sda             dd 0
@@ -107,6 +116,112 @@ LAST_HANDLER equ 2Eh
 kinds       db 0, 2, 0, 2, 0, 2, 1, 1, 1, 1, 0, 0, 3, 0, 2, 2, 0, 2, 0, 2, 0, 0, 2, 2, 2, 0, 0, 2, 4, 0, 0, 0, 0
             db 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2
 
+; ---- Printing ----
+
+; Characters for LPT1 are collected. They go to the server when the buffer is full, when the program waits for a key
+; and when it ends. The server closes a job that gets nothing for some seconds.
+int_17:
+    cmp byte [cs:capture], 0
+    je .chain
+    test dx, dx
+    jnz .chain
+    cmp byte [cs:busy], 0
+    jne .chain
+    test ah, ah
+    jz .character
+    mov ah, 90h                     ; ready
+    iret
+.chain:
+    jmp far [cs:old_17]
+.character:
+    push bx
+    push ds
+    push cs
+    pop ds
+    mov bx, [print_count]
+    mov [print_buffer + bx], al
+    inc word [print_count]
+    push ax
+    push es
+    mov ax, 40h
+    mov es, ax
+    mov ax, [es:6Ch]
+    mov [print_time], ax
+    pop es
+    pop ax
+    cmp bx, PRINT_ROOM - 1
+    pop ds
+    pop bx
+    jae .full
+    mov ah, 90h
+    iret
+.full:
+    call enter
+    call send_print
+    mov byte [r_ax + 1], 90h
+    jnc .sent
+    mov byte [r_ax + 1], 9          ; an error
+.sent:
+    mov byte [busy], 0
+    call restore
+    iret
+
+int_16:
+    cmp word [cs:print_count], 0
+    je .chain
+    cmp byte [cs:busy], 0
+    jne .chain
+    test ah, 0EEh
+    jnz .chain
+    test ah, 1
+    jz .now
+    push ax
+    push ds
+    mov ax, 40h
+    mov ds, ax
+    mov ax, [6Ch]
+    sub ax, [cs:print_time]
+    cmp ax, 9
+    pop ds
+    pop ax
+    jb .chain
+.now:
+    call enter
+    call send_print
+    mov byte [busy], 0
+    call restore
+.chain:
+    jmp far [cs:old_16]
+
+send_print:                         ; carry when it did not work
+    mov cx, [print_count]
+    jcxz .done
+    mov word [print_count], 0
+    mov si, print_buffer
+    mov di, out_data
+    push cx
+    rep movsb
+    pop cx
+    mov al, PRINT
+    call request
+    jc .return
+    mov byte [print_open], 1
+.done:
+    clc
+.return:
+    ret
+
+end_print:
+    call send_print
+    cmp byte [print_open], 0
+    je .done
+    mov byte [print_open], 0
+    xor cx, cx
+    mov al, PRINT_END
+    call request
+.done:
+    ret
+
 ; ---- INT 2Fh ----
 
 int_2f:
@@ -147,11 +262,17 @@ int_2f:
     jmp leave
 .write_out:
     cmp byte [buffer_dirty], 0
+    jne .dirty
+    cmp word [print_count], 0
+    jne .dirty
+    cmp byte [print_open], 0
     je .not_dirty
+.dirty:
     pop ds
     pop bx
     call enter
     call flush
+    call end_print
     mov byte [busy], 0
     call restore
     jmp .chain
@@ -291,11 +412,21 @@ is_ours:                            ; AL = function, ES:DI from DOS, DS = CS. Re
     pop ax
     ret
 
-own_service:                        ; AL = 1, 2 or 3
+own_service:                        ; AL = 1 to 4
     dec al
     je .request
     dec al
     je .find
+    dec al
+    je .choose
+    call end_print
+    mov al, [r_dx]
+    mov [capture], al
+    clc
+    ret
+.choose:
+    mov word [print_count], 0
+    mov byte [print_open], 0
     mov ds, [r_ds]
     mov di, server
     mov cx, 3
@@ -1484,6 +1615,7 @@ in_frame    resb LARGEST + 2
 in_data     equ in_frame + HEADER
 buffer      resb PART
 list        resb PART
+print_buffer resb PRINT_ROOM
             resb 700
 stack_end:
 
@@ -1620,6 +1752,20 @@ packet_3:
     mov [old_2f + 2], es
     mov dx, int_2f
     mov ax, 252Fh
+    int 21h
+    mov ax, 3517h
+    int 21h
+    mov [old_17], bx
+    mov [old_17 + 2], es
+    mov dx, int_17
+    mov ax, 2517h
+    int 21h
+    mov ax, 3516h
+    int 21h
+    mov [old_16], bx
+    mov [old_16 + 2], es
+    mov dx, int_16
+    mov ax, 2516h
     int 21h
     les di, [our_cds]
     push di

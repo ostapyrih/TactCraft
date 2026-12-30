@@ -1,4 +1,5 @@
-; The commands of Novak NetWork for DOS, one program for each of LOGIN, LOGOUT, SETPASS, WHOAMI, SLIST and USERLIST:
+; The commands of Novak NetWork for DOS, one program for each of LOGIN, LOGOUT, SETPASS, WHOAMI, SLIST, USERLIST, CAPTURE
+; and QUEUE:
 ; build_dos.sh defines TOOL_LOGIN and so on. They need NVX.
     cpu 8086
     org 100h
@@ -349,7 +350,10 @@ start:
     mov di, name
     mov cl, [line + 1]
     xor ch, ch
-    jcxz .end
+    test cx, cx
+    jnz .some
+    jmp .end
+.some:
 .copy:
     lodsb
     call capital
@@ -389,16 +393,42 @@ start:
     stosb
     test al, al
     jnz .next_letter
+    lodsb                           ; new letters
     pop ds
+    mov [letters], al
     mov si, path
     call print
     call new_line
     mov dx, path
     mov ah, 3Bh
     int 21h
+    mov al, [letters]
+    test al, al
+    jz .end
+    mov si, msg_letters
+    call print
+    mov al, [letters]
+    call print_number
+    call new_line
 .end:
     mov ax, 4C00h
     int 21h
+
+print_number:                       ; AL
+    xor ah, ah
+    mov bl, 10
+    div bl
+    push ax
+    test al, al
+    jz .last
+    call print_number
+.last:
+    pop ax
+    mov dl, ah
+    add dl, '0'
+    mov ah, 2
+    int 21h
+    ret
 
 try:                                ; carry when name and password are wrong. Else ES:DI -> home
     call make_secret
@@ -442,6 +472,8 @@ msg_password db 'Password: ', 0
 msg_wrong   db 'Wrong name or password', 13, 10, '$'
 msg_welcome db 'Welcome, ', 0
 msg_home    db '. Your directory is ', 0
+msg_letters db 'You have mail. New letters: ', 0
+letters     db 0
 wanted      times NAME_SIZE db 0
 line        db NAME_SIZE, 0
             times NAME_SIZE db 0
@@ -628,6 +660,146 @@ msg_again   db 'Once more: ', 0
 msg_differ  db 'These were not the same', 13, 10, '$'
 msg_wrong   db 'The old password was wrong', 13, 10, '$'
 msg_set     db 'Your password is changed', 13, 10, '$'
+%endif
+
+%ifdef TOOL_CAPTURE
+; CAPTURE, or CAPTURE OFF
+    mov si, 81h
+.next:
+    lodsb
+    cmp al, ' '
+    je .next
+    cmp al, 13
+    je .on
+    call capital
+    cmp al, 'O'
+    jne .usage
+    lodsb
+    call capital
+    cmp al, 'N'
+    je .on
+    cmp al, 'F'
+    je .off
+.usage:
+    mov dx, msg_usage
+    jmp fail
+.on:
+    mov dl, WHO                     ; is there somebody who may print?
+    xor cx, cx
+    call ask
+    cmp byte [es:di], 0
+    mov dx, msg_no_login
+    je .fail
+    mov ax, NVX_ID << 8
+    int 2Fh
+    cld
+    cmp byte [es:di + INFO_CAPTURE], 0
+    jne .say_on
+    push ds                         ; programs look whether there is a port
+    mov ax, 40h
+    mov ds, ax
+    mov ax, [8]
+    mov [es:di + INFO_LPT1], ax
+    test ax, ax
+    jnz .has_one
+    mov word [8], 378h
+.has_one:
+    pop ds
+    mov ax, NVX_ID << 8 | 4
+    mov dl, 1
+    int 2Fh
+.say_on:
+    mov dx, msg_on
+.say:
+    mov ah, 9
+    int 21h
+    mov ax, 4C00h
+    int 21h
+.fail:
+    jmp fail
+.off:
+    mov ax, NVX_ID << 8
+    int 2Fh
+    cld
+    cmp byte [es:di + INFO_CAPTURE], 0
+    je .say_off
+    mov ax, [es:di + INFO_LPT1]
+    push ds
+    mov bx, 40h
+    mov ds, bx
+    mov [8], ax
+    pop ds
+    mov ax, NVX_ID << 8 | 4
+    mov dl, 0
+    int 2Fh
+.say_off:
+    mov dx, msg_off
+    jmp .say
+msg_usage   db 'CAPTURE sends what you print on LPT1 to the server, CAPTURE OFF ends that', 13, 10, '$'
+msg_on      db 'LPT1 is the printer of the server now. QUEUE shows what waits for it', 13, 10, '$'
+msg_off     db 'LPT1 is your own again', 13, 10, '$'
+%endif
+
+%ifdef TOOL_QUEUE
+; QUEUE, or QUEUE 3 to cancel a job
+    mov si, 81h
+    xor bx, bx
+.next:
+    lodsb
+    cmp al, 13
+    je .read
+    sub al, '0'
+    cmp al, 9
+    ja .next
+    xor ah, ah
+    xchg ax, bx
+    mov cx, 10
+    mul cx
+    add bx, ax
+    jmp .next
+.read:
+    test bx, bx
+    jz .list
+    mov [number], bx
+    mov si, number
+    mov cx, 2
+    mov dl, CANCEL
+    mov ax, NVX_ID << 8 | 1
+    int 2Fh
+    cld
+    jnc .list
+    mov dx, msg_no_job
+    cmp al, 2
+    je .fail
+    mov dx, msg_not_yours
+    cmp al, 5
+    je .fail
+    jmp explain
+.fail:
+    jmp fail
+.list:
+    mov dl, QUEUE
+    xor cx, cx
+    call ask
+.character:
+    jcxz .done
+    mov dl, [es:di]
+    inc di
+    dec cx
+    test dl, dl
+    jz .line
+    mov ah, 2
+    int 21h
+    jmp .character
+.line:
+    call new_line
+    jmp .character
+.done:
+    mov ax, 4C00h
+    int 21h
+number      dw 0
+msg_no_job  db 'There is no such job', 13, 10, '$'
+msg_not_yours db 'That job is not yours, or you are not logged in', 13, 10, '$'
 %endif
 
 name        times NAME_SIZE db 0

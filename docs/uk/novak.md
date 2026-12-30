@@ -13,6 +13,7 @@ description: "Сервер Novak NetWork у TactCraft: спільний диск
 | Скільки людей водночас | одна | до 50 |
 | Як брати файли | копіювати до себе | відкривати прямо на `F:` |
 | Паролі | один на всіх | у кожного свій |
+| Пошта, чат, принтер | лише чат удвох | для всіх |
 
 ## Поставити сервер
 
@@ -63,6 +64,14 @@ description: "Сервер Novak NetWork у TactCraft: спільний диск
 - **Щоб вмикалося саме**, допиши `CALL NOVAK` у `C:\FDAUTO.BAT`.
 
 Усі команди: {% include p.html id="novak" %} і {% include p.html id="login" %}.
+
+## Пошта, чат і спільний принтер
+
+- **Лист:** `mail olena`. Він чекає в скриньці, доки OLENA не ввійде. {% include p.html id="mail" %}
+- **Розмова:** `talk`, і всі, хто теж написав `talk`, тебе бачать. {% include p.html id="talk" %}
+- **Друк:** під'єднай {% include i.html id="printer_dot_matrix" %} до сервера ({% include i.html id="card_parallel" %}), а на своєму комп'ютері напиши `capture`. {% include p.html id="capture" %}
+
+![Лист у вікні Vikna](../images/novak_mail.png)
 
 ## Стежити й вимикати
 

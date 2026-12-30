@@ -21,6 +21,7 @@ GRANT RW IVAN VOL1:GAMES    let him use a directory: R only to read, NONE
                             for not at all. EVERYONE means all users
 RIGHTS                      who may use what
 CONNECTIONS                 who is there
+QUEUE                       what waits for the printer at LPT1 of this computer
 LOAD MONITOR                how busy it is. Alt+Esc does the same
 DOWN, then EXIT             back to DOS. Always type DOWN before switching off
 HELP                        all commands
