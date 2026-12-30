@@ -9,7 +9,7 @@ with: [network_utp_cable, card_ne2000, network_hub, server_tower]
 2. Click the card of the computer and then one of the eight sockets with {% include i.html id="network_utp_cable" text="twisted pair" %}.
 3. Click a socket with an empty hand to see how much went through it.
 
-- **When you need it:** many people take files from a server at once. For two or three computers a {% include i.html id="network_hub" text="hub" %} is enough.
+- **When you need it:** a big network through several houses, or a spare cable. It does not make one computer faster, and for a house a {% include i.html id="network_hub" text="hub" %} is enough.
 - Data go only where they belong.
 - Hubs can be connected to it: the rule of at most four in a row starts anew at a switch.
 - Two ways between switches are allowed: the second waits as a spare until the first one breaks.

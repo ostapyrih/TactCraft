@@ -11,4 +11,4 @@ with: [network_utp_cable, card_ne2000, network_coax_cable]
 
 - It also has a port for coax, so an old network joins a new one.
 - Hubs can be joined, up to **four** in a row and without rings.
-- All share 10 Mbit. When that gets slow, take a {% include i.html id="network_switch" text="switch" %}.
+- All share 10 Mbit, enough for dozens of computers. For a big network there is a {% include i.html id="network_switch" text="switch" %}.

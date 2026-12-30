@@ -33,11 +33,15 @@ The line is a **chain** without rings or branches: up to 185 blocks and 30 compu
 
 When one cable breaks, the others keep working. Hubs can be joined, at most **four** in a row and without loops. A hub also has a port for coaxial cable, which joins an old line to a new one.
 
-## A switch, when the network is slow
+## A switch, for a big network
 
-A hub has 10 Mbit for everybody: while one computer copies a big file, the others wait. {% include i.html id="network_switch" %} gives 10 Mbit to **every socket** and sends data only where they belong. It is connected the same way. For two or three computers a hub is enough.
+{% include i.html id="network_switch" %} is connected like a hub, but it sends data only where they belong, and every socket has its own 10 Mbit.
 
-With switches there may be rings, too: the second way is kept as a spare and used when the main cable breaks. Click a socket with an empty hand to see how much went through it.
+- **A spare cable.** Lay two ways between switches: the second takes over when the first one breaks.
+- **Longer lines.** The rule of four hubs in a row starts anew at a switch.
+- **You see what goes where.** Click a socket with an empty hand to see how much went through it.
+
+It does **not** make one computer faster: DOS takes about 7 KB a second from a server, and a hub carries more than 1000. For a house or a shop a hub is enough.
 
 ## Without cables
 
