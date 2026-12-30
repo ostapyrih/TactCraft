@@ -603,6 +603,11 @@
   "uk": "Мережевий хаб",
   "own": true
  },
+ "network_switch": {
+  "en": "Network Switch",
+  "uk": "Мережевий комутатор",
+  "own": true
+ },
  "network_utp_cable": {
   "en": "Twisted Pair Cable",
   "uk": "Вита пара",

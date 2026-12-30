@@ -33,6 +33,12 @@ The line is a **chain** without rings or branches: up to 185 blocks and 30 compu
 
 When one cable breaks, the others keep working. Hubs can be joined, at most **four** in a row and without loops. A hub also has a port for coaxial cable, which joins an old line to a new one.
 
+## A switch, when the network is slow
+
+A hub has 10 Mbit for everybody: while one computer copies a big file, the others wait. {% include i.html id="network_switch" %} gives 10 Mbit to **every socket** and sends data only where they belong. It is connected the same way. For two or three computers a hub is enough.
+
+With switches there may be rings, too: the second way is kept as a spare and used when the main cable breaks. Click a socket with an empty hand to see how much went through it.
+
 ## Without cables
 
 {% include i.html id="card_wavelan" %} joins computers by radio at 915 MHz. Just put a card into each; with its own little antenna it reaches about 470 blocks on a plain and 60 in the mountains. Distance and walls make the signal weaker; a click on the card with an empty hand says whether it hears anybody. Radios and a jammer can disturb it.
@@ -56,7 +62,9 @@ The commands are the same for all cards: `NET` finds out which one there is.
 2. Put it into A:, type `A:` and then `INSTALL`.
 3. Take it out, type `C:` and `NET 5`. The computer becomes number 5 with the address `192.168.1.5`.
 
-Each computer needs **its own number** from 1 to 254. From then on `NET` is enough, it remembers the number. To start the network with the computer, add the line `CALL NET` to `C:\FDAUTO.BAT`.
+Each computer needs **its own number** from 1 to 254. `NET` warns when somebody has it already. From then on `NET` is enough, it remembers the number. To start the network with the computer, add the line `CALL NET` to `C:\FDAUTO.BAT`.
+
+If a Novak server [gives out addresses](novak.html#names-and-addresses), type `NET AUTO` and never mind the number.
 
 **Without a hard disk** copy the floppy with `DISKCOPY` and run `NET 5` from the copy: the original is write-protected.
 
@@ -66,21 +74,35 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 |---|---|
 | `SHARE` | offers the directory `C:\SHARE` to everybody |
 | `FTP 192.168.1.5` | opens the files of computer 5. User `guest`, password `guest` |
-| `MOZAIKA 192.168.1.5` | shows the [web site](sites.html) of computer 5 |
+| `MOZAIKA 5` | shows the [web site](sites.html) of computer 5 |
 | `WEBSRV` | shows the pages in `C:\WEB` to everybody |
 | `CHAT` | waits for a call |
 | `CHAT 5` | calls computer 5. <kbd>Alt</kbd> + <kbd>X</kbd> ends it |
-| `PING 192.168.1.5` | asks whether computer 5 answers |
-| `PKTTOOL SNIFF 0x60` | shows everything that goes over the cable |
+| `NET TEST 5` | looks where the network is broken, and asks whether computer 5 answers |
+| `PING 192.168.1.5` | only asks whether it answers |
 
 `FTP` knows `DIR`, `CD`, `GET file`, `PUT file` and `QUIT`.
 
 > DOS runs one program at a time. A computer answers others **only while** `SHARE`, `CHAT` or another network program is running on it. For shared files leave one computer with `SHARE` running.
 {: .warn}
 
+## Not working? NET TEST
+
+`NET TEST` checks one thing after the other and says where it stops:
+
+| Line | What it tells |
+|---|---|
+| `Card` | whether there is a network card |
+| `Cable` | whether anything reaches the others |
+| `Address` | whether the computer has a number that nobody else uses |
+| `Router` | whether the router answers, if there is one |
+| `Names` | whether the server for names works |
+
+With a number or a name, as in `NET TEST 7`, it also asks the one you want. **It notices somebody with the same number only while a network program runs there**: DOS alone does not answer.
+
 ## With Vikna
 
-[Vikna](software.html#shells) has all this in its **Network** menu and asks for the number. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded. Without a network card Vikna says so. Whether a cable is connected the driver does not know, just like a real one: try `PING`, or click the port with an empty hand.
+[Vikna](software.html#shells) has all this in its **Network** menu and asks for a number, a name or `AUTO`. An empty field means the same as last time. `Test the network` does what `NET TEST` does. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded. Without a network card Vikna says so. Whether a cable is connected the driver does not know, just like a real one: try `Test the network`, or click the port with an empty hand.
 
 **Vikna for Workgroups** ({% include i.html id="floppy_1200k_workgroups" %}) shows the other computers as icons:
 
@@ -93,6 +115,18 @@ Each computer needs **its own number** from 1 to 254. From then on `NET` is enou
 
 A computer is there only while Workgroups is open on it. Computers without Vikna do not appear: they have `SHARE`, `FTP` and `CHAT`.
 
+## Two networks and a router
+
+{% include chain.html c="network_switch|network_utp_cable:100|pc_case_at|network_utp_cable:100|network_hub" %}
+
+Two shops, each with its own network? A computer with **two network cards** joins them without mixing them: each has its own numbers from 1 to 254.
+
+1. Network 1 has the usual numbers: `NET 5`. In network 2 write its number in front: `NET 2.5` is computer 5 in network 2.
+2. On the computer with two cards type `ROUTE 1.1 2.1`: it is the first one in both.
+3. Done. From network 1 open `MOZAIKA 2.5`, and from network 2 `MOZAIKA 1.5`.
+
+Web sites, `FTP`, `CHAT` and `PING` go through a router. **Drive `F:`, `TALK` and Workgroups stay in their own network.** The computer with `ROUTE` does nothing else; an old XT will do. One of the cards may be a WaveLAN. More: {% include p.html id="route" %}.
+
 ## Two networks by radio
 
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
@@ -101,7 +135,7 @@ A computer is there only while Workgroups is open on it. Computers without Vikna
 2. Type `BAUD 9600` in `TERM` on both.
 3. On both start `NET` with its number and then `GATE 1`, where 1 is the COM port.
 
-Now it is one network, so no number may be used twice in the two. <kbd>Esc</kbd> stops the bridge. Radio is much slower than the cable, so big files take long. A COM cable works instead of the radio, too.
+Now it is one network, not two as with `ROUTE`, so no number may be used twice in the two. <kbd>Esc</kbd> stops the bridge. Radio is much slower than the cable, so big files take long. A COM cable works instead of the radio, too.
 
 > Do not join the same two networks twice: messages would go round in circles.
 {: .warn}

@@ -28,7 +28,7 @@ One rule for everything: **click the first device with the cable, then the secon
 | {% include i.html id="phone_charger" %} with a telephone | computer | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
 | {% include i.html id="printer_dot_matrix" %} | computer | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
 | A computer in a [network](network.html) | the next computer | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} and a {% include i.html id="bnc_tee" %} on its port |
-| A computer with {% include i.html id="card_ne2000" %} | {% include i.html id="network_hub" %} | {% include i.html id="network_utp_cable" %} | 100 | {% include i.html id="card_ne2000" %} |
+| A computer with {% include i.html id="card_ne2000" %} | {% include i.html id="network_hub" %}, {% include i.html id="network_switch" %} | {% include i.html id="network_utp_cable" %} | 100 | {% include i.html id="card_ne2000" %} |
 | Antenna or its mast | radio device | {% include i.html id="coax_cable" %} | 32 | |
 | Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
 | {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |

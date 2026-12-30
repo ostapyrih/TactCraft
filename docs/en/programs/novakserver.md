@@ -19,6 +19,9 @@ Only for a 386 with 2 MB of memory or more. It starts from DOS and takes the who
 | `LOAD MONITOR` | how busy it is, memory, network |
 | `LOAD TCPIP ADDR=192.168.1.10` | the address of the server; it answers `PING` |
 | `LOAD HTTPD` | shows [the site](../sites.html) in `SYS:WEB` |
+| `LOAD DNS` | names instead of numbers. `HOST ADD SHOP 5`, `HOST DELETE SHOP`, `HOST` |
+| `LOAD DHCP FROM=100 TO=199` | gives addresses to those who type `NET AUTO`. `LEASES` shows to whom |
+| `MIRROR START` | makes the second disk a [mirror](../novak.html#a-mirror-so-that-nothing-gets-lost) of the first. `MIRROR` says how it is, `MIRROR STOP` ends it |
 | `STARTUP` | what runs at each start. `STARTUP ADD LOAD HTTPD`, `STARTUP DELETE 4` |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | disks, memory, card, time |
 | `NAME` | a new name for the server |

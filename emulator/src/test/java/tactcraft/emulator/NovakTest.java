@@ -902,6 +902,7 @@ class NovakTest {
                     Files.readAllBytes(Path.of(System.getProperty("software"), "net_720.img")), true));
             type(again, "cls\ra:\rinstall\r");
             await(again, "Ready", 90);
+            run(40);  // it still reads the end of INSTALL.BAT
             again.machine.insertFloppy(0, null);
             type(again, "c:\rcls\rnet 4\r");
             await(again, "running already", 60);

@@ -2,12 +2,14 @@
 heading: "MOZAIKA"
 description: "A web browser: shows pages of other computers in the network, or of your own disk."
 floppies: [net]
-run: "mozaika 192.168.1.10"
+run: "mozaika 10"
 with: [card_ne1000, card_ne2000, card_wavelan]
 guides: [sites, network]
 programs: [websrv, novakserver, net]
 ---
 Start the network first: {% include p.html id="net" %}. Pages on your own disk need none: `mozaika c:\web\index.htm`.
+
+The address is the number of a computer (`mozaika 10`), a number with its network (`mozaika 2.5`) or [a name](../novak.html#names-and-addresses): `mozaika shop`.
 
 | Key | What it does |
 |---|---|

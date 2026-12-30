@@ -75,6 +75,35 @@ All commands: {% include p.html id="novak" %} and {% include p.html id="login" %
 
 The server can show [a web site with a guest book](sites.html#a-site-that-is-always-there), too.
 
+## Names and addresses
+
+The server can give out numbers and names, so that nobody has to make them up. Type this on it once:
+
+```
+startup add load tcpip addr=10
+startup add load dns
+startup add load dhcp from=100 to=199
+```
+
+That works from the next start on. To have it at once type the same lines without `startup add`, too.
+
+- **On the other computers** `net auto` is enough now: each gets a free number from 100 to 199.
+- **A name:** `host add shop 5`, and everybody opens `mozaika shop` instead of a number. The name of the server works by itself.
+- `leases` shows who took which address, and `host` all names.
+- A shop or a web site should have a fixed number from `net 5`, not `net auto`: a name belongs to a number.
+
+## A mirror, so that nothing gets lost
+
+With two SCSI disks the server can write everything **to both**. Type `mirror start` on it and confirm with `YES`.
+
+- Everything on the second disk **is deleted**, with volume `VOL1`.
+- It copies while the server goes on working. `mirror` shows how far it is.
+- **The first disk is lost?** Put the second into its place: it starts DOS and the server, with all files.
+- Put a new disk into the second place, `mirror start`, and there are two copies again.
+- Do not write to `D:` in DOS then: at its start the server makes it a copy of `C:` again.
+
+A mirror does not help against `del`: what you delete is gone from both.
+
 ## Watch it and switch it off
 
 - `LOAD MONITOR` or <kbd>Alt</kbd>+<kbd>Esc</kbd> shows how busy it is, memory, network frames and how many are there. `CONNECTIONS` tells who.
@@ -90,6 +119,7 @@ The server can show [a web site with a guest book](sites.html#a-site-that-is-alw
 | `Type NOVAK first` | the network is not started, type `novak` |
 | a file does not open | somebody is writing to it. Try when they have finished |
 | the server was restarted | type `login` again |
+| `Disk 2 is newer than disk 1` | the disks are the wrong way round: swap them |
 | `VOL1 cannot be mounted` | the second disk has no partition or is not formatted |
 
 The server works while the land around it is loaded, like any computer.

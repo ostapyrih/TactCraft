@@ -427,6 +427,15 @@
     "uk": "Показує сторінки з цього комп'ютера всій мережі."
    },
    {
+    "id": "route",
+    "name": {
+     "en": "ROUTE",
+     "uk": "ROUTE"
+    },
+    "en": "Makes a router of a computer with two network cards: it joins two networks without mixing them.",
+    "uk": "Робить із комп'ютера з двома мережевими картами маршрутизатор: з'єднує дві мережі, але не змішує їх."
+   },
+   {
     "id": "gate",
     "name": {
      "en": "GATE",
@@ -434,15 +443,6 @@
     },
     "en": "Joins two networks through a radio modem or a COM cable.",
     "uk": "З'єднує дві мережі через радіомодем або кабель COM."
-   },
-   {
-    "id": "pkttool",
-    "name": {
-     "en": "PKTTOOL",
-     "uk": "PKTTOOL"
-    },
-    "en": "Shows everything that goes over the network cable, for finding faults and writing programs.",
-    "uk": "Показує все, що йде мережевим кабелем. Для тих, хто шукає несправність або пише свої програми."
    }
   ]
  },

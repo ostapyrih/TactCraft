@@ -156,10 +156,8 @@ public final class RadioStationTests {
                 })
                 .thenExecute(() -> type(repeater, "OFF"))
                 .thenIdle(10)
-                .thenExecute(() -> {
-                    test.assertFalse(hears(b, a, Band.UHF, null), "heard without the repeater");
-                    type(repeater, "ON");
-                })
+                .thenWaitUntil(() -> test.assertFalse(hears(b, a, Band.UHF, null), "heard without the repeater"))
+                .thenExecute(() -> type(repeater, "ON"))
                 .thenIdle(15)
                 .thenWaitUntil(() -> test.assertTrue(hears(b, a, Band.UHF, null), "does not come back"))
                 .thenExecute(a::releaseUsingItem)

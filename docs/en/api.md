@@ -79,8 +79,8 @@ private final EthernetSockets network = EthernetSockets.create(this,
         List.of(SocketPlace.back(4, 4), SocketPlace.back(12, 4)), this::received);
 ```
 
-- The cable goes to a **hub**, as with every network card.
-- `received(socket, frames)` gets all frames on that network, also those for others.
+- The cable goes to a **hub** or a **switch**, as with every network card.
+- `received(socket, frames)` gets all frames on that network, also those for others. Behind a switch come only yours and those for everybody.
 - `link(socket)` says whether the cable is good, or what is wrong.
 - `bytesSent` and `bytesReceived` count for each socket.
 - A block that passes frames between two sockets has to check `areJoined(a, b)` first. If they are on one network already, frames would go round for ever.

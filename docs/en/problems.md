@@ -70,6 +70,7 @@ Click the port of the network card with an **empty hand**: the game tells you th
 | A terminator is missing | both ends of the whole line need a {% include i.html id="bnc_terminator" text="terminator" %} |
 | The cable forms a ring | take one cable off with a screwdriver and add two terminators |
 | The line works, but nobody answers `PING` | `SHARE` or `CHAT` has to run on the other computer. All numbers must differ |
+| You cannot tell where it is broken | `NET TEST` checks the card, the cable, the number, the router and the names |
 | `Start the network first` | type `NET` and a number, for example `NET 5` |
 | Write protection at `NET 5` | run `INSTALL` to disk C: or use a copy of the floppy |
 

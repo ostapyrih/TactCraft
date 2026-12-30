@@ -1189,6 +1189,23 @@
     "shapeless": false
    },
    {
+    "id": "network_switch",
+    "count": 1,
+    "grid": [
+     "gold_ingot",
+     "redstone",
+     "gold_ingot",
+     "redstone",
+     "network_hub",
+     "redstone",
+     "gold_ingot",
+     "redstone",
+     "gold_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
     "id": "card_wavelan",
     "count": 1,
     "grid": [

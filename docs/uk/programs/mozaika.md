@@ -2,12 +2,14 @@
 heading: "MOZAIKA"
 description: "Браузер: показує сторінки з інших комп'ютерів мережі або з власного диска."
 floppies: [net]
-run: "mozaika 192.168.1.10"
+run: "mozaika 10"
 with: [card_ne1000, card_ne2000, card_wavelan]
 guides: [sites, network]
 programs: [websrv, novakserver, net]
 ---
 Спершу ввімкни мережу: {% include p.html id="net" %}. Для сторінок із власного диска вона не потрібна: `mozaika c:\web\index.htm`.
+
+Адреса це номер комп'ютера (`mozaika 10`), номер з мережею (`mozaika 2.5`) або [ім'я](../novak.html#імена-й-адреси): `mozaika shop`.
 
 | Клавіша | Що робить |
 |---|---|

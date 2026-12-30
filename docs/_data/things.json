@@ -378,6 +378,11 @@
     "uk": "Хаб: з'єднує до шести комп'ютерів у мережу, кожен своїм кабелем."
    },
    {
+    "id": "network_switch",
+    "en": "A switch: like a hub, but every computer has its own 10 Mbit instead of sharing them.",
+    "uk": "Комутатор: як хаб, але кожен комп'ютер має свої 10 Мбіт, а не одні на всіх."
+   },
+   {
     "id": "card_wavelan",
     "en": "A network without cables: the computers find each other by radio.",
     "uk": "Мережа без кабелів: комп'ютери бачать один одного по радіо."

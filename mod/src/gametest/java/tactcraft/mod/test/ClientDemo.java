@@ -910,6 +910,10 @@ public final class ClientDemo {
             TestComputer.put(computer(level, pos), 11, Registry.CARD_NE2000);
             pairs.connect(new tactcraft.mod.ethernet.Coax.Node(pos, 4), new tactcraft.mod.ethernet.Coax.Node(hub, pos == AT ? 0 : 3));
         }
+        BlockPos networkSwitch = hub.east(3);  // TestPower needs the room between
+        level.setBlockAndUpdate(networkSwitch, Registry.NETWORK_SWITCH.get().defaultBlockState());
+        TestPower.connect(level, networkSwitch, Direction.NORTH, networkSwitch);
+        pairs.connect(new tactcraft.mod.ethernet.Coax.Node(hub, 1), new tactcraft.mod.ethernet.Coax.Node(networkSwitch, 0));
         TestComputer.put(computer(level, TOWER), 10, Registry.CARD_WAVELAN);
         var coax = tactcraft.mod.ethernet.Coax.of(level);
         for (var node : new tactcraft.mod.ethernet.Coax.Node[] {new tactcraft.mod.ethernet.Coax.Node(AT, 4), new tactcraft.mod.ethernet.Coax.Node(hub, 6)}) {
