@@ -3,15 +3,15 @@ description: "How other mods work with TactCraft: calls, text messages, computer
 ---
 For authors of other mods. TactCraft says **what happened**: a call was answered, a computer started. What it costs and who may do it is up to your mod.
 
-Everything is in the package `tactcraft.api`, version 1.0.0, in the normal JAR of the mod since 0.15.0. Other packages can change at any time.
+Everything is in the package `tactcraft.api`, version 1.0.0, in the normal JAR of the mod since 0.16.0. Other packages can change at any time.
 
 ## Adding it to your project
 Take the JAR from the [releases](https://github.com/ostapyrih/TactCraft/releases) into `libs`:
 
 ```groovy
 dependencies {
-    compileOnly files('libs/tactcraft-1.21.1-0.15.0.jar')
-    localRuntime files('libs/tactcraft-1.21.1-0.15.0.jar')
+    compileOnly files('libs/tactcraft-1.21.1-0.16.0.jar')
+    localRuntime files('libs/tactcraft-1.21.1-0.16.0.jar')
 }
 ```
 

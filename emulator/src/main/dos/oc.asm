@@ -356,7 +356,7 @@ programs:                   ; those that can be found
     add dx, PATH_SIZE
 .missing:
     add bx, 27
-    cmp bx, known.end-27    ; not the network: it has a menu
+    cmp bx, known.networks  ; these have a menu
     jb .known
     mov di, [menu_end]
     mov ax, network
@@ -882,13 +882,14 @@ title_commands db 'Commands', 0
 text_network db 'Network...', 0
 
 menu_network dw net_start, .start, 0, net_share, .share, 0, net_open, .open, 0, net_talk, .talk, 0
-            dw net_ping, .ping, 0, net_gate, .gate, 0, 0
+            dw net_ping, .ping, 0, net_gate, .gate, 0, net_login, .login, 0, 0
 .start      db 'Start network...', 0
 .share      db 'Share my files', 0
 .open       db 'Files of a computer...', 0
 .talk       db 'Talk...', 0
 .ping       db 'Does it answer?...', 0
 .gate       db 'Join by radio...', 0
+.login      db 'Novak server...', 0
 
 menu_commands dw print_file, .print, 0, send_file, .send, 0, receive_file, .receive, 0, copy_floppy, .copy, 0
             dw format_floppy, .format, 0, drive_left, .left, 0, drive_right, .right, 0, reload, .again, 0

@@ -1,5 +1,6 @@
 @echo off
 rem NOVAK starts the network card and drive F:, then asks who you are. NOVAK IVAN says it at once.
+rem NOVAK . PROGRAM asks and then starts the program: Vikna and Otaman use it.
 set NVDIR=C:\NOVAKDOS\
 if not exist %NVDIR%NVX.COM set NVDIR=
 if not exist %NVDIR%NVX.COM goto where
@@ -13,7 +14,8 @@ goto loaded
 %NVDIR%NE2000 0x60 5 0x300 >NUL
 :loaded
 %NVDIR%NVX
-%NVDIR%LOGIN %1
+if "%1"=="." %NVDIR%LOGIN
+if not "%1"=="." %NVDIR%LOGIN %1
 goto end
 :none
 echo There is no network card in this computer.
@@ -22,3 +24,4 @@ goto end
 echo Go to the drive with the Novak floppy first, for example A:
 :end
 set NVDIR=
+if not "%2"=="" %2

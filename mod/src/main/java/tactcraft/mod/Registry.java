@@ -334,6 +334,14 @@ public final class Registry {
     /** A packet driver, TCP/IP programs and the gateway. */
     public static final DeferredItem<FloppyItem> FLOPPY_NET =
             ITEMS.register("floppy_360k_net", () -> new FloppyItem(FloppyType.F360K, "software/net", Firm.HAYLOFT, "made_by"));
+    /** The system of a server, for a 386. */
+    public static final DeferredItem<FloppyItem> FLOPPY_NOVAK =
+            ITEMS.register("floppy_720k_novak", () -> new FloppyItem(FloppyType.F720K, "software/novak", Firm.NOVAK, "made_by"));
+    /** Drive F: for the computers at that server. */
+    public static final DeferredItem<FloppyItem> FLOPPY_NOVAKDOS =
+            ITEMS.register("floppy_360k_novakdos", () -> new FloppyItem(FloppyType.F360K, "software/novakdos", Firm.NOVAK, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_NOVAKDOS_720K =
+            ITEMS.register("floppy_720k_novakdos", () -> new FloppyItem(FloppyType.F720K, "software/novakdos_720", Firm.NOVAK, "made_by"));
     /** Runs the switching centre of a mobile network. */
     public static final DeferredItem<FloppyItem> FLOPPY_OPERATOR =
             ITEMS.register("floppy_360k_operator", () -> new FloppyItem(FloppyType.F360K, "software/operator", Firm.SOTA, "made_by"));

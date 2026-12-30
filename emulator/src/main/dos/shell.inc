@@ -1274,6 +1274,22 @@ net_running:                ; carry when there is no packet driver
     pop es
     ret
 
+net_login:                  ; drive F: of a Novak server
+    mov si, name_novak
+    mov di, program
+    call find_program
+    mov si, error_novak
+    jc net_start.complain
+    mov dx, 300h
+    in al, dx
+    cmp al, 0FFh
+    mov si, error_net_card
+    je net_start.complain
+    mov byte [line], 0
+    mov si, text_novak
+    mov bx, text_after_novak
+    jmp short net_start.type_and_leave
+
 net_start:                  ; The driver must stay in memory, so DOS gets it when it has gone. Then this program comes back.
     mov si, name_net
     mov di, program
@@ -1294,15 +1310,20 @@ net_start:                  ; The driver must stay in memory, so DOS gets it whe
     cmp byte [line], 0
     mov si, error_number
     je .complain
+    mov si, text_net
+    mov bx, text_again
+.type_and_leave:             ; SI, `line`, BX = parts of what DOS gets
+    push bx
+    push si
     mov si, home
     call go_there
     call close_screen
     mov di, tail
-    mov si, text_net
+    pop si
     call add_text
     mov si, line
     call add_text
-    mov si, text_again
+    pop si
     call add_text
     mov byte [di], 0
     mov si, tail            ; as if somebody had typed it; the buffer has room for 15 keys and this has at most 14
@@ -2080,8 +2101,10 @@ known:
             db 'VMSC.COM', 0, 0, 0, 0, 0, ICON_TOWER+80h, 'Mobile net', 0, 0, 0
 %endif
             db 'MSC.COM', 0, 0, 0, 0, 0, 0, ICON_TOWER, 'Mobile net', 0, 0, 0
-            db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
             db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
+.networks:                  ; OC has a menu for these
+            db 'NOVAK.BAT', 0, 0, 0, 0, ICON_NETWORK, 'Novak server', 0
+            db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
 %ifdef POINTER
             db 'WORKGRP.COM', 0, 0, ICON_GROUP, 'Workgroups', 0, 0, 0
             db 'NOTEPAD.COM', 0, 0, ICON_NOTEPAD, 'Notepad', 0, 0, 0, 0, 0, 0
@@ -2112,6 +2135,7 @@ name_paint  db 'PAINT.COM', 0
 %endif
 name_xfer   db 'XFER.COM', 0
 name_net    db 'NET.BAT', 0
+name_novak  db 'NOVAK.BAT', 0
 name_share  db 'SHARE.BAT', 0
 name_ftp    db 'FTP.EXE', 0
 name_chat   db 'CHAT.BAT', 0
@@ -2119,6 +2143,8 @@ name_ping   db 'PING.EXE', 0
 name_gate   db 'GATE.COM', 0
 text_again  db 13, SELF_NAME, 13, 0
 text_net    db 'NET ', 0
+text_novak  db 'NOVAK . ', 0
+text_after_novak db SELF_NAME, 13, 0
 text_space  db ' ', 0
 text_address db ' 192.168.1.', 0
 driver_mark db 'PKT DRVR'
@@ -2189,6 +2215,7 @@ error_run   db 'The program could not be started.', 10, 'There may be too little
 error_edit  db SELF, ' needs EDIT.COM for this. It is on the Office', 10, 'and Programming floppies: copy it to C:\FREEDOS.', 0
 error_xfer  db SELF, ' needs XFER.COM for this. It is on the FreeDOS', 10, 'floppy: copy it to C:\FREEDOS.', 0
 error_net   db SELF, ' needs the Network floppy (Hayloft) for this.', 10, 'Put it in and run its INSTALL.', 0
+error_novak db SELF, ' needs the Novak floppy for this.', 10, 'Put it in and run its INSTALL.', 0
 error_net_card db 'There is no network card in this computer.', 10, 'It needs an NE1000, an NE2000 or a WaveLAN card.', 0
 error_net_on db 'The network is running already.', 0
 error_net_off db 'The network is not running.', 10, 'Choose "Start network" first.', 0

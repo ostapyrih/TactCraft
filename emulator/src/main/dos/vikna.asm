@@ -1543,7 +1543,13 @@ open_special:               ; BX = an entry of the desktop, AL = its type
     je .dos
     cmp byte [bx+I_ICON], ICON_NETWORK
     jne .start
+    cmp word [bx], 'Ne'
+    jne .no_menu
     jmp menu_network
+.no_menu:
+    cmp word [bx], 'No'
+    jne .start
+    jmp net_login
 .start:
     mov si, [bx+I_REF]      ; a program works best in its own folder
     push si
@@ -1606,19 +1612,30 @@ load_desktop:
     mov cl, 'C'
 .disk:
     push cx
-    mov dl, cl
-    sub dl, 'A'-1
+    mov bl, cl
+    sub bl, 'A'-1
+    mov ax, 4409h           ; is it on another computer? Then asking for its size could take long
+    int 21h
+    jc .no_disk
+    test dh, 10h
+    mov ah, ICON_NETWORK
+    jnz .add
+    mov dl, bl
     mov ah, 36h
     int 21h
-    pop cx
     cmp ax, -1
     je .no_disk
-    mov ax, T_DRIVE+ICON_DISK*256
+    mov ah, ICON_DISK
+.add:
+    pop cx
+    push cx
+    mov al, T_DRIVE
     call add_drive
+.no_disk:
+    pop cx
     inc cl
     cmp cl, 'Z'
     jbe .disk
-.no_disk:
     mov ax, T_DOS+ICON_DOS*256
     mov si, name_dos
     xor dx, dx
@@ -1924,7 +1941,7 @@ MENUS       equ (menus.end-menus)/2
 %endif
             dw remove_link
             db 'Remove program', 0, 'Del', 0
-.network    db 25, ' Network ', 0, 6
+.network    db 25, ' Network ', 0, 7
             dw net_start
             db 'Start network...', 0, 0
             dw net_share
@@ -1937,6 +1954,8 @@ MENUS       equ (menus.end-menus)/2
             db 'Does it answer?...', 0, 0
             dw net_gate
             db 'Join by radio...', 0, 0
+            dw net_login
+            db 'Novak server...', 0, 0
 .help       db 35, ' Help ', 0, 2
             dw help
             db 'Keys', 0, 'F1', 0

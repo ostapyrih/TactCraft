@@ -40,6 +40,9 @@ public record Product(Supplier<? extends Item> item, Firm firm, int level, int e
             new Product(Registry.FLOPPY_NET_720K, Firm.HAYLOFT, 3, 10),
             new Product(Registry.FLOPPY_BBS, Firm.HAYLOFT, 3, 14),
             new Product(Registry.FLOPPY_BBS_720K, Firm.HAYLOFT, 3, 14),
+            new Product(Registry.FLOPPY_NOVAKDOS, Firm.NOVAK, 2, 6),
+            new Product(Registry.FLOPPY_NOVAKDOS_720K, Firm.NOVAK, 2, 6),
+            new Product(Registry.FLOPPY_NOVAK, Firm.NOVAK, 3, 24),
             new Product(Registry.FLOPPY_OPERATOR, Firm.SOTA, 2, 18),
             new Product(Registry.FLOPPY_OPERATOR_720K, Firm.SOTA, 2, 18));
 

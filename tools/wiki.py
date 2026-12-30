@@ -132,14 +132,14 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm bbs msc hlr net ping share ftp chat gate pkttool drvlink carddrv battery build'''.split()
-FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net drives dev'.split()
+    pbx comm bbs msc hlr net ping share ftp chat gate novakserver novak login pkttool drvlink carddrv battery build'''.split()
+FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives dev'.split()
 
 
 def programs(items):
     """Floppy by floppy, with who sells it, from the list of the villagers."""
     source = (ROOT / 'mod/src/main/java/tactcraft/mod/software/Product.java').read_text(encoding='utf-8')
-    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom'}
+    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak'}
     sold = {name.lower(): (firms.get(firm[5:]), int(level), int(price)) for name, firm, level, price in
             re.findall(r'new Product\(Registry\.FLOPPY_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
     if set(sold) != set(FLOPPIES):

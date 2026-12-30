@@ -13,6 +13,7 @@ public enum Firm {
     HAYLOFT("Hayloft", 0x5DB85D),
     SOTA("Sota Telecom", 0xF0923C),
     VEZHA("Vezha Broadcast", 0xA070E0),
+    NOVAK("Novak", 0xC03838),
     PIXELON("Pixelon", 0xE84C3C),
     LABS("TactCraft Labs", 0xA8A8A8);
 

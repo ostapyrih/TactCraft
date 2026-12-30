@@ -13,6 +13,7 @@ TactCraft додає справжні комп'ютери: ти складаєш
 <li><a href="software.html"><img src="../images/items/software_counter.png" alt=""><span>Купити програми<small>хто що продає і навіщо воно</small></span></a></li>
 <li><a href="files.html"><img src="../images/items/radio_modem.png" alt=""><span>Передати файл<small>кабелем або по радіо</small></span></a></li>
 <li><a href="network.html"><img src="../images/items/bnc_tee.png" alt=""><span>З'єднати комп'ютери в мережу<small>спільні файли, чат, міст по радіо</small></span></a></li>
+<li><a href="novak.html"><img src="../images/items/server_tower.png" alt=""><span>Поставити сервер<small>спільний диск F:, користувачі, паролі</small></span></a></li>
 <li><a href="walkies.html"><img src="../images/items/walkie_vhf.png" alt=""><span>Говорити по рації<small>канали, ретранслятор, антени</small></span></a></li>
 <li><a href="telephones.html"><img src="../images/items/phone_rotary.png" alt=""><span>Провести телефон<small>станція, стовпи, номери</small></span></a></li>
 <li><a href="mobile.html"><img src="../images/items/phone_gsm_candybar.png" alt=""><span>Зробити мобільний зв'язок<small>вишки, SIM-картки, SMS</small></span></a></li>

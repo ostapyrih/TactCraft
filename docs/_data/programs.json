@@ -429,6 +429,56 @@
   ]
  },
  {
+  "id": "novakdos",
+  "firm": "Novak",
+  "level": 2,
+  "emeralds": 6,
+  "sizes": [
+   "floppy_360k_novakdos",
+   "floppy_720k_novakdos"
+  ],
+  "programs": [
+   {
+    "id": "novak",
+    "name": {
+     "en": "NOVAK",
+     "uk": "NOVAK"
+    },
+    "en": "Starts the network, adds drive F: from the server and asks who you are.",
+    "uk": "Вмикає мережу, додає диск F: із сервера й питає, хто ти."
+   },
+   {
+    "id": "login",
+    "name": {
+     "en": "LOGIN",
+     "uk": "LOGIN"
+    },
+    "en": "Logs in to a Novak server under your name. Also here: log out, change the password, list users.",
+    "uk": "Входить на сервер Novak під твоїм ім'ям. Тут же вихід, зміна пароля та список користувачів."
+   }
+  ]
+ },
+ {
+  "id": "novak",
+  "firm": "Novak",
+  "level": 3,
+  "emeralds": 24,
+  "sizes": [
+   "floppy_720k_novak"
+  ],
+  "programs": [
+   {
+    "id": "novakserver",
+    "name": {
+     "en": "SERVER",
+     "uk": "SERVER"
+    },
+    "en": "The server system Novak NetWork 3.11: keeps shared files for other computers.",
+    "uk": "Серверна система Novak NetWork 3.11: тримає спільні файли для інших комп'ютерів."
+   }
+  ]
+ },
+ {
   "id": "drives",
   "firm": "Hayloft",
   "level": 2,

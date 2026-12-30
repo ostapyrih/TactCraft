@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** Novak NetWork: the kernel on a server that FreeDOS was installed on. */
 class NovakTest {
     private static final byte[] SERVER = {0, 0, 0x1B, 1, 2, 3}, CLIENT = {0, 0, 0x1B, 1, 2, 9};
-    private static final int ALT = 0x38, ESC = 0x01, ENTER = 0x1C;
+    private static final int ALT = 0x38, ESC = 0x01, ENTER = 0x1C, HOME = 0x47, END = 0x4F, RIGHT = 0x4D;
 
     private static Machine machine(int memory, IoPort card, Disk... disks) {
         Machine m = new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, memory, VideoCard.VGA, List.of(FloppyType.F1440K),
@@ -416,8 +416,35 @@ class NovakTest {
             command(again, "copy c:\\freedos\\command.com a:own.com", "own.com");
             assertArrayEquals(file(floppy, "OWN     COM"), file(floppy, "BACK    COM"));
 
-            // Many files, more than one answer holds
+            // Vikna shows the drive and starts the network by itself
             loss = 0;
+            again.machine.insertFloppy(0, new MemoryDisk(FloppyType.F1440K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "vikna3.img")), true));
+            type(again, "cls\ra:\rinstall\r");
+            await(again, "Vikna is installed", 90);
+            again.machine.insertFloppy(0, null);
+            again.restart();
+            await(again, "C:\\>", 90);
+            type(again, "vikna\r");
+            run(200);
+            again.press(END);
+            run(20);
+            again.press(ENTER);
+            await(again, "Your name:", 60);
+            type(again, "supervisor\r");
+            run(300);
+            VgaTest.shot(again.machine.frame(), "novak_vikna");
+            for (int key : new int[] {HOME, RIGHT, RIGHT, ENTER}) {
+                again.press(key);
+                run(100);
+            }
+            VgaTest.shot(again.machine.frame(), "novak_vikna_drive");
+            again.restart();
+            await(again, "C:\\>", 90);
+            type(again, "novak supervisor\r");
+            await(again, "Welcome, SUPERVISOR", 60);
+
+            // Many files, more than one answer holds
             command(again, "md f:\\vol1\\many", ">");
             command(again, "for %a in (1 2 3 4 5 6 7 8) do @for %b in (1 2 3 4 5 6 7 8) do @echo %a%b> f:\\vol1\\many\\file%a%b", ">");
             command(again, "dir f:\\vol1\\many", "64 file(s)");

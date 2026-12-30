@@ -292,6 +292,12 @@
   "own": true,
   "software": true
  },
+ "floppy_360k_novakdos": {
+  "en": "Novak Client Floppy",
+  "uk": "Дискета «Novak, клієнт»",
+  "own": true,
+  "software": true
+ },
  "floppy_360k_office": {
   "en": "Office Floppy",
   "uk": "Дискета «Офіс»",
@@ -360,6 +366,18 @@
  "floppy_720k_net": {
   "en": "Network Floppy 3.5\"",
   "uk": "Дискета «Мережа» 3,5\"",
+  "own": true,
+  "software": true
+ },
+ "floppy_720k_novak": {
+  "en": "Novak NetWork Server Floppy 3.5\"",
+  "uk": "Дискета «Novak NetWork, сервер» 3,5\"",
+  "own": true,
+  "software": true
+ },
+ "floppy_720k_novakdos": {
+  "en": "Novak Client Floppy 3.5\"",
+  "uk": "Дискета «Novak, клієнт» 3,5\"",
   "own": true,
   "software": true
  },

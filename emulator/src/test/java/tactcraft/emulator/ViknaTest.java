@@ -298,7 +298,7 @@ class ViknaTest {
         keys(HOME, END, ENTER, ENTER);
         see("running already");
         keys(ENTER);
-        keys(HOME, END, ENTER, UP, UP, ENTER);  // "Does it answer?"
+        keys(HOME, END, ENTER, UP, UP, UP, ENTER);  // "Does it answer?"
         see("Which computer");
         c.type("9\r");
         c.await("Sending ICMP packets to 192.168.1.9", 60);

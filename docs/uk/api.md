@@ -3,15 +3,15 @@ description: "Як іншим модам працювати з TactCraft: дзв
 ---
 Для авторів інших модів. TactCraft каже, **що сталося**: на дзвінок відповіли, комп'ютер увімкнувся. Скільки це коштує і кому дозволено, вирішує твій мод.
 
-Усе лежить у пакеті `tactcraft.api`, версія 1.0.0, у звичайному JAR мода від 0.15.0. Решта пакетів може змінитися будь-коли.
+Усе лежить у пакеті `tactcraft.api`, версія 1.0.0, у звичайному JAR мода від 0.16.0. Решта пакетів може змінитися будь-коли.
 
 ## Як під'єднати до свого проєкту
 Поклади JAR із [релізів](https://github.com/ostapyrih/TactCraft/releases) у `libs`:
 
 ```groovy
 dependencies {
-    compileOnly files('libs/tactcraft-1.21.1-0.15.0.jar')
-    localRuntime files('libs/tactcraft-1.21.1-0.15.0.jar')
+    compileOnly files('libs/tactcraft-1.21.1-0.16.0.jar')
+    localRuntime files('libs/tactcraft-1.21.1-0.16.0.jar')
 }
 ```
 
