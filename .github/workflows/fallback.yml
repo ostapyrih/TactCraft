@@ -1,0 +1,77 @@
+# GitHub's own runners sometimes leave a push in the queue for an hour. Then amd2 does the work instead.
+# Never add pull_request here: the repository is public and amd2 is a private machine.
+name: Fallback
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: Minutes GitHub gets to start before amd2 takes over
+        default: '10'
+permissions:
+  contents: read
+# amd2 is slow: a running build is finished, and of the pushes behind it only the newest is built.
+concurrency:
+  group: fallback-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: [self-hosted, Linux, X64, mods-amd2]
+    timeout-minutes: 300
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      stuck: ${{ steps.queue.outputs.stuck }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: ${{ github.api_url }}/repos/${{ github.repository }}
+      WAIT_MINUTES: ${{ inputs.wait_minutes || '10' }}
+    steps:
+      - name: Give GitHub time to start
+        id: queue
+        run: |
+          count() {
+            jq --arg ref "$GITHUB_REF_NAME" "[.workflow_runs[] | select(.name != \"Fallback\" and .head_branch == \$ref $1)] | length" <<< "$runs"
+          }
+          for ((i = 0; i <= WAIT_MINUTES * 2; i++)); do
+            ((i == 0)) || sleep 30
+            runs=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs?head_sha=$GITHUB_SHA&per_page=50") || continue
+            waiting=$(count 'and (.status | IN("queued", "pending", "waiting", "requested"))')
+            if (($(count '') > 0 && waiting == 0)); then
+              echo "GitHub has started, amd2 is not needed"
+              exit
+            fi
+          done
+          echo "stuck=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.queue.outputs.stuck
+      - uses: actions/setup-java@v4
+        if: steps.queue.outputs.stuck
+        with:
+          distribution: temurin
+          java-version: 21
+      # gradle.sh on amd2 lets one build run at a time, whichever mod it is for, and keeps it small.
+      - name: Test and build
+        if: steps.queue.outputs.stuck
+        run: |
+          ~/gradle.sh :emulator:test :radio:test :telephone:test :mod:build :mod:runGameTestServer
+          ~/gradle.sh :mod:runGameTestServer -PwithoutVoltcraft
+      - name: Look for a version to release
+        id: release
+        if: steps.queue.outputs.stuck && (github.ref_name == 'main' || github.ref_name == 'claude/dreamy-tesla-6jvnnu')
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "$API/releases/tags/v$version")
+          if [ -f "docs/releases/$version.md" ] && [ "$code" = 404 ]; then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: softprops/action-gh-release@v2
+        if: steps.release.outputs.version
+        with:
+          tag_name: v${{ steps.release.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: TactCraft ${{ steps.release.outputs.version }}
+          body_path: docs/releases/${{ steps.release.outputs.version }}.md
+          files: mod/build/libs/*.jar
