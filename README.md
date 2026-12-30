@@ -267,7 +267,7 @@ You need Java 21. The code has four modules:
 ./gradlew :radio:waterfall          # picture of the spectrum, in radio/build/waterfall.png
 ./gradlew :emulator:freedosFloppy   # rebuild the FreeDOS floppy (its image is in the repository)
 emulator/tools/build_bios.sh        # rebuild the BIOS, needs NASM
-emulator/tools/build_dos.sh         # rebuild the DOS programs, needs NASM and mtools
+emulator/tools/build_dos.sh         # rebuild the DOS programs and the server system, needs NASM, mtools and GCC
 ```
 
 The wiki is in [`docs`](docs): one Markdown file per page in `docs/en` and `docs/uk`. GitHub Pages builds it from `main`. Run `python3 tools/wiki.py`
