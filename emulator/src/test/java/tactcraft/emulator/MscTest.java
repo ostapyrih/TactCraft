@@ -39,7 +39,7 @@ class MscTest implements MobileSwitch.Network {
     public void tell(String number, News news) { told.add(number + " " + news); }
 
     @Override
-    public String store(String from, String to, String text) { return home.store(from, to, text); }
+    public String store(String from, String to, String text) { return home.store(null, from, to, text); }
 
     @Override
     public Exchange exchange() { return pbx == null ? null : exchange; }
