@@ -699,11 +699,16 @@ load_web:
     cmp byte [network], 1
     mov si, msg_no_network
     jne load.fail
+    mov si, msg_calling
+    call status
     mov si, target+7
-    mov di, remote_ip
-    call read_ip
-    mov si, msg_not_address
-    jc load.fail
+    call read_host
+    jnc .known
+    call to_text
+    call message
+    stc
+    ret
+.known:
     mov word [remote_port], 80
     mov si, target+7
 .host:
@@ -741,8 +746,6 @@ load_web:
     dec si
 .found:
     mov [path], si
-    mov si, msg_calling
-    call status
     mov byte [save_file], 0
 .connect:
     xor ax, ax
@@ -3243,6 +3246,7 @@ to_text:                            ; DX = text up to $. SI = the same up to a z
     mov si, words
     ret
 
+%define NAMES
 %include "tcp.inc"
 %ifdef SHOW
     dw stack_top
@@ -3370,7 +3374,6 @@ msg_strange db 'Mozaika cannot go there.', 0
 msg_choose  db 'Choose a link first.', 0
 msg_no_file db 'There is no such file.', 0
 msg_no_network db 'The network is not running. Start it first, for example: NET 5', 0
-msg_not_address db 'An address has four numbers, for example 192.168.1.10', 0
 msg_was_stopped db 'Stopped.', 0
 msg_no_answer db 'The other computer ended without an answer.', 0
 msg_cut     db 'Not everything of this page arrived.', 0

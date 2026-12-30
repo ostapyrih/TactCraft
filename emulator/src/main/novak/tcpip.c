@@ -1,7 +1,7 @@
 #include "kernel.h"
 
 /*
- * TCP/IP for servers: ARP, PING and connections that others open. One process works on what comes in, those that serve
+ * TCP/IP for servers: ARP, PING, questions to hosts.c and connections that others open. One process works on what comes in, those that serve
  * wait for it. Each connection sends up to WINDOW bytes and goes on when all of them have arrived.
  */
 #define CONNECTIONS 8
@@ -39,18 +39,26 @@ static u16 checksum(const u8 *p, u32 count, u32 sum) {
 }
 
 int address_read(const char *text, u8 *address) {
-    u8 read[4];
-    for (int i = 0; i < 4; i++) {
+    u8 read[4] = {192, 168, 1}, parts[4];
+    int i = 0;
+    for (; ; i++) {
         u32 value = 0, digits = 0;
         for (; *text >= '0' && *text <= '9'; text++, digits++) {
             value = value * 10 + *text - '0';
         }
-        if (!digits || digits > 3 || value > 255 || *text != (i < 3 ? '.' : 0)) {
+        if (!digits || digits > 3 || value > 255) {
             return 0;
         }
+        parts[i] = value;
+        if (*text != '.' || i == 3) {
+            break;
+        }
         text++;
-        read[i] = value;
     }
+    if (*text || i == 2) {
+        return 0;
+    }
+    memcpy(read + 3 - i, parts, i + 1);
     memcpy(address, read, 4);
     return 1;
 }
@@ -123,6 +131,9 @@ static void drop(Connection *c) {
 }
 
 static void got_arp(const u8 *f, u32 size) {
+    if (size >= 42) {
+        address_seen(f + 28, f + 22);
+    }
     if (size < 42 || get16(f + 20) != 1 || memcmp(f + 38, tcpip.address, 4)) {
         return;
     }
@@ -148,6 +159,38 @@ static void got_ping(const u8 *f, u32 count) {
     put16(answer + TCP + 2, 0);
     put16(answer + TCP + 2, checksum(answer + TCP, count, 0));
     send_ip(answer, f + 6, f + IP + 12, 1, count);
+}
+
+/* A question for an address or a name */
+static void got_datagram(const u8 *f, u32 count) {
+    static u8 answer[TCP + 8 + LARGEST_ANSWER];
+    static const u8 all[6] = {255, 255, 255, 255, 255, 255};
+    u32 size = count < 8 ? 0 : get16(f + TCP + 4), port = get16(f + TCP + 2), to = get16(f + TCP);
+    const u8 *mac = f + 6, *ip = f + IP + 12;
+    if (size < 8 || size > count) {
+        return;
+    }
+    const u8 *data = f + TCP + 8;
+    if (port == 53) {
+        size = dns_answer(data, size - 8, answer + TCP + 8);
+    } else if (port == 67) {
+        size = dhcp_answer(data, size - 8, answer + TCP + 8);
+        ip = data + 24;                        /* the router that passed it on, or else everybody */
+        to = 67;
+        if (!get32(ip)) {
+            ip = mac = all;
+            to = 68;
+        }
+    } else {
+        return;
+    }
+    if (size) {
+        put16(answer + TCP, port);
+        put16(answer + TCP + 2, to);
+        put16(answer + TCP + 4, size + 8);
+        put16(answer + TCP + 6, 0);
+        send_ip(answer, mac, ip, 17, size + 8);
+    }
 }
 
 static void got_segment(const u8 *f, u32 count) {
@@ -273,12 +316,15 @@ static void tcpip_run(void *unused) {
             u32 length = get16(f + IP + 2);
             if (f[13] == 6) {
                 got_arp(f, packet->size);
-            } else if (f[IP] == 0x45 && !memcmp(f + IP + 16, tcpip.address, 4) && !(get16(f + IP + 6) & 0x3FFF)
+            } else if (f[IP] == 0x45 && (!memcmp(f + IP + 16, tcpip.address, 4)
+                        || (f[IP + 9] == 17 && get32(f + IP + 16) == 0xFFFFFFFF)) && !(get16(f + IP + 6) & 0x3FFF)
                     && length >= 20 && length + IP <= packet->size) {
                 if (f[IP + 9] == 6) {
                     got_segment(f, length - 20);
                 } else if (f[IP + 9] == 1) {
                     got_ping(f, length - 20);
+                } else if (f[IP + 9] == 17) {
+                    got_datagram(f, length - 20);
                 }
             }
             packet_free(packet);

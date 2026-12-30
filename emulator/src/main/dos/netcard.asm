@@ -1,13 +1,17 @@
-; NETCARD: which network card is at 300h? For NET.BAT, because each driver believes whatever it finds there.
+; NETCARD: which network card is at 300h, or with NETCARD 340 at 340h? For NET.BAT and ROUTE.BAT, because each driver believes whatever it finds there.
 ; Leaves the errorlevel 0 for an NE1000, 1 for none, 2 for an NE2000
 ; and 3 when a packet driver works with it already: looking at the card would stop it.
         cpu 8086
         org 100h
-BASE    equ 300h
 
         cld
         push es
         mov ax, 3560h
+        cmp byte [80h], 0
+        je .first
+        mov word [base], 340h
+        inc ax                  ; its driver has the next interrupt
+.first:
         int 21h
         lea di, [bx + 3]
         mov si, mark
@@ -17,7 +21,8 @@ BASE    equ 300h
         jne .look
         mov ax, 4C03h
         int 21h
-.look:  mov dx, BASE + 1Fh      ; reading resets the card
+.look:  mov dx, [base]
+        add dx, 1Fh             ; reading resets the card
         in al, dx
         out dx, al
         mov cx, 1000
@@ -26,18 +31,19 @@ BASE    equ 300h
         mov si, setup
         mov cx, (setup.end - setup) / 2
 .next:  lodsw                   ; register and value
-        mov dx, BASE
+        mov dx, [base]
         add dl, al
         mov al, ah
         out dx, al
         loop .next
-        mov dx, BASE
+        mov dx, [base]
         in al, dx
         cmp al, 0Ah
         jne .none
         mov di, address
         mov cx, 32
-        mov dx, BASE + 10h
+        mov dx, [base]
+        add dx, 10h
 .read:  in al, dx
         stosb
         loop .read
@@ -52,6 +58,7 @@ BASE    equ 300h
 .none:  mov ax, 4C01h
         int 21h
 
+base    dw 300h
 mark:   db 'PKT DRVR'
 setup:  db 0, 21h, 0Eh, 48h, 0Ch, 20h, 0Dh, 2, 0Fh, 0, 7, 0FFh, 0Ah, 32, 0Bh, 0, 8, 0, 9, 0, 0, 0Ah
 .end:

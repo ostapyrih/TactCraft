@@ -15,6 +15,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -91,6 +94,109 @@ class NovakTest {
         }
     }
 
+    /** The server gives out addresses and names, also through a router. */
+    @Test
+    void givesAddressesAndNames(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console server = install(first, second);
+            server.await("File server name:", 20);
+            server.type("Office\r");
+            server.await("SUPERVISOR:", 10);
+            server.type("\r");
+            server.await("OFFICE:", 40);
+            List<Console> all = IntStream.rangeClosed(4, 7).parallel().mapToObj(NovakTest::withNetworkFloppy).toList();
+            Console a = all.get(0), b = all.get(1), router = all.get(2), far = all.get(3);
+            cable.addAll(List.of(server, a, b, router));
+            beyond.addAll(List.of(router, far));
+
+            type(a, "net\r");
+            await(a, "No server gives out addresses here", 60);
+            // Somebody took number 20 by himself
+            type(b, "net 20\rwebsrv b:\\\r");
+            await(b, "MOZAIKA 192.168.1.20", 60);
+            type(server, "cls\rload tcpip addr=10\rload dns\rload dhcp from=20 to=30\rhost add shop 5\rhost add farm.far 2.7\r");
+            await(server, "from number 20 to 30", 10);
+            await(server, "FARM.FAR", 10);
+            type(a, "cls\rnet auto\r");
+            await(a, "IPADDR 192.168.1.21", 60);
+            await(a, "NAMESERVER 192.168.1.10", 10);
+            await(a, "PASSWORD", 10);
+            type(server, "cls\rleases\r");
+            await(server, "in use by somebody", 10);
+            await(server, "192.168.1.21  00:00:1B:01:02:04", 10);
+
+            command(a, "net test office", "Everything works");
+            assertTrue(a.screen().contains("192.168.1.10"), a.screen());
+            command(a, "net test nobody", "No computer has this name");
+            command(a, "net test shop", "Nobody has this address here");
+            b.press(ESC);
+            run(20);
+            type(b, "cls\rnet 22\r");
+            await(b, "PASSWORD", 30);
+            type(server, "cls\rleases\r");
+            await(server, "192.168.1.22  00:00:1B:01:02:05", 10);
+            type(b, "cls\rnet 5 dns 10\rwebsrv b:\\\r");
+            await(b, "MOZAIKA 192.168.1.5", 60);
+            type(a, "cls\rmozaika Shop/index.htm\r");
+            await(a, "What I sell", 60);
+            loss = 4;
+            a.press(ESC);
+            run(20);
+            command(a, "net test shop", "Everything works");
+            loss = 0;
+
+            // The other side of a router asks the same server
+            type(router, "route 1.9 2.1\r");
+            await(router, "This computer is a router now", 60);
+            type(far, "net auto\r");
+            await(far, "IPADDR 192.168.2.20", 60);
+            await(far, "GATEWAY 192.168.2.1", 10);
+            await(far, "PASSWORD", 10);
+            command(far, "net test shop", "Everything works");
+            type(far, "cls\rmozaika shop\r");
+            await(far, "What I sell", 60);
+
+            // Both the server and its clients remember
+            type(server, "down\rexit\r");
+            await(server, "C:\\>", 120);
+            type(server, "cls\rtype c:\\novak\\sys\\system\\leases.txt\r");
+            await(server, "192.168.2.20  00:00:1B:01:02:07", 20);
+            type(server, "cls\rserver\r");
+            await(server, "OFFICE:", 60);
+            type(server, "cls\rload tcpip addr=10\rload dns\rload dhcp from=20 to=30\r");
+            await(server, "from number 20 to 30", 10);
+            type(a, "cls\rnet\r");
+            await(a, "IPADDR 192.168.1.21", 60);
+            await(a, "PASSWORD", 10);
+            type(server, "cls\rhost\r");
+            await(server, "SHOP                 192.168.1.5", 10);
+        }
+    }
+
+    /** Number 6 has two cards. */
+    private static Console withNetworkFloppy(int number) {
+        try {
+            List<IoPort> cards = number == 6 ? List.of(IoPort.NET_FIRST, IoPort.NET_SECOND) : List.of(IoPort.NET_FIRST);
+            Console c = new Console(new Machine(new Machine.Config(Processor.I8086, Machine.XT_SPEED, 640, VideoCard.CGA,
+                    List.of(FloppyType.F720K, FloppyType.F360K), List.of(), cards, new byte[128], () -> LocalDateTime.of(1993, 5, 24, 10, 30, 15))));
+            for (IoPort card : cards) {
+                c.machine.setNetworkAddress(card, new byte[] {0, 0, 0x1B, 1, card == IoPort.NET_SECOND ? (byte) 9 : 2, (byte) number});
+                c.machine.setNetworkCable(card, true);
+            }
+            c.machine.insertFloppy(0, floppy("freedos.image", null));
+            c.machine.insertFloppy(1, new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(Path.of(System.getProperty("software"), "net.img")), false));
+            c.await("Press any key", 60);
+            c.press(1);
+            c.await("A:\\>", 30);
+            c.type("b:\rcls\r");
+            c.run(20);
+            return c;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Test
     void startsFromDosAndKeepsItsFiles(@TempDir Path folder) throws Exception {
         try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
@@ -158,19 +264,25 @@ class NovakTest {
     // ---- Drive F: ----
 
     private final List<Console> cable = new ArrayList<>();
+    private final List<Console> beyond = new ArrayList<>();  // behind the second card of a router
 
     private int loss;       // one frame in so many does not arrive
     private int frames;
 
     private void run(int ticks) {
         for (int i = 0; i < ticks; i++) {
-            cable.forEach(c -> c.run(1));
-            for (Console from : cable) {
-                List<EthernetFrame> sent = from.machine.takeFrames(port(from)).stream()
-                        .filter(frame -> loss == 0 || ++frames % loss != 0).toList();
-                if (!sent.isEmpty()) {
-                    cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c), sent));
-                }
+            Stream.concat(cable.stream(), beyond.stream()).distinct().forEach(c -> c.run(1));
+            exchange(cable, NovakTest::port);
+            exchange(beyond, c -> c.machine.networkPorts().getLast());
+        }
+    }
+
+    private void exchange(List<Console> on, Function<Console, IoPort> port) {
+        for (Console from : on) {
+            List<EthernetFrame> sent = from.machine.takeFrames(port.apply(from)).stream()
+                    .filter(frame -> loss == 0 || ++frames % loss != 0).toList();
+            if (!sent.isEmpty()) {
+                on.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port.apply(c), sent));
             }
         }
     }
@@ -182,7 +294,7 @@ class NovakTest {
             run(1);
         }
         assertTrue(at.screen().contains(text), () -> "\"" + text + "\" did not appear:\n"
-                + String.join("\n-----\n", cable.stream().map(Console::screen).toList()));
+                + String.join("\n-----\n", Stream.concat(cable.stream(), beyond.stream()).distinct().map(Console::screen).toList()));
     }
 
     /** Types a command on a clean screen, waits for the next prompt and checks what came before it. */

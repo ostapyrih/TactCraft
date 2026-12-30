@@ -163,19 +163,57 @@ static void load_tcpip(char *rest) {
     append_log("TCP/IP started");
 }
 
-static void load_web(char *rest) {
-    char *value = option(rest, "PORT");
-    u32 port = value ? decimal(value) : 80;
+static int needs_tcpip(void) {
     if (!tcpip.loaded) {
         print("Load TCP/IP first, for example: LOAD TCPIP ADDR=192.168.1.10\n");
     } else if (!volumes[0].mounted) {
         print("Mount volume SYS first\n");
-    } else if (!port || port > 65535 || !web_start(port)) {
+    }
+    return !tcpip.loaded || !volumes[0].mounted;
+}
+
+static void load_web(char *rest) {
+    char *value = option(rest, "PORT");
+    u32 port = value ? decimal(value) : 80;
+    if (needs_tcpip()) {
+        return;
+    }
+    if (!port || port > 65535 || !web_start(port)) {
         print("The web server runs already\n");
     } else {
         print("The web server shows SYS:WEB. Others see it with MOZAIKA %u.%u.%u.%u\n", tcpip.address[0], tcpip.address[1],
                 tcpip.address[2], tcpip.address[3]);
         append_log("Web server started");
+    }
+}
+
+static void load_dns(void) {
+    if (needs_tcpip()) {
+        return;
+    }
+    if (dns_start()) {
+        print("Names work now. HOST ADD SHOP 5 gives one to number 5\n");
+        append_log("Server for names started");
+    } else {
+        print("DNS is loaded already\n");
+    }
+}
+
+static void load_dhcp(char *rest) {
+    char *value = option(rest, "FROM");
+    u32 first = value ? decimal(value) : 100;
+    value = option(rest, "TO");
+    u32 last = value ? decimal(value) : 199;
+    if (needs_tcpip()) {
+        return;
+    }
+    if (!first || last > 254 || first > last) {
+        print("From which number to which? For example: LOAD DHCP FROM=100 TO=199\n");
+    } else if (dhcp_start(first, last)) {
+        print("The others get their addresses with NET AUTO, from number %u to %u\n", first, last);
+        append_log("Server for addresses started");
+    } else {
+        print("DHCP is loaded already\n");
     }
 }
 
@@ -185,6 +223,10 @@ static void load(char *rest) {
         show(MONITOR);
     } else if (same(module, "TCPIP")) {
         load_tcpip(rest);
+    } else if (same(module, "DNS")) {
+        load_dns();
+    } else if (same(module, "DHCP")) {
+        load_dhcp(rest);
     } else if (same(module, "HTTPD")) {
         load_web(rest);
     } else if (same(module, "NE2000") || same(module, "NE1000") || same(module, "WAVELAN")) {
@@ -205,7 +247,7 @@ static void load(char *rest) {
             print_colour(RED, "There is no network card at port %x\n", port);
         }
     } else {
-        print("Modules: NE2000, NE1000, WAVELAN, TCPIP, HTTPD, MONITOR\n");
+        print("Modules: NE2000, NE1000, WAVELAN, TCPIP, HTTPD, DNS, DHCP, MONITOR\n");
     }
 }
 
@@ -223,6 +265,12 @@ static void config(char *rest) {
         print_address("Mask", tcpip.mask);
         print_address("Gateway", tcpip.gateway);
         print("  Web server: %u requests\n", web_requests);
+        if (dns_loaded) {
+            print("  Names: yes, HOST shows them\n");
+        }
+        if (dhcp_first) {
+            print("  Addresses: from %u to %u, LEASES shows them\n", dhcp_first, dhcp_last);
+        }
     }
 }
 
@@ -426,6 +474,17 @@ static void tell_time(char *rest) {
     print("%u-%02u-%02u %02u:%02u:%02u\n", t.year, t.month, t.day, t.hour, t.minute, t.second);
 }
 
+static void manage_hosts(char *rest) {
+    if (!volumes[0].mounted) {
+        print("Mount volume SYS first\n");
+        return;
+    }
+    char *what = word(&rest), *name = word(&rest);
+    host_command(what, name, word(&rest));
+}
+
+static void list_leases(char *rest) { lease_command(word(&rest)); }
+
 static void clear(char *rest) {
     (void) rest;
     clear_console();
@@ -465,7 +524,9 @@ static const Command commands[] = {
     {"DOWN", "stop the server", go_down},
     {"EXIT", "restart with DOS, after DOWN", leave},
     {"GRANT", "let somebody use a directory: GRANT RW IVAN VOL1:GAMES", grant},
-    {"LOAD", "start a module: NE2000, NE1000, WAVELAN, TCPIP, HTTPD, MONITOR", load},
+    {"HOST", "names for computers: HOST ADD SHOP 5, HOST DELETE SHOP", manage_hosts},
+    {"LEASES", "who has which address; LEASES CLEAR forgets all", list_leases},
+    {"LOAD", "NE2000, NE1000, WAVELAN, TCPIP, HTTPD, DNS, DHCP, MONITOR", load},
     {"MEMORY", "how much there is", memory},
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},

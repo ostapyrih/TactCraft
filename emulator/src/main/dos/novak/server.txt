@@ -26,6 +26,11 @@ LOAD TCPIP ADDR=192.168.1.10   a number for this server that nobody else has
 LOAD HTTPD                  shows the pages in SYS:WEB. Others see them with
                             MOZAIKA 192.168.1.10 from the Network floppy
 STARTUP ADD LOAD HTTPD      do this at each start. STARTUP shows all lines
+LOAD DNS                    lets the others use names instead of numbers
+HOST ADD SHOP 5             the name SHOP for number 5, 2.5 for number 5 in
+                            network 2. This server has its own name already
+LOAD DHCP FROM=100 TO=199   gives out addresses to all who type NET AUTO
+LEASES                      who has which address
 LOAD MONITOR                how busy it is. Alt+Esc does the same
 DOWN, then EXIT             back to DOS. Always type DOWN before switching off
 HELP                        all commands

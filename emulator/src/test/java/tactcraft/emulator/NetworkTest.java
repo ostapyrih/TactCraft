@@ -161,15 +161,18 @@ class NetworkTest {
     /** Computers on one cable. What one sends in a tick, the others get in the next. */
     private void exchange(List<Console> cable) {
         for (Console from : cable) {
-            List<EthernetFrame> sent = new ArrayList<>(from.machine.takeFrames(port(from)));
+            List<EthernetFrame> sent = new ArrayList<>(from.machine.takeFrames(port(from, cable)));
             sent.removeIf(f -> loss > 0 && ++frames % loss == 0);
             if (!sent.isEmpty()) {
-                cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c), sent));
+                cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c, cable), sent));
             }
         }
     }
 
-    private static IoPort port(Console c) { return c.machine.networkPorts().getFirst(); }
+    /** A computer on two cables has its first card on the first one. */
+    private IoPort port(Console c, List<Console> cable) {
+        return c.machine.networkPorts().get((int) cables.stream().takeWhile(other -> other != cable).filter(other -> other.contains(c)).count());
+    }
 
     private final List<List<Console>> cables = new ArrayList<>();
     private Runnable link = () -> { };
@@ -269,6 +272,95 @@ class NetworkTest {
         await(server, "B:\\>", 20);
     }
 
+    /** Networks 1, 2 and 3 with a router between each: an XT and a 286. */
+    @Test
+    void routersJoinNetworks() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[5];
+        List<Console> all = IntStream.rangeClosed(1, 4).parallel().mapToObj(i -> {
+            boolean wide = i == 3;
+            List<IoPort> ports = i == 1 || i == 4 ? List.of(NET) : wide ? List.of(IoPort.NET_FIRST_16, IoPort.NET_SECOND_16) : List.of(NET, IoPort.NET_SECOND);
+            try {
+                Console c = computer(i, disks, ports.getFirst(), new Machine.Config(wide ? Processor.I80286 : Processor.I8086, wide ? Machine.AT_SPEED : Machine.XT_SPEED,
+                        640, VideoCard.CGA, List.of(FloppyType.F360K, FloppyType.F360K), List.of(), ports, new byte[128],
+                        () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)));
+                if (ports.size() > 1) {
+                    c.machine.setNetworkAddress(ports.get(1), address(i + 10));
+                    c.machine.setNetworkCable(ports.get(1), true);
+                }
+                return c;
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }).toList();
+        Console first = all.get(0), xt = all.get(1), at = all.get(2), last = all.get(3);
+        cables.add(new ArrayList<>(List.of(first, xt)));
+        cables.add(new ArrayList<>(List.of(xt, at)));
+        cables.add(new ArrayList<>(List.of(at, last)));
+        type(first, "net 5 gate 9\r");
+        type(last, "net 3.7\r");
+        await(first, "GATEWAY 192.168.1.9", 20);
+        await(last, "GATEWAY 192.168.3.1", 20);
+        type(first, "cls\rnet test 3.7\r");
+        await(first, "Router:   DOES NOT ANSWER", 30);
+
+        type(xt, "cls\rroute 1.9 2.1\r");
+        await(xt, "This computer is a router now: 192.168.1.9 and 192.168.2.1", 30);
+        type(first, "cls\rnet test 3.7\r");
+        await(first, "the router 192.168.1.9 KNOWS NO WAY", 30);
+        xt.press(1);
+        await(xt, "Stopped", 10);
+        type(xt, "cls\rroute 1.9 2.1 3=2.2\r");
+        await(xt, "This computer is a router now", 30);
+        type(at, "cls\rroute 2.2 3.1 * 2.1\r");
+        await(at, "This computer is a router now: 192.168.2.2 and 192.168.3.1", 30);
+        type(first, "cls\rnet test 3.7\r");
+        await(first, "192.168.2.2 CANNOT FIND that computer", 40);
+
+        type(last, "cls\rwebsrv b:\\\r");
+        await(last, "MOZAIKA 192.168.3.7", 20);
+        type(first, "cls\rnet test 3.7\r");
+        await(first, "Everything works", 30);
+        type(first, "mozaika 3.7\r");
+        await(first, "What I sell", 60);
+        first.press(1);
+        run(20);
+        type(first, "cls\rnet test\r");
+        await(first, "Router:   192.168.1.9 answers", 30);
+        first.machine.setNetworkCable(NET, false);
+        type(first, "cls\rnet test 3.7\r");
+        await(first, "BROKEN", 30);
+
+        // The same as last time
+        at.press(1);
+        await(at, "Stopped", 10);
+        type(at, "cls\rroute\r");
+        await(at, "This computer is a router now: 192.168.2.2 and 192.168.3.1", 30);
+    }
+
+    /** Two computers with the same number, and CHAT with a short address. */
+    @Test
+    void doubleAddressesAreFound() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[3];
+        build(2, 0, disks);
+        Console a = cables.getFirst().get(0), b = cables.getFirst().get(1);
+        type(a, "chat\r");
+        await(a, "Waiting for a call", 10);
+        type(b, "cls\rchat 1\r");
+        run(200);
+        type(b, "Hello from two\r");
+        await(a, "Hello from two", 20);
+        type(b, "still there\r");
+        await(a, "still there", 20);
+        Console c = computer(1, disks);
+        cables.getFirst().set(1, c);
+        type(c, "net 1\r");
+        await(c, "ANOTHER COMPUTER HAS THIS ADDRESS", 20);
+        type(c, "cls\rnet auto\r");
+        await(c, "No server gives out addresses here", 60);
+        type(c, "cls\rnet 300\r");
+        await(c, "from 1 to 254", 10);
+    }
+
     /** An 8086 with an NE1000, and a 286 and a 386 with an NE2000, on one cable. */
     @Test
     void wideCardsTalkToNarrowOnes() throws Exception {
@@ -287,7 +379,7 @@ class NetworkTest {
         }).toList();
         cables.add(new ArrayList<>(all));
         for (int i = 1; i <= 3; i++) {  // each driver has read the address of its own card
-            type(all.get(i - 1), "cls\rpkttool stats 0x60\r");
+            type(all.get(i - 1), "cls\rnet test\r");
             await(all.get(i - 1), "00:00:1B:01:02:0" + i, 20);
             type(all.get(i - 1), "cls\r");
         }
@@ -317,7 +409,7 @@ class NetworkTest {
 
     /** Logs in and fetches a program. Returns whether it arrived whole. */
     private void fetch(Console client, String file, int seconds) {
-        type(client, "del mozaika.com\rdel vmozaika.com\r");  // the copy needs their room
+        run(40);  // the copy needs their room
         type(client, "ftp 192.168.1.1\r");
         await(client, "Userid", seconds);
         type(client, "guest\r");

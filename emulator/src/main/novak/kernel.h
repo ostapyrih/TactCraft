@@ -161,7 +161,7 @@ typedef struct Connection {
     u32 out_size, in_size;
     u8 out[WINDOW], in[WINDOW];
 } Connection;
-int address_read(const char *text, u8 *address);
+int address_read(const char *text, u8 *address);             /* also 5 and 2.5, which are 192.168.1.5 and 192.168.2.5 */
 void tcpip_start(void);
 int tcp_listen(u16 port);                                    /* 0 when somebody listens there already */
 Connection *tcp_accept(u16 port);                            /* waits */
@@ -172,6 +172,17 @@ void tcp_close(Connection *c);
 /* ---- web.c ---- */
 extern u32 web_requests;
 int web_start(u16 port);
+
+/* ---- hosts.c: names and addresses ---- */
+extern u8 dns_loaded, dhcp_first, dhcp_last;                 /* dhcp_first: 0 when it does not run */
+int dns_start(void);
+int dhcp_start(u32 first, u32 last);
+u32 dns_answer(const u8 *question, u32 count, u8 *to);       /* 0 for none; `to` has room for LARGEST_ANSWER */
+u32 dhcp_answer(const u8 *question, u32 count, u8 *to);
+void address_seen(const u8 *ip, const u8 *mac);
+#define LARGEST_ANSWER 330
+void host_command(const char *what, const char *name, const char *address);
+void lease_command(const char *what);
 
 /* ---- users.c ---- */
 #define NAME 16

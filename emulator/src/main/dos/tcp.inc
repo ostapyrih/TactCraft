@@ -8,6 +8,9 @@
 ;   call tcp_send           CX bytes at SI, only when [tcp_unsent] is 0 and up to TCP_BUFFER
 ;   call tcp_close          after the last byte
 ;   call tcp_abort
+;   call read_host          with NAMES defined: SI = 192.168.1.5, or only 5 or 2.5, or a name, up to a / : or blank.
+;                           [remote_ip] = its address, SI = behind it. Carry: DX = message
+; NETSET defines DIAGNOSE, too: it works without an address of its own and gets to see what ICMP says.
 ; [tcp_state] is below, [tcp_ended] says that the other one has sent everything. DS = ES = CS all the time.
 
 ETH         equ 14
@@ -45,8 +48,10 @@ T_CLOSED_US equ 6                   ; and arrived
 
 tcp_start:
     call read_settings
+%ifndef DIAGNOSE
     mov dx, msg_net_off
     jc .no
+%endif
     call find_driver
     mov dx, msg_net_off
     jc .no
@@ -204,11 +209,15 @@ read_settings:                      ; carry without an address
     jmp .line
 .this:
     pop cx
-    inc si                          ; NETMASK and GATEWAY have a letter more than IPADDR
-    cmp bx, settings_known
-    jne .value
+.value:                             ; the rest of the word
+    lodsb
+    cmp al, 13
+    jbe .line
+    cmp al, '9'
+    ja .value
+    cmp al, '0'
+    jb .value
     dec si
-.value:
     mov di, [bx+2]
     call read_ip
     jmp .rest
@@ -394,6 +403,286 @@ ip_header:                          ; for CX bytes behind it to [remote_ip], AL 
     mov [out_frame+IP_+10], ax
     pop cx
     ret
+
+%ifdef NAMES
+udp_send:                           ; CX bytes in `udp_data` to port DX, a number as in the header
+    mov ax, [udp_port]
+    mov [out_frame+TCP_], ax
+    mov [out_frame+TCP_+2], dx
+    add cx, 8
+    mov ax, cx
+    xchg al, ah
+    mov [out_frame+TCP_+4], ax
+    mov word [out_frame+TCP_+6], 0  ; without a sum
+    mov al, 17
+    call ip_header
+    add cx, TCP_
+    jmp send_frame
+udp_data    equ out_frame+TCP_+8
+
+; ---- What is meant? ----
+
+read_host:
+    mov [host_start], si
+    cmp byte [si], '0'
+    jb .bad
+    cmp byte [si], '9'
+    ja .name
+    mov di, host_parts
+    xor dx, dx                      ; how many parts
+.part:
+    call .number
+    jc .name
+    stosb
+    inc dx
+    cmp byte [si], '.'
+    jne .last
+    inc si
+    cmp dx, 4
+    jb .part
+    jmp .name
+.last:
+    call .ends
+    jne .name                       ; 3COM
+    cmp dx, 3
+    je .bad
+    push si
+    mov si, own_ip                  ; what is missing is as in our own address
+    mov di, remote_ip
+    mov cx, 4
+    sub cx, dx
+    rep movsb
+    mov si, host_parts
+    mov cx, dx
+    rep movsb
+    pop si
+    clc
+    ret
+.bad:
+    mov dx, msg_bad_name
+    stc
+    ret
+.name:
+    mov si, [host_start]
+    jmp find_name
+.ends:                              ; is this the end of a name?
+    cmp byte [si], ' '
+    jbe .yes
+    cmp byte [si], '/'
+    je .yes
+    cmp byte [si], ':'
+    ret
+.yes:
+    cmp al, al
+    ret
+.number:                            ; AL. Carry when it is none up to 255
+    xor bx, bx
+    cmp byte [si], '0'
+    jb .none
+.digit:
+    mov cl, [si]
+    sub cl, '0'
+    cmp cl, 9
+    ja .end
+    inc si
+    mov al, 10
+    mul bl
+    xor ch, ch
+    add ax, cx
+    mov bx, ax
+    cmp ax, 255
+    jbe .digit
+.none:
+    stc
+    ret
+.end:
+    cmp byte [si-1], '.'
+    je .none
+    mov al, bl
+    clc
+    ret
+
+find_name:                          ; asks the server for names for the address of SI
+    mov dx, msg_no_names
+    cmp word [name_server], 0
+    je .fail
+    mov di, host_name               ; labels, each behind its length
+    xor cx, cx
+.label:
+    mov bx, di
+    inc di
+.letter:
+    call read_host.ends
+    je .label_end
+    lodsb
+    cmp al, '.'
+    je .dot
+    stosb
+    cmp di, host_name+HOST_LONGEST
+    jb .letter
+.bad:
+    mov dx, msg_bad_name
+.fail:
+    stc
+    ret
+.dot:
+    mov cl, 1
+.label_end:
+    mov ax, di
+    sub ax, bx
+    dec ax
+    jz .bad
+    cmp ax, 63
+    ja .bad
+    mov [bx], al
+    jcxz .whole
+    dec cx
+    jmp .label
+.whole:
+    xor al, al
+    stosb
+    mov ax, 0100h                   ; type A, class IN
+    stosw
+    stosw
+    sub di, host_name
+    mov [host_size], di
+    mov [host_start], si            ; behind it
+    mov si, name_server
+    mov di, remote_ip
+    movsw
+    movsw
+    call find_mac
+    jc .fail
+    call tcp_clock
+    or ax, 0C000h
+    mov [udp_port], ax
+    mov word [udp_handler], got_name
+    mov byte [name_found], 0
+    mov cx, 4
+.ask:
+    push cx
+    mov di, udp_data
+    mov ax, [udp_port]              ; as good a number as any
+    stosw
+    mov ax, 1
+    stosw
+    mov ax, 0100h
+    stosw
+    xor ax, ax
+    stosw
+    stosw
+    stosw
+    mov si, host_name
+    mov cx, [host_size]
+    rep movsb
+    mov cx, di
+    sub cx, udp_data
+    mov dx, 3500h
+    call udp_send
+    call tcp_clock
+    mov bx, ax
+.wait:
+    push bx
+    call tcp_poll
+    call tcp_idle
+    pop bx
+    mov dx, msg_stopped
+    jc .stop
+    cmp byte [name_found], 0
+    jne .answered
+    call tcp_clock
+    sub ax, bx
+    cmp ax, 27
+    jb .wait
+    pop cx
+    loop .ask
+    mov dx, msg_names_silent
+    push cx
+.stop:
+    pop cx
+    mov word [udp_port], 0
+    stc
+    ret
+.answered:
+    pop cx
+    mov word [udp_port], 0
+    mov dx, msg_no_name
+    cmp byte [name_found], 1
+    jne .unknown
+    mov si, name_ip
+    mov di, remote_ip
+    movsw
+    movsw
+    mov si, [host_start]
+    clc
+    ret
+.unknown:
+    stc
+    ret
+
+got_name:                           ; the answer, CX bytes at SI
+    cmp cx, 12
+    jb .no
+    mov ax, [si]
+    cmp ax, [udp_port]
+    jne .no
+    test byte [si+2], 80h
+    jz .no
+    mov al, 2                       ; no such name
+    test byte [si+3], 0Fh
+    jnz .set
+    mov bx, si
+    add bx, cx                      ; the end
+    mov dl, [si+7]                  ; answers
+    cmp byte [si+5], 1
+    jne .no
+    add si, 12
+    call .skip_name
+    add si, 4
+.next:
+    dec dl
+    js .set
+    call .skip_name
+    lea di, [si+14]
+    cmp di, bx
+    ja .set
+    cmp word [si], 0100h            ; an address?
+    jne .other
+    cmp word [si+8], 0400h
+    jne .other
+    add si, 10
+    mov di, name_ip
+    movsw
+    movsw
+    mov al, 1
+.set:
+    mov [name_found], al
+.no:
+    ret
+.other:
+    mov ah, [si+8]
+    mov cl, [si+9]
+    mov ch, ah
+    add si, cx
+    add si, 10
+    jmp .next
+.skip_name:
+    cmp si, bx
+    jae .skipped
+    mov cl, [si]
+    inc si
+    cmp cl, 0C0h
+    jae .pointer
+    xor ch, ch
+    add si, cx
+    test cl, cl
+    jnz .skip_name
+.skipped:
+    ret
+.pointer:
+    inc si
+    ret
+%endif
 
 ; ---- Who has this address? ----
 
@@ -761,12 +1050,17 @@ handle_frame:                       ; CX bytes at SI
     jne .no
     cmp byte [si+IP_], 45h
     jne .no
+%ifdef DIAGNOSE
+    cmp word [si+IP_+16], 0FFFFh
+    je .ours
+%endif
     mov ax, [si+IP_+16]             ; for us?
     cmp ax, [own_ip]
     jne .no
     mov ax, [si+IP_+18]
     cmp ax, [own_ip+2]
     jne .no
+.ours:
     test word [si+IP_+6], 0FF3Fh    ; pieces of longer ones
     jnz .no
     mov ax, [si+IP_+2]              ; a short frame has something behind it
@@ -781,10 +1075,40 @@ handle_frame:                       ; CX bytes at SI
     je got_segment
     cmp byte [si+IP_+9], 1
     je got_ping
+%ifdef NAMES
+    cmp byte [si+IP_+9], 17
+    je got_udp
+%endif
 .no:
     ret
 
+%ifdef NAMES
+got_udp:
+    sub cx, 8
+    jb .no
+    mov ax, [si+TCP_+2]
+    cmp ax, [udp_port]
+    jne .no
+    test ax, ax
+    jz .no
+    mov ax, [si+TCP_+4]
+    xchg al, ah
+    sub ax, 8
+    jb .no
+    cmp ax, cx
+    ja .no
+    mov cx, ax
+    add si, TCP_+8
+    jmp [udp_handler]
+.no:
+    ret
+%endif
+
 got_arp:
+%ifdef DIAGNOSE
+    cmp word [si+20], 0200h         ; an answer to a question without a sender
+    je .answer
+%endif
     mov ax, [si+38]                 ; about us?
     cmp ax, [own_ip]
     jne .no
@@ -833,7 +1157,11 @@ got_arp:
 
 got_ping:
     cmp byte [si+TCP_], 8
+%ifdef DIAGNOSE
+    jne icmp_seen                   ; CX bytes at SI+TCP_
+%else
     jne got_arp.no
+%endif
     push cx
     mov bx, si
     mov di, out_frame
@@ -1079,7 +1407,27 @@ text_ipaddr db 'IPADDR '
 text_mask   db 'NETMASK'
 text_gateway db 'GATEWAY'
 settings_known dw text_ipaddr, own_ip, text_mask, net_mask, text_gateway, gateway
+%ifdef NAMES
+            dw text_names, name_server
+%endif
+%ifdef DIAGNOSE
+            dw text_auto, automatic
+%endif
 .end:
+%ifdef NAMES
+text_names  db 'NAMESER'
+name_server dd 0
+udp_port    dw 0                    ; ours, as in the header
+udp_handler dw 0                    ; gets CX bytes at SI
+msg_no_names db 'No server for names is set. Use the address, or start with NET AUTO.$'
+msg_names_silent db 'The server for names does not answer.$'
+msg_no_name db 'No computer has this name.$'
+msg_bad_name db 'This is no address. Good ones are 192.168.1.10, 10 or a name.$'
+%endif
+%ifdef DIAGNOSE
+text_auto   db 'NETAUTO'
+automatic   dd 0
+%endif
 net_mask    db 255, 255, 255, 0
 gateway     dd 0
 handle_ip   dw 0FFFFh
@@ -1119,6 +1467,15 @@ segment_first resd 1
 segment_data resw 1
 segment_size resw 1
 send_buffer resb TCP_BUFFER
+%ifdef NAMES
+HOST_LONGEST equ 100
+host_name   resb HOST_LONGEST+6     ; as it goes over the network
+host_size   resw 1
+host_start  resw 1
+host_parts  resb 4
+name_ip     resd 1
+name_found  resb 1                  ; 1 yes, 2 there is none
+%endif
 out_frame   resb TCP_+24+MSS+2
 in_ring     resb IN_SLOTS*IN_SLOT
 section .text
