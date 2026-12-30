@@ -1,7 +1,7 @@
 #include "kernel.h"
 
 #define PORT 0x2C0
-#define PER_BLOCK 8                     /* sectors */
+#define PER_BLOCK SECTORS_PER_BLOCK
 #define BLOCK (PER_BLOCK * SECTOR)
 #define MOST_BLOCKS 4000
 #define BUCKETS 1024
@@ -119,7 +119,7 @@ int disk_write(int disk, u32 sector, u32 offset, const void *from, u32 count) {
         memset(data + offset, 0, count);
     }
     b->loading = 1;                     /* keeps the block in its place, and others from a half-written one */
-    int error = transfer(disk, sector, 1, data, 1);
+    int error = transfer(disk, sector, (offset + count + SECTOR - 1) / SECTOR, data, 1);
     b->loading = 0;
     wake(b);
     return error;

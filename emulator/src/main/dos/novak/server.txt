@@ -1,0 +1,32 @@
+Novak NetWork 3.11, the server
+==============================
+
+Needs a 386 with 2 MB of memory or more, a hard disk with FreeDOS and a
+network card NE2000. More memory makes it faster: all of it keeps what was
+read from the disks.
+
+INSTALL       copies the server to C:\NOVAK
+SERVER        starts it. DOS ends then: this computer is only a server
+
+The first start asks for a name for the server and a password for the user
+SUPERVISOR, who may do everything. Disk C: holds volume SYS, in the
+directory C:\NOVAK\SYS. A second disk is VOL1. Prepare it with FDISK 2 and
+FORMAT D: before.
+
+On the console of the server:
+
+USER ADD IVAN               a user with an own directory
+USER PASSWORD IVAN          a new password for IVAN
+GRANT RW IVAN VOL1:GAMES    let him use a directory: R only to read, NONE
+                            for not at all. EVERYONE means all users
+RIGHTS                      who may use what
+CONNECTIONS                 who is there
+LOAD MONITOR                how busy it is. Alt+Esc does the same
+DOWN, then EXIT             back to DOS. Always type DOWN before switching off
+HELP                        all commands
+
+To start the server together with the computer add the line
+C:\NOVAK\SERVER to C:\FDAUTO.BAT.
+What is in C:\NOVAK\AUTOEXEC.NCF runs at each start of the server.
+
+The other computers need the floppy "Novak NetWork, client".

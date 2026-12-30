@@ -1,0 +1,36 @@
+Novak NetWork 3.11, for the computers at the server
+===================================================
+
+You need a network card (NE1000 or NE2000), a cable to the server, and FreeDOS.
+Any computer will do, from an XT to a 386.
+
+INSTALL       copies everything to C:\NOVAKDOS. Restart afterwards.
+              Without a hard disk type NOVAK from this floppy
+NOVAK         starts the network and asks for your name. NOVAK IVAN is
+              quicker. Add CALL NOVAK to C:\FDAUTO.BAT and it starts
+              together with the computer
+
+Then drive F: is the server. Each volume of it is a directory:
+
+  F:\SYS\USERS\IVAN     yours alone, if you are IVAN
+  F:\SYS\PUBLIC         everybody may read it
+  F:\VOL1               the second disk
+
+DIR, COPY, TYPE, EDIT and all programs work there as on any drive. You see
+only what you may use. Whoever looks after the server decides that.
+
+LOGIN IVAN    become somebody else. LOGIN BIG/IVAN takes the server BIG
+LOGOUT        before you leave the computer
+SETPASS       a new password
+WHOAMI        your name and the server
+SLIST         which servers there are
+USERLIST      who is there
+
+If the server was switched off, type LOGIN again.
+Programs of your own: src/main/novak/service.c of TactCraft describes what
+goes over the cable, NVX.ASM shows how to use it.
+
+NE1000.COM and NE2000.COM are Crynwr packet drivers, free under the GNU GPL
+version 1, see COPYING.DOC. They come unchanged and without any warranty.
+Their source code is at https://github.com/ostapyrih/TactCraft
+in emulator/tools/network

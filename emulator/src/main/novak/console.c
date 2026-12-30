@@ -33,6 +33,14 @@ static u32 hex(const char *text) {
     return value;
 }
 
+static u32 decimal(const char *text) {
+    u32 value = 0;
+    for (; *text >= '0' && *text <= '9'; text++) {
+        value = value * 10 + *text - '0';
+    }
+    return value;
+}
+
 /* ---- Commands ---- */
 
 static int make(const char *path) {
@@ -55,6 +63,8 @@ static int mount_sys(void) {
     }
     if (!error) {
         v->root = e.cluster;
+        users_load();
+        service_start();
     }
     return error;
 }
@@ -159,6 +169,120 @@ static void memory(char *rest) {
     print("Memory: %u KB, of these %u KB for the disk cache\n", memory_kib, cache_blocks * 4);
 }
 
+/* ---- Users ---- */
+
+static int needs_users(void) {
+    if (!volumes[0].mounted || !volumes[0].root) {
+        print("Mount volume SYS first\n");
+        return 0;
+    }
+    return 1;
+}
+
+/* USER ADD IVAN, USER DELETE IVAN, USER PASSWORD IVAN, or just USER */
+static void manage_users(char *rest) {
+    if (!needs_users()) {
+        return;
+    }
+    char *what = word(&rest), *name = word(&rest), password[NAME];
+    int user = user_find(name);
+    if (!*what || same(what, "LIST")) {
+        for (int i = 0; i < USERS; i++) {
+            if (users[i].used) {
+                print("  %s\n", users[i].name);
+            }
+        }
+    } else if (!*name) {
+        print("USER ADD name, USER DELETE name, USER PASSWORD name, or only USER for a list\n");
+    } else if (same(what, "ADD")) {
+        if (user >= 0) {
+            print("There is a %s already\n", name);
+            return;
+        }
+        read_password(password, sizeof password, "Password, may be empty: ");
+        int error = user_add(name, password);
+        if (error == BAD_NAME) {
+            print("A name has 1 to 8 letters or digits\n");
+        } else if (error) {
+            print_colour(RED, "That did not work: %s\n", error == FULL ? "too many users" : error_text(error));
+        } else {
+            print("%s has the directory SYS:USERS\\%s and may read SYS:PUBLIC\n", users[user_find(name)].name, users[user_find(name)].name);
+        }
+    } else if (user < 0 || user == EVERYONE) {
+        print("There is no user %s\n", name);
+    } else if (same(what, "DELETE") && user != SUPERVISOR) {
+        user_remove(user);
+        print("Done. The files are still there\n");
+    } else if (same(what, "PASSWORD")) {
+        read_password(password, sizeof password, "New password: ");
+        user_password(user, password);
+        print("Done\n");
+    } else {
+        print("That does not work\n");
+    }
+}
+
+/* GRANT RW IVAN VOL1:GAMES */
+static void grant(char *rest) {
+    char *right = word(&rest), *name = word(&rest), *path = word(&rest), *colon = path;
+    int value = same(right, "R") ? READ : same(right, "RW") ? READ | WRITE : same(right, "NONE") ? NONE : -1;
+    while (*colon && *colon != ':') {
+        colon++;
+    }
+    if (value < 0 || !*colon) {
+        print("GRANT R or RW or NONE, then a user or EVERYONE, then a directory. For example:\n  GRANT RW IVAN VOL1:GAMES\n");
+        return;
+    }
+    if (!needs_users()) {
+        return;
+    }
+    *colon++ = 0;
+    Volume *v = volume_find(path);
+    int user = user_find(name);
+    Entry e;
+    if (user < 0) {
+        print("There is no user %s\n", name);
+    } else if (user == SUPERVISOR) {
+        print("SUPERVISOR may do everything\n");
+    } else if (!v || !v->mounted) {
+        print("There is no volume %s\n", path);
+    } else if (*colon && (file_find(v, colon, &e) || !(e.attributes & DIRECTORY))) {
+        print("There is no directory %s\n", colon);
+    } else if (!right_set(user, v - volumes, colon, value)) {
+        print("Too many rights, or the path is too long\n");
+    } else {
+        rights_print(user);
+    }
+}
+
+static void list_rights(char *rest) {
+    char *name = word(&rest);
+    int one = user_find(name);
+    if (*name && one < 0) {
+        print("There is no user %s\n", name);
+        return;
+    }
+    for (int i = 1; i <= EVERYONE; i++) {
+        if (*name ? i == one : i == EVERYONE || (i < USERS && users[i].used)) {
+            rights_print(i);
+        }
+    }
+}
+
+/* CONNECTIONS, or CONNECTIONS CLEAR 3 */
+static void connections(char *rest) {
+    char line[80];
+    if (same(word(&rest), "CLEAR")) {
+        print(session_clear((int) decimal(word(&rest)) - 1) ? "Done\n" : "There is no such connection\n");
+        return;
+    }
+    for (int i = 0; i < SESSIONS; i++) {
+        if (session_describe(i, line, sizeof line)) {
+            print("  %s\n", line);
+        }
+    }
+}
+
 static void tell_time(char *rest) {
     (void) rest;
     Time t = now();
@@ -173,13 +297,14 @@ static void clear(char *rest) {
 static void go_down(char *rest) {
     (void) rest;
     if (!down) {
+        down = 1;
+        service_stop();
         append_log("Server %s went down", server_name);
         for (int i = 0; i < VOLUMES; i++) {
             take(&volumes[i].lock);         /* who writes may finish */
             volumes[i].mounted = 0;
             release(&volumes[i].lock);
         }
-        down = 1;
     }
     print_colour(YELLOW, "The server is down. Switch the computer off, or type EXIT for DOS.\n");
 }
@@ -199,20 +324,24 @@ static const Command commands[] = {
     {"HELP", "this list", help},
     {"CLS", "clear the screen", clear},
     {"CONFIG", "name and network card", config},
+    {"CONNECTIONS", "who is connected; CONNECTIONS CLEAR 3 ends number 3", connections},
     {"DOWN", "stop the server", go_down},
     {"EXIT", "restart with DOS, after DOWN", leave},
+    {"GRANT", "let somebody use a directory: GRANT RW IVAN VOL1:GAMES", grant},
     {"LOAD", "start a module: NE2000, NE1000, WAVELAN, MONITOR", load},
     {"MEMORY", "how much there is", memory},
     {"MOUNT", "open a volume: SYS, VOL1 or ALL", mount},
     {"NAME", "show the name of the server, or change it until the next start", set_name},
+    {"RIGHTS", "who may use what", list_rights},
     {"TIME", "date and time", tell_time},
+    {"USER", "USER ADD IVAN, USER DELETE IVAN, USER PASSWORD IVAN, USER", manage_users},
     {"VOLUMES", "size and free space", list_volumes},
 };
 
 static void help(char *rest) {
     (void) rest;
     for (u32 i = 0; i < COUNT(commands); i++) {
-        print("  %-9s %s\n", commands[i].name, commands[i].help);
+        print("  %-12s %s\n", commands[i].name, commands[i].help);
     }
     print("Alt+Esc shows the other screen. What is in C:\\NOVAK\\AUTOEXEC.NCF runs at each start.\n");
 }
@@ -258,13 +387,8 @@ static int write_startup(char *to, u32 size) {
         }
     } while (!*name);
     int count = format(to, size, "name %s\r\nmount all\r\nload ne2000 port=300 int=5\r\n", name);
-    Entry file;
-    u32 done;
     int error = make("NOVAK");
-    if (!error) {
-        error = file_create(&volumes[0], STARTUP, ARCHIVE, &file);
-    }
-    return error ? error : file_write(&volumes[0], &file, 0, to, count, &done);
+    return error ? error : file_replace(&volumes[0], STARTUP, to, count);
 }
 
 void console_run(void *unused) {
@@ -329,6 +453,17 @@ void monitor_run(void *unused) {
             if (v->mounted) {
                 put_text(MONITOR, 3, y++, 60, PANEL, "%-8s  %10u  %10u", v->name, v->clusters * v->per_cluster / 2, v->free * v->per_cluster / 2);
             }
+        }
+        put_text(MONITOR, 3, 12, 60, 0x1E, "Users: %u", session_count());
+        char line[80];
+        y = 13;
+        for (int i = 0; i < SESSIONS && y < 23; i++) {
+            if (session_describe(i, line, sizeof line)) {
+                put_text(MONITOR, 3, y++, 74, PANEL, "%s", line);
+            }
+        }
+        while (y < 23) {
+            put_text(MONITOR, 3, y++, 74, PANEL, "");
         }
         put_text(MONITOR, 0, 24, 80, 0x70, " Esc  back to the console");
         sleep(TICKS_PER_SECOND);

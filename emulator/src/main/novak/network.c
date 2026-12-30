@@ -3,20 +3,21 @@
 /*
  * An NE1000, an NE2000 or a card that works like them. Frames of Novak NetWork have the type 88B5h, then
  * 'N' 'V', the version and what they are about. FIND goes to everybody, each server answers HERE with its name.
+ * What REQUEST holds is in service.c.
  */
 #define VERSION 1
-enum { FIND = 1, HERE = 2 };
+enum { FIND = 1, HERE = 2, REQUEST = 3 };
+#define PACKETS 40
 
 enum { COMMAND = 0, FIRST_PAGE = 1, LAST_PAGE = 2, BOUNDARY = 3, SEND_PAGE = 4, SEND_COUNT = 5, STATUS = 7, ADDRESS = 8, LENGTH = 10,
        RECEIVE_CONFIG = 12, SEND_CONFIG = 13, DATA_CONFIG = 14, MASK = 15, DATA = 16, RESET = 31 };
 enum { GOT = 1, SENT = 2, SEND_ERROR = 8, OVERFLOW = 16 };
-#define LARGEST 1514
-
 NetworkCard card;
 static Lock using;
 static u8 send_page, ring, ring_end;
 static volatile u8 sending, news;
 static const u8 on_send, on_news;
+static Packet packets[PACKETS], *spare, *first, *last;
 
 static void set(u8 where, u8 value) { out8(card.port + where, value); }
 
@@ -83,11 +84,26 @@ int network_send(const u8 *frame, u32 size) {
     return card.sent != before;
 }
 
-static void answer(const u8 *frame, u32 size) {
-    if (size < 18 || frame[12] != 0x88 || frame[13] != 0xB5 || frame[14] != 'N' || frame[15] != 'V' || frame[16] != VERSION) {
-        return;
+void packet_free(Packet *packet) {
+    packet->next = spare;
+    spare = packet;
+}
+
+Packet *packet_take(void) {
+    while (!first) {
+        wait_for(&first, 0);
     }
-    if (frame[17] == FIND && !down) {
+    Packet *packet = first;
+    first = packet->next;
+    return packet;
+}
+
+/* Returns whether the frame is for the file service. */
+static int answer(const u8 *frame, u32 size) {
+    if (down || size < 18 || frame[12] != 0x88 || frame[13] != 0xB5 || frame[14] != 'N' || frame[15] != 'V' || frame[16] != VERSION) {
+        return 0;
+    }
+    if (frame[17] == FIND) {
         u8 reply[60];
         memset(reply, 0, sizeof reply);
         memcpy(reply, frame + 6, 6);
@@ -97,10 +113,11 @@ static void answer(const u8 *frame, u32 size) {
         copy((char *) reply + 18, server_name, sizeof server_name);
         network_send(reply, sizeof reply);
     }
+    return frame[17] == REQUEST;
 }
 
 static void receive(void *unused) {
-    static u8 frame[LARGEST + 6];
+    static Packet unwanted;             /* where frames go when there is no room */
     u8 next = ring + 1;
     (void) unused;
     for (;;) {
@@ -117,10 +134,11 @@ static void receive(void *unused) {
             }
             u8 header[4];
             fetch(next << 8, header, 4);
+            Packet *packet = spare ? spare : &unwanted;
             u32 size = (header[2] | header[3] << 8) - 4;
             int good = (header[0] & 1) && size <= LARGEST && header[1] >= ring && header[1] < ring_end;
             if (good) {
-                fetch((next << 8) + 4, frame, size);
+                fetch((next << 8) + 4, packet->data, size);
                 next = header[1];
                 card.received++;
             } else {
@@ -130,8 +148,23 @@ static void receive(void *unused) {
             set(BOUNDARY, next == ring ? ring_end - 1 : next - 1);
             card.lost += in8(card.port + 15);
             release(&using);
-            if (good) {
-                answer(frame, size);
+            if (good && packet == &unwanted) {
+                card.lost++;
+            } else if (good) {
+                spare = packet->next;
+                packet->next = NULL;
+                packet->size = size;
+                if (!answer(packet->data, size)) {
+                    packet_free(packet);
+                    continue;
+                }
+                if (first) {
+                    last->next = packet;
+                } else {
+                    first = packet;
+                }
+                last = packet;
+                wake(&first);
             }
         }
     }
@@ -184,6 +217,9 @@ int network_start(u16 port, u8 irq) {
     listen(irq, on_interrupt);
     set(MASK, GOT | SENT | SEND_ERROR | OVERFLOW);
     set(COMMAND, 0x22);
+    for (int i = 0; i < PACKETS; i++) {
+        packet_free(&packets[i]);
+    }
     card.loaded = 1;
     process_start("Network", receive, NULL);
     return 1;

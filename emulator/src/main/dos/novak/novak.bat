@@ -1,0 +1,24 @@
+@echo off
+rem NOVAK starts the network card and drive F:, then asks who you are. NOVAK IVAN says it at once.
+set NVDIR=C:\NOVAKDOS\
+if not exist %NVDIR%NVX.COM set NVDIR=
+if not exist %NVDIR%NVX.COM goto where
+rem The packet driver of the Network floppy may be there already, so its complaint does not matter
+%NVDIR%NETCARD
+if errorlevel 2 goto wide
+if errorlevel 1 goto none
+%NVDIR%NE1000 0x60 5 0x300 >NUL
+goto loaded
+:wide
+%NVDIR%NE2000 0x60 5 0x300 >NUL
+:loaded
+%NVDIR%NVX
+%NVDIR%LOGIN %1
+goto end
+:none
+echo There is no network card in this computer.
+goto end
+:where
+echo Go to the drive with the Novak floppy first, for example A:
+:end
+set NVDIR=

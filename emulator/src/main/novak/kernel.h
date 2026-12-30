@@ -67,6 +67,7 @@ void clear_console(void);
 void put_text(int screen, int x, int y, int width, u8 colour, const char *text, ...);
 void fill(int screen, int x, int y, int width, int height, u8 colour, u8 c);
 void read_line(char *to, u32 size, const char *prompt);
+void read_password(char *to, u32 size, const char *prompt); /* shows stars */
 
 /* ---- keyboard.c ---- */
 void keyboard_start(void);
@@ -83,11 +84,13 @@ typedef struct {
 extern HardDisk disks[DISKS];
 extern u32 memory_kib, cache_blocks, cache_used, cache_hits, cache_misses;
 void disk_start(void);
-int disk_read(int disk, u32 sector, u32 offset, void *to, u32 count);          /* within one sector */
+/* Not over the end of a block: SECTORS_PER_BLOCK sectors from a multiple of that */
+#define SECTORS_PER_BLOCK 8
+int disk_read(int disk, u32 sector, u32 offset, void *to, u32 count);
 int disk_write(int disk, u32 sector, u32 offset, const void *from, u32 count);
 
 /* ---- files.c: FAT16 volumes ---- */
-enum { OK, NOT_FOUND, NO_PATH, DENIED, FULL, EXISTS, BAD_NAME, DISK_ERROR, NOT_MOUNTED };
+enum { OK, NOT_FOUND, NO_PATH, DENIED, FULL, EXISTS, BAD_NAME, DISK_ERROR, NOT_MOUNTED, NO_MORE, NOT_EMPTY, IN_USE };
 enum { READ_ONLY = 1, HIDDEN = 2, SYSTEM = 4, LABEL = 8, DIRECTORY = 16, ARCHIVE = 32 };
 typedef struct {
     char name[13];
@@ -96,6 +99,7 @@ typedef struct {
     u16 cluster;
     u16 near_index, near_cluster; /* the last one used, so that long files are not followed from their start */
     u32 size;
+    u32 valid;                  /* a file that was made longer holds old data of others from here on: read zeros */
     u32 sector;                 /* where its directory entry is */
     u16 offset;
 } Entry;
@@ -115,7 +119,15 @@ Volume *volume_find(const char *name);
 int file_find(Volume *v, const char *path, Entry *found);
 int file_create(Volume *v, const char *path, u8 attributes, Entry *made);      /* also directories */
 int file_read(Volume *v, Entry *file, u32 at, void *to, u32 count, u32 *done);
-int file_write(Volume *v, Entry *file, u32 at, const void *from, u32 count, u32 *done);
+int file_write(Volume *v, Entry *file, u32 at, const void *from, u32 count, u32 *done);   /* then file_save */
+int file_save(Volume *v, Entry *file, int stamped);                            /* stamped: with the time it has already */
+int file_resize(Volume *v, Entry *file, u32 size);
+int file_fill(Volume *v, Entry *file);                                         /* writes these zeros */
+int file_delete(Volume *v, const char *path);                                  /* also empty directories */
+int file_rename(Volume *v, const char *from, const char *to);
+int file_attributes(Volume *v, const char *path, u8 attributes);
+int file_list(Volume *v, u16 directory, u32 *index, Entry *next);              /* index: 0 to begin with */
+int file_replace(Volume *v, const char *path, const void *text, u32 count);    /* a whole small file */
 const char *error_text(int error);
 void append_log(const char *text, ...);
 
@@ -130,6 +142,41 @@ typedef struct {
 extern NetworkCard card;
 int network_start(u16 port, u8 irq);
 int network_send(const u8 *frame, u32 size);
+#define LARGEST 1514
+typedef struct Packet { struct Packet *next; u32 size; u8 data[LARGEST + 6]; } Packet;
+Packet *packet_take(void);                                   /* waits for a frame of ours */
+void packet_free(Packet *packet);
+
+/* ---- users.c ---- */
+#define NAME 16
+#define USERS 64
+#define SUPERVISOR 0
+#define EVERYONE 255
+enum { NONE, READ = 1, WRITE = 2 };
+typedef struct { char name[NAME]; u8 used; u32 secret[2]; } User;
+extern User users[USERS];
+void users_load(void);
+int user_find(const char *name);                             /* -1 when there is none */
+const char *user_name(int user);
+int user_add(const char *name, const char *password);
+void user_remove(int user);
+void user_password(int user, const char *password);
+void user_secret(int user, const u32 *secret);
+int user_answers(int user, const u32 *challenge, const u32 *answer);
+void user_decode(int user, u32 *block);
+int right_set(int user, int volume, const char *path, int right);
+void rights_print(int user);
+int right_of(int user, int volume, const char *path);
+int right_below(int user, int volume, const char *path);     /* whether the user may see the way to something deeper */
+
+/* ---- service.c ---- */
+#define SESSIONS 50
+void service_start(void);
+void service_stop(void);                                     /* saves and closes everything */
+int session_describe(int number, char *to, u32 size);        /* returns 0 when there is no such connection */
+int session_clear(int number);
+void session_clear_user(int user);
+u32 session_count(void);
 
 /* ---- console.c ---- */
 extern char server_name[16];

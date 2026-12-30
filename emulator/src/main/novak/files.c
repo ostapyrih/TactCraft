@@ -16,7 +16,7 @@ static Lock log_lock;
 
 const char *error_text(int error) {
     static const char *const texts[] = {"no error", "file not found", "path not found", "access denied", "volume is full", "file exists",
-            "bad file name", "disk error", "volume is not mounted"};
+            "bad file name", "disk error", "volume is not mounted", "no more files", "directory is not empty", "file is in use"};
     return texts[error];
 }
 
@@ -99,7 +99,7 @@ static void describe(const Raw *raw, u32 sector, u16 offset, Entry *e) {
     e->time = raw->time;
     e->date = raw->date;
     e->cluster = raw->cluster;
-    e->size = raw->size;
+    e->size = e->valid = raw->size;
     e->near_index = 0;
     e->near_cluster = raw->cluster;
     e->sector = sector;
@@ -182,16 +182,35 @@ static void stamp(Raw *raw) {
     raw->date = (t.year - 1980) << 9 | t.month << 5 | t.day;
 }
 
-static int save_entry(Volume *v, Entry *file) {
+static int save_entry(Volume *v, Entry *file, int stamped) {
     Raw raw;
     TRY(disk_read(v->disk, file->sector, file->offset, &raw, ENTRY));
     raw.cluster = file->cluster;
     raw.size = file->size;
     raw.attributes |= ARCHIVE;
-    stamp(&raw);
-    file->time = raw.time;
-    file->date = raw.date;
+    if (stamped) {
+        raw.time = file->time;
+        raw.date = file->date;
+    } else {
+        stamp(&raw);
+        file->time = raw.time;
+        file->date = raw.date;
+    }
     return disk_write(v->disk, file->sector, file->offset, &raw, ENTRY);
+}
+
+static int free_chain(Volume *v, u16 cluster) {
+    while (is_cluster(v, cluster)) {
+        u16 next;
+        TRY(disk_read(v->disk, v->fat + cluster / 256, cluster % 256 * 2, &next, 2));
+        TRY(set_next(v, cluster, 0));
+        v->free++;
+        if (cluster < v->next_free) {
+            v->next_free = cluster;
+        }
+        cluster = next;
+    }
+    return OK;
 }
 
 /* A place for a new entry. A directory that is full gets longer, but not the top of the disk. */
@@ -289,7 +308,9 @@ static int move(Volume *v, Entry *file, u32 at, u8 *to, const u8 *from, u32 coun
     while (*done < count) {
         u16 cluster;
         TRY(cluster_at(v, file, at / size, !to, &cluster));
-        u32 offset = at % SECTOR, part = SECTOR - offset, sector = sector_of(v, cluster) + at % size / SECTOR;
+        u32 offset = at % SECTOR, sector = sector_of(v, cluster) + at % size / SECTOR;
+        u32 part = SECTORS_PER_BLOCK - sector % SECTORS_PER_BLOCK, left = v->per_cluster - at % size / SECTOR;
+        part = (part < left ? part : left) * SECTOR - offset;
         if (part > count - *done) {
             part = count - *done;
         }
@@ -309,7 +330,34 @@ int file_read(Volume *v, Entry *file, u32 at, void *to, u32 count, u32 *done) {
         return OK;
     }
     take(&v->lock);
-    int error = !v->mounted ? NOT_MOUNTED : move(v, file, at, to, NULL, count < file->size - at ? count : file->size - at, done);
+    count = count < file->size - at ? count : file->size - at;
+    u32 real = at >= file->valid ? 0 : count < file->valid - at ? count : file->valid - at;
+    int error = !v->mounted ? NOT_MOUNTED : move(v, file, at, to, NULL, real, done);
+    if (!error) {
+        memset((u8 *) to + real, 0, count - real);
+        *done = count;
+    }
+    release(&v->lock);
+    return error;
+}
+
+/* Zeros up to a position, so that nobody sees what others deleted. */
+static int fill_up(Volume *v, Entry *file, u32 until) {
+    u32 done;
+    if (until <= file->valid) {
+        return OK;
+    }
+    int error = move(v, file, file->valid, NULL, NULL, until - file->valid, &done);
+    file->valid += done;
+    if (file->size < file->valid) {
+        file->size = file->valid;
+    }
+    return error;
+}
+
+int file_fill(Volume *v, Entry *file) {
+    take(&v->lock);
+    int error = v->mounted ? fill_up(v, file, file->size) : NOT_MOUNTED;
     release(&v->lock);
     return error;
 }
@@ -324,21 +372,193 @@ int file_write(Volume *v, Entry *file, u32 at, const void *from, u32 count, u32 
         release(&v->lock);
         return NOT_MOUNTED;
     }
-    int error = OK;
-    if (at > file->size) {              /* no old data of others in the gap */
-        error = move(v, file, file->size, NULL, NULL, at - file->size, done);
-        file->size += *done;
-        *done = 0;
-    }
+    int error = fill_up(v, file, at);
     if (!error) {
         error = move(v, file, at, NULL, from, count, done);
     }
-    if (at + *done > file->size && *done) {
-        file->size = at + *done;
+    if (*done && at + *done > file->valid) {
+        file->valid = at + *done;
     }
-    int saved = save_entry(v, file);
+    if (file->size < file->valid) {
+        file->size = file->valid;
+    }
     release(&v->lock);
-    return error ? error : saved;
+    return error;
+}
+
+int file_save(Volume *v, Entry *file, int stamped) {
+    take(&v->lock);
+    int error = v->mounted ? save_entry(v, file, stamped) : NOT_MOUNTED;
+    release(&v->lock);
+    return error;
+}
+
+static int resize(Volume *v, Entry *file, u32 size) {
+    u32 per = v->per_cluster * SECTOR;
+    if (size > file->size) {
+        u16 last;
+        if ((size - 1) / per - (file->size ? (file->size - 1) / per : 0) > v->free) {
+            return FULL;
+        }
+        TRY(cluster_at(v, file, (size - 1) / per, 1, &last));
+        file->size = size;
+        return OK;
+    }
+    if (size == 0) {
+        u16 first = file->cluster;
+        file->cluster = file->near_cluster = 0;
+        file->near_index = 0;
+        file->size = file->valid = 0;
+        TRY(save_entry(v, file, 0));
+        return free_chain(v, first);
+    }
+    if (size < file->size) {
+        u16 last, next;
+        TRY(cluster_at(v, file, (size - 1) / per, 0, &last));
+        TRY(next_cluster(v, last, &next));
+        file->size = size;
+        file->valid = file->valid < size ? file->valid : size;
+        TRY(set_next(v, last, 0xFFFF));
+        TRY(free_chain(v, next));
+    }
+    return save_entry(v, file, 0);
+}
+
+int file_resize(Volume *v, Entry *file, u32 size) {
+    take(&v->lock);
+    int error = v->mounted ? resize(v, file, size) : NOT_MOUNTED;
+    release(&v->lock);
+    return error;
+}
+
+/* The next entry of a directory that is a file or directory, not . or .. */
+static int list(Volume *v, u16 directory, u32 *index, Entry *next) {
+    Walk w = {directory, 0, 0};
+    u32 at = *index * ENTRY;
+    for (;;) {
+        int error = walk(v, &w);
+        if (error) {
+            return error == NOT_FOUND ? NO_MORE : error;
+        }
+        for (; at < SECTOR; at += ENTRY) {
+            Raw raw;
+            TRY(disk_read(v->disk, w.sector, at, &raw, ENTRY));
+            if (raw.name[0] == 0) {
+                return NO_MORE;
+            }
+            ++*index;
+            if ((u8) raw.name[0] != 0xE5 && raw.name[0] != '.' && !(raw.attributes & LABEL)) {
+                describe(&raw, w.sector, at, next);
+                return OK;
+            }
+        }
+        at -= SECTOR;
+    }
+}
+
+int file_list(Volume *v, u16 directory, u32 *index, Entry *next) {
+    take(&v->lock);
+    int error = v->mounted ? list(v, directory, index, next) : NOT_MOUNTED;
+    release(&v->lock);
+    return error;
+}
+
+static int remove(Volume *v, const char *path) {
+    u16 directory;
+    char name[11];
+    Entry e, inside;
+    TRY(go_to(v, path, &directory, name));
+    TRY(find_in(v, directory, name, &e));
+    if (e.attributes & READ_ONLY) {
+        return DENIED;
+    }
+    if (e.attributes & DIRECTORY) {
+        u32 index = 0;
+        int error = list(v, e.cluster, &index, &inside);
+        if (error != NO_MORE) {
+            return error ? error : NOT_EMPTY;
+        }
+    }
+    u8 gone = 0xE5;
+    TRY(disk_write(v->disk, e.sector, e.offset, &gone, 1));
+    return free_chain(v, e.cluster);
+}
+
+int file_delete(Volume *v, const char *path) {
+    take(&v->lock);
+    int error = remove(v, path);
+    release(&v->lock);
+    return error;
+}
+
+static int rename(Volume *v, const char *from, const char *to) {
+    u16 before, after;
+    char old[11], new[11];
+    Entry e, other;
+    u32 sector, offset;
+    Raw raw;
+    TRY(go_to(v, from, &before, old));
+    TRY(find_in(v, before, old, &e));
+    TRY(go_to(v, to, &after, new));
+    int error = find_in(v, after, new, &other);
+    if (error != NOT_FOUND) {
+        return error ? error : EXISTS;
+    }
+    TRY(disk_read(v->disk, e.sector, e.offset, &raw, ENTRY));
+    memcpy(raw.name, new, 11);
+    if (before == after) {
+        return disk_write(v->disk, e.sector, e.offset, &raw, ENTRY);
+    }
+    if (e.attributes & DIRECTORY) {     /* not into itself */
+        for (u16 up = after; up != 0; ) {
+            if (up == e.cluster) {
+                return DENIED;
+            }
+            TRY(disk_read(v->disk, sector_of(v, up), ENTRY + 26, &up, 2));
+        }
+    }
+    TRY(free_entry(v, after, &sector, &offset));
+    TRY(disk_write(v->disk, sector, offset, &raw, ENTRY));
+    if (e.attributes & DIRECTORY) {
+        TRY(disk_write(v->disk, sector_of(v, e.cluster), ENTRY + 26, &after, 2));
+    }
+    u8 gone = 0xE5;
+    return disk_write(v->disk, e.sector, e.offset, &gone, 1);
+}
+
+int file_rename(Volume *v, const char *from, const char *to) {
+    take(&v->lock);
+    int error = rename(v, from, to);
+    release(&v->lock);
+    return error;
+}
+
+int file_attributes(Volume *v, const char *path, u8 attributes) {
+    Entry e;
+    int error = file_find(v, path, &e);
+    if (!error) {
+        u8 value = (e.attributes & DIRECTORY) | (attributes & (READ_ONLY | HIDDEN | SYSTEM | ARCHIVE));
+        take(&v->lock);
+        error = v->mounted ? disk_write(v->disk, e.sector, e.offset + 11, &value, 1) : NOT_MOUNTED;
+        release(&v->lock);
+    }
+    return error;
+}
+
+int file_replace(Volume *v, const char *path, const void *text, u32 count) {
+    Entry file;
+    u32 done;
+    int error = file_find(v, path, &file);
+    if (error == NOT_FOUND) {
+        error = file_create(v, path, ARCHIVE, &file);
+    }
+    if (!error) {
+        error = file_write(v, &file, 0, text, count, &done);
+    }
+    if (!error) {
+        error = file_save(v, &file, 0);
+    }
+    return error || file.size == count ? error : file_resize(v, &file, count);
 }
 
 int file_find(Volume *v, const char *path, Entry *found) {
@@ -438,6 +658,9 @@ void append_log(const char *text, ...) {
     }
     if (!error) {
         error = file_write(&volumes[0], &file, file.size, line, count, &done);
+    }
+    if (!error) {
+        error = file_save(&volumes[0], &file, 0);
     }
     release(&log_lock);
     if (error && error != NOT_MOUNTED) {

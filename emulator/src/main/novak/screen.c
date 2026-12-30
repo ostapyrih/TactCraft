@@ -112,7 +112,7 @@ void put_text(int screen, int x, int y, int width, u8 colour, const char *text, 
     }
 }
 
-void read_line(char *to, u32 size, const char *prompt) {
+static void read_text(char *to, u32 size, const char *prompt, int hidden) {
     u32 count = 0;
     print_colour(BRIGHT, "%s", prompt);
     for (;;) {
@@ -125,12 +125,16 @@ void read_line(char *to, u32 size, const char *prompt) {
             print("\b");
         } else if (key >= ' ' && key < 127 && count + 1 < size && column < WIDTH - 1) {
             to[count++] = key;
-            print("%c", key);
+            print("%c", hidden ? '*' : key);
         }
     }
     to[count] = 0;
     print("\n");
 }
+
+void read_line(char *to, u32 size, const char *prompt) { read_text(to, size, prompt, 0); }
+
+void read_password(char *to, u32 size, const char *prompt) { read_text(to, size, prompt, 1); }
 
 void screen_start(void) {
     for (int i = 0; i < SCREENS; i++) {
