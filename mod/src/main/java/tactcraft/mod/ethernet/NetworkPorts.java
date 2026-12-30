@@ -91,7 +91,7 @@ public final class NetworkPorts implements NetworkDevice {
             text = radio == null ? Component.translatable("message.tactcraft.network_radio_off")
                     : Component.translatable(antennas[port] == null ? "message.tactcraft.network_radio_on" : "message.tactcraft.network_radio_antenna", radio.heardStations());
         } else if (pairs().other(node(port)) != null) {
-            text = state == State.GOOD ? Component.translatable("message.tactcraft.network_hub", pairs().domain(node(port)).cards().size()) : text;
+            text = state == State.GOOD ? Component.translatable("message.tactcraft.network_hub", pairs().computers(node(port))) : text;
         } else {
             Line line = coax().line(node(port));
             text = Component.translatable("message.tactcraft.network_line", text, line.nodes().size(), line.length());

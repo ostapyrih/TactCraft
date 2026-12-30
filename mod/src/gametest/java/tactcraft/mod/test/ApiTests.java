@@ -213,6 +213,107 @@ public final class ApiTests {
                 .thenSucceed();
     }
 
+    private static byte[] frame(int to, int from, int size) {
+        byte[] frame = new byte[size];
+        frame[0] = (byte) (to < 0 ? 0xFF : 2);
+        frame[5] = (byte) to;
+        frame[6] = 2;
+        frame[11] = (byte) from;
+        return frame;
+    }
+
+    /** Two switches with two cables between them: frames go one way only, and each socket has its own ten megabits. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void switchesSendFramesWhereTheyBelong(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS), first = at.west(), second = first.above(2);
+        ServerPlayer player = enter(test);
+        ForeignDevice a = place(level, at), b = place(level, at.above()), c = place(level, at.above(2));
+        for (BlockPos box : new BlockPos[] {first, second}) {
+            level.setBlockAndUpdate(box, Registry.NETWORK_SWITCH.get().defaultBlockState());
+            TestPower.connect(level, box, Direction.NORTH, box);
+        }
+        // a and b at the first switch, the last socket of all; c and a again at the second
+        BlockPos[] devices = {at, at.above(), at.above(2), at.above()}, boxes = {first, first, second, second};
+        int[] ports = {0, 7, 3, 4};
+        double[] sockets = {ForeignDevice.FIRST_X, ForeignDevice.FIRST_X, ForeignDevice.FIRST_X, ForeignDevice.SECOND_X};
+        for (int i = 0; i < 4; i++) {
+            hold(player, Registry.NETWORK_UTP_CABLE);
+            socket(player, devices[i], sockets[i]);
+            NetworkTests.socket(player, boxes[i], ports[i]);
+            test.assertTrue(player.getMainHandItem().isEmpty(), "no cable " + i);
+        }
+        for (int port = 1; port <= 2; port++) {
+            hold(player, Registry.NETWORK_UTP_CABLE);
+            NetworkTests.socket(player, first, port);
+            NetworkTests.socket(player, second, port);
+            test.assertTrue(player.getMainHandItem().isEmpty(), "no cable between switches");
+        }
+        var pairs = tactcraft.mod.ethernet.TwistedPairs.of(level);
+        var spare = new tactcraft.mod.ethernet.Coax.Node[2][2];
+        for (int i = 0; i < 4; i++) {
+            spare[i / 2][i % 2] = new tactcraft.mod.ethernet.Coax.Node(i / 2 == 0 ? first : second, 1 + i % 2);
+        }
+        int full = 1514 * 40;
+        List<byte[]> many = java.util.Collections.nCopies(40, frame(3, 1, 1514));
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(a.ethernetSockets().link(0) == Link.GOOD && c.ethernetSockets().link(0) == Link.GOOD
+                        && a.ethernetSockets().areJoined(0, 0) && b.ethernetSockets().areJoined(0, 1), "links"))
+                .thenExecute(() -> {
+                    test.assertTrue(pairs.computers(new tactcraft.mod.ethernet.Coax.Node(at, 0)) == 4, "computers");
+                    int ways = 0;
+                    for (int i = 0; i < 2; i++) {
+                        ways += pairs.forwards(spare[0][i]) && pairs.forwards(spare[1][i]) ? 1 : 0;
+                    }
+                    test.assertTrue(ways == 1, "ways between the switches: " + ways);
+                    c.ethernetSockets().send(0, List.of(frame(-1, 3, 60)));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    test.assertTrue(a.frames.size() == 1 && b.frames.size() == 2 && c.frames.isEmpty(), "for all, exactly once");
+                    a.ethernetSockets().send(0, List.of(frame(3, 1, 60)));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    test.assertTrue(c.frames.size() == 1 && b.frames.size() == 2, "only for its receiver");
+                    // Two pairs talk at full speed, which a hub could not carry; b sends to its own other socket
+                    b.ethernetSockets().send(0, List.of(frame(-1, 2, 60)));
+                    a.ethernetSockets().send(0, many);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    test.assertTrue(a.ethernetSockets().bytesSent(0) == 60 + full && c.ethernetSockets().bytesReceived(0) == 120 + full, "all of it: " + c.ethernetSockets().bytesReceived(0));
+                    // Both send to c in the same tick: more than fits its cable, so the switch keeps the rest
+                    b.ethernetSockets().send(0, many);
+                    a.ethernetSockets().send(0, many);
+                })
+                .thenIdle(1)
+                .thenExecute(() -> test.assertTrue(c.ethernetSockets().bytesReceived(0) < 120 + 3 * full, "too fast"))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    test.assertTrue(c.ethernetSockets().bytesReceived(0) == 120 + 3 * full, "nothing lost: " + c.ethernetSockets().bytesReceived(0) + " of " + b.ethernetSockets().bytesSent(0) + " and " + a.ethernetSockets().bytesSent(0));
+                    // Without the cable in use the other one takes over
+                    hold(player, Registry.SCREWDRIVER);
+                    NetworkTests.socket(player, first, pairs.forwards(spare[0][0]) ? 1 : 2);
+                    c.frames.clear();
+                    a.ethernetSockets().send(0, List.of(frame(-1, 1, 60)));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    test.assertTrue(c.frames.size() == 1, "the spare cable: " + c.frames.size());
+                    CompoundTag saved = pairs.save(new CompoundTag(), level.registryAccess());
+                    test.assertTrue(saved.getLongArray("switches").length >= 2, "saved");
+                    level.setBlockAndUpdate(first, Blocks.AIR.defaultBlockState());
+                    test.assertTrue(a.ethernetSockets().link(0) == Link.NO_CABLE && c.ethernetSockets().link(0) == Link.GOOD, "one switch is gone");
+                    level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+                    for (int i = 0; i < 3; i++) {
+                        level.setBlockAndUpdate(at.above(i), Blocks.AIR.defaultBlockState());
+                    }
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
     /** Computers tell when they run and who sits at them. */
     @GameTest(template = "empty", timeoutTicks = 2000)
     public static void computersReportWhatHappens(GameTestHelper test) {

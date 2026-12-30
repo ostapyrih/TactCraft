@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
@@ -44,10 +45,10 @@ final class PartModels {
             PARALLEL = model("bracket_parallel"), ETHERNET = model("bracket_ne1000"),
             EGA = model("bracket_ega"), VGA = model("bracket_vga"), SERIAL_AT = model("bracket_serial_at"),
             NE2000 = model("bracket_ne2000"), WAVELAN = model("bracket_wavelan"), READER = model("bracket_card_reader"), SCSI = model("bracket_scsi"),
-            TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
+            LAMP = model("network_lamp"), TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, TEE, TERMINATOR).forEach(event::register);
+        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, LAMP, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -86,6 +87,16 @@ final class PartModels {
         pose.mulPose(Axis.XP.rotationDegrees(90));
         pose.translate(-0.5, -0.5, -0.5);
         draw(plug.model, pose, buffers, LevelRenderer.getLightColor(level, origin));
+        pose.popPose();
+    }
+
+    /** A lamp that is on. */
+    static void lamp(PoseStack pose, MultiBufferSource buffers, Vec3 at, Direction front) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
+        pose.translate(-0.5, -0.5, -0.5);
+        draw(LAMP, pose, buffers, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 

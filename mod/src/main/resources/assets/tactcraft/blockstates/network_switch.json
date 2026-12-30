@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "tactcraft:block/network_switch"
+    },
+    "facing=north,on=true": {
+      "model": "tactcraft:block/network_switch"
+    },
+    "facing=east,on=false": {
+      "model": "tactcraft:block/network_switch",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "tactcraft:block/network_switch",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "tactcraft:block/network_switch",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "tactcraft:block/network_switch",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "tactcraft:block/network_switch",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "tactcraft:block/network_switch",
+      "y": 270
+    }
+  }
+}

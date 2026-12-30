@@ -178,7 +178,8 @@ public final class Registry {
     public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
             () -> new BlockItem(MOUSE_SERIAL.get(), new Item.Properties()));
 
-    public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(plastic()));
+    public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(HubBlock.Kind.HUB, plastic()));
+    public static final DeferredBlock<HubBlock> NETWORK_SWITCH = block("network_switch", () -> new HubBlock(HubBlock.Kind.SWITCH, plastic()));
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
@@ -431,7 +432,7 @@ public final class Registry {
             "mouse_serial", () -> BlockEntityType.Builder.of(SerialMouseBlockEntity::new, MOUSE_SERIAL.get()).build(null));
 
     public static final Supplier<BlockEntityType<HubBlockEntity>> HUB_ENTITY = BLOCK_ENTITIES.register(
-            "network_hub", () -> BlockEntityType.Builder.of(HubBlockEntity::new, NETWORK_HUB.get()).build(null));
+            "network_hub", () -> BlockEntityType.Builder.of(HubBlockEntity::new, NETWORK_HUB.get(), NETWORK_SWITCH.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(

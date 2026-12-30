@@ -57,7 +57,7 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
 
     @Override
     public boolean areJoined(int a, int b) {
-        return link(a) == Link.GOOD && link(b) == Link.GOOD && pairs().domain(node(a)) == pairs().domain(node(b));
+        return link(a) == Link.GOOD && link(b) == Link.GOOD && pairs().areJoined(node(a), node(b));
     }
 
     @Override
@@ -156,7 +156,7 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
     public void describe(Player player, int port) {
         State state = state(port);
         player.displayClientMessage(state == State.GOOD
-                ? Component.translatable("message.tactcraft.network_hub", pairs().domain(node(port)).cards().size())
+                ? Component.translatable("message.tactcraft.network_hub", pairs().computers(node(port)))
                 : Component.translatable("message.tactcraft.network_" + state.name().toLowerCase(java.util.Locale.ROOT)), true);
     }
 

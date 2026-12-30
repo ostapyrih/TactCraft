@@ -157,10 +157,10 @@ public final class Coax extends SavedData {
 
     private void changed(Set<Node> nodes) {
         lines.clear();
-        TwistedPairs.of(level).forget();
         setDirty();
         Set<Node> all = new LinkedHashSet<>(nodes);
         nodes.stream().filter(tees::containsKey).forEach(node -> all.addAll(line(node).nodes));
+        TwistedPairs.of(level).forget(all);
         all.stream().map(Node::pos).distinct().forEach(pos -> {
             if (level.isLoaded(pos) && NetworkDevice.at(level, pos) instanceof NetworkDevice device) {
                 device.cablesChanged();

@@ -26,20 +26,44 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.FacingBlock;
 
-/** An Ethernet hub: sockets for twisted pair in front, the mains and one for coaxial cable at the back. */
+/** An Ethernet hub or switch: sockets for twisted pair in front, the mains and one for coaxial cable at the back. */
 public final class HubBlock extends FacingBlock implements EntityBlock {
     static final BooleanProperty ON = BooleanProperty.create("on");
     private static final VoxelShape[] SHAPES = shapes(0.5, 0, 1.3, 15.5, 3.6, 14.4);
-    private static final MapCodec<HubBlock> CODEC = simpleCodec(HubBlock::new);
-    private static final double FIRST = 2.2, PITCH = 2.25, HEIGHT = 1.67;
+    private static final double HEIGHT = 1.67, LAMP_HEIGHT = 2.815;
 
-    public HubBlock(Properties properties) {
+    /** A hub repeats what it hears to all others. A switch sends it only to where its receiver is, so each socket has its own ten megabits. */
+    public enum Kind {
+        HUB(6, 2.2, 2.25, 1.75, 9),
+        /** Its watts are an estimate: no data of a switch from 1990 was to be found. */
+        SWITCH(8, 1.919, 1.6875, 1.75, 35);
+
+        /** Sockets for twisted pair, which is also the number of the coaxial one. */
+        public final int sockets;
+        final double watts;
+        private final double first, pitch, lamp;
+
+        Kind(int sockets, double first, double pitch, double lamp, double watts) {
+            this.sockets = sockets;
+            this.first = first;
+            this.pitch = pitch;
+            this.lamp = lamp;
+            this.watts = watts;
+        }
+    }
+
+    public final Kind kind;
+    private final MapCodec<HubBlock> codec;
+
+    public HubBlock(Kind kind, Properties properties) {
         super(properties);
+        this.kind = kind;
+        codec = simpleCodec(p -> new HubBlock(kind, p));
         registerDefaultState(defaultBlockState().setValue(ON, false));
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return codec; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -54,26 +78,37 @@ public final class HubBlock extends FacingBlock implements EntityBlock {
 
     /** Where a cable goes in, in blocks from the corner of the hub. */
     public static Vec3 socket(BlockState state, int port) {
-        return turned(state.getValue(FACING), port == HubBlockEntity.BNC ? new Vec3(12, 2, 14.4) : new Vec3(FIRST + PITCH * port, HEIGHT, 1.25));
+        Kind kind = kind(state);
+        return turned(state.getValue(FACING), port == kind.sockets ? new Vec3(12, 2, 14.4) : new Vec3(kind.first + kind.pitch * port, HEIGHT, 1.25));
     }
+
+    /** Where the lamp of a socket is. */
+    public static Vec3 lamp(BlockState state, int port) {
+        Kind kind = kind(state);
+        return turned(state.getValue(FACING), new Vec3(kind.lamp + kind.pitch * port, LAMP_HEIGHT, 1.32));
+    }
+
+    static Kind kind(BlockState state) { return ((HubBlock) state.getBlock()).kind; }
+
+    public static boolean isOn(BlockState state) { return state.getValue(ON); }
 
     /** Which way a cable leaves a socket. */
     public static Direction out(BlockState state, int port) {
-        return port == HubBlockEntity.BNC ? state.getValue(FACING).getOpposite() : state.getValue(FACING);
+        return port == kind(state).sockets ? state.getValue(FACING).getOpposite() : state.getValue(FACING);
     }
 
     /** The socket under the cross-hair, or -1. */
     static int at(BlockState state, BlockHitResult hit) {
         Direction facing = state.getValue(FACING);
         if (hit.getDirection() == facing.getOpposite()) {
-            return HubBlockEntity.BNC;
+            return kind(state).sockets;
         }
         if (hit.getDirection() != facing) {
             return -1;
         }
         Direction left = facing.getClockWise();  // model x grows this way
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(hit.getBlockPos()));
-        return Math.clamp(Math.round((8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()) - FIRST) / PITCH), 0, HubBlockEntity.SOCKETS - 1);
+        return Math.clamp(Math.round((8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()) - kind(state).first) / kind(state).pitch), 0, kind(state).sockets - 1);
     }
 
     @Override
@@ -103,7 +138,7 @@ public final class HubBlock extends FacingBlock implements EntityBlock {
             if (NetworkCabling.isPart(stack)) {
                 NetworkCabling.use(player, stack, hub, port);
             } else {
-                for (int i = port < 0 ? 0 : port; i <= (port < 0 ? HubBlockEntity.BNC : port) && !NetworkCabling.unscrew(player, hub, i); i++) { }
+                for (int i = port < 0 ? 0 : port; i <= (port < 0 ? kind.sockets : port) && !NetworkCabling.unscrew(player, hub, i); i++) { }
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -112,7 +147,7 @@ public final class HubBlock extends FacingBlock implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof HubBlockEntity hub) {
-            hub.describe(player, -1);
+            hub.describe(player, kind == Kind.SWITCH && at(state, hit) >= 0 ? at(state, hit) : -1);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

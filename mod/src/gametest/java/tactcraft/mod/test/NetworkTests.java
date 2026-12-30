@@ -268,12 +268,12 @@ public final class NetworkTests {
         put(player, Registry.BNC_TERMINATOR, at, PORT);
         for (var part : java.util.List.of(Registry.BNC_TEE, Registry.BNC_TERMINATOR)) {
             hold(player, part);
-            socket(player, first, HubBlockEntity.BNC);
+            socket(player, first, HubBlock.Kind.HUB.sockets);
             test.assertTrue(player.getMainHandItem().isEmpty(), "should go onto the hub");
         }
         hold(player, Registry.NETWORK_COAX_CABLE);
         clickPort(player, at, PORT);
-        socket(player, first, HubBlockEntity.BNC);
+        socket(player, first, HubBlock.Kind.HUB.sockets);
         test.assertTrue(player.getMainHandItem().isEmpty(), "the coaxial cable");
         if (TestPower.exists()) {
             test.assertTrue(state(a) == State.HUB_OFF, "no power yet");

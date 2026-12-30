@@ -13,6 +13,7 @@ import tactcraft.mod.client.ClientSetup;
 import tactcraft.mod.computer.ComputerManager;
 import tactcraft.mod.computer.Seats;
 import tactcraft.mod.mobile.Mobiles;
+import tactcraft.mod.ethernet.TwistedPairs;
 import tactcraft.mod.mobile.Towers;
 import tactcraft.mod.network.Network;
 import tactcraft.mod.power.MainsPower;
@@ -36,6 +37,7 @@ public final class TactCraft {
         Repeaters.register();
         Walkies.register();
         Towers.register();
+        TwistedPairs.register();
         Mobiles.register();
         Programmer.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);

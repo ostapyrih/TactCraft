@@ -12,7 +12,7 @@ import tactcraft.mod.ethernet.Coax.Node;
 /** What network cables go to: the cards of a computer, a hub, or a block of another mod. */
 public interface NetworkDevice {
     /** Sockets that a device has at most. */
-    int PORTS = 8;
+    int PORTS = 9;
 
     Node node(int port);
 

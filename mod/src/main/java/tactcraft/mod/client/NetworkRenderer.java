@@ -103,9 +103,9 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
         Level level = hub.getLevel();
         BlockPos pos = hub.getBlockPos();
         if (hub.tee() != null) {
-            tee(level, hub.node(HubBlockEntity.BNC), hub.tee(), pose, buffers);
+            tee(level, hub.node(hub.bnc()), hub.tee(), pose, buffers);
         }
-        for (int i = 0; i < HubBlockEntity.SOCKETS; i++) {
+        for (int i = 0; i < hub.sockets(); i++) {
             Node other = hub.other(i);
             if (other == null) {
                 continue;
@@ -115,6 +115,9 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
                 return;
             }
             PartModels.plug(Plug.RJ45, level, pos, pose, buffers, here.at, here.out, false);
+            if (HubBlock.isOn(hub.getBlockState())) {
+                PartModels.lamp(pose, buffers, HubBlock.lamp(hub.getBlockState(), i), here.out);
+            }
             if (there != null && level.getBlockState(other.pos()).getBlock() instanceof HubBlock && isDrawnBy(other, hub.node(i))) {
                 continue;
             }

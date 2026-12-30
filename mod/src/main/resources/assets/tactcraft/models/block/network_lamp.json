@@ -1,0 +1,78 @@
+{
+  "textures": {
+    "green": "tactcraft:block/tc_green",
+    "particle": "tactcraft:block/tc_green"
+  },
+  "elements": [
+    {
+      "name": "lamp",
+      "from": [
+        7.78,
+        7.82,
+        7.9
+      ],
+      "to": [
+        8.22,
+        8.18,
+        8.05
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#green"
+        }
+      }
+    }
+  ]
+}

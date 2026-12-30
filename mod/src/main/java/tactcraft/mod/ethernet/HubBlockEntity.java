@@ -21,18 +21,16 @@ import tactcraft.mod.ethernet.Coax.State;
 import tactcraft.mod.ethernet.Coax.Tee;
 import tactcraft.mod.power.MainsPower;
 
-/** A hub: six sockets for twisted pair and one for coaxial cable. {@link TwistedPairs} does its work. */
+/** A hub or a switch: sockets for twisted pair and one for coaxial cable. {@link TwistedPairs} does its work. */
 public final class HubBlockEntity extends BlockEntity implements NetworkDevice, MainsPower.Appliance {
-    public static final int SOCKETS = 6, BNC = 6;
-    private static final double WATTS = 9;
     private static final int CHECK_INTERVAL = 20;
     /** After a chunk loads, its power network needs a moment. */
     private static final int WAKE_PATIENCE = 100;
 
-    private final MainsPower mains = MainsPower.of(this, () -> WATTS, new MainsPower.Inlet(3, 2, 14.4, MainsPower.Plug.FLAT));
+    private final MainsPower mains = MainsPower.of(this, () -> HubBlock.kind(getBlockState()).watts, new MainsPower.Inlet(3, 2, 14.4, MainsPower.Plug.FLAT));
     private int ticksSinceLoad;
     /** What clients see. */
-    private final Node[] others = new Node[SOCKETS];
+    private final Node[] others = new Node[NetworkDevice.PORTS - 1];
     private Tee tee;
 
     public HubBlockEntity(BlockPos pos, BlockState state) {
@@ -46,10 +44,18 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
     public Node node(int port) { return new Node(worldPosition, port); }
 
     @Override
-    public boolean hasBnc(int port) { return port == BNC; }
+    public boolean hasBnc(int port) { return port == bnc(); }
 
     @Override
-    public boolean hasRj45(int port) { return port >= 0 && port < SOCKETS; }
+    public boolean hasRj45(int port) { return port >= 0 && port < sockets(); }
+
+    /** How many sockets there are for twisted pair. */
+    public int sockets() { return HubBlock.kind(getBlockState()).sockets; }
+
+    /** Number of the socket for coaxial cable. */
+    public int bnc() { return sockets(); }
+
+    private boolean isSwitch() { return HubBlock.kind(getBlockState()) == HubBlock.Kind.SWITCH; }
 
     private TwistedPairs pairs() { return TwistedPairs.of((ServerLevel) level); }
 
@@ -63,9 +69,9 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
             on = !on;
             level.setBlock(worldPosition, getBlockState().setValue(HubBlock.ON, on), Block.UPDATE_CLIENTS);
         }
-        pairs().setHub(worldPosition, on);
+        pairs().setHub(worldPosition, on, HubBlock.kind(getBlockState()));
         if (level.getGameTime() % CHECK_INTERVAL == 0) {
-            for (int i = 0; i < SOCKETS; i++) {
+            for (int i = 0; i < sockets(); i++) {
                 Node other = pairs().other(node(i));
                 if (other != null && level.isLoaded(other.pos()) && NetworkDevice.at(level, other.pos()) == null) {
                     pairs().pull(other);
@@ -75,7 +81,7 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
     }
 
     void disconnectAll() {
-        for (int i = 0; i <= BNC; i++) {
+        for (int i = 0; i <= bnc(); i++) {
             for (ItemStack part; !(part = NetworkCabling.pull((ServerLevel) level, node(i))).isEmpty(); ) {
                 Block.popResource(level, worldPosition, part);
             }
@@ -85,16 +91,32 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
 
     @Override
     public void describe(Player player, int port) {
+        if (isSwitch() && port >= 0 && getBlockState().getValue(HubBlock.ON)) {
+            describeSocket(player, port);
+            return;
+        }
         int used = 0;
-        for (int i = 0; i < SOCKETS; i++) {
+        for (int i = 0; i < sockets(); i++) {
             used += pairs().other(node(i)) != null ? 1 : 0;
         }
-        State line = Coax.of((ServerLevel) level).state(node(BNC));
+        State line = Coax.of((ServerLevel) level).state(node(bnc()));
         Component text = !getBlockState().getValue(HubBlock.ON) ? Component.translatable("message.tactcraft.network_hub_off")
-                : line == State.NO_TEE ? Component.translatable("message.tactcraft.hub_state", used, SOCKETS)
-                : Component.translatable("message.tactcraft.hub_state_coax", used, SOCKETS,
+                : line == State.NO_TEE ? Component.translatable(isSwitch() ? "message.tactcraft.switch_state" : "message.tactcraft.hub_state", used, sockets())
+                : Component.translatable(isSwitch() ? "message.tactcraft.switch_state_coax" : "message.tactcraft.hub_state_coax", used, sockets(),
                         Component.translatable("message.tactcraft.network_" + line.name().toLowerCase(java.util.Locale.ROOT)));
         player.displayClientMessage(text, true);
+    }
+
+    private void describeSocket(Player player, int port) {
+        Node here = node(port);
+        String name = port == bnc() ? "BNC" : String.valueOf(port + 1);
+        if (!pairs().isUsed(here)) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.switch_socket_free", name), true);
+            return;
+        }
+        TwistedPairs.Traffic traffic = pairs().traffic(here);
+        player.displayClientMessage(Component.translatable(pairs().forwards(here) ? "message.tactcraft.switch_socket" : "message.tactcraft.switch_socket_spare",
+                name, traffic.in / 1024, traffic.out / 1024, traffic.lost), true);
     }
 
     @Override
@@ -136,7 +158,7 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
             return;
         }
         Arrays.fill(others, null);
-        for (int i = 0; i < SOCKETS; i++) {
+        for (int i = 0; i < others.length; i++) {
             int socket = i;
             if (tag.contains("socket" + i)) {
                 Node.CODEC.parse(NbtOps.INSTANCE, tag.get("socket" + i)).ifSuccess(node -> others[socket] = node);
@@ -149,14 +171,14 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("for_client", true);
-        for (int i = 0; i < SOCKETS; i++) {
+        for (int i = 0; i < sockets(); i++) {
             String key = "socket" + i;
             Node other = pairs().other(node(i));
             if (other != null) {
                 Node.CODEC.encodeStart(NbtOps.INSTANCE, other).ifSuccess(t -> tag.put(key, t));
             }
         }
-        Tee there = Coax.of((ServerLevel) level).tee(node(BNC));
+        Tee there = Coax.of((ServerLevel) level).tee(node(bnc()));
         if (there != null) {
             Tee.CODEC.encodeStart(NbtOps.INSTANCE, there).ifSuccess(t -> tag.put("tee", t));
         }
