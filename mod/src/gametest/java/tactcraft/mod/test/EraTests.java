@@ -100,6 +100,25 @@ public final class EraTests {
         test.succeed();
     }
 
+    /** Two SCSI disks, which nothing else takes, and floppies on the same card. */
+    @GameTest(template = "empty", timeoutTicks = PATIENCE)
+    public static void aServerHasTwoDisks(GameTestHelper test) {
+        CaseInventory tower = new CaseInventory(CaseType.TOWER);
+        fits(test, tower, CaseInventory.HARD_DISK, Registry.HARD_DRIVE_300MB.toStack(), false);
+        fits(test, tower, CaseInventory.HARD_DISK_2, Registry.HARD_DRIVE_100MB.toStack(), false);
+        fits(test, tower, CaseInventory.SUPPLY, Registry.PSU_SERVER.toStack(), false);
+        PcCaseBlockEntity computer = build(test, CaseType.SERVER);
+        fits(test, computer.parts(), CaseInventory.HARD_DISK_2, Registry.HARD_DRIVE_100MB.toStack(), false);
+        TestComputer.put(computer, CaseInventory.HARD_DISK_2, Registry.HARD_DRIVE_300MB);
+        computer.insertFloppy(test.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), Registry.FLOPPY_FREEDOS.toStack(), 0);
+        switchOn(test, computer)
+                .thenWaitUntil(() -> {
+                    see(test, computer, "300 MB");
+                    test.assertTrue(TestComputer.text(computer).split("300 MB", -1).length == 3, "one disk");
+                })
+                .thenSucceed();
+    }
+
     /** Keyboards of another time, monitors with another plug, and mice. */
     @GameTest(template = "empty", timeoutTicks = PATIENCE)
     public static void plugsFitOnlyTheirSockets(GameTestHelper test) {

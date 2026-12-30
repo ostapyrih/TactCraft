@@ -507,5 +507,11 @@
   "message.tactcraft.card_is_a": "Картка пам'яті тепер диск A:",
   "message.tactcraft.drive_needs_cells": "Потрібні чотири заряджені батарейки AA. Забери дисковод (Shift + клік) і клацни ним у повітрі",
   "tooltip.tactcraft.no_cells": "Без батарейок",
-  "tooltip.tactcraft.change_cells": "Клацни в повітрі, щоб змінити чотири батарейки AA"
+  "tooltip.tactcraft.change_cells": "Клацни в повітрі, щоб змінити чотири батарейки AA",
+  "block.tactcraft.server_tower": "Серверна вежа (386)",
+  "item.tactcraft.card_scsi": "Контролер SCSI і дисководів",
+  "item.tactcraft.hard_drive_scsi_300mb": "Жорсткий диск SCSI 300 МБ",
+  "item.tactcraft.psu_server": "Блок живлення сервера 300 Вт",
+  "connector.tactcraft.bay_scsi": "відсік жорсткого диска SCSI",
+  "connector.tactcraft.psu_server": "блок живлення сервера"
 }

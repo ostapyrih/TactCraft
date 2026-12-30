@@ -134,6 +134,7 @@ public final class HardwareCheck {
             case XT -> has(parts, Card.FLOPPY);
             case AT -> has(parts, Card.DISK_AT);
             case TOWER -> has(parts, Card.DISK_AT) || has(parts, Card.IDE);
+            case SERVER -> has(parts, Card.DISK_AT) || has(parts, Card.IDE) || has(parts, Card.SCSI);
         };
     }
 
@@ -142,6 +143,7 @@ public final class HardwareCheck {
             case XT -> Card.DISK;
             case AT -> Card.DISK_AT;
             case TOWER -> Card.IDE;
+            case SERVER -> Card.SCSI;
         });
     }
 

@@ -29,7 +29,7 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER, SCSI;
 
         public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
 
@@ -51,7 +51,8 @@ public final class CaseBack {
                     : stack.is(Registry.CARD_VGA.get()) ? VGA : stack.is(Registry.CARD_SERIAL_AT.get()) ? SERIAL_AT
                     : stack.is(Registry.CARD_DISK_AT.get()) ? DISK_AT : stack.is(Registry.CARD_IDE.get()) ? IDE
                     : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN
-                    : stack.is(Registry.CARD_MEMORY_READER.get()) ? READER : NONE;
+                    : stack.is(Registry.CARD_MEMORY_READER.get()) ? READER
+                    : stack.is(Registry.CARD_SCSI.get()) ? SCSI : NONE;
         }
     }
 
@@ -61,16 +62,16 @@ public final class CaseBack {
     public static double wall(CaseType type) { return type == CaseType.AT ? 15.35 : 15; }
 
     /** Whether the cards lie on top of each other instead of standing side by side. */
-    public static boolean isLying(CaseType type) { return type == CaseType.TOWER; }
+    public static boolean isLying(CaseType type) { return type.isTower(); }
 
     /** Middle of a bracket or socket. */
     private static double x(CaseType type, int position) {
-        return position < CARDS ? type == CaseType.TOWER ? 5.85 : (type == CaseType.AT ? 1.5 : BRACKET_X) + PITCH * position + WIDTH / 2
-                : type == CaseType.TOWER ? 10.3 : type == CaseType.AT ? 11.5 : 11.1;
+        return position < CARDS ? type.isTower() ? 5.85 : (type == CaseType.AT ? 1.5 : BRACKET_X) + PITCH * position + WIDTH / 2
+                : type.isTower() ? 10.3 : type == CaseType.AT ? 11.5 : 11.1;
     }
 
     private static double y(CaseType type, int position) {
-        return position < CARDS ? type == CaseType.TOWER ? 1.4 + WIDTH / 2 + PITCH * (CARDS - 1 - position) : type == CaseType.AT ? 2.75 : 2.4
+        return position < CARDS ? type.isTower() ? 1.4 + WIDTH / 2 + PITCH * (CARDS - 1 - position) : type == CaseType.AT ? 2.75 : 2.4
                 : position == KEYBOARD_PS2 ? 4 : position == MOUSE ? 5.6 : type == CaseType.XT ? 1.6 : 2.2;
     }
 

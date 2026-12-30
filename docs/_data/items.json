@@ -124,6 +124,11 @@
   "uk": "Карта принтера (LPT)",
   "own": true
  },
+ "card_scsi": {
+  "en": "SCSI and Floppy Controller",
+  "uk": "Контролер SCSI і дисководів",
+  "own": true
+ },
  "card_serial": {
   "en": "Serial card (COM)",
   "uk": "Карта COM-порту",
@@ -439,6 +444,11 @@
  "hard_drive_mfm_40mb": {
   "en": "40 MB MFM Hard Disk",
   "uk": "Жорсткий диск MFM 40 МБ",
+  "own": true
+ },
+ "hard_drive_scsi_300mb": {
+  "en": "300 MB SCSI Hard Disk",
+  "uk": "Жорсткий диск SCSI 300 МБ",
   "own": true
  },
  "hlr_rack": {
@@ -760,6 +770,11 @@
   "uk": "Блок живлення AT 250 Вт",
   "own": true
  },
+ "psu_server": {
+  "en": "300 W Server Power Supply",
+  "uk": "Блок живлення сервера 300 Вт",
+  "own": true
+ },
  "psu_xt_130w": {
   "en": "130 W Power Supply",
   "uk": "Блок живлення 130 Вт",
@@ -843,6 +858,11 @@
  "serial_cable": {
   "en": "COM Cable",
   "uk": "Кабель COM",
+  "own": true
+ },
+ "server_tower": {
+  "en": "Server Tower (386)",
+  "uk": "Серверна вежа (386)",
   "own": true
  },
  "sim_card": {

@@ -55,14 +55,14 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         super(properties);
         this.type = type;
         height = type == CaseType.XT ? HEIGHT : type == CaseType.AT ? 5.72 : 15.7;
-        shapes = type == CaseType.TOWER ? shapes(3, 0, 0, 13, height, 15.4) : shapes(0.5, 0, 0, 15.5, height, 15.4);
+        shapes = type.isTower() ? shapes(3, 0, 0, 13, height, 15.4) : shapes(0.5, 0, 0, 15.5, height, 15.4);
         registerDefaultState(defaultBlockState().setValue(ON, false).setValue(DISK, false));
     }
 
     public CaseType type() { return type; }
 
     /** Whether a monitor on top reaches down into this block. */
-    public boolean isFlat() { return type != CaseType.TOWER; }
+    public boolean isFlat() { return !type.isTower(); }
 
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }

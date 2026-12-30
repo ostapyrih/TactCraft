@@ -33,7 +33,7 @@ public enum CaseFront {
 
     /** The front of a drive in an AT or a tower: its plate, slot and lever. */
     public record Face(AABB plate, AABB slot, AABB lever) {
-        /** @param drive counted from the top; the third one of a tower is always empty */
+        /** @param drive counted from the top; those of a tower below the second are always empty */
         public static Face of(CaseType type, int drive, FloppyType floppies) {
             double x1 = type == CaseType.AT ? 1.4 : 3.7, x2 = type == CaseType.AT ? 8.35 : 12.3;
             double y2 = type == CaseType.AT ? drive == 0 ? 4.2 : 2.76 : 14.0 - 1.9 * drive, y1 = y2 - (type == CaseType.AT ? 1.4 : 1.6);
@@ -74,13 +74,13 @@ public enum CaseFront {
             case POWER -> switch (type) {
                 case XT -> new AABB(14.15, 1.17, -0.05, 14.9, 2.35, 0.4);
                 case AT -> new AABB(13.4, 1.5, 0.05, 14.3, 2.55, 0.45);
-                case TOWER -> new AABB(10.5, 2, 0.25, 11.7, 3.4, 0.9);
+                case TOWER, SERVER -> new AABB(10.5, 2, 0.25, 11.7, 3.4, 0.9);
             };
             // On an XT and a tower it is the button with a lamp in it.
             case RESET -> switch (type) {
                 case XT -> new AABB(13.3, 1.45, -0.05, 14.03, 2.14, 0.4);
                 case AT -> new AABB(11.3, 1.55, 0, 12.1, 2.35, 0.45);
-                case TOWER -> new AABB(4.3, 2.25, 0.25, 5.1, 3.05, 0.9);
+                case TOWER, SERVER -> new AABB(4.3, 2.25, 0.25, 5.1, 3.05, 0.9);
             };
             case EJECT_A -> new AABB(6.4, 1.35, -0.05, 8.15, 1.95, 0.4);
             case EJECT_B -> new AABB(9.6, 1.35, -0.05, 11.3, 1.95, 0.4);

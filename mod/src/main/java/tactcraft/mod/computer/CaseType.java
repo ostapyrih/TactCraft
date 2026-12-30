@@ -6,14 +6,17 @@ import tactcraft.mod.Config;
 import tactcraft.mod.block.KeyboardBlock;
 import tactcraft.mod.computer.Connector.Kind;
 
-/** The three computers one can build. Each case has the connectors of its time, always at the same places. */
+/** The computers one can build. Each case has the connectors of its time, always at the same places. */
 public enum CaseType {
     XT(Processor.I8086, 640, Connector.BOARD_XT, Connector.CPU_DIP40, Connector.RAM_DIP, Connector.ISA_8,
             Connector.BAY_FLOPPY_525, Connector.BAY_MFM, Connector.PSU_XT),
     AT(Processor.I80286, 4096, Connector.BOARD_AT, Connector.CPU_PGA68, Connector.RAM_SIPP, Connector.ISA_16,
             Connector.BAY_FLOPPY_AT, Connector.BAY_MFM, Connector.PSU_AT),
     TOWER(Processor.I80386, 16384, Connector.BOARD_386, Connector.CPU_PGA132, Connector.RAM_SIMM, Connector.ISA_16,
-            Connector.BAY_FLOPPY_HD, Connector.BAY_IDE, Connector.PSU_AT);
+            Connector.BAY_FLOPPY_HD, Connector.BAY_IDE, Connector.PSU_AT),
+    /** A 386 with SCSI, made to run day and night. */
+    SERVER(Processor.I80386, 16384, Connector.BOARD_386, Connector.CPU_PGA132, Connector.RAM_SIMM, Connector.ISA_16,
+            Connector.BAY_FLOPPY_HD, Connector.BAY_SCSI, Connector.PSU_SERVER);
 
     /** An AT has two short slots at the end of the row. */
     private static final int LONG_CARDS = 6;
@@ -66,7 +69,15 @@ public enum CaseType {
     }
 
     /** Whether it has the small round sockets for a keyboard and a mouse. */
-    public boolean hasPs2() { return this == TOWER; }
+    public boolean hasPs2() { return isTower(); }
+
+    /** Whether it stands on the floor, with its cards on top of each other. */
+    public boolean isTower() { return this == TOWER || this == SERVER; }
+
+    /** How many bays the front shows. The floppy drives are the upper two. */
+    public int bays() { return this == SERVER ? 4 : this == TOWER ? 3 : 2; }
+
+    public int hardDisks() { return this == SERVER ? 2 : 1; }
 
     static final List<Kind> PLACES = List.of(
             Kind.BOARD, Kind.CPU, Kind.BIOS, Kind.MEMORY, Kind.MEMORY, Kind.MEMORY, Kind.MEMORY,

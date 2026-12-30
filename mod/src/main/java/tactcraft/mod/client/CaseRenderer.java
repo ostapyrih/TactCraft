@@ -47,7 +47,7 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
         pose.translate(-0.5, 0, -0.5);
         if (type != CaseType.XT) {
-            for (int i = 0; i < (type == CaseType.TOWER ? 3 : 2); i++) {
+            for (int i = 0; i < type.bays(); i++) {
                 drive(pose, buffers, type, i, i < 2 ? computer.driveType(i) : null, i < 2 ? computer.drive(i) : Drive.MISSING, front);
             }
         } else if (a == Drive.EJECTED) {
@@ -142,7 +142,7 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
     private static void drive(PoseStack pose, MultiBufferSource buffers, CaseType type, int number, FloppyType floppies, Drive state, int light) {
         CaseFront.Face face = CaseFront.Face.of(type, number, floppies);
         if (state == Drive.MISSING) {
-            box(pose, buffers, "tc_cream", face.plate(), light);
+            box(pose, buffers, type == CaseType.SERVER ? "tc_dark" : "tc_cream", face.plate(), light);
             return;
         }
         boolean small = floppies == FloppyType.F720K || floppies == FloppyType.F1440K;

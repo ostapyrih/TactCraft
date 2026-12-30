@@ -59,7 +59,8 @@ public final class DiskStore {
     private static DiskGeometry hardDisk(ItemStack stack) {
         return stack.is(Registry.HARD_DRIVE_20MB.get()) ? DiskGeometry.HARD_DISK_20MB
                 : stack.is(Registry.HARD_DRIVE_40MB.get()) ? DiskGeometry.HARD_DISK_40MB
-                : stack.is(Registry.HARD_DRIVE_100MB.get()) ? DiskGeometry.HARD_DISK_100MB : null;
+                : stack.is(Registry.HARD_DRIVE_100MB.get()) ? DiskGeometry.HARD_DISK_100MB
+                : stack.is(Registry.HARD_DRIVE_300MB.get()) ? DiskGeometry.HARD_DISK_300MB : null;
     }
 
     private interface Contents {

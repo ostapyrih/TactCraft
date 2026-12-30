@@ -46,13 +46,13 @@ final class TestComputer {
         return computer;
     }
 
-    /** A 286 with EGA and 4 MB, or a 386 with VGA and 16 MB, with everything they can have. */
+    /** A 286 with EGA and 4 MB, or a 386 or a server with VGA and 16 MB, with everything they can have. */
     static PcCaseBlockEntity build(Level level, BlockPos pos, Direction facing, CaseType type) {
         if (type == CaseType.XT) {
             return build(level, pos, facing, true);
         }
-        boolean tower = type == CaseType.TOWER;
-        place(level, pos, tower ? Registry.PC_CASE_TOWER : Registry.PC_CASE_AT, facing);
+        boolean tower = type.isTower(), server = type == CaseType.SERVER;
+        place(level, pos, server ? Registry.SERVER_TOWER : tower ? Registry.PC_CASE_TOWER : Registry.PC_CASE_AT, facing);
         level.setBlockAndUpdate(pos.above(), (tower ? Registry.MONITOR_VGA : Registry.MONITOR_EGA).get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing).setValue(MonitorBlock.ON_CASE, !tower));
         place(level, pos.relative(facing), tower ? Registry.KEYBOARD_PS2 : Registry.KEYBOARD_AT, facing);
@@ -64,13 +64,13 @@ final class TestComputer {
             put(computer, i, tower ? Registry.RAM_SIMM_4MB : Registry.RAM_SIPP_1MB);
         }
         put(computer, 7, tower ? Registry.CARD_VGA : Registry.CARD_EGA);
-        put(computer, 8, tower ? Registry.CARD_IDE : Registry.CARD_DISK_AT);
+        put(computer, 8, server ? Registry.CARD_SCSI : tower ? Registry.CARD_IDE : Registry.CARD_DISK_AT);
         put(computer, 9, Registry.CARD_SERIAL_AT);
         put(computer, 21, Registry.CARD_PARALLEL);
         put(computer, CaseInventory.FIRST_DRIVE, Registry.FLOPPY_DRIVE_1200K);
         put(computer, CaseInventory.FIRST_DRIVE + 1, tower ? Registry.FLOPPY_DRIVE_1440K : Registry.FLOPPY_DRIVE_720K);
-        put(computer, CaseInventory.HARD_DISK, tower ? Registry.HARD_DRIVE_100MB : Registry.HARD_DRIVE_40MB);
-        put(computer, CaseInventory.SUPPLY, tower ? Registry.PSU_AT_250W : Registry.PSU_AT_200W);
+        put(computer, CaseInventory.HARD_DISK, server ? Registry.HARD_DRIVE_300MB : tower ? Registry.HARD_DRIVE_100MB : Registry.HARD_DRIVE_40MB);
+        put(computer, CaseInventory.SUPPLY, server ? Registry.PSU_SERVER : tower ? Registry.PSU_AT_250W : Registry.PSU_AT_200W);
         TestPower.connect(level, pos, facing);
         return computer;
     }

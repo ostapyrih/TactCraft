@@ -24,7 +24,9 @@ public class CaseInventory extends ItemStackHandler {
     /** Three more card slots, since 0.4: an XT has eight. */
     public static final int MORE_CARDS = UPS + 1;
     /** What is in the slot of a memory card reader, since 0.12. It is not for the window: one puts it in from behind. */
-    public static final int MEMORY_CARD = MORE_CARDS + 3, SIZE = MEMORY_CARD + 1;
+    public static final int MEMORY_CARD = MORE_CARDS + 3;
+    /** The second disk of a server, since 0.16. */
+    public static final int HARD_DISK_2 = MEMORY_CARD + 1, SIZE = HARD_DISK_2 + 1;
     private static final int LAST_ON_BOARD = CaseType.PLACES.lastIndexOf(Kind.CARD);
 
     /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
@@ -41,12 +43,12 @@ public class CaseInventory extends ItemStackHandler {
 
     /** Not for the slots of floppies and the memory card. */
     static Kind kind(int slot) {
-        return slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
+        return slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot == HARD_DISK_2 ? Kind.HARD_DISK : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
     }
 
     /** Which of the eight cards is in a slot, or -1. */
     public static int cardPosition(int slot) {
-        return slot == MEMORY_CARD ? -1 : slot >= MORE_CARDS ? slot - MORE_CARDS + CARDS_IN_ROW : slot >= FIRST_CARD && slot < FIRST_CARD + CARDS_IN_ROW ? slot - FIRST_CARD : -1;
+        return slot >= MEMORY_CARD ? -1 : slot >= MORE_CARDS ? slot - MORE_CARDS + CARDS_IN_ROW : slot >= FIRST_CARD && slot < FIRST_CARD + CARDS_IN_ROW ? slot - FIRST_CARD : -1;
     }
 
     /** The inventory slot of a card. Three were added later, so they are not in one row. */
@@ -120,6 +122,9 @@ public class CaseInventory extends ItemStackHandler {
         }
         if (slot == MEMORY_CARD) {
             return stack.getItem() instanceof MemoryCardItem && HardwareCheck.hasCardReader(this);
+        }
+        if (slot == HARD_DISK_2 && type.hardDisks() < 2) {
+            return false;
         }
         return stack.getItem() instanceof PartItem part && connector(slot).takes(part.connector())
                 && (!isOnBoard(slot) || !getStackInSlot(0).isEmpty());

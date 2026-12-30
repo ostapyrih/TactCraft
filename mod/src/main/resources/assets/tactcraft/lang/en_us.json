@@ -507,5 +507,11 @@
   "message.tactcraft.card_is_a": "The memory card is drive A:",
   "message.tactcraft.drive_needs_cells": "It needs four good AA cells. Sneak and click to take it, then click in the air",
   "tooltip.tactcraft.no_cells": "No cells",
-  "tooltip.tactcraft.change_cells": "Click in the air to change its four AA cells"
+  "tooltip.tactcraft.change_cells": "Click in the air to change its four AA cells",
+  "block.tactcraft.server_tower": "Server Tower (386)",
+  "item.tactcraft.card_scsi": "SCSI and Floppy Controller",
+  "item.tactcraft.hard_drive_scsi_300mb": "300 MB SCSI Hard Disk",
+  "item.tactcraft.psu_server": "300 W Server Power Supply",
+  "connector.tactcraft.bay_scsi": "SCSI hard disk bay",
+  "connector.tactcraft.psu_server": "server power supply"
 }

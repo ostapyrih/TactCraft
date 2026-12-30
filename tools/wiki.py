@@ -49,6 +49,7 @@ GROUPS = [
         floppy_drive_1200k floppy_drive_720k hard_drive_mfm_40mb monitor_ega keyboard_at mouse_serial'''),
     ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
+    ('server', 'Server', 'Сервер', 'server_tower card_scsi hard_drive_scsi_300mb psu_server'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),

@@ -134,9 +134,11 @@ public final class ComputerManager {
                 }
             }
             if (HardwareCheck.hasHardDiskController(parts)) {
-                Disk disk = disks.open(parts.getStackInSlot(CaseInventory.HARD_DISK));
-                if (disk != null) {
-                    hardDisks.add(disk);
+                for (int slot : new int[] {CaseInventory.HARD_DISK, CaseInventory.HARD_DISK_2}) {
+                    Disk disk = disks.open(parts.getStackInSlot(slot));
+                    if (disk != null) {
+                        hardDisks.add(disk);
+                    }
                 }
             }
             Machine.Config config = new Machine.Config(parts.type().processor, parts.type().speed(), HardwareCheck.ramKib(parts),

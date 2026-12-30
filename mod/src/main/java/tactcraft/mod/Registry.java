@@ -156,6 +156,9 @@ public final class Registry {
     /** For a 386. */
     public static final DeferredBlock<PcCaseBlock> PC_CASE_TOWER = block("pc_case_tower",
             () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.TOWER));
+    /** For a 386 that serves others. */
+    public static final DeferredBlock<PcCaseBlock> SERVER_TOWER = block("server_tower",
+            () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.SERVER));
     public static final DeferredBlock<MonitorBlock> MONITOR_MONO =
             block("monitor_mono", () -> new MonitorBlock(plastic(), VideoCard.MDA));
     public static final DeferredBlock<MonitorBlock> MONITOR_COLOR =
@@ -287,6 +290,10 @@ public final class Registry {
     public static final DeferredItem<PartItem> FLOPPY_DRIVE_1440K = part("floppy_drive_1440k", Connector.BAY_FLOPPY_HD, PowerUse.between(0.5, 3));
     public static final DeferredItem<PartItem> HARD_DRIVE_100MB = part("hard_drive_ide_100mb", Connector.BAY_IDE, new PowerUse(4, 6, 15));
     public static final DeferredItem<PartItem> PSU_AT_250W = supply("psu_at_250w", Connector.PSU_AT, 250);
+    /** Up to two SCSI disks and the floppy drives, as an Adaptec AHA-1542. */
+    public static final DeferredItem<PartItem> CARD_SCSI = part("card_scsi", Connector.ISA_16, PowerUse.constant(8));
+    public static final DeferredItem<PartItem> HARD_DRIVE_300MB = part("hard_drive_scsi_300mb", Connector.BAY_SCSI, new PowerUse(12, 17, 35));
+    public static final DeferredItem<PartItem> PSU_SERVER = supply("psu_server", Connector.PSU_SERVER, 300);
 
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK_1200K = ITEMS.register("floppy_1200k_blank", () -> new FloppyItem(FloppyType.F1200K));
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK_720K = ITEMS.register("floppy_720k_blank", () -> new FloppyItem(FloppyType.F720K));
@@ -403,7 +410,7 @@ public final class Registry {
             ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
 
     public static final Supplier<BlockEntityType<PcCaseBlockEntity>> PC_CASE_ENTITY = BLOCK_ENTITIES.register(
-            "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get()).build(null));
+            "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get(), SERVER_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
             "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get(), MONITOR_EGA.get(), MONITOR_VGA.get())
                     .build(null));

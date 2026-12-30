@@ -14,8 +14,8 @@ public enum Connector {
     BAY_FLOPPY_AT(Kind.FLOPPY_DRIVE),
     /** Drives of 1.44 MB, which came with the 386. */
     BAY_FLOPPY_HD(Kind.FLOPPY_DRIVE),
-    BAY_MFM(Kind.HARD_DISK), BAY_IDE(Kind.HARD_DISK),
-    PSU_XT(Kind.SUPPLY), PSU_AT(Kind.SUPPLY),
+    BAY_MFM(Kind.HARD_DISK), BAY_IDE(Kind.HARD_DISK), BAY_SCSI(Kind.HARD_DISK),
+    PSU_XT(Kind.SUPPLY), PSU_AT(Kind.SUPPLY), PSU_SERVER(Kind.SUPPLY),
     FAN(Kind.FAN),
     UPS(Kind.UPS);
 

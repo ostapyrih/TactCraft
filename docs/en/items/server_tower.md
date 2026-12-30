@@ -1,0 +1,10 @@
+---
+description: "The case of a 386 server: two SCSI disks, up to 16 MB of memory, made to run all day."
+guides: [newer-computers, power]
+with: [motherboard_386, card_scsi, hard_drive_scsi_300mb, psu_server]
+---
+- You build it like {% include i.html id="pc_case_tower" %}: board, processor, memory, cards, floppy drives and keyboard are the same.
+- **Its own parts:** {% include i.html id="card_scsi" %}, {% include i.html id="hard_drive_scsi_300mb" %} and {% include i.html id="psu_server" %}. IDE and MFM disks do not fit.
+- **The second disk** goes to the lower right place, beside the floppies. To DOS it is a disk of its own, which you have to partition and format.
+- For now it is an ordinary computer with large disks. The server system comes later.
+- **Power:** a socket within 3 blocks and an earthed cord. For power cuts, fit {% include i.html id="ups" %}.

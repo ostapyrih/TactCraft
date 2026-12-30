@@ -134,6 +134,8 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
             case BAY_FLOPPY_AT -> Registry.FLOPPY_DRIVE_1200K.toStack();
             case BAY_FLOPPY_HD -> Registry.FLOPPY_DRIVE_1440K.toStack();
             case BAY_IDE -> Registry.HARD_DRIVE_100MB.toStack();
+            case BAY_SCSI -> Registry.HARD_DRIVE_300MB.toStack();
+            case PSU_SERVER -> Registry.PSU_SERVER.toStack();
             case PSU_AT -> (menu.parts().type() == CaseType.AT ? Registry.PSU_AT_200W : Registry.PSU_AT_250W).toStack();
             case BAY_FLOPPY_525 -> Registry.FLOPPY_DRIVE_360K.toStack();
             case BAY_MFM -> Registry.HARD_DRIVE_20MB.toStack();

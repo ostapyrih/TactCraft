@@ -837,6 +837,81 @@
   ]
  },
  {
+  "id": "server",
+  "en": "Server",
+  "uk": "Сервер",
+  "recipes": [
+   {
+    "id": "server_tower",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "pc_case_tower",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_bars",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "card_scsi",
+    "count": 1,
+    "grid": [
+     "cyan_dye",
+     "quartz",
+     "green_dye",
+     "quartz",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "hard_drive_scsi_300mb",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "gold_ingot",
+     "iron_ingot",
+     "diamond",
+     "redstone",
+     "diamond",
+     "iron_ingot",
+     "piston",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "psu_server",
+    "count": 1,
+    "grid": [
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "psu_at_250w",
+     "redstone",
+     "copper_ingot",
+     "iron_ingot",
+     "copper_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",

@@ -1,5 +1,5 @@
 ---
-description: "Найбільший жорсткий диск: 100 МБ для 386, диск `C:`."
+description: "Великий жорсткий диск: 100 МБ для 386, диск `C:`."
 guides: [newer-computers]
 with: [card_ide, pc_case_tower]
 ---

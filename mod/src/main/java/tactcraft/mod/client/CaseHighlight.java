@@ -97,7 +97,7 @@ final class CaseHighlight {
             return Component.translatable(port == CaseBack.MOUSE ? "gui.tactcraft.port_mouse" : "gui.tactcraft.port_keyboard_ps2");
         }
         return switch (computer.card(port)) {
-            case NONE, FLOPPY, DISK, DISK_AT, IDE -> null;  // nothing to connect
+            case NONE, FLOPPY, DISK, DISK_AT, IDE, SCSI -> null;  // nothing to connect
             case MDA -> Component.translatable("gui.tactcraft.port_mda");
             case CGA -> Component.translatable("gui.tactcraft.port_cga");
             case EGA -> Component.translatable("gui.tactcraft.port_ega");

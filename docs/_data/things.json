@@ -241,7 +241,7 @@
    {
     "id": "hard_drive_ide_100mb",
     "en": "The largest hard disk: 100 MB for a 386, drive `C:`.",
-    "uk": "Найбільший жорсткий диск: 100 МБ для 386, диск `C:`."
+    "uk": "Великий жорсткий диск: 100 МБ для 386, диск `C:`."
    },
    {
     "id": "monitor_vga",
@@ -257,6 +257,33 @@
     "id": "mouse_ps2",
     "en": "The mouse of a 386. It leaves the COM ports free.",
     "uk": "Миша для 386. Не займає порт COM."
+   }
+  ]
+ },
+ {
+  "id": "server",
+  "en": "Server",
+  "uk": "Сервер",
+  "things": [
+   {
+    "id": "server_tower",
+    "en": "The case of a 386 server: two SCSI disks, up to 16 MB of memory, made to run all day.",
+    "uk": "Корпус сервера на 386: два диски SCSI, до 16 МБ пам'яті, працює цілодобово."
+   },
+   {
+    "id": "card_scsi",
+    "en": "One card for two SCSI disks and the floppy drives of a server.",
+    "uk": "Одна карта на два диски SCSI і дисководи в сервері."
+   },
+   {
+    "id": "hard_drive_scsi_300mb",
+    "en": "The largest hard disk: 300 MB, only for a server.",
+    "uk": "Найбільший жорсткий диск: 300 МБ, лише для сервера."
+   },
+   {
+    "id": "psu_server",
+    "en": "A 300 W power supply for the server tower.",
+    "uk": "Блок живлення на 300 Вт для серверної вежі."
    }
   ]
  },

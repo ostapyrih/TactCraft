@@ -97,7 +97,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
             switch (type()) {
                 case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
                 case AT -> new MainsPower.Inlet(13.3, 2.6, 15.7);
-                case TOWER -> new MainsPower.Inlet(5.4, 12.8, 15.35);
+                case TOWER, SERVER -> new MainsPower.Inlet(5.4, 12.8, 15.35);
             }, heat::celsius);
     private int ticksOnBattery;
     private int ticksWithoutPower;

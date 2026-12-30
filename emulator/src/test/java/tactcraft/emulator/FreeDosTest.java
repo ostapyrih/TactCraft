@@ -138,6 +138,51 @@ class FreeDosTest {
         }
     }
 
+    /** The disks of a server: FreeDOS on the first, and what fdisk and format make of the second. */
+    @Test
+    void installsOnTheDisksOfAServer(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console c = new Console(new Machine(new Machine.Config(Processor.I80386, Machine.SPEED_386, 16384, VideoCard.VGA,
+                    List.of(FloppyType.F1440K), List.of(first, second), List.of(), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F720K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("freedos.image").replace(".img", "_720.img"))), true));
+            c.await("Press any key", 60);
+            c.press(0x1C);
+            c.await("restart now. Leave the floppy in the drive.\nPress any key", 120);
+            c.press(0x1C);
+            c.await("Press any key to restart", 400);
+            c.machine.insertFloppy(0, null);
+            c.press(0x1C);
+            c.await("C:\\>", 90);
+            assertTrue(freeBytes(c, "c:") > 280_000_000, c.screen());
+            c.type("cls\rfdisk /auto 2\r");
+            c.await("C:\\>", 60);
+            c.run(100);
+            c.restart();
+            c.await("C:\\>", 90);
+            c.type("cls\rformat d: /q /u /v:DATA\r");
+            for (int i = 0; i < 2000 && !c.screen().contains("Serial Number"); i++) {
+                c.run(1);
+                if (c.screen().contains("YES")) {
+                    c.type("YES\r");
+                }
+            }
+            c.await("Serial Number", 60);
+            c.run(100);
+            c.type("copy c:\\command.com d:\r");
+            c.run(100);
+            assertTrue(freeBytes(c, "d:") > 290_000_000, c.screen());
+        }
+    }
+
+    private static long freeBytes(Console c, String drive) {
+        c.type("cls\rdir " + drive + "\r");
+        c.await("bytes free", 60);
+        String[] words = c.screen().substring(0, c.screen().indexOf(" bytes free")).trim().split("\\s+");
+        return Long.parseLong(words[words.length - 1].replaceAll("[^0-9]", ""));
+    }
+
     /** Each new size of floppies, in a drive of its own and with a file that is read back. */
     @ParameterizedTest
     @EnumSource(value = FloppyType.class, names = {"F1200K", "F720K", "F1440K"})

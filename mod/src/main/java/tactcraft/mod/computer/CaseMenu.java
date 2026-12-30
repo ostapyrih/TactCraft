@@ -37,6 +37,8 @@ public final class CaseMenu extends AbstractContainerMenu {
     private final PcCaseBlockEntity computer;
     private final ContainerLevelAccess access;
     private final CaseInventory parts;
+    /** They come first, then those of the player. */
+    private final int partSlots;
 
     /** Client side. */
     public CaseMenu(int window, Inventory inventory, RegistryFriendlyByteBuf data) {
@@ -54,8 +56,12 @@ public final class CaseMenu extends AbstractContainerMenu {
         this.access = access;
         this.parts = parts;
         for (int i = 0; i < CaseInventory.MEMORY_CARD; i++) {
-            addSlot(new PartSlot(parts, i));
+            addSlot(new PartSlot(parts, i, POSITIONS[i][0], POSITIONS[i][1]));
         }
+        if (parts.type().hardDisks() > 1) {
+            addSlot(new PartSlot(parts, CaseInventory.HARD_DISK_2, 159, 96));
+        }
+        partSlots = slots.size();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, 9 + row * 9 + column, 11 + column * 18, INVENTORY_Y + row * 18));
@@ -114,9 +120,9 @@ public final class CaseMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        boolean moved = index < CaseInventory.MEMORY_CARD
-                ? moveItemStackTo(stack, CaseInventory.MEMORY_CARD, slots.size(), true)
-                : moveItemStackTo(stack, 0, CaseInventory.MEMORY_CARD, false);
+        boolean moved = index < partSlots
+                ? moveItemStackTo(stack, partSlots, slots.size(), true)
+                : moveItemStackTo(stack, 0, partSlots, false);
         if (!moved) {
             return ItemStack.EMPTY;
         }
@@ -137,8 +143,8 @@ public final class CaseMenu extends AbstractContainerMenu {
     public final class PartSlot extends SlotItemHandler {
         private final CaseInventory parts;
 
-        PartSlot(CaseInventory parts, int index) {
-            super(parts, index, POSITIONS[index][0], POSITIONS[index][1]);
+        PartSlot(CaseInventory parts, int index, int x, int y) {
+            super(parts, index, x, y);
             this.parts = parts;
         }
 

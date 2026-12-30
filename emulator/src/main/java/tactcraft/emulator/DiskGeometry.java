@@ -12,6 +12,9 @@ public record DiskGeometry(int cylinders, int heads, int sectors) {
     /** A 100 MB IDE drive, as a Conner CP3104. */
     public static final DiskGeometry HARD_DISK_100MB = new DiskGeometry(776, 8, 33);
 
+    /** A 300 MB SCSI drive. The adapter shows any disk as 64 heads with 32 sectors, so a cylinder is 1 MB. */
+    public static final DiskGeometry HARD_DISK_300MB = new DiskGeometry(300, 64, 32);
+
     /** The 2 MB of memory that a palmtop uses as a disk. */
     public static final DiskGeometry PALMTOP_2MB = new DiskGeometry(122, 2, 17);
 
