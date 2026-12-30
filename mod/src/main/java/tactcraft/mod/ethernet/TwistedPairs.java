@@ -16,6 +16,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import tactcraft.emulator.EthernetFrame;
 import tactcraft.mod.ethernet.Coax.Node;
 import tactcraft.mod.ethernet.Coax.State;
 
@@ -146,6 +147,21 @@ public final class TwistedPairs extends SavedData {
             }
         }
         return domain;
+    }
+
+    /** Passes frames to all others. Only for a card whose network works. Returns false when there is no time left for them. */
+    boolean send(Node from, List<EthernetFrame> frames) {
+        Domain network = domain(from);
+        int bytes = frames.stream().mapToInt(frame -> frame.data().length + EthernetFrame.OVERHEAD).sum();
+        if (!network.carries(bytes, level.getGameTime())) {
+            return false;
+        }
+        for (Node node : network.cards()) {
+            if (!node.equals(from) && level.isLoaded(node.pos()) && NetworkDevice.at(level, node.pos()) instanceof NetworkDevice other) {
+                other.receive(node.port(), frames);
+            }
+        }
+        return true;
     }
 
     /** A hub that is still to be looked at, and the cable or line by which it was found. */

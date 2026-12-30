@@ -515,8 +515,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
                     && !parts.getStackInSlot(CaseInventory.FIRST_DRIVE + i).isEmpty();
             driveNumbers[i] = connected ? driveCount++ : -1;
         }
+        boolean awake;
         try {
             mouseTold = false;
+            awake = manager.isAsleep(id);
             computer = manager.start(this, parts, cmos.clone());
             serial.started(computer);
             parallel.started();
@@ -525,7 +527,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The computer at {} cannot start", worldPosition, e);
             setOn(false);
+            return;
         }
+        reportStart(awake);
     }
 
     private void observe(RunningComputer.Output output) {
@@ -619,10 +623,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     private void stop(boolean asleep) {
         if (computer != null) {
             ComputerManager.get().stop(this, computer, driveCount, asleep);
+            boolean kept = asleep && !computer.hasFailed();
             computer = null;
             serial.stopped();
             network.stopped();
             keysDown.clear();
+            reportStop(kept);
         }
     }
 

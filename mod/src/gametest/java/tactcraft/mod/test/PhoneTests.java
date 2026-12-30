@@ -22,6 +22,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import tactcraft.emulator.SerialEvent;
+import tactcraft.api.CallEvent;
+import tactcraft.api.TactCraftApi;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.PcCaseBlockEntity;
@@ -150,6 +152,16 @@ public final class PhoneTests {
                 .thenExecute(() -> dial(bohdan, desk, "101"))
                 .thenWaitUntil(() -> test.assertTrue(desk.tone() == Tone.RINGING, "push buttons"))
                 .thenExecute(() -> {
+                    ApiTests.sawOneCall(test, rotary.link().id(), CallEvent.Kind.LANDLINE, anna);
+                    test.assertTrue(ApiTests.events(desk.link().id()).isEmpty(), "who is called has no events");
+                    test.assertTrue(rotary.link().id().equals(TactCraftApi.line(level, rotary.getBlockPos())), "the name of the line");
+                    ApiTests.REFUSED.add(desk.link().id());
+                    emptyHand(anna);
+                    click(anna, rotary.getBlockPos(), Direction.UP, 0.4);
+                })
+                .thenWaitUntil(() -> test.assertFalse(desk.isHeldBy(bohdan), "another mod refuses the call"))
+                .thenExecute(() -> {
+                    test.assertTrue(ApiTests.events(desk.link().id()).size() == 1, "events: " + ApiTests.events(desk.link().id()));
                     leave(test, anna);
                     leave(test, bohdan);
                 })
@@ -232,6 +244,17 @@ public final class PhoneTests {
                 .thenWaitUntil(() -> test.assertTrue(wall.tone() == Tone.DIAL, "no dial tone for Bohdan"))
                 .thenExecute(() -> press(bohdan, wall, PhoneBlock.Kind.WALL, "101"))
                 .thenWaitUntil(() -> test.assertTrue(wall.tone() == Tone.RINGING, "the keys on the wall"))
+                .thenExecute(() -> click(bohdan, wall.getBlockPos(), Direction.WEST, 0.1))
+                .thenIdle(30)
+                .thenExecute(() -> {
+                    ApiTests.sawOneCall(test, pay.link().id(), CallEvent.Kind.PAYPHONE, anna);
+                    ApiTests.FREE.add(pay.link().id());
+                    emptyHand(anna);
+                    click(anna, pay.getBlockPos(), Direction.NORTH, 0.1);
+                })
+                .thenWaitUntil(() -> test.assertTrue(pay.tone() == Tone.DIAL, "no dial tone without coins"))
+                .thenExecute(() -> press(anna, pay, PhoneBlock.Kind.PAY, "102"))
+                .thenWaitUntil(() -> test.assertTrue(pay.tone() == Tone.RINGING, "another mod has made it free"))
                 .thenExecute(() -> {
                     leave(test, anna);
                     leave(test, bohdan);
@@ -337,10 +360,14 @@ public final class PhoneTests {
                     hold(player, Registry.SCREWDRIVER);
                     click(player, calling.getBlockPos(), Direction.UP, 0.2);
                     test.assertTrue(calling.exchangePos() == null && calling.cable(0) != null, "the telephone cable comes off first");
+                    var events = ApiTests.events(calling.link().id());
+                    test.assertTrue(events.getFirst() instanceof CallEvent.Connected first && first.caller().kind() == CallEvent.Kind.MODEM
+                            && ApiTests.events(answering.link().id()).isEmpty(), "events: " + events);
                 })
                 .thenWaitUntil(() -> {
                     see(test, comm, "NO CARRIER");
                     test.assertFalse(answering.hasCarrier(), "the other one should notice");
+                    test.assertTrue(ApiTests.events(calling.link().id()).getLast() instanceof CallEvent.Ended, "the call is over");
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {

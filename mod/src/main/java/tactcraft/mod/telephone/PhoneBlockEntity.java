@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +26,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
+import tactcraft.api.CallEvent;
+import tactcraft.api.PayphoneEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.network.HandsetPayload;
 import tactcraft.telephone.Tone;
@@ -60,7 +64,8 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
     /** Coins that wait for a call, and those that calls have used. */
     private int coins, box;
     private int paidTicks;
-    private boolean incoming;
+    private boolean incoming, free;
+    private final CallMeter meter = new CallMeter();
 
     public PhoneBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.PHONE_ENTITY.get(), pos, state);
@@ -78,6 +83,8 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
     void insertCoin(Player player, ItemStack stack) {
         if (!isHeldBy(player)) {
             player.displayClientMessage(Component.translatable("message.tactcraft.payphone_lift"), true);
+        } else if (free) {
+            player.displayClientMessage(Component.translatable("message.tactcraft.payphone_free"), true);
         } else if (coins >= MOST_COINS) {
             player.displayClientMessage(Component.translatable("message.tactcraft.payphone_full"), true);
         } else {
@@ -135,7 +142,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
 
     /** Whoever calls pays from the moment somebody answers. Whoever is called does not. */
     private void charge(ServerPlayer player, boolean connected) {
-        if (kind() != PhoneBlock.Kind.PAY || incoming || !connected) {
+        if (kind() != PhoneBlock.Kind.PAY || incoming || free || !connected) {
             return;
         }
         if (paidTicks == 0) {
@@ -201,6 +208,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
         ExchangeBlockEntity exchange = line.exchange();
         incoming = exchange != null && exchange.isRinging(line());
         user = player.getUUID();
+        free = kind() == PhoneBlock.Kind.PAY && NeoForge.EVENT_BUS.post(new PayphoneEvent(player, line.id())).isFree();
         tone = Tone.OFF;
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(PhoneBlock.OFF_HOOK, true));
         play(Registry.SOUND_PHONE_HOOK_UP.get(), 0.4F);
@@ -219,6 +227,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
         if (user != null) {
             Conversations.end(user);
         }
+        meter.end();
         user = null;
         hungUp = level.getGameTime();
         waiting.clear();
@@ -237,7 +246,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
 
     /** @param key 0 to 9, * or # */
     public void press(char key) {
-        if (kind() == PhoneBlock.Kind.PAY && !incoming && coins == 0 && paidTicks == 0) {
+        if (kind() == PhoneBlock.Kind.PAY && !incoming && !free && coins == 0 && paidTicks == 0) {
             ServerPlayer caller = player();
             if (caller != null) {
                 caller.displayClientMessage(Component.translatable("message.tactcraft.payphone_insert"), true);
@@ -332,6 +341,18 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             tone = now;
             tell(player, new HandsetPayload(true, tone, HandsetPayload.NO_KEY));
         }
+        boolean connected = exchange != null && exchange.isConnected(line());
+        if (connected && !incoming) {
+            Component refusal = meter.talk(new CallEvent.Caller((ServerLevel) level, line.id(), user,
+                    kind() == PhoneBlock.Kind.PAY ? CallEvent.Kind.PAYPHONE : CallEvent.Kind.LANDLINE));
+            if (refusal != null) {
+                player.displayClientMessage(refusal, true);
+                hangUp();
+                return;
+            }
+        } else {
+            meter.end();
+        }
         UUID other = peer instanceof PhoneBlockEntity phone ? phone.user : exchange == null ? null : exchange.mobileUser(line());
         if (other == null) {
             Conversations.end(user);
@@ -342,7 +363,7 @@ public final class PhoneBlockEntity extends BlockEntity implements LineDevice {
             player.displayClientMessage(Component.translatable("message.tactcraft.no_voice"), true);
         }
         talking = other != null;
-        charge(player, exchange != null && exchange.isConnected(line()));
+        charge(player, connected);
     }
 
     @Override

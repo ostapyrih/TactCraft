@@ -230,7 +230,7 @@ public final class NetworkTests {
         return (HubBlockEntity) player.level().getBlockEntity(pos);
     }
 
-    private static void socket(ServerPlayer player, BlockPos hub, int port) {
+    static void socket(ServerPlayer player, BlockPos hub, int port) {
         Vec3 at = HubBlock.socket(player.level().getBlockState(hub), port);
         Direction side = HubBlock.out(player.level().getBlockState(hub), port);
         PhoneTests.clickAt(player, hub, side, at);

@@ -1,6 +1,7 @@
 package tactcraft.mod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,8 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.api.EthernetHost;
+import tactcraft.api.SocketPlace;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseBack.Card;
 import tactcraft.mod.block.PcCaseBlock;
@@ -39,6 +42,10 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
             BlockState state = level.getBlockState(node.pos());
             if (state.getBlock() instanceof HubBlock) {
                 return new Socket(HubBlock.socket(state, node.port()), HubBlock.out(state, node.port()), false);
+            }
+            if (level.getBlockEntity(node.pos()) instanceof EthernetHost host) {
+                List<SocketPlace> places = host.ethernetSockets().places();
+                return node.port() >= places.size() ? null : new Socket(places.get(node.port()).at(state), places.get(node.port()).out(state), false);
             }
             if (!(state.getBlock() instanceof PcCaseBlock pcCase)) {
                 return null;

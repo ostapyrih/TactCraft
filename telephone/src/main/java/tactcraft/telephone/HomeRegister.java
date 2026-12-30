@@ -13,7 +13,11 @@ import java.util.UUID;
 public final class HomeRegister {
     public static final int MOST = 500, MOST_WAITING = 20;
 
-    public record Sms(String from, String text) { }
+    /**
+     * @param id names the message
+     * @param sender the subscriber, or null when it came from a telephone on a cable
+     */
+    public record Sms(UUID id, UUID sender, String from, String text) { }
 
     /** What a subscriber has. Telephones of the first generation know nothing of messages, pagers know nothing else. */
     public enum Kind { PHONE, SIM, PAGER }
@@ -93,7 +97,7 @@ public final class HomeRegister {
     }
 
     /** Returns null, or why the message cannot be kept. */
-    public String store(String from, String to, String text) {
+    public String store(UUID sender, String from, String to, String text) {
         Subscriber subscriber = find(to);
         if (subscriber == null) {
             return "NUMBER";
@@ -104,7 +108,7 @@ public final class HomeRegister {
         if (subscriber.waiting.size() >= MOST_WAITING) {
             return "FULL";
         }
-        subscriber.waiting.add(new Sms(from, text));
+        subscriber.waiting.add(new Sms(UUID.randomUUID(), sender, from, text));
         return null;
     }
 

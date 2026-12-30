@@ -2,6 +2,7 @@ package tactcraft.mod.network;
 
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.computer.Seats;
 import tactcraft.mod.mobile.Mobiles;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
 import tactcraft.mod.radio.TunableRadio;
@@ -22,7 +24,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("13");
+        PayloadRegistrar registrar = event.registrar("14");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -62,6 +64,13 @@ public final class Network {
         registrar.playToServer(MousePayload.TYPE, MousePayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> computer.mouse(Math.clamp(payload.x(), -MousePayload.LIMIT, MousePayload.LIMIT),
                         Math.clamp(payload.y(), -MousePayload.LIMIT, MousePayload.LIMIT), payload.buttons() & 3)));
+        registrar.playToServer(SeatPayload.TYPE, SeatPayload.CODEC, (payload, context) -> {
+            if (payload.seated()) {
+                withComputer(payload.pos(), context, computer -> Seats.sit((ServerPlayer) context.player(), computer));
+            } else {
+                Seats.leave(context.player().getUUID());
+            }
+        });
         registrar.playToServer(ButtonPayload.TYPE, ButtonPayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> {
                     switch (payload.button()) {

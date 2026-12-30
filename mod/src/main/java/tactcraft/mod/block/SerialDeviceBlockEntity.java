@@ -80,12 +80,29 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
     protected void send(byte[] characters) {
         SerialPeer computer = SerialPeer.at(level, cable);
         if (computer != null && characters.length > 0) {
-            List<SerialEvent> events = new ArrayList<>(characters.length);
-            for (byte b : characters) {
-                events.add(SerialEvent.data(0, b & 0xFF, DIVISOR, SerialEvent.FORMAT_8N1));
-            }
-            computer.receive(cable.port(), events);
+            computer.receive(cable.port(), events(characters));
         }
+    }
+
+    static List<SerialEvent> events(byte[] characters) {
+        List<SerialEvent> events = new ArrayList<>(characters.length);
+        for (byte b : characters) {
+            events.add(SerialEvent.data(0, b & 0xFF, DIVISOR, SerialEvent.FORMAT_8N1));
+        }
+        return events;
+    }
+
+    /** What arrives at a device: rubbish when the computer talks at another speed. */
+    static byte[] characters(List<SerialEvent> events) {
+        byte[] characters = new byte[events.size()];
+        int count = 0;
+        for (SerialEvent event : events) {
+            if (event.kind() == SerialEvent.Kind.DATA) {
+                boolean clean = event.divisor() == DIVISOR && event.format() == SerialEvent.FORMAT_8N1;
+                characters[count++] = (byte) (clean ? event.value() : event.value() * 37 + event.divisor() | 0x80);
+            }
+        }
+        return Arrays.copyOf(characters, count);
     }
 
     /** For a device with a speed of its own. */
@@ -125,16 +142,9 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
         if (!isWorking()) {
             return;
         }
-        byte[] characters = new byte[events.size()];
-        int count = 0;
-        for (SerialEvent event : events) {
-            if (event.kind() == SerialEvent.Kind.DATA) {
-                boolean clean = event.divisor() == DIVISOR && event.format() == SerialEvent.FORMAT_8N1;
-                characters[count++] = (byte) (clean ? event.value() : event.value() * 37 + event.divisor() | 0x80);
-            }
-        }
-        if (count > 0) {
-            receive(Arrays.copyOf(characters, count));
+        byte[] characters = characters(events);
+        if (characters.length > 0) {
+            receive(characters);
         }
     }
 

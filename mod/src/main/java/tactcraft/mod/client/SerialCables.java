@@ -8,11 +8,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.api.SerialHost;
+import tactcraft.api.SocketPlace;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.FacingBlock;
-import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.block.SerialMouseBlockEntity;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
@@ -38,6 +40,10 @@ final class SerialCables {
      */
     private record Socket(Vec3 at, Direction out, Plug plug, boolean lying) {
         static Socket of(BlockEntity entity, int port) {
+            if (entity instanceof SerialHost host) {
+                SocketPlace place = host.serialSocket().place();
+                return new Socket(place.at(entity.getBlockState()), place.out(entity.getBlockState()), Plug.DB25, true);
+            }
             Direction facing = entity == null || !entity.getBlockState().hasProperty(HorizontalDirectionalBlock.FACING) ? null
                     : entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
             return facing == null ? null : switch (entity) {

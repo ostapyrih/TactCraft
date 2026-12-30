@@ -236,7 +236,9 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         if (manager == null || !manager.isReady(computerId())) {
             return;  // still writing files from last time
         }
+        boolean awake;
         try {
+            awake = manager.isAsleep(computerId());
             computer = manager.startPalmtop(this, item, card, cmos.clone());
             serial.started(computer);
             shown = null;
@@ -245,7 +247,9 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         } catch (IOException | RuntimeException e) {
             TactCraft.LOG.error("The palmtop at {} cannot start", worldPosition, e);
             setOn(false);
+            return;
         }
+        reportStart(awake);
     }
 
     private void suspend() {
@@ -259,8 +263,10 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     public void sleep() {
         if (computer != null) {
             ComputerManager.get().stop(this, computer, 1, true);
+            boolean kept = !computer.hasFailed();
             computer = null;
             serial.stopped();
+            reportStop(kept);
         }
     }
 

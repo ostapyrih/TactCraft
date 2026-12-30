@@ -2,8 +2,11 @@ package tactcraft.mod.block;
 
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
+import tactcraft.api.ComputerEvent;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.ScreenFrame;
 
@@ -21,6 +24,15 @@ public interface ComputerHost {
 
     /** The picture right now, or null when the machine is not running. */
     default ScreenFrame frame() { return running() == null ? null : running().output().frame(); }
+
+    /** Tells other mods. @param awake whether it goes on where it was */
+    default void reportStart(boolean awake) {
+        NeoForge.EVENT_BUS.post(new ComputerEvent.Started((ServerLevel) getLevel(), getBlockPos(), computerId(), awake));
+    }
+
+    default void reportStop(boolean asleep) {
+        NeoForge.EVENT_BUS.post(new ComputerEvent.Stopped((ServerLevel) getLevel(), getBlockPos(), computerId(), asleep));
+    }
 
     SerialPorts serial();
 

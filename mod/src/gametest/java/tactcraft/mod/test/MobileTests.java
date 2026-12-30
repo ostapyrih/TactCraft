@@ -22,6 +22,9 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import tactcraft.api.CallEvent;
+import tactcraft.api.SmsEvent;
+import tactcraft.api.TactCraftApi;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.Cables;
@@ -176,10 +179,18 @@ public final class MobileTests {
                 .thenWaitUntil(() -> expect(test, bohdan, Phase.READY))
                 .thenExecute(() -> {
                     test.assertTrue(Conversations.listener(anna.getUUID()) == null, "they still hear each other");
+                    ApiTests.sawOneCall(test, TactCraftApi.subscriber(a), CallEvent.Kind.MOBILE, anna);
+                    test.assertTrue(ApiTests.events(TactCraftApi.subscriber(b)).isEmpty(), "who is called has no events");
+                    ApiTests.REFUSED.add(TactCraftApi.subscriber(b));
                     act(bohdan, Action.SEND, "5001", "Hello");
                 })
                 .thenWaitUntil(() -> test.assertTrue(MobileItem.memory(a).texts().equals(List.of(
                         new tactcraft.mod.mobile.Memory.Text("5002", "Hello", false))), "no message: " + MobileItem.memory(a)))
+                .thenExecute(() -> {
+                    var events = ApiTests.events(TactCraftApi.subscriber(b));
+                    test.assertTrue(events.size() == 2 && events.getLast() instanceof SmsEvent last && ApiTests.events(last.message()).size() == 2
+                            && last.receiver().equals(TactCraftApi.subscriber(a)), "it should come twice: " + events);
+                })
                 .thenExecute(() -> {
                     act(bohdan, Action.POWER, "", "");
                     act(anna, Action.DIAL, "5002", "");

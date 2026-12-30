@@ -3,13 +3,17 @@ package tactcraft.mod.mobile;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
+import tactcraft.api.CallEvent;
+import tactcraft.api.SmsEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.network.HandsetPayload;
 import tactcraft.mod.network.MobilePayload;
@@ -17,6 +21,7 @@ import tactcraft.mod.network.MobilePayload.Phase;
 import tactcraft.mod.radio.Airwaves;
 import tactcraft.mod.radio.CellSet;
 import tactcraft.mod.radio.MobileSet;
+import tactcraft.mod.telephone.CallMeter;
 import tactcraft.mod.telephone.Conversations;
 import tactcraft.mod.walkie.Rechargeable;
 import tactcraft.radio.Antenna;
@@ -34,7 +39,7 @@ import tactcraft.telephone.Tone;
 final class MobileSession {
     /** A signalling link that is worse than this fails, and so does a call after a while. */
     private static final double USABLE = 0.3;
-    private static final int BURST = 40, PATIENCE = 100, RETRY = 100, REFUSED_RETRY = 400, RESULT_TICKS = 60, DRAIN_INTERVAL = 40;
+    private static final int BURST = 40, PATIENCE = 100, RETRY = 100, REFUSED_RETRY = 400, RESULT_TICKS = 60, DRAIN_INTERVAL = 40, KEPT_BACK = 600;
     /** A neighbour has to be stronger by this much, dB, for this long, ticks. */
     private static final double HANDOVER_DB = 4;
     private static final int HANDOVER_TICKS = 40;
@@ -63,6 +68,10 @@ final class MobileSession {
     private final Set<SwitchBlockEntity> refusing = new HashSet<>();
     private int phaseTicks, abroad, lost, bad, better, retry, ticks;
     private String party = "";
+    private boolean outgoing;
+    private final CallMeter meter = new CallMeter();
+    /** Somebody has kept a message back: no other try before this. */
+    private int nextMessage;
 
     private Purpose purpose;
     private int burst;
@@ -217,6 +226,7 @@ final class MobileSession {
                     finish(Phase.BUSY);
                 } else {
                     centre = network;
+                    outgoing = true;
                 }
             }
             case SEND -> say(good && network != null && network.hardware().message(number, to, text) ? "sms_sent" : "sms_failed");
@@ -339,7 +349,7 @@ final class MobileSession {
                 retry = 0;
                 return;
             }
-            if (purpose == null && !subscriber.waiting().isEmpty() && ticks % 40 == 0) {
+            if (purpose == null && !subscriber.waiting().isEmpty() && ticks % 40 == 0 && ticks >= nextMessage) {
                 if (model.canCall()) {
                     transmit(Purpose.RECEIVE);
                 } else {
@@ -355,6 +365,10 @@ final class MobileSession {
             return;
         }
         Sms sms = subscriber.waiting().getFirst();
+        if (NeoForge.EVENT_BUS.post(new SmsEvent(level, sms.id(), sms.sender(), id)).isCanceled()) {
+            nextMessage = ticks + KEPT_BACK;
+            return;
+        }
         network.received(subscriber);
         MobileItem.remember(stack, MobileItem.memory(stack).received(sms.from(), sms.text()));
         play(Registry.SOUND_MOBILE_SMS.get(), 0.6F);
@@ -432,6 +446,7 @@ final class MobileSession {
         }
         party = from.startsWith("T") ? from.substring(1) : from;
         centre = caller;
+        outgoing = false;
         enter(Phase.INCOMING);
         return null;
     }
@@ -455,6 +470,7 @@ final class MobileSession {
     }
 
     private void finish(Phase result) {
+        meter.end();
         if (phase == Phase.TALKING) {
             silence();
         }
@@ -489,6 +505,14 @@ final class MobileSession {
             return;
         }
         if (phase == Phase.TALKING) {
+            Component refusal = outgoing ? meter.talk(new CallEvent.Caller(level, id, playerId(), CallEvent.Kind.MOBILE)) : null;
+            if (refusal != null) {
+                if (player != null) {
+                    player.displayClientMessage(refusal, true);
+                }
+                hangUp();
+                return;
+            }
             UUID other = centre == null ? null : centre.partner(number);
             set.say(playerId(), other);
             if (other == null || player == null) {
@@ -588,6 +612,7 @@ final class MobileSession {
 
     /** It was switched off, or the player is gone. */
     void close() {
+        meter.end();
         if (phase == Phase.TALKING) {
             silence();
         }

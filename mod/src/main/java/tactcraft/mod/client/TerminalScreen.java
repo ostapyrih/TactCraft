@@ -9,15 +9,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import tactcraft.emulator.PastedText;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
-import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.computer.CaseType;
@@ -25,6 +25,7 @@ import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
 import tactcraft.mod.network.MousePayload;
 import tactcraft.mod.network.PastePayload;
+import tactcraft.mod.network.SeatPayload;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
 /** Sitting at the computer: its picture fills the window and every key goes to it. Shift+Esc gets up. */
@@ -61,6 +62,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         pictureWidth = pictureHeight * 4 / 3;
         left = (width - pictureWidth - GAP - PANEL) / 2;
         top = (height - pictureHeight) / 2;
+        PacketDistributor.sendToServer(new SeatPayload(pcCase, true));
         button("gui.tactcraft.power", 0, () -> press(ButtonPayload.Button.POWER));
         reset = button("gui.tactcraft.reset", 1, () -> press(ButtonPayload.Button.RESET));
         ctrlAltDel = button("Ctrl+Alt+Del", 2, this::restart);
@@ -323,6 +325,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     public void removed() {
         capture(false);
         releaseAll();
+        if (minecraft.getConnection() != null) {
+            PacketDistributor.sendToServer(new SeatPayload(pcCase, false));
+        }
     }
 
     /** Or the computer would think they are still down. */

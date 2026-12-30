@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tactcraft.mod.client.ClientSetup;
 import tactcraft.mod.computer.ComputerManager;
+import tactcraft.mod.computer.Seats;
 import tactcraft.mod.mobile.Mobiles;
 import tactcraft.mod.mobile.Towers;
 import tactcraft.mod.network.Network;
@@ -30,6 +31,7 @@ public final class TactCraft {
         bus.addListener(Network::register);
         MainsPower.register(bus);
         ComputerManager.register();
+        Seats.register();
         Airwaves.register();
         Repeaters.register();
         Walkies.register();

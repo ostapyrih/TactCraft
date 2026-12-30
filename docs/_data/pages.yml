@@ -30,3 +30,4 @@
   pages:
     - {id: recipes, uk: Усі рецепти, en: All recipes}
     - {id: server, uk: Для власника сервера, en: For server owners}
+    - {id: api, uk: Для авторів модів, en: For mod authors}

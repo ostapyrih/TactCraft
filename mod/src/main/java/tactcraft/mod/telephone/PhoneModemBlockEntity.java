@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredItem;
+import tactcraft.api.CallEvent;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.SerialDeviceBlockEntity;
@@ -36,6 +37,9 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     private boolean on;
     private boolean started;
     private boolean offHook;
+    /** Whether it has answered. Then the other side pays. */
+    private boolean incoming;
+    private final CallMeter meter = new CallMeter();
     private Tone heard = Tone.OFF;
     private int ticksSinceLoad;
 
@@ -89,6 +93,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         if (on) {
             work();
         }
+        meter();
         speak();
         if (isOffHook()) {
             Lines.wake(level, exchangePos());
@@ -118,7 +123,11 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         ExchangeBlockEntity exchange = line.exchange();
         Tone tone = exchange == null ? Tone.OFF : exchange.tone(line());
         Modem peer = exchange == null ? null : exchange.peerModem(line());
-        modem.tick(exchange != null && exchange.isRinging(line()), tone, peer);
+        boolean ringing = exchange != null && exchange.isRinging(line());
+        modem.tick(ringing, tone, peer);
+        if (!offHook && modem.isOffHook()) {
+            incoming = ringing;
+        }
         char key = modem.takeDialled();
         if (key != 0 && exchange != null) {
             exchange.digit(line(), key);
@@ -127,6 +136,22 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
             tell(new ModemSoundPayload(worldPosition, heard, key));
         }
         send(modem.takeOutput());
+    }
+
+    private void meter() {
+        ExchangeBlockEntity exchange = line.exchange();
+        if (!isOffHook() || incoming || exchange == null || !exchange.isConnected(line())) {
+            meter.end();
+        } else if (meter.talk(new CallEvent.Caller((ServerLevel) level, line.id(), null, CallEvent.Kind.MODEM)) != null) {
+            modem.drop();
+            meter.end();
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        meter.end();
     }
 
     private void speak() {

@@ -1,5 +1,6 @@
 package tactcraft.mod.telephone;
 
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -15,12 +16,22 @@ public final class Line {
     private final Wires wires = new Wires();
     private BlockPos exchange;
     private int socket;
+    private UUID id;
 
     Line(BlockEntity owner) {
         this.owner = owner;
     }
 
     Wires wires() { return wires; }
+
+    /** Names this line for other mods as long as the block stands. */
+    public UUID id() {
+        if (id == null) {
+            id = UUID.randomUUID();
+            owner.setChanged();
+        }
+        return id;
+    }
 
     /** The exchange at the other end, or null. */
     BlockPos exchangePos() { return exchange; }
@@ -60,9 +71,13 @@ public final class Line {
             tag.putByte("line", (byte) socket);
         }
         wires.save(tag);
+        if (id != null) {
+            tag.putUUID("line_id", id);
+        }
     }
 
     void load(CompoundTag tag) {
+        id = tag.hasUUID("line_id") ? tag.getUUID("line_id") : null;
         socket = Math.clamp(tag.getByte("line"), 0, Exchange.LINES - 1);
         exchange = NbtUtils.readBlockPos(tag, "exchange").orElse(null);
         if (!wires.load(tag) && exchange != null) {

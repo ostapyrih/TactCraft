@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.registries.DeferredItem;
+import tactcraft.api.SerialHost;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Registry;
 
@@ -41,7 +42,8 @@ public interface SerialPeer {
 
     /** The serial ports of a block, or null. */
     static SerialPeer of(BlockEntity entity) {
-        return entity instanceof ComputerHost computer ? computer.serial() : entity instanceof SerialPeer peer ? peer : null;
+        return entity instanceof ComputerHost computer ? computer.serial() : entity instanceof SerialPeer peer ? peer
+                : entity instanceof SerialHost host ? (ForeignSerial) host.serialSocket() : null;
     }
 
     static SerialPeer at(Level level, End end) {

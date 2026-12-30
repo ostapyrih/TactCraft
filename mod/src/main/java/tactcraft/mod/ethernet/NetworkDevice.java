@@ -4,11 +4,12 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import tactcraft.api.EthernetHost;
 import tactcraft.emulator.EthernetFrame;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.ethernet.Coax.Node;
 
-/** What network cables go to: the cards of a computer, or a hub. */
+/** What network cables go to: the cards of a computer, a hub, or a block of another mod. */
 public interface NetworkDevice {
     /** Sockets that a device has at most. */
     int PORTS = 8;
@@ -34,6 +35,7 @@ public interface NetworkDevice {
         return switch (level.getBlockEntity(pos)) {
             case PcCaseBlockEntity computer -> computer.network();
             case NetworkDevice device -> device;
+            case EthernetHost host -> (ForeignEthernet) host.ethernetSockets();
             case null, default -> null;
         };
     }

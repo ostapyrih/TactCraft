@@ -99,6 +99,10 @@ public final class RegisterBlockEntity extends RackBlockEntity {
             ListTag waiting = new ListTag();
             for (Sms sms : s.waiting()) {
                 CompoundTag text = new CompoundTag();
+                text.putUUID("id", sms.id());
+                if (sms.sender() != null) {
+                    text.putUUID("sender", sms.sender());
+                }
                 text.putString("from", sms.from());
                 text.putString("text", sms.text());
                 waiting.add(text);
@@ -122,8 +126,10 @@ public final class RegisterBlockEntity extends RackBlockEntity {
         for (Tag element : tag.getList("subscribers", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;
             List<Sms> waiting = new ArrayList<>();
-            for (Tag text : entry.getList("waiting", Tag.TAG_COMPOUND)) {
-                waiting.add(new Sms(((CompoundTag) text).getString("from"), ((CompoundTag) text).getString("text")));
+            for (Tag message : entry.getList("waiting", Tag.TAG_COMPOUND)) {
+                CompoundTag text = (CompoundTag) message;
+                waiting.add(new Sms(text.hasUUID("id") ? text.getUUID("id") : UUID.randomUUID(),
+                        text.hasUUID("sender") ? text.getUUID("sender") : null, text.getString("from"), text.getString("text")));
             }
             Kind kind = entry.getString("kind").equals("PAGER") ? Kind.PAGER : entry.getString("kind").equals("PHONE") ? Kind.PHONE : Kind.SIM;
             UUID id = entry.getUUID("id");

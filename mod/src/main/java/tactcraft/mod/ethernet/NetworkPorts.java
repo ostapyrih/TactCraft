@@ -253,24 +253,10 @@ public final class NetworkPorts implements NetworkDevice {
                         if (radios[i] != null) {
                             radios[i].send(frames.frames());
                         } else {
-                            send(node(i), frames.frames());
+                            pairs().send(node(i), frames.frames());
                         }
                     }
                 }
-            }
-        }
-    }
-
-    private void send(Node from, List<EthernetFrame> frames) {
-        TwistedPairs.Domain network = pairs().domain(from);
-        int bytes = frames.stream().mapToInt(frame -> frame.data().length + EthernetFrame.OVERHEAD).sum();
-        if (!network.carries(bytes, owner.getLevel().getGameTime())) {
-            return;
-        }
-        for (Node node : network.cards()) {
-            if (!node.equals(from) && owner.getLevel().isLoaded(node.pos())
-                    && NetworkDevice.at(owner.getLevel(), node.pos()) instanceof NetworkDevice other) {
-                other.receive(node.port(), frames);
             }
         }
     }

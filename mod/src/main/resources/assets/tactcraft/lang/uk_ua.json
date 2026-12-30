@@ -205,6 +205,8 @@
   "message.tactcraft.payphone_locked": "Таксофон замкнено: відкрити може лише власник",
   "message.tactcraft.payphone_box": "Монет у касі: %s",
   "message.tactcraft.payphone_time_up": "Час вийшов",
+  "message.tactcraft.payphone_free": "Цей таксофон працює без монет",
+  "message.tactcraft.call_refused": "У дзвінку відмовлено",
   "message.tactcraft.payphone_soon": "Лишилося десять секунд: кинь золотий самородок, щоб говорити далі",
   "message.tactcraft.payphone_insert": "Спершу кинь золотий самородок",
   "subtitles.tactcraft.printer": "Друкує принтер",

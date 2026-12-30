@@ -60,7 +60,7 @@ class MobileSwitchTest implements MobileSwitch.Network {
     public void tell(String number, News news) { told.add(number + " " + news); }
 
     @Override
-    public String store(String from, String to, String text) { return home.store(from, to, text); }
+    public String store(String from, String to, String text) { return home.store(home.find(from).id(), from, to, text); }
 
     @Override
     public Exchange exchange() { return exchange; }
@@ -166,7 +166,8 @@ class MobileSwitchTest implements MobileSwitch.Network {
         assertEquals("SMS 1 5001 5002\r\n", msc());
         assertEquals("OK\r\n", msc("SEND 1"));
         assertEquals("ERR SMS\r\n", msc("SEND 1"));
-        assertEquals(List.of(new HomeRegister.Sms(anna, "Tea at five?")), home.find(bohdan).waiting());
+        HomeRegister.Sms sms = home.find(bohdan).waiting().getFirst();
+        assertEquals(List.of(anna, "Tea at five?", home.find(anna).id()), List.of(sms.from(), sms.text(), sms.sender()));
         msc.message(anna, "7777", "Who is there?");
         assertEquals("ERR NUMBER\r\n", msc("SEND 2").substring("SMS 2 5001 7777\r\n".length()));
     }

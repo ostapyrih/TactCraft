@@ -205,6 +205,8 @@
   "message.tactcraft.payphone_locked": "The coin box is locked: only its owner can open it",
   "message.tactcraft.payphone_box": "Coins in the box: %s",
   "message.tactcraft.payphone_time_up": "Your time is up",
+  "message.tactcraft.payphone_free": "This payphone needs no coins",
+  "message.tactcraft.call_refused": "The call was refused",
   "message.tactcraft.payphone_soon": "Ten seconds left: insert a gold nugget to go on",
   "message.tactcraft.payphone_insert": "Insert a gold nugget first",
   "subtitles.tactcraft.printer": "Printer prints",

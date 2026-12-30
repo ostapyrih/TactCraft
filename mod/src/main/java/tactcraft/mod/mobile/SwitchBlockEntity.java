@@ -317,11 +317,17 @@ public final class SwitchBlockEntity extends RackBlockEntity implements MobileSw
         }
     }
 
+    private UUID subscriberId(String number) {
+        SwitchBlockEntity its = homeOf(number);
+        Subscriber subscriber = its == null ? null : its.home().find(number);
+        return subscriber == null ? null : subscriber.id();
+    }
+
     @Override
     public String store(String from, String to, String text) {
         HomeRegister home = home();
         SwitchBlockEntity its = homeOf(to);
-        String problem = home == null ? "HLR" : (its == null ? home : its.home()).store(from, to, text);
+        String problem = home == null ? "HLR" : (its == null ? home : its.home()).store(subscriberId(from), from, to, text);
         (its == null ? this : its).homeChanged();
         return problem;
     }

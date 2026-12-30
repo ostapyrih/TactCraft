@@ -190,6 +190,9 @@ public final class ComputerManager {
         return machine;
     }
 
+    /** Whether a computer will go on where it was. */
+    public boolean isAsleep(UUID id) { return Files.exists(states.resolve(id + ".state")); }
+
     /** Forgets what a sleeping computer had in memory: the power failed before it woke. Call when it is ready. */
     public void forget(UUID id) {
         try {

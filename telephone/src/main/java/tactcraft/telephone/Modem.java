@@ -320,6 +320,9 @@ public final class Modem {
         }
     }
 
+    /** The network ends the call. */
+    public void drop() { hangUp(NO_CARRIER); }
+
     private void hangUp(int code) {
         go(State.IDLE);
         partner = null;
