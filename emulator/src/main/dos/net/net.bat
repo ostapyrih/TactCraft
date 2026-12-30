@@ -11,9 +11,14 @@ if "%1"=="" goto last
 if "%1"=="TEST" goto test
 if "%1"=="test" goto test
 if "%MTCPCFG%"=="TCP.CFG" echo Without a hard disk the settings stay on this floppy. Use a copy: DISKCOPY
+if "%1"=="SET" goto set
 %NETDIR%NETSET SET %1 %2 %3 %4 %5 %6 %7
 if errorlevel 1 goto end
 goto load
+rem The shells use this one: it only remembers the number
+:set
+%NETDIR%NETSET SET %2 %3 %4 %5 %6 %7
+goto end
 :last
 if exist %MTCPCFG% goto load
 %NETDIR%NETSET SET AUTO

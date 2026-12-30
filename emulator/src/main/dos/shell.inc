@@ -1309,11 +1309,19 @@ net_start:                  ; The driver must stay in memory, so DOS gets it whe
     mov si, error_net_on
     jnc .complain
     mov si, question_net
-    call ask_number
+    call ask_who
     jc .done
     cmp byte [line], 0
+    je .again
+    call is_number
     mov si, error_number
-    je .complain
+    jc .complain
+    mov si, name_net        ; NET SET remembers it, so that DOS needs few keys then
+    mov di, text_set
+    mov byte [wait_after], 0
+    call net_command
+    mov byte [line], 0
+.again:
     mov si, text_net
     mov bx, text_again
 .type_and_leave:             ; SI, `line`, BX = parts of what DOS gets
@@ -1353,22 +1361,38 @@ net_start:                  ; The driver must stay in memory, so DOS gets it whe
 .done:
     ret
 
-ask_number:                 ; SI = question. `line` = 1 to 254, or empty. Carry when there is none.
+ask_who:                    ; SI = question. `line` = the answer, may be empty. Carry for Esc.
     mov byte [line], 0
     mov di, line
-    call ask
-    jc .done
+    jmp ask
+
+is_number:                  ; carry when `line` is not 1 to 254, two of these with a dot, or AUTO
     mov si, line
+    mov al, [si]
+    or al, 20h
+    cmp al, 'a'
+    je .good
+    call .part
+    jc .done
+    test al, al
+    jz .good
+    cmp al, '.'
+    jne .bad
+    call .part
+    jc .done
+    test al, al
+    jnz .bad
+.good:
+    clc
+.done:
+    ret
+.part:                      ; AL = what is behind it
     xor cx, cx
-    cmp byte [si], 0
-    je .done
 .digit:
     lodsb
-    test al, al
-    jz .end
     sub al, '0'
     cmp al, 9
-    ja .bad
+    ja .end
     xor ah, ah
     xchg ax, cx
     mov dx, 10
@@ -1377,14 +1401,12 @@ ask_number:                 ; SI = question. `line` = 1 to 254, or empty. Carry 
     cmp cx, 254
     jbe .digit
 .bad:
-    mov si, error_number
-    call message
     stc
     ret
 .end:
     jcxz .bad
+    add al, '0'
     clc
-.done:
     ret
 
 net_share:
@@ -1394,33 +1416,35 @@ net_share:
     jmp net_run
 net_open:
     mov si, question_open
-    mov bx, name_ftp
-    jmp net_other
+    call ask_who
+    jc net_start.done
+    cmp byte [line], 0
+    je net_start.done
+    mov si, name_netset
+    mov di, text_ftp
+    jmp net_run
 net_ping:
     mov si, question_ping
-    mov bx, name_ping
-net_other:
-    push bx
-    call ask_number
-    pop si
-    jc ask_number.done
-    cmp byte [line], 0
-    je ask_number.done
-    mov di, text_address
+    call ask_who
+    jc net_start.done
+    mov si, name_net
+    mov di, text_test
     jmp net_run
 net_talk:
     mov si, question_talk
-    call ask_number
-    jc ask_number.done
+    call ask_who
+    jc net_start.done
     mov si, name_chat
     mov di, text_space
     jmp net_run
 net_gate:
     call ask_port
-    jc ask_number.done
+    jc net_start.done
     mov si, name_gate
     mov di, text_space
 net_run:                    ; SI = program, DI = what goes between its name and `line`
+    mov byte [wait_after], 1
+net_command:
     push di
     push si
     mov di, program
@@ -1428,19 +1452,22 @@ net_run:                    ; SI = program, DI = what goes between its name and 
     pop ax
     mov si, error_net
     jc .complain
+    cmp ax, name_net        ; it finds out itself what is wrong
+    je .start
     call net_running
     mov si, error_net_off
     jc .complain
+.start:
     mov si, program
     call begin_command
     pop si
     call add_text
     mov si, line
     call add_text
-    mov byte [wait_after], 1
     call run_command
     jmp look_again
 .complain:
+    mov byte [wait_after], 0
     pop di
     jmp message
 
@@ -2153,16 +2180,17 @@ name_xfer   db 'XFER.COM', 0
 name_net    db 'NET.BAT', 0
 name_novak  db 'NOVAK.BAT', 0
 name_share  db 'SHARE.BAT', 0
-name_ftp    db 'FTP.EXE', 0
+name_netset db 'NETSET.COM', 0
 name_chat   db 'CHAT.BAT', 0
-name_ping   db 'PING.EXE', 0
 name_gate   db 'GATE.COM', 0
 text_again  db 13, SELF_NAME, 13, 0
-text_net    db 'NET ', 0
+text_net    db 'NET', 0
+text_set    db ' SET ', 0
+text_test   db ' TEST ', 0
+text_ftp    db ' FTP ', 0
 text_novak  db 'NOVAK . ', 0
 text_after_novak db SELF_NAME, 13, 0
 text_space  db ' ', 0
-text_address db ' 192.168.1.', 0
 driver_mark db 'PKT DRVR'
 name_shell  db 'COMMAND.COM', 0
 
@@ -2203,10 +2231,10 @@ command_format db 'FORMAT ', 0
 command_diskcopy db 'DISKCOPY ', 0
 question_run db 'What should DOS do?', 0
 question_port db 'Through which COM port, 1 to 4?', 0
-question_net db 'Which number should this computer have, 1 to 254?', 10, 'No two in the network may have the same.', 0
-question_open db 'Whose files, 1 to 254? User and password: guest', 0
-question_ping db 'Which computer, 1 to 254?', 0
-question_talk db 'Call which computer, 1 to 254?', 10, 'Leave it empty to wait for a call.', 0
+question_net db 'Number of this computer: 5, or 2.5 in network 2.', 10, 'AUTO: from a server. Empty: the same as last time.', 0
+question_open db 'Whose files? A number or name. User, password: guest', 0
+question_ping db 'Which computer? A number or name.', 10, 'Leave it empty to test only this one.', 0
+question_talk db 'Call which computer? A number or name.', 10, 'Leave it empty to wait for a call.', 0
 question_drive db 'Which drive, A or B?', 0
 question_leave db LEAVING, 0
 question_text db 'This kind of file is not known.', 10, 'Open it as text?', 0
@@ -2235,7 +2263,7 @@ error_novak db SELF, ' needs the Novak floppy for this.', 10, 'Put it in and run
 error_net_card db 'There is no network card in this computer.', 10, 'It needs an NE1000, an NE2000 or a WaveLAN card.', 0
 error_net_on db 'The network is running already.', 0
 error_net_off db 'The network is not running.', 10, 'Choose "Start network" first.', 0
-error_number db 'It must be a number from 1 to 254.', 0
+error_number db 'Use numbers from 1 to 254, such as 5 or 2.5.', 0
 
 last_look   dw 0
 in_folder   db 0

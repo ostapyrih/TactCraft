@@ -889,7 +889,7 @@ menu_network dw net_start, .start, 0, net_share, .share, 0, net_open, .open, 0, 
 .share      db 'Share my files', 0
 .open       db 'Files of a computer...', 0
 .talk       db 'Talk...', 0
-.ping       db 'Does it answer?...', 0
+.ping       db 'Test the network...', 0
 .gate       db 'Join by radio...', 0
 .login      db 'Novak server...', 0
 

@@ -1951,7 +1951,7 @@ MENUS       equ (menus.end-menus)/2
             dw net_talk
             db 'Talk...', 0, 0
             dw net_ping
-            db 'Does it answer?...', 0, 0
+            db 'Test the network...', 0, 0
             dw net_gate
             db 'Join by radio...', 0, 0
             dw net_login

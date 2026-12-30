@@ -297,22 +297,23 @@ class ViknaTest {
         see("The network is not running");
         keys(ENTER);
         keys(HOME, END, ENTER, ENTER);
-        see("No two in the network");
+        see("Number of this computer");
         c.type("255\r");
         see("from 1 to 254");
         keys(ENTER);
         keys(HOME, END, ENTER, ENTER);
-        see("No two in the network");
-        c.type("254\r");
-        c.await("IPADDR 192.168.1.254", 60);
+        see("Number of this computer");
+        c.type("2.254\r");
+        c.await("IPADDR 192.168.2.254", 60);
         see("DOS prompt");
         keys(HOME, END, ENTER, ENTER);
         see("running already");
         keys(ENTER);
-        keys(HOME, END, ENTER, UP, UP, UP, ENTER);  // "Does it answer?"
+        keys(HOME, END, ENTER, UP, UP, UP, ENTER);  // "Test the network"
         see("Which computer");
         c.type("9\r");
-        c.await("Sending ICMP packets to 192.168.1.9", 60);
+        c.await("192.168.2.9", 60);
+        c.await("Nobody has this address here", 60);
         c.await("Press any key to return", 60);
         keys(ENTER);
         see("DOS prompt");
