@@ -116,3 +116,6 @@ assemble gate
 assemble netcard
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"
 build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt
+sizes=720
+tools/build_novak.sh "$work/disk/SERVER.COM"
+build_floppy novak NOVAK_NW311 novak/readme.txt
