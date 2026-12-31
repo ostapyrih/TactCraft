@@ -36,7 +36,7 @@ public final class Archive {
     /** Programs from GitHub, beside the others in tactcraft/github. Null when whoever runs the server does not want them. */
     public static Catalog catalog() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (catalog == null && server != null && Config.ARCHIVE_GITHUB.get()) {
+        if (catalog == null && server != null && Config.ARCHIVE_GITHUB.get() && !Boolean.getBoolean("tactcraft.offline")) {
             catalog = new Catalog(server.getWorldPath(LevelResource.ROOT).resolve(TactCraft.ID).resolve("github"), Web.real(), System::currentTimeMillis,
                     new Catalog.Settings(Config.ARCHIVE_TOPIC.get(), List.copyOf(Config.ARCHIVE_AUTHORS.get()), List.copyOf(Config.ARCHIVE_HIDDEN.get()),
                             Config.ARCHIVE_MEGABYTES.get() * 1_000_000L));

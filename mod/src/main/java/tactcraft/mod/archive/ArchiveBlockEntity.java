@@ -1,14 +1,25 @@
 package tactcraft.mod.archive;
 
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredItem;
-import tactcraft.archive.ArchivePort;
+import tactcraft.api.EthernetHost;
+import tactcraft.api.EthernetSockets;
+import tactcraft.api.SocketPlace;
 import tactcraft.archive.ArchivePort.Kind;
+import tactcraft.archive.ArchivePort;
+import tactcraft.archive.FtpServer;
+import tactcraft.archive.IpHost;
 import tactcraft.archive.Library;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Config;
@@ -21,11 +32,23 @@ import tactcraft.mod.telephone.PhoneModemBlockEntity;
 import tactcraft.mod.walkie.ChargerBlockEntity;
 
 /** Connects an {@link ArchivePort} to its cable and the mains. */
-public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
+public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements EthernetHost {
     private static final double IDLE_WATTS = 15, BUSY_WATTS = 25;
     /** At 9600 baud, in a twentieth of a second. */
     private static final int CHARACTERS = 48;
 
+    static final Vec3 SERIAL = new Vec3(8, 7, 15.26), NETWORK = new Vec3(12, 7, 15.2);
+
+    private final EthernetSockets network = EthernetSockets.create(this, List.of(new SocketPlace(NETWORK.x, NETWORK.y, NETWORK.z, Direction.SOUTH)),
+            (socket, frames) -> {
+                if (this.host != null) {
+                    frames.forEach(this.host::receive);
+                }
+            });
+    /** The network part, only while there is a library. */
+    private IpHost host;
+    private FtpServer server;
+    private int number;
     private ArchivePort port;
     private boolean on;
 
@@ -34,14 +57,14 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
     }
 
     @Override
-    public Vec3 serialSocket() { return new Vec3(8, 7, 15.26); }
+    public Vec3 serialSocket() { return SERIAL; }
 
     /** It connects to a modem as well as to a computer. */
     @Override
     public DeferredItem<Item> cableItem() { return null; }
 
     @Override
-    protected double demand() { return port != null && port.isBusy() ? BUSY_WATTS : IDLE_WATTS; }
+    protected double demand() { return port != null && (port.isBusy() || server.callers() > 0) ? BUSY_WATTS : IDLE_WATTS; }
 
     @Override
     protected boolean isWorking() { return on && port != null; }
@@ -65,11 +88,14 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
             level.setBlock(worldPosition, getBlockState().setValue(ArchiveBlock.ON, on), Block.UPDATE_CLIENTS);
             if (!on && port != null) {
                 port.reset();
+                host.reset();
             }
         }
         if (on && port == null) {
             Library library = Archive.library();
             if (library != null) {
+                host = new IpHost(card(), number);
+                server = new FtpServer(host, library, Archive.catalog());
                 port = new ArchivePort(library, Archive.catalog(), System::currentTimeMillis, Config.ARCHIVE_UPLOADS);
             }
         }
@@ -78,7 +104,48 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
         }
     }
 
+    /** An address that no factory gives out, the same one always at this place. */
+    private byte[] card() {
+        long place = (worldPosition.asLong() * 31 + level.dimension().location().hashCode()) * 0x9E3779B97F4A7C15L;
+        byte[] card = Arrays.copyOf(ByteBuffer.allocate(8).putLong(place).array(), 6);
+        card[0] = 2;
+        return card;
+    }
+
+    private void useNetwork() {
+        network.tick();
+        if (network.link(0) != EthernetSockets.Link.GOOD) {
+            host.reset();
+            return;
+        }
+        host.tick();
+        server.tick();
+        network.send(0, host.takeFrames());
+        if (host.saved() != number) {
+            number = host.saved();
+            setChanged();
+        }
+    }
+
+    @Override
+    public EthernetSockets ethernetSockets() { return network; }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        network.save(tag);
+        tag.putInt("number", number);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        network.load(tag);
+        number = tag.getInt("number");
+    }
+
     private void work() {
+        useNetwork();
         SerialPeer peer = SerialPeer.at(level, cable(0));
         int lines = peer == null ? 0 : peer.linesFrom(cable(0).port());
         boolean modem = peer instanceof PhoneModemBlockEntity || peer instanceof ChargerBlockEntity;
@@ -94,7 +161,12 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
     Component describe() {
         String state = !isWorking() ? "off" : cable(0) == null ? "no_cable" : port.isSending() ? "copying" : port.isBusy() ? "busy" : "ready";
         Library library = Archive.library();
-        return Component.translatable("message.tactcraft.archive_" + state, library == null ? 0 : library.programs().size());
+        int programs = library == null ? 0 : library.programs().size() + (Archive.catalog() == null ? 0 : Archive.catalog().programs().size());
+        if (isWorking() && host.number() > 0) {
+            Component ftp = Component.translatable("message.tactcraft.archive_network", host.number());
+            return state.equals("no_cable") ? ftp : Component.translatable("message.tactcraft.archive_" + state, programs).append(". ").append(ftp);
+        }
+        return Component.translatable("message.tactcraft.archive_" + state, programs);
     }
 
     boolean pullCable() { return pullSerial(); }

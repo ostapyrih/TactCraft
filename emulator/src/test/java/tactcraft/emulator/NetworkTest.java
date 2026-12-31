@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -163,6 +164,7 @@ class NetworkTest {
         for (Console from : cable) {
             List<EthernetFrame> sent = new ArrayList<>(from.machine.takeFrames(port(from, cable)));
             sent.removeIf(f -> loss > 0 && ++frames % loss == 0);
+            seen.addAll(sent);
             if (!sent.isEmpty()) {
                 cable.stream().filter(c -> c != from).forEach(c -> c.machine.receiveFrames(port(c, cable), sent));
             }
@@ -176,6 +178,8 @@ class NetworkTest {
 
     private final List<List<Console>> cables = new ArrayList<>();
     private Runnable link = () -> { };
+    /** For whoever listens to the cable. */
+    private final List<EthernetFrame> seen = new ArrayList<>();
     private int loss, frames;  // every so manieth frame gets lost
 
     private void run(int ticks) {
@@ -473,6 +477,67 @@ class NetworkTest {
         await(client, "Hello from one", 20);
         type(client, "Hello yourself\r");
         await(other, "Hello yourself", 20);
+    }
+
+    /** The ender archive on the cable: its programs with FTP.EXE, while every ninth frame gets lost. */
+    @Test
+    void theArchiveIsOnTheNetwork(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[3];
+        Console a = computer(1, disks), b = computer(2, disks);
+        cables.add(new ArrayList<>(List.of(a, b)));
+        tactcraft.archive.Library library = new tactcraft.archive.Library(directory, 4_000_000);
+        byte[] code = new byte[30_000];
+        new java.util.Random(1).nextBytes(code);
+        library.publish("SNAKE", "Eats apples", "Ivan", "XT, CGA", 1, Map.of("SNAKE.COM", code, "SNAKE.TXT", "How to play".getBytes()), "secret");
+        tactcraft.archive.IpHost host = new tactcraft.archive.IpHost(new byte[] {2, 0, 0, 0, 0, 1}, 0);
+        tactcraft.archive.FtpServer server = new tactcraft.archive.FtpServer(host, library, null);
+        int[] count = new int[1];
+        link = () -> {
+            seen.forEach(frame -> host.receive(frame.data()));
+            seen.clear();
+            host.tick();
+            server.tick();
+            List<EthernetFrame> frames = host.takeFrames().stream().filter(f -> loss == 0 || ++count[0] % loss != 0).map(f -> new EthernetFrame(0, f)).toList();
+            a.machine.receiveFrames(NET, frames);
+            b.machine.receiveFrames(NET, frames);
+        };
+        run(60);
+        assertEquals(250, host.number());
+        type(a, "ping 192.168.1.250\r");
+        await(a, "Replies received: 4", 30);
+        for (Console c : List.of(a, b)) {
+            type(c, "cls\rftp 192.168.1.250\r");
+            await(c, "Userid", 30);
+            type(c, "guest\r");
+            await(c, "Password", 30);
+            type(c, "guest\r");
+            await(c, "logged in", 30);
+        }
+        assertEquals(2, server.callers());
+        type(a, "dir\r");
+        await(a, "SNAKE", 30);
+        await(a, "226", 30);
+        loss = 9;
+        type(a, "cd snake\r");
+        await(a, "You are in /SNAKE", 60);
+        type(a, "get snake.com\r");
+        await(a, "30000 bytes", 120);
+        loss = 0;
+        type(b, "get list.txt con\r");
+        await(b, "SNAKE    Ivan: Eats apples (XT, CGA)", 60);
+        type(b, "xfermode port\r");
+        type(b, "cd snake\r");
+        await(b, "You are in /SNAKE", 30);
+        type(b, "get snake.txt\r");
+        await(b, "11 bytes", 60);
+        for (Console c : List.of(a, b)) {
+            type(c, "quit\r");
+            await(c, "B:\\>", 30);
+        }
+        run(40);
+        assertEquals(0, server.callers());
+        String floppy = new String(disks[1].image(), java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertTrue(floppy.contains(new String(code, 0, 512, java.nio.charset.StandardCharsets.ISO_8859_1)), "another file");
     }
 
     @Test

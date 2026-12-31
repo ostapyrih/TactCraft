@@ -49,6 +49,7 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', 'tactcraft'
+            systemProperty 'tactcraft.offline', 'true'  // tests ask nobody on the internet
         }
         demo {
             client()

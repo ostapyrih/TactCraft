@@ -194,4 +194,52 @@ public final class ArchiveTests {
                 .thenExecute(() -> leave(test, player))
                 .thenSucceed();
     }
+
+    /** FTP through a hub, with two cables at the archive. */
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void archiveIsOnTheNetwork(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS), upper = at.above(2), hub = at.above(4);
+        ServerPlayer player = enter(test);
+        PcCaseBlockEntity pc = NetworkTests.at(player, at, tactcraft.mod.computer.CaseType.AT, Registry.CARD_NE2000);
+        ArchiveBlockEntity archive = archive(level, upper);
+        NetworkTests.hub(player, hub);
+        for (BlockPos each : new BlockPos[] {upper, hub}) {
+            TestPower.connect(level, each, Direction.NORTH, each);
+        }
+        hold(player, Registry.NETWORK_UTP_CABLE);
+        ComputerTests.clickPort(player, at, 4);
+        NetworkTests.socket(player, hub, 0);
+        test.assertTrue(player.getMainHandItem().isEmpty(), "the computer");
+        hold(player, Registry.NETWORK_UTP_CABLE);
+        click(player, upper, Direction.SOUTH, 4, 7);
+        NetworkTests.socket(player, hub, 1);
+        test.assertTrue(player.getMainHandItem().isEmpty(), "the archive");
+        PhoneTests.emptyHand(player);
+        start(test, player, pc, "")
+                .thenExecute(() -> type(pc, "net 1\r"))
+                .thenWaitUntil(() -> see(test, pc, "FTPSRV_PASSWORD"))
+                .thenIdle(20)
+                .thenExecute(() -> type(pc, "ftp 192."))  // the keyboard buffer has room for 15
+                .thenWaitUntil(() -> see(test, pc, ">ftp 192."))
+                .thenExecute(() -> type(pc, "168.1.250\r"))
+                .thenWaitUntil(() -> see(test, pc, "Userid"))
+                .thenExecute(() -> type(pc, "guest\r"))
+                .thenWaitUntil(() -> see(test, pc, "Password"))
+                .thenExecute(() -> type(pc, "guest\r"))
+                .thenWaitUntil(() -> see(test, pc, "logged in"))
+                .thenIdle(20)
+                .thenExecute(() -> type(pc, "cd snake\r"))
+                .thenWaitUntil(() -> see(test, pc, "You are in /SNAKE"))
+                .thenIdle(20)
+                .thenExecute(() -> type(pc, "get snake.com\r"))
+                .thenWaitUntil(() -> see(test, pc, "700 bytes"))
+                .thenExecute(() -> {
+                    hold(player, Registry.SCREWDRIVER);
+                    click(player, upper, Direction.SOUTH, 4, 7);
+                    test.assertTrue(player.getInventory().contains(Registry.NETWORK_UTP_CABLE.toStack()), "the screwdriver");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
 }

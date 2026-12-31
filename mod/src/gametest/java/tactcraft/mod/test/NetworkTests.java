@@ -225,7 +225,7 @@ public final class NetworkTests {
         return pc;
     }
 
-    private static HubBlockEntity hub(ServerPlayer player, BlockPos pos) {
+    static HubBlockEntity hub(ServerPlayer player, BlockPos pos) {
         player.level().setBlockAndUpdate(pos, Registry.NETWORK_HUB.get().defaultBlockState());
         return (HubBlockEntity) player.level().getBlockEntity(pos);
     }

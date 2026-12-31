@@ -2,6 +2,7 @@ package tactcraft.mod.archive;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
@@ -64,18 +66,33 @@ public final class ArchiveBlock extends FacingBlock implements EntityBlock {
             if (archive.pullCable()) {
                 Cables.drop(level, pos, Registry.SERIAL_CABLE);
             }
+            if (!level.isClientSide) {
+                archive.ethernetSockets().remove();
+            }
         }
         super.onRemove(state, level, pos, next, moved);
+    }
+
+    /** Whether the point is nearer to the network socket than to the serial one. */
+    private static boolean isAtNetwork(BlockState state, BlockPos pos, BlockHitResult hit) {
+        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        Direction facing = state.getValue(FACING);
+        return at.distanceToSqr(turned(facing, ArchiveBlockEntity.NETWORK)) < at.distanceToSqr(turned(facing, ArchiveBlockEntity.SERIAL));
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean cable = stack.is(Registry.SERIAL_CABLE.get());
-        if (!cable && !stack.is(Registry.SCREWDRIVER.get())) {
+        if (!cable && !stack.is(Registry.SCREWDRIVER.get()) && !stack.is(Registry.NETWORK_UTP_CABLE.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArchiveBlockEntity archive) {
+            // A screwdriver takes the cable that it points at, or else the only one
+            boolean network = isAtNetwork(state, pos, hit) || archive.cable(0) == null;
+            if (!cable && network && archive.ethernetSockets().use(player, stack, hit.getLocation())) {
+                return ItemInteractionResult.SUCCESS;
+            }
             if (cable) {
                 Cables.useSerialCable(player, stack, archive, -1);
             } else if (archive.pullCable()) {
