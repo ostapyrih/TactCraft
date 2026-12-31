@@ -22,6 +22,8 @@ programs: [novak, login]
 | `LOAD DNS` | імена замість номерів. `HOST ADD SHOP 5`, `HOST DELETE SHOP`, `HOST` |
 | `LOAD DHCP FROM=100 TO=199` | роздає адреси тим, хто пише `NET AUTO`. `LEASES` показує кому |
 | `MIRROR START` | другий диск стає [дзеркалом](../novak.html#дзеркало-щоб-нічого-не-зникло) першого. `MIRROR` каже, як справи, `MIRROR STOP` вимикає |
+| `BACKUP SYS`, `RESTORE SYS`, `TAPE` | [копія на касеті](../novak.html#копія-на-касеті) |
+| `CONSOLE COM1` | консоль ще й на терміналі, `CONSOLE OFF` вимикає |
 | `STARTUP` | що виконується при запуску. `STARTUP ADD LOAD HTTPD`, `STARTUP DELETE 4` |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | диски, пам'ять, карта, час |
 | `NAME` | нова назва сервера |

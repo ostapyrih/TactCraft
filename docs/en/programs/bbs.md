@@ -21,5 +21,6 @@ programs: [comm, xfer, pbx]
 | <kbd>G</kbd> | goodbye |
 
 - At the computer itself: <kbd>L</kbd> logs you in, <kbd>K</kbd> in the menu deletes a message, <kbd>Esc</kbd> stops the BBS.
-- One caller at a time.
+- **Several callers at once:** each needs a modem, a number and a port. `bbs 1 5 6 7` answers at four, up to eight lines are possible. Ports from COM5 on are on the {% include i.html id="card_multi_serial" %}.
+- `VBBS` takes one caller at a time.
 - **`VBBS`** is the same in a window of Vikna. They share users, messages and files.

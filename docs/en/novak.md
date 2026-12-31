@@ -104,6 +104,22 @@ With two SCSI disks the server can write everything **to both**. Type `mirror st
 
 A mirror does not help against `del`: what you delete is gone from both.
 
+## A backup on a cassette
+
+A mirror does not bring back what was deleted, a cassette does. Put a {% include i.html id="tape_drive_scsi" %} into the tower and insert a {% include i.html id="tape_cassette" %}.
+
+- `backup sys` writes the volume to the cassette while the server goes on.
+- `tape` shows what is on the cassette and how far it is.
+- `restore sys` brings everything back, `restore sys:public\a.txt` one file. The older files of the cassette replace those of today.
+- **Users and passwords** are on the cassette, too, so a backup can bring a new server to life.
+
+## Without a monitor
+
+![A server with a tape drive, the switch box and its monitor, a terminal on the left](../images/servers.png)
+
+- **Terminal:** connect a {% include i.html id="serial_terminal" %} with a COM cable and type `console com1` on the server. Then the console is at both.
+- **One monitor for several computers:** a {% include i.html id="kvm_switch" %} switches the screen, keyboard and mouse between four.
+
 ## Watch it and switch it off
 
 - `LOAD MONITOR` or <kbd>Alt</kbd>+<kbd>Esc</kbd> shows how busy it is, memory, network frames and how many are there. `CONNECTIONS` tells who.

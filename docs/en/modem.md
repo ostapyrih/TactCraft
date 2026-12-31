@@ -38,4 +38,6 @@ A BBS answers by itself. Callers sign up, leave messages and exchange files.
 2. Write your greeting into `C:\FREEDOS\BBS.TXT` and put files for callers into the directory `C:\FREEDOS\FILES`.
 3. Give your number to your friends. <kbd>L</kbd> lets you in at the computer itself, <kbd>Esc</kbd> stops the BBS.
 
-A modem serves one caller at a time.
+**Several callers at once.** One modem is one caller. Add a {% include i.html id="card_multi_serial" %}, connect more modems to it, each with a line of its own from the exchange, and start the BBS with the numbers of the ports: `bbs 1 5 6 7`. All callers see the same messages and files.
+
+**Without a computer.** A {% include i.html id="serial_terminal" text="terminal" %} can call a BBS, too: connect it to a modem with a COM cable and type `ATDT` and the number.

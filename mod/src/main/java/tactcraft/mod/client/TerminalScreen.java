@@ -197,7 +197,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
                 graphics.drawCenteredString(font, lines.get(i), left + pictureWidth / 2, top + 4 + i * 10, 0xFFFFE9A8);
             }
         }
-        String hint = screen == null ? "message.tactcraft.switched_off"
+        String hint = screen == null ? terminal() != null ? "message.tactcraft.terminal_off" : "message.tactcraft.switched_off"
                 : problem;
         if (hint != null) {
             graphics.drawCenteredString(font, Component.translatable(hint), width / 2, top + pictureHeight / 2, 0xFFE0E0E0);

@@ -109,6 +109,11 @@
   "uk": "Контролер жорсткого диска MFM",
   "own": true
  },
+ "card_multi_serial": {
+  "en": "Card with 4 COM ports (RJ-45)",
+  "uk": "Карта на 4 COM (RJ-45)",
+  "own": true
+ },
  "card_ne1000": {
   "en": "Network card (NE1000)",
   "uk": "Мережева карта (NE1000)",
@@ -506,6 +511,16 @@
   "uk": "Клавіатура XT",
   "own": true
  },
+ "kvm_cable": {
+  "en": "Switch Box Cable",
+  "uk": "Кабель перемикача",
+  "own": true
+ },
+ "kvm_switch": {
+  "en": "Switch Box for 4 Computers",
+  "uk": "Перемикач на 4 комп'ютери",
+  "own": true
+ },
  "leather": {
   "en": "Leather",
   "uk": "Шкіра"
@@ -883,6 +898,16 @@
   "uk": "Кабель COM",
   "own": true
  },
+ "serial_rj45_cable": {
+  "en": "COM adapter: RJ-45 to DB-25",
+  "uk": "Перехідник COM: RJ-45 і DB-25",
+  "own": true
+ },
+ "serial_terminal": {
+  "en": "Terminal",
+  "uk": "Термінал",
+  "own": true
+ },
  "server_tower": {
   "en": "Server Tower (386)",
   "uk": "Серверна вежа (386)",
@@ -911,9 +936,23 @@
   "en": "Stone button",
   "uk": "Кам'яна кнопка"
  },
+ "string": {
+  "en": "String",
+  "uk": "Нитка"
+ },
  "sugar": {
   "en": "Sugar",
   "uk": "Цукор"
+ },
+ "tape_cassette": {
+  "en": "150 MB Tape Cassette",
+  "uk": "Касета для стримера 150 МБ",
+  "own": true
+ },
+ "tape_drive_scsi": {
+  "en": "150 MB SCSI Tape Drive",
+  "uk": "Стример SCSI 150 МБ",
+  "own": true
  },
  "trunk_cable": {
   "en": "Trunk Cable",

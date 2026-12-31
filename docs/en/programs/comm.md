@@ -20,4 +20,5 @@ programs: [bbs, xfer, term]
 - **To answer a call,** type `ATA` when you see `RING`.
 - **A modem at COM2:** `comm 2`.
 - **`VCOMM`** is the same in a window of Vikna, with the same book.
+- {% include p.html id="remote" %} for a {% include i.html id="serial_terminal" text="terminal" %} is on the same floppy.
 - It also works with a mobile telephone in its charger.

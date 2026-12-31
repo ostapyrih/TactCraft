@@ -284,6 +284,31 @@
     "id": "psu_server",
     "en": "A 300 W power supply for the server tower.",
     "uk": "Блок живлення на 300 Вт для серверної вежі."
+   },
+   {
+    "id": "tape_drive_scsi",
+    "en": "A streamer: writes backups of a server to a cassette.",
+    "uk": "Стример: записує резервні копії сервера на касету."
+   },
+   {
+    "id": "tape_cassette",
+    "en": "A cassette of 150 MB for the backup of a server.",
+    "uk": "Касета на 150 МБ для резервної копії сервера."
+   },
+   {
+    "id": "serial_terminal",
+    "en": "A screen and a keyboard without a computer inside: a second seat at the same computer or server.",
+    "uk": "Екран із клавіатурою без комп'ютера всередині: друге місце за тим самим комп'ютером чи сервером."
+   },
+   {
+    "id": "kvm_switch",
+    "en": "One monitor, keyboard and mouse for four computers.",
+    "uk": "Один монітор, клавіатура й миша на чотири комп'ютери."
+   },
+   {
+    "id": "kvm_cable",
+    "en": "The cable from the switch box to a computer: VGA, keyboard and mouse in one.",
+    "uk": "Кабель від перемикача до комп'ютера: VGA, клавіатура й миша в одному."
    }
   ]
  },
@@ -316,6 +341,16 @@
     "id": "adapter_db25_de9",
     "en": "An adapter between the large and the small COM connector, 25 and 9 pins.",
     "uk": "Перехідник між великим і малим роз'ємом COM, на 25 і на 9 контактів."
+   },
+   {
+    "id": "card_multi_serial",
+    "en": "Four COM ports on one card: several modems for a BBS, or terminals.",
+    "uk": "Чотири порти COM на одній карті: кілька модемів для BBS або термінали."
+   },
+   {
+    "id": "serial_rj45_cable",
+    "en": "Adapter for the card with 4 COM ports: from RJ-45 to the usual DB-25 plug.",
+    "uk": "Перехідник для карти на 4 порти COM: з RJ-45 на звичайний роз'єм DB-25."
    },
    {
     "id": "card_parallel",

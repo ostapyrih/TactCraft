@@ -75,6 +75,7 @@ public final class ClientDemo {
                             case "eras" -> buildEras(level);
                             case "palmtop" -> buildPalmtop(level);
                             case "drives" -> buildDrives(level);
+                            case "servers" -> buildServers(level);
                             default -> build(level);
                         }
                     });
@@ -98,6 +99,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("servers")) {
+                    server(ClientDemo::buildServers);
+                    step = 1199;
                 } else if (SHOW.equals("drives")) {
                     server(ClientDemo::buildDrives);
                     step = 909;
@@ -114,6 +118,45 @@ public final class ClientDemo {
                     server(ClientDemo::build);
                 }
             });
+            case 1200 -> when(true, 40, () -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(60);
+                server(level -> {
+                    for (int x : new int[] {-3, 0, 4}) {
+                        computer(level, SERVERS.east(x)).togglePower(level.getServer().getPlayerList().getPlayers().getFirst());
+                    }
+                });
+            });
+            case 1201 -> when(true, 300, () -> server(level -> {
+                ComputerTests.type(computer(level, SERVERS.east(4)), 0x01, 0x81);
+            }));
+            case 1202 -> when(true, 200, () -> server(level -> ComputerTests.type(computer(level, SERVERS.east(4)), "\r\rb:remote\r")));
+            case 1203 -> when(true, 80, () -> {
+                shoot("servers");
+                server(level -> at(level, 0.6, -60.2, 0.2, 0, 25));
+            });
+            case 1204 -> when(true, 20, () -> {
+                shoot("server_front");
+                server(level -> at(level, -1.5, -59.8, 0.1, 0, 35));
+            });
+            case 1205 -> when(true, 20, () -> {
+                shoot("switch_box");
+                server(level -> at(level, 0.5, -59.2, 5.6, 170, 35));
+            });
+            case 1206 -> when(true, 20, () -> {
+                shoot("servers_back");
+                mc.options.fov().set(30);
+                server(level -> at(level, 4.5, -59.9, 5.6, 180, 27));
+            });
+            case 1207 -> when(true, 20, () -> {
+                shoot("com_card");
+                mc.options.hideGui = false;
+                ClientAccess.openTerminal(SERVERS.east(6));
+            });
+            case 1208 -> when(true, 20, () -> shoot("terminal_screen"));
+            case 1209 -> when(true, 1, () -> ClientAccess.openTerminal(SERVERS.east(4)));
+            case 1210 -> when(true, 20, () -> shoot("terminal_computer"));
+            case 1211 -> when(true, 1, mc::stop);
             case 1100 -> when(true, 60, () -> {
                 server(ClientDemo::switchOnAll);
                 mc.options.renderDistance().set(6);
@@ -883,6 +926,63 @@ public final class ClientDemo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         at(level, 1.0, -59.4, -0.4, 8, 42);
+    }
+
+    private static final BlockPos SERVERS = new BlockPos(0, -60, 2);
+
+    /** A server with a streamer and a tower at one switch box; an XT with a card for more serial ports and a terminal. */
+    private static void buildServers(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        BlockPos tower = SERVERS.west(3), box = SERVERS.west(1).north(0), screen = SERVERS.west(2), keys = SERVERS.west(2).north();
+        PcCaseBlockEntity server = TestComputer.build(level, SERVERS, Direction.NORTH, tactcraft.mod.computer.CaseType.SERVER);
+        TestComputer.build(level, tower, Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER);
+        for (BlockPos pos : new BlockPos[] {SERVERS, tower}) {
+            for (BlockPos old : new BlockPos[] {pos.above(), pos.north()}) {
+                level.setBlockAndUpdate(old, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        }
+        TestComputer.put(server, tactcraft.mod.computer.CaseInventory.TAPE_DRIVE, Registry.TAPE_DRIVE);
+        PhoneTests.hold(player, Registry.TAPE_CASSETTE);
+        ComputerTests.click(player, SERVERS, Direction.NORTH, 8, 9.5);
+        MobileTests.place(level, box, Registry.KVM, Direction.NORTH);
+        MobileTests.place(level, screen, Registry.MONITOR_VGA, Direction.NORTH);
+        MobileTests.place(level, keys, Registry.KEYBOARD_PS2, Direction.NORTH);
+        for (BlockPos pos : new BlockPos[] {SERVERS, tower}) {
+            PhoneTests.hold(player, Registry.KVM_CABLE);
+            ComputerTests.click(player, box, Direction.UP, 0.2);
+            ComputerTests.click(player, pos, Direction.SOUTH, 0.2);
+        }
+        PhoneTests.hold(player, Registry.VGA_CABLE);
+        ComputerTests.click(player, screen, Direction.SOUTH, 0.2);
+        ComputerTests.click(player, box, Direction.UP, 0.2);
+        ((tactcraft.mod.block.PeripheralBlockEntity) level.getBlockEntity(keys)).connect(box);
+
+        BlockPos xt = SERVERS.east(4), terminal = SERVERS.east(6);
+        PcCaseBlockEntity pc = TestComputer.build(level, xt, Direction.NORTH, true);
+        TestComputer.put(pc, 10, Registry.CARD_SERIAL);
+        TestComputer.put(pc, 11, Registry.CARD_MULTI_SERIAL);
+        pc.insertFloppy(player, Registry.FLOPPY_FREEDOS.toStack(), 0);
+        if (pc.parts().getStackInSlot(tactcraft.mod.computer.CaseInventory.FIRST_DRIVE + 1).isEmpty()) {
+            TestComputer.put(pc, tactcraft.mod.computer.CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K);
+        }
+        pc.insertFloppy(player, Registry.FLOPPY_COMM.toStack(), 1);
+        pc.parts().setStackInSlot(9, net.minecraft.world.item.ItemStack.EMPTY);
+        pc.parts().setStackInSlot(14, net.minecraft.world.item.ItemStack.EMPTY);
+        MobileTests.place(level, terminal, Registry.TERMINAL, Direction.NORTH);
+        TestPower.connect(level, terminal, Direction.NORTH, terminal);
+        TestPower.connect(level, screen, Direction.NORTH, screen);
+        PhoneTests.hold(player, Registry.SERIAL_CABLE);
+        ComputerTests.click(player, xt, Direction.SOUTH, 0.2);
+        ComputerTests.click(player, terminal, Direction.SOUTH, 0.2);
+        for (int i = 0; i < 2; i++) {
+            PhoneTests.hold(player, Registry.SERIAL_RJ45_CABLE);
+            ComputerTests.click(player, xt, Direction.SOUTH, 0.2);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        at(level, 1.5, -58.8, -2.5, 0, 25);
     }
 
     private static final BlockPos AT = new BlockPos(0, -60, 2), TOWER = AT.east(3);

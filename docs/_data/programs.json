@@ -281,6 +281,15 @@
     },
     "en": "Calls another computer or a BBS by modem. It has a telephone book and sends files.",
     "uk": "Дзвонить модемом на інший комп'ютер або BBS. Має телефонну книгу й передає файли."
+   },
+   {
+    "id": "remote",
+    "name": {
+     "en": "REMOTE",
+     "uk": "REMOTE"
+    },
+    "en": "Gives a terminal the same DOS prompt that the screen of the computer has.",
+    "uk": "Дає терміналу той самий командний рядок DOS, що й на екрані комп'ютера."
    }
   ]
  },

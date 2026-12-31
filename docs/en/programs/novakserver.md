@@ -22,6 +22,8 @@ Only for a 386 with 2 MB of memory or more. It starts from DOS and takes the who
 | `LOAD DNS` | names instead of numbers. `HOST ADD SHOP 5`, `HOST DELETE SHOP`, `HOST` |
 | `LOAD DHCP FROM=100 TO=199` | gives addresses to those who type `NET AUTO`. `LEASES` shows to whom |
 | `MIRROR START` | makes the second disk a [mirror](../novak.html#a-mirror-so-that-nothing-gets-lost) of the first. `MIRROR` says how it is, `MIRROR STOP` ends it |
+| `BACKUP SYS`, `RESTORE SYS`, `TAPE` | a [backup on a cassette](../novak.html#a-backup-on-a-cassette) |
+| `CONSOLE COM1` | the console on a terminal, too. `CONSOLE OFF` ends that |
 | `STARTUP` | what runs at each start. `STARTUP ADD LOAD HTTPD`, `STARTUP DELETE 4` |
 | `VOLUMES`, `MEMORY`, `CONFIG`, `TIME` | disks, memory, card, time |
 | `NAME` | a new name for the server |

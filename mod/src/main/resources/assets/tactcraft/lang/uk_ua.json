@@ -48,6 +48,7 @@
   "message.tactcraft.too_many": "На сервері ввімкнено забагато комп'ютерів",
   "message.tactcraft.no_free_drive": "Немає вільного дисковода",
   "message.tactcraft.switched_off": "Комп'ютер вимкнено",
+  "message.tactcraft.terminal_off": "Термінал вимкнено",
   "message.tactcraft.no_keyboard": "Клавіатуру не під'єднано",
   "gui.tactcraft.power": "Живлення",
   "gui.tactcraft.settings": "Налаштування",

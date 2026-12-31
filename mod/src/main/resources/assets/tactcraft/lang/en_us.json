@@ -48,6 +48,7 @@
   "message.tactcraft.too_many": "Too many computers are running on this server",
   "message.tactcraft.no_free_drive": "No free floppy drive",
   "message.tactcraft.switched_off": "The computer is off",
+  "message.tactcraft.terminal_off": "The terminal is off",
   "message.tactcraft.no_keyboard": "No keyboard connected",
   "gui.tactcraft.power": "Power",
   "gui.tactcraft.settings": "Settings",

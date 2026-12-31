@@ -27,7 +27,7 @@ OTHERS = {
     'comparator': ('Redstone comparator', 'Редстоуновий компаратор'), 'note_block': ('Note block', 'Нотний блок'),
     'piston': ('Piston', 'Поршень'), 'stone_button': ('Stone button', "Кам'яна кнопка"), 'paper': ('Paper', 'Папір'),
     'book': ('Book', 'Книга'), 'dried_kelp': ('Dried kelp', 'Сушена ламінарія'), 'sugar': ('Sugar', 'Цукор'),
-    'stick': ('Stick', 'Палиця'), 'brick': ('Brick', 'Цеглина'), 'oak_log': ('Any log', 'Будь-яка колода'),
+    'string': ('String', 'Нитка'), 'stick': ('Stick', 'Палиця'), 'brick': ('Brick', 'Цеглина'), 'oak_log': ('Any log', 'Будь-яка колода'),
     'oak_planks': ('Any planks', 'Будь-які дошки'), 'emerald': ('Emerald', 'Смарагд'),
     'black_dye': ('Black dye', 'Чорний барвник'), 'blue_dye': ('Blue dye', 'Синій барвник'),
     'green_dye': ('Green dye', 'Зелений барвник'), 'lime_dye': ('Lime dye', 'Лаймовий барвник'),
@@ -39,7 +39,7 @@ TAGS = {
     'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget', 'c:ingots/gold': 'gold_ingot',
     'c:dusts/redstone': 'redstone', 'c:dusts/glowstone': 'glowstone_dust', 'c:gems/quartz': 'quartz', 'c:gems/diamond': 'diamond',
     'c:gems/amethyst': 'amethyst_shard',
-    'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
+    'c:strings': 'string', 'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
     'minecraft:planks': 'oak_planks', 'minecraft:buttons': 'stone_button',
 }
 GROUPS = [
@@ -49,8 +49,8 @@ GROUPS = [
         floppy_drive_1200k floppy_drive_720k hard_drive_mfm_40mb monitor_ega keyboard_at mouse_serial'''),
     ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
-    ('server', 'Server', 'Сервер', 'server_tower card_scsi hard_drive_scsi_300mb psu_server'),
-    ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_parallel parallel_cable
+    ('server', 'Server', 'Сервер', 'server_tower card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable'),
+    ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
@@ -132,7 +132,7 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery build'''.split()
+    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery build'''.split()
 FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives dev'.split()
 
 

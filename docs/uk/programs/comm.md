@@ -20,4 +20,5 @@ programs: [bbs, xfer, term]
 - **Відповісти на дзвінок:** коли бачиш `RING`, напиши `ATA`.
 - **Модем на COM2:** `comm 2`.
 - **`VCOMM`** те саме у вікні Vikna, з тією самою книгою.
+- На тій самій дискеті {% include p.html id="remote" %} для {% include i.html id="serial_terminal" text="термінала" %}.
 - Працює і з мобільним телефоном у зарядній підставці.

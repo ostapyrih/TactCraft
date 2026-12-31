@@ -908,6 +908,91 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "tape_drive_scsi",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "gold_ingot",
+     "iron_ingot",
+     "piston",
+     "redstone",
+     "piston",
+     "iron_ingot",
+     "quartz",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "tape_cassette",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget",
+     "string",
+     "black_dye",
+     "string",
+     "",
+     "redstone",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "serial_terminal",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "glass_pane",
+     "iron_ingot",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot",
+     "stone_button",
+     "stone_button",
+     "stone_button"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "kvm_switch",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "stone_button",
+     "stone_button",
+     "stone_button",
+     "iron_ingot",
+     "redstone",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "kvm_cable",
+    "count": 1,
+    "grid": [
+     "",
+     "string",
+     "",
+     "copper_ingot",
+     "vga_cable",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },
@@ -1000,6 +1085,40 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "card_multi_serial",
+    "count": 1,
+    "grid": [
+     "gray_dye",
+     "quartz",
+     "green_dye",
+     "quartz",
+     "redstone",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "serial_rj45_cable",
+    "count": 2,
+    "grid": [
+     "copper_ingot",
+     "iron_nugget",
+     "gray_dye",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": true
    },
    {
     "id": "card_parallel",
