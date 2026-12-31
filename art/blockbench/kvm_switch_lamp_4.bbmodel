@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "kvm_switch_lamp_4",
+  "model_identifier": "kvm_switch_lamp_4",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "lamp",
+      "uuid": "115a2175-e71b-5e7b-93b4-1a436c44d8d0",
+      "type": "cube",
+      "from": [
+        2.8499999999999996,
+        3.05,
+        1.62
+      ],
+      "to": [
+        3.4499999999999997,
+        3.55,
+        1.75
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "115a2175-e71b-5e7b-93b4-1a436c44d8d0"
+  ],
+  "textures": [
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_green.png",
+      "name": "tc_green.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "0",
+      "uuid": "599f2079-df65-5692-ac1a-35383a20845b",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGP025L+n4ECwESJ5lEDRg0YNWAwGQAABT8CiCGD7IAAAAAASUVORK5CYII="
+    }
+  ]
+}

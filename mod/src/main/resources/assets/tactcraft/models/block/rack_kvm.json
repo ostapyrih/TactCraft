@@ -1,633 +1,1881 @@
 {
- "ambientocclusion": false,
- "textures": {
-  "black": "tactcraft:block/tc_black",
-  "blue": "tactcraft:block/tc_blue",
-  "grey": "tactcraft:block/tc_grey",
-  "silver": "tactcraft:block/tc_silver",
-  "particle": "tactcraft:block/tc_dark"
- },
- "elements": [
-  {
-   "name": "body",
-   "from": [
-    1.7,
-    0,
-    1.2
-   ],
-   "to": [
-    14.3,
-    2.3,
-    15
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      12.6,
-      2.3
-     ],
-     "texture": "#black"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      12.6,
-      2.3
-     ],
-     "texture": "#black"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      13.8,
-      2.3
-     ],
-     "texture": "#black"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      13.8,
-      2.3
-     ],
-     "texture": "#black"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      12.6,
-      13.8
-     ],
-     "texture": "#black"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      12.6,
-      13.8
-     ],
-     "texture": "#black"
-    }
-   }
+  "ambientocclusion": false,
+  "textures": {
+    "black": "tactcraft:block/tc_black",
+    "blue": "tactcraft:block/tc_blue",
+    "grey": "tactcraft:block/tc_grey",
+    "silver": "tactcraft:block/tc_silver",
+    "particle": "tactcraft:block/tc_dark",
+    "metal": "tactcraft:block/tc_metal",
+    "green": "tactcraft:block/tc_green",
+    "purple": "tactcraft:block/tc_purple",
+    "cover": "tactcraft:block/rack_chassis_cover",
+    "panel": "tactcraft:block/rack_kvm_face",
+    "digits": "tactcraft:block/rack_channel_digits"
   },
-  {
-   "name": "front panel",
-   "from": [
-    1.5,
-    0,
-    0.95
-   ],
-   "to": [
-    14.5,
-    2.4,
-    1.2
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      13.0,
-      2.4
-     ],
-     "texture": "#grey"
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        1.7,
+        0,
+        1.2
+      ],
+      "to": [
+        14.3,
+        2.3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            12.6,
+            2.3
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            12.6,
+            2.3
+          ],
+          "texture": "#black"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            13.8,
+            2.3
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            13.8,
+            2.3
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "texture": "#cover",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12.6,
+            13.8
+          ],
+          "texture": "#black"
+        }
+      }
     },
-    "south": {
-     "uv": [
-      0,
-      0,
-      13.0,
-      2.4
-     ],
-     "texture": "#grey"
+    {
+      "name": "front panel",
+      "from": [
+        1.5,
+        0,
+        0.95
+      ],
+      "to": [
+        14.5,
+        2.4,
+        1.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            13.0,
+            2.4
+          ],
+          "texture": "#grey"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            2.4
+          ],
+          "texture": "#grey"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            2.4
+          ],
+          "texture": "#grey"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            13.0,
+            1
+          ],
+          "texture": "#grey"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            13.0,
+            1
+          ],
+          "texture": "#grey"
+        }
+      }
     },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      2.4
-     ],
-     "texture": "#grey"
+    {
+      "name": "button 1",
+      "from": [
+        11.700000000000001,
+        0.4,
+        0.65
+      ],
+      "to": [
+        13.1,
+        1.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        }
+      }
     },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      2.4
-     ],
-     "texture": "#grey"
+    {
+      "name": "button 2",
+      "from": [
+        9.200000000000001,
+        0.4,
+        0.65
+      ],
+      "to": [
+        10.6,
+        1.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        }
+      }
     },
-    "up": {
-     "uv": [
-      0,
-      0,
-      13.0,
-      1
-     ],
-     "texture": "#grey"
+    {
+      "name": "button 3",
+      "from": [
+        6.7,
+        0.4,
+        0.65
+      ],
+      "to": [
+        8.1,
+        1.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        }
+      }
     },
-    "down": {
-     "uv": [
-      0,
-      0,
-      13.0,
-      1
-     ],
-     "texture": "#grey"
+    {
+      "name": "button 4",
+      "from": [
+        4.2,
+        0.4,
+        0.65
+      ],
+      "to": [
+        5.6000000000000005,
+        1.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "name": "VGA",
+      "from": [
+        3.2,
+        0.8,
+        15
+      ],
+      "to": [
+        4.8,
+        1.6,
+        15.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1
+          ],
+          "texture": "#blue"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1
+          ],
+          "texture": "#blue"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#blue"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#blue"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1
+          ],
+          "texture": "#blue"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.6,
+            1
+          ],
+          "texture": "#blue"
+        }
+      }
+    },
+    {
+      "name": "keyboard",
+      "from": [
+        7.6,
+        0.8,
+        15
+      ],
+      "to": [
+        8.4,
+        1.6,
+        15.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "texture": "#purple",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "mouse",
+      "from": [
+        9.6,
+        0.8,
+        15
+      ],
+      "to": [
+        10.4,
+        1.6,
+        15.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "from": [
+        1.62,
+        0.17,
+        0.83
+      ],
+      "to": [
+        1.88,
+        0.43,
+        0.86
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "from": [
+        1.62,
+        1.97,
+        0.83
+      ],
+      "to": [
+        1.88,
+        2.23,
+        0.86
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "from": [
+        14.12,
+        0.17,
+        0.83
+      ],
+      "to": [
+        14.38,
+        0.43,
+        0.86
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "from": [
+        14.12,
+        1.97,
+        0.83
+      ],
+      "to": [
+        14.38,
+        2.23,
+        0.86
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#silver"
+        }
+      }
+    },
+    {
+      "name": "VGA insert",
+      "from": [
+        3.44,
+        0.912,
+        15.15
+      ],
+      "to": [
+        4.56,
+        1.488,
+        15.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "VGA pin 0",
+      "from": [
+        3.568,
+        1.08,
+        15.17
+      ],
+      "to": [
+        3.68,
+        1.304,
+        15.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "VGA pin 1",
+      "from": [
+        3.936,
+        1.08,
+        15.17
+      ],
+      "to": [
+        4.048,
+        1.304,
+        15.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "VGA pin 2",
+      "from": [
+        4.304,
+        1.08,
+        15.17
+      ],
+      "to": [
+        4.416,
+        1.304,
+        15.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "keyboard insert",
+      "from": [
+        7.72,
+        0.912,
+        15.15
+      ],
+      "to": [
+        8.28,
+        1.488,
+        15.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "keyboard key",
+      "from": [
+        7.96,
+        0.968,
+        15.17
+      ],
+      "to": [
+        8.04,
+        1.12,
+        15.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "mouse insert",
+      "from": [
+        9.72,
+        0.912,
+        15.15
+      ],
+      "to": [
+        10.28,
+        1.488,
+        15.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "name": "mouse key",
+      "from": [
+        9.96,
+        0.968,
+        15.17
+      ],
+      "to": [
+        10.04,
+        1.12,
+        15.18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "channel 1",
+      "from": [
+        12.15,
+        1.58,
+        0.9
+      ],
+      "to": [
+        12.65,
+        2.04,
+        0.92
+      ],
+      "faces": {
+        "north": {
+          "texture": "#digits",
+          "uv": [
+            0,
+            0,
+            3,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "channel 2",
+      "from": [
+        9.65,
+        1.58,
+        0.9
+      ],
+      "to": [
+        10.15,
+        2.04,
+        0.92
+      ],
+      "faces": {
+        "north": {
+          "texture": "#digits",
+          "uv": [
+            4,
+            0,
+            7,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "channel 3",
+      "from": [
+        7.15,
+        1.58,
+        0.9
+      ],
+      "to": [
+        7.65,
+        2.04,
+        0.92
+      ],
+      "faces": {
+        "north": {
+          "texture": "#digits",
+          "uv": [
+            8,
+            0,
+            11,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "channel 4",
+      "from": [
+        4.65,
+        1.58,
+        0.9
+      ],
+      "to": [
+        5.15,
+        2.04,
+        0.92
+      ],
+      "faces": {
+        "north": {
+          "texture": "#digits",
+          "uv": [
+            12,
+            0,
+            15,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "left mounting ear",
+      "from": [
+        1.5,
+        0.0,
+        0.85
+      ],
+      "to": [
+        2.0,
+        2.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "right mounting ear",
+      "from": [
+        14.0,
+        0.0,
+        0.85
+      ],
+      "to": [
+        14.5,
+        2.4,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
     }
-   }
-  },
-  {
-   "name": "button 1",
-   "from": [
-    11.700000000000001,
-    0.4,
-    0.65
-   ],
-   "to": [
-    13.1,
-    1.4,
-    0.95
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    }
-   }
-  },
-  {
-   "name": "button 2",
-   "from": [
-    9.200000000000001,
-    0.4,
-    0.65
-   ],
-   "to": [
-    10.6,
-    1.4,
-    0.95
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    }
-   }
-  },
-  {
-   "name": "button 3",
-   "from": [
-    6.7,
-    0.4,
-    0.65
-   ],
-   "to": [
-    8.1,
-    1.4,
-    0.95
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    }
-   }
-  },
-  {
-   "name": "button 4",
-   "from": [
-    4.2,
-    0.4,
-    0.65
-   ],
-   "to": [
-    5.6000000000000005,
-    1.4,
-    0.95
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1.4,
-      1
-     ],
-     "texture": "#silver"
-    }
-   }
-  },
-  {
-   "name": "VGA",
-   "from": [
-    3.2,
-    0.8,
-    15
-   ],
-   "to": [
-    4.8,
-    1.6,
-    15.15
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1.6,
-      1
-     ],
-     "texture": "#blue"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1.6,
-      1
-     ],
-     "texture": "#blue"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#blue"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#blue"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1.6,
-      1
-     ],
-     "texture": "#blue"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1.6,
-      1
-     ],
-     "texture": "#blue"
-    }
-   }
-  },
-  {
-   "name": "keyboard",
-   "from": [
-    7.6,
-    0.8,
-    15
-   ],
-   "to": [
-    8.4,
-    1.6,
-    15.15
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    }
-   }
-  },
-  {
-   "name": "mouse",
-   "from": [
-    9.6,
-    0.8,
-    15
-   ],
-   "to": [
-    10.4,
-    1.6,
-    15.15
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#black"
-    }
-   }
-  }
- ]
+  ]
 }
