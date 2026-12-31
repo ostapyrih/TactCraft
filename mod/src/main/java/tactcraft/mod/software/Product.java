@@ -45,6 +45,8 @@ public record Product(Supplier<? extends Item> item, Firm firm, int level, int e
             new Product(Registry.CARTRIDGE_SNAKE, Firm.PIXELON, 2, 6),
             new Product(Registry.CARTRIDGE_TENNIS, Firm.PIXELON, 2, 6),
             new Product(Registry.CARTRIDGE_BRICKS, Firm.PIXELON, 2, 8),
+            new Product(Registry.FLOPPY_GAMEDEV, Firm.PIXELON, 4, 14),
+            new Product(Registry.FLOPPY_GAMEDEV_720K, Firm.PIXELON, 4, 14),
             new Product(Registry.FLOPPY_NOVAKDOS, Firm.NOVAK, 2, 6),
             new Product(Registry.FLOPPY_NOVAKDOS_720K, Firm.NOVAK, 2, 6),
             new Product(Registry.FLOPPY_NOVAK, Firm.NOVAK, 3, 24),

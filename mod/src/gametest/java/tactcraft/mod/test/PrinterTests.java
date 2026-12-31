@@ -41,11 +41,11 @@ public final class PrinterTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, Registry.PARALLEL_CABLE.toStack());
         click(player, at, Direction.SOUTH, 0.2);
         click(player, above, Direction.SOUTH, 0.2);
-        test.assertTrue(printer.computerPos() == null, "there is no card, so there is no port");
+        test.assertTrue(printer.parallelEnd().computerPos() == null, "there is no card, so there is no port");
         TestComputer.put(pc, 11, Registry.CARD_PARALLEL);
         click(player, at, Direction.SOUTH, 0.2);
         click(player, above, Direction.SOUTH, 0.2);
-        test.assertTrue(at.equals(printer.computerPos()) && player.getMainHandItem().isEmpty(), "no cable");
+        test.assertTrue(at.equals(printer.parallelEnd().computerPos()) && player.getMainHandItem().isEmpty(), "no cable");
         player.setItemInHand(InteractionHand.MAIN_HAND, Registry.PRINTER_PAPER.toStack());
         click(player, above, Direction.UP, 0.2);
         test.assertTrue(printer.sheets() == 32 && player.getMainHandItem().isEmpty(), "no paper");
@@ -73,7 +73,7 @@ public final class PrinterTests {
                     test.assertTrue(printer.sheets() == 31, "a sheet is used");
                     pc.parts().setStackInSlot(11, ItemStack.EMPTY);
                 })
-                .thenWaitUntil(() -> test.assertTrue(printer.computerPos() == null, "the port is gone"))
+                .thenWaitUntil(() -> test.assertTrue(printer.parallelEnd().computerPos() == null, "the port is gone"))
                 .thenExecute(() -> {
                     test.getLevel().setBlockAndUpdate(above, Blocks.AIR.defaultBlockState());
                     test.assertTrue(test.getLevel().getBlockState(above).isAir(), "it should stay broken");

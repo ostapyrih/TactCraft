@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,look=empty": {
+      "model": "tactcraft:block/mcu_programmer"
+    },
+    "facing=north,look=chip": {
+      "model": "tactcraft:block/mcu_programmer_chip"
+    },
+    "facing=north,look=writing": {
+      "model": "tactcraft:block/mcu_programmer_writing"
+    },
+    "facing=east,look=empty": {
+      "model": "tactcraft:block/mcu_programmer",
+      "y": 90
+    },
+    "facing=east,look=chip": {
+      "model": "tactcraft:block/mcu_programmer_chip",
+      "y": 90
+    },
+    "facing=east,look=writing": {
+      "model": "tactcraft:block/mcu_programmer_writing",
+      "y": 90
+    },
+    "facing=south,look=empty": {
+      "model": "tactcraft:block/mcu_programmer",
+      "y": 180
+    },
+    "facing=south,look=chip": {
+      "model": "tactcraft:block/mcu_programmer_chip",
+      "y": 180
+    },
+    "facing=south,look=writing": {
+      "model": "tactcraft:block/mcu_programmer_writing",
+      "y": 180
+    },
+    "facing=west,look=empty": {
+      "model": "tactcraft:block/mcu_programmer",
+      "y": 270
+    },
+    "facing=west,look=chip": {
+      "model": "tactcraft:block/mcu_programmer_chip",
+      "y": 270
+    },
+    "facing=west,look=writing": {
+      "model": "tactcraft:block/mcu_programmer_writing",
+      "y": 270
+    }
+  }
+}

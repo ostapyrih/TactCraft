@@ -48,6 +48,8 @@
     "tactcraft:network_switch",
     "tactcraft:server_rack",
     "tactcraft:tv_color",
-    "tactcraft:console_8bit"
+    "tactcraft:console_8bit",
+    "tactcraft:mcu_programmer",
+    "tactcraft:uv_eraser"
   ]
 }

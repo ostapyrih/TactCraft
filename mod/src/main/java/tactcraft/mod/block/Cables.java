@@ -19,7 +19,6 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.NetworkCabling;
 import tactcraft.mod.ethernet.NetworkPorts;
-import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.radio.AntennaUser;
 import tactcraft.mod.radio.RadioDeviceBlockEntity;
 import tactcraft.mod.sound.AudioCables;
@@ -334,7 +333,7 @@ public final class Cables {
         }
     }
 
-    // ---- Parallel cable: from a computer to a printer ----
+    // ---- Parallel cable: from a computer to a printer or to a device for games ----
 
     private static final int PARALLEL_LENGTH = 4;
 
@@ -345,9 +344,13 @@ public final class Cables {
             return;
         }
         BlockEntity first = held(player);
-        PrinterBlockEntity printer = clicked instanceof PrinterBlockEntity p ? p : first instanceof PrinterBlockEntity p ? p : null;
+        ParallelPeer printer = clicked instanceof ParallelPeer p ? p : first instanceof ParallelPeer p ? p : null;
         PcCaseBlockEntity here = PcCaseBlockEntity.at(clicked, port), computer = here != null ? here : PcCaseBlockEntity.at(first, heldPort(player));
         if (here != null && !here.parallel().hasPorts()) {
+            say(player, "no_parallel_port");
+            return;
+        }
+        if (printer != null && printer.parallelSocket() == null) {
             say(player, "no_parallel_port");
             return;
         }
@@ -356,9 +359,9 @@ public final class Cables {
             boolean exact = pointed >= 0 && computer.parallel().number(pointed) > 0;
             at = !exact ? computer.parallel().free() : computer.parallel().cable(pointed) == null ? pointed : -1;
         }
-        if (clicked instanceof PrinterBlockEntity p && p.computerPos() != null || here != null && at < 0) {
+        if (clicked instanceof ParallelPeer p && p.parallelEnd().computerPos() != null || here != null && at < 0) {
             say(player, "port_taken");
-        } else if (printer == null || computer == null || at < 0 || printer.computerPos() != null) {
+        } else if (printer == null || computer == null || at < 0 || printer.parallelEnd().computerPos() != null) {
             hold(player, clicked.getBlockPos(), here != null ? here.firstPort() + at : -1);
             click(player.level(), clicked.getBlockPos(), 1);
             say(player, here != null ? "cable_to_printer" : "cable_to_computer");
@@ -369,7 +372,7 @@ public final class Cables {
             HELD.remove(player);
             cable.consume(1, player);
             click(player.level(), clicked.getBlockPos(), 1.2F);
-            player.displayClientMessage(Component.translatable("message.tactcraft.printer_connected", computer.parallel().number(at)), true);
+            player.displayClientMessage(Component.translatable(printer.isPrinter() ? "message.tactcraft.printer_connected" : "message.tactcraft.lpt_connected", computer.parallel().number(at)), true);
         }
     }
 

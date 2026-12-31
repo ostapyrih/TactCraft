@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ncn",
+    "rbr",
+    "iii"
+  ],
+  "key": {
+    "b": {
+      "item": "tactcraft:bios_chip"
+    },
+    "c": {
+      "tag": "c:ingots/copper"
+    },
+    "i": {
+      "tag": "c:ingots/iron"
+    },
+    "n": {
+      "tag": "c:nuggets/iron"
+    },
+    "r": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:mcu_programmer",
+    "count": 1
+  }
+}

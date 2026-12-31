@@ -385,9 +385,39 @@
     "uk": "Вибивай цеглинки м'ячиком, сам або вдвох."
    },
    {
+    "id": "cartridge_dev",
+    "en": "A cartridge that a PC fills over a cable: try a game at once.",
+    "uk": "Картридж, у який ПК надсилає гру кабелем: миттєва проба."
+   },
+   {
+    "id": "mcu_programmer",
+    "en": "Writes your games from a PC on chips, sixteen in a row if you like.",
+    "uk": "Записує твої ігри з ПК на мікросхеми, хоч шістнадцять підряд."
+   },
+   {
+    "id": "eprom_blank",
+    "en": "A blank chip of 128 KB for the programmer to write a game on.",
+    "uk": "Чиста мікросхема на 128 КБ, на яку програматор пише гру."
+   },
+   {
+    "id": "cartridge_blank",
+    "en": "The shell of a cartridge, for a chip with a game.",
+    "uk": "Корпус картриджа, у який вставляють мікросхему з грою."
+   },
+   {
+    "id": "uv_eraser",
+    "en": "Erases chips with light, for another game.",
+    "uk": "Стирає мікросхеми світлом, щоб записати іншу гру."
+   },
+   {
+    "id": "eprom_written",
+    "en": "A chip with a game that a player has written.",
+    "uk": "Мікросхема з грою, яку записав гравець."
+   },
+   {
     "id": "cartridge_written",
-    "en": "A cartridge with a file that the owner of the server has added.",
-    "uk": "Картридж із файлом, який додав власник сервера."
+    "en": "A cartridge with the game of a player, or with a file of the owner of the server.",
+    "uk": "Картридж із грою гравця або з файлом власника сервера."
    }
   ]
  },

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "rcr",
+    "MBM"
+  ],
+  "key": {
+    "B": {
+      "item": "tactcraft:cartridge_blank"
+    },
+    "M": {
+      "item": "tactcraft:ram_64k"
+    },
+    "c": {
+      "tag": "c:ingots/copper"
+    },
+    "r": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:cartridge_dev",
+    "count": 1
+  }
+}

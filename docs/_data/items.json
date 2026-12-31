@@ -174,9 +174,19 @@
   "uk": "Бездротова карта WaveLAN",
   "own": true
  },
+ "cartridge_blank": {
+  "en": "Empty cartridge",
+  "uk": "Порожній картридж",
+  "own": true
+ },
  "cartridge_bricks": {
   "en": "Cartridge: Bricks",
   "uk": "Картридж «Цеглинки»",
+  "own": true
+ },
+ "cartridge_dev": {
+  "en": "Developer cartridge",
+  "uk": "Картридж розробника",
   "own": true
  },
  "cartridge_snake": {
@@ -272,6 +282,16 @@
   "uk": "Ендер-архів",
   "own": true
  },
+ "eprom_blank": {
+  "en": "Blank chip (EPROM)",
+  "uk": "Чиста мікросхема (EPROM)",
+  "own": true
+ },
+ "eprom_written": {
+  "en": "Chip with a game",
+  "uk": "Мікросхема з грою",
+  "own": true
+ },
  "exchange_battery": {
   "en": "48 V battery",
   "uk": "Батарея 48 В",
@@ -343,6 +363,12 @@
  "floppy_360k_freedos": {
   "en": "FreeDOS Installer Floppy, 5.25\"",
   "uk": "Дискета-інсталятор FreeDOS, 5,25\"",
+  "own": true,
+  "software": true
+ },
+ "floppy_360k_gamedev": {
+  "en": "Game Kit Floppy, 5.25\"",
+  "uk": "Дискета «Набір для ігор», 5,25\"",
   "own": true,
   "software": true
  },
@@ -426,6 +452,12 @@
  "floppy_720k_fun": {
   "en": "Entertainment Pack Floppy, 3.5\"",
   "uk": "Дискета «Entertainment Pack», 3,5\"",
+  "own": true,
+  "software": true
+ },
+ "floppy_720k_gamedev": {
+  "en": "Game Kit Floppy, 3.5\"",
+  "uk": "Дискета «Набір для ігор», 3,5\"",
   "own": true,
   "software": true
  },
@@ -612,6 +644,11 @@
  "mast_section": {
   "en": "Mast Section",
   "uk": "Секція щогли",
+  "own": true
+ },
+ "mcu_programmer": {
+  "en": "Chip programmer",
+  "uk": "Програматор мікросхем",
   "own": true
  },
  "memory_card_1mb": {
@@ -1063,6 +1100,11 @@
  "ups": {
   "en": "Internal UPS",
   "uk": "Вбудований ДБЖ",
+  "own": true
+ },
+ "uv_eraser": {
+  "en": "UV eraser",
+  "uk": "УФ-лампа для мікросхем",
   "own": true
  },
  "vga_cable": {

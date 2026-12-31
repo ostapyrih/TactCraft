@@ -1,0 +1,13 @@
+; Pictures of 8 by 8 dots: a number, then eight rows. The dot is nothing, 1 2 3 are the three colours of a palette.
+; 0 to 255 are for the background, where the letters have 32 to 126. 256 and more are for what moves:
+; picture 1 of a thing that moves is number 257 here.
+
+257 smile
+..2222..
+.222222.
+22322322
+22322322
+22222222
+23222232
+.233332.
+..2222..

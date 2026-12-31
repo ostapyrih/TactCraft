@@ -116,6 +116,15 @@ assemble_window play
 python3 tools/make_recordings.py "$work/disk"
 build_floppy sound BLINCHYK sound/readme.txt sound/install.bat sound/song.txt sound/odejoy.tun sound/shchedr.tun sound/minuet.tun \
     sound/blinchyk.tun play.asm vikna.inc
+games=../../../../console/src/main/games
+nasm -Wall -Werror -i src/main/dos/ -i src/main/resources/tactcraft/emulator/ -f bin src/main/dos/asm65.asm -o "$work/disk/ASM65.COM"
+assemble burn
+nasm -Wall -Werror -dTRY -i src/main/dos/ -f bin src/main/dos/burn.asm -o "$work/disk/TRY.COM"
+assemble edit
+assemble repo
+cp ../console/src/main/resources/tactcraft/cartridge/snake.nes "$work/disk/SNAKE.NES"
+build_floppy gamedev PIXELON_KIT gamedev/readme.txt gamedev/games.txt gamedev/install.bat gamedev/build.bat dev/repo.txt \
+    $games/library.inc $games/snake.asm $games/snake.til $games/empty.asm $games/empty.til
 sizes="1200 720"
 for program in clock calc cards mines paint; do
     assemble $program

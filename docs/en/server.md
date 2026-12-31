@@ -25,6 +25,8 @@ Install the **same version** on the server and for every player.
 | `archiveTopic` | `tactcraft-software` | the topic to look for |
 | `archiveAuthors` | empty | with names from GitHub in it, only these authors are shown |
 | `archiveHidden` | empty | whom to hide: an author or `author/repository` |
+| `cartridgeWriting` | true | whether players can write their games on [cartridges](gamedev.html) |
+| `cartridgeFiles` | false | whether cartridges can be made of `.nes` files on the server. The rights are your matter |
 
 ## tactcraft-common.toml
 

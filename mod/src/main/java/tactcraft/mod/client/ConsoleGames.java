@@ -73,7 +73,7 @@ final class ConsoleGames {
         Game game = new Game(start);
         GAMES.put(start.pos(), game);
         Rom rom = ROMS.get(start.romId());
-        if (rom == null && !start.cartridge().startsWith(Cartridges.FILE)) {
+        if (rom == null && !start.cartridge().startsWith(Cartridges.FILE) && !start.cartridge().startsWith(Cartridges.WRITTEN)) {
             try {
                 rom = read(Cartridges.ofTheMod(start.cartridge()), start.romId());
             } catch (java.io.IOException e) {

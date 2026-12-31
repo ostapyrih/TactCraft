@@ -542,4 +542,4 @@ sprites:
     rts
 
 .segment "TILES"
-    .incbin "tennis.chr"
+    .tiles "tennis.til"

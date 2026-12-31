@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ipi",
+    "rar",
+    "iii"
+  ],
+  "key": {
+    "a": {
+      "tag": "c:gems/amethyst"
+    },
+    "i": {
+      "tag": "c:ingots/iron"
+    },
+    "p": {
+      "tag": "c:glass_panes"
+    },
+    "r": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:uv_eraser",
+    "count": 1
+  }
+}

@@ -17,6 +17,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.computer.CaseInventory;
 import tactcraft.mod.client.ClientAccess;
 import tactcraft.mod.telephone.ExchangeSockets;
 import tactcraft.mod.telephone.LineDevice;
@@ -579,6 +580,91 @@ final class StepsDemo {
             new Step(5, () -> heardGame()),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    /** Between the computer and the set stands the console; the programmer and the eraser are on the other side. */
+    private static final BlockPos BURNER = CASE.east(4), ERASER = CASE.east(5), KIT_CONSOLE = CASE.west(2), KIT_SET = CASE.west(4);
+
+    private static final List<Step> KIT = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                PcCaseBlockEntity pc = TestComputer.build(level, CASE, Direction.NORTH, true);
+                pc.parts().setStackInSlot(9, ItemStack.EMPTY);
+                pc.parts().setStackInSlot(14, ItemStack.EMPTY);
+                TestComputer.put(pc, 9, Registry.CARD_PARALLEL);
+                TestComputer.put(pc, 11, Registry.CARD_PARALLEL);
+                TestComputer.put(pc, CaseInventory.FIRST_FLOPPY, Registry.FLOPPY_FREEDOS);
+                level.setBlockAndUpdate(BURNER, Registry.CHIP_PROGRAMMER.get().defaultBlockState());
+                level.setBlockAndUpdate(ERASER, Registry.ERASER.get().defaultBlockState());
+                level.setBlockAndUpdate(KIT_CONSOLE, Registry.CONSOLE.get().defaultBlockState());
+                level.setBlockAndUpdate(KIT_SET, Registry.TV_WOODEN.get().defaultBlockState());
+                TestPower.connect(level, BURNER.east(2), Direction.NORTH, BURNER);
+                TestPower.plugIn(level, BURNER.east(2), Direction.NORTH, 1, ERASER);
+                TestPower.connect(level, KIT_SET.west(2), Direction.NORTH, KIT_SET);
+                TestPower.plugIn(level, KIT_SET.west(2), Direction.NORTH, 1, KIT_CONSOLE);
+            })),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, Registry.CARTRIDGE_DEV.toStack());
+                look(level, player, at(KIT_CONSOLE, new Vec3(0.9, 1.1, -1.1)), at(KIT_CONSOLE, new Vec3(0.5, 0.2, 0.4)));
+            })),
+            new Step(5, () -> shoot("kit_cartridge")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, Registry.TV_ANTENNA_CABLE.toStack());
+                var console = (tactcraft.mod.console.ConsoleBlockEntity) level.getBlockEntity(KIT_CONSOLE);
+                ComputerTests.click(player, KIT_SET, Direction.WEST, 0.3);
+                tactcraft.mod.tv.AvCables.use(player, player.getMainHandItem(), console, -1);
+                console.togglePower();
+                var tv = (tactcraft.mod.tv.TvBlockEntity) level.getBlockEntity(KIT_SET);
+                tv.press(tactcraft.mod.tv.TvKey.POWER, player);
+                tv.press(tactcraft.mod.tv.TvKey.CHANNEL_3, player);
+                hold(player, Registry.PARALLEL_CABLE.toStack(2));
+                look(level, player, BACK, at(KIT_CONSOLE, new Vec3(8 / 16.0, 5 / 16.0, 9.4 / 16)));
+            })),
+            new Step(5, () -> shoot("kit_cable")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, at(CASE, new Vec3(0.1, 0.9, 2.3)), back(level, 9)))),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, at(BURNER, new Vec3(0.2, 0.9, 2.3)), at(BURNER, new Vec3(0.5, 0.1, 13.9 / 16))))),
+            new Step(5, () -> shoot("kit_programmer_cable")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, at(CASE, new Vec3(0.1, 0.9, 2.3)), back(level, 11)))),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, Registry.EPROM_BLANK.toStack(16));
+                computer(level).togglePower(player);
+                look(level, player, at(CASE, new Vec3(-0.6, 1.4, 2.9)), at(CASE, new Vec3(-0.3, 0.2, 0.8)));
+            })),
+            new Step(5, () -> shoot("kit_back")),
+            new Step(20, () -> server((level, player) -> look(level, player, at(BURNER, new Vec3(0.9, 0.9, -0.9)), at(BURNER, new Vec3(0.5, 0.1, 0.5))))),
+            new Step(5, () -> shoot("kit_chips")),
+            new Step(20, StepsDemo::click),
+            whenShown("Press any key", () -> server((level, player) -> ComputerTests.type(computer(level), 0x01, 0x81))),
+            whenShown("A:\\>", () -> server((level, player) -> TestComputer.put(computer(level), CaseInventory.FIRST_FLOPPY, Registry.FLOPPY_GAMEDEV))),
+            new Step(20, () -> server((level, player) -> ComputerTests.type(computer(level), "try snake\r"))),
+            whenShown("on the cartridge", () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(KIT_CONSOLE, new Vec3(0.2, 1.4, -2.6)), at(KIT_CONSOLE, new Vec3(0.2, 0.5, 0)));
+                ComputerTests.type(computer(level), "burn snake 9\r");
+            })),
+            new Step(60, () -> { }),
+            new Step(5, () -> shoot("kit_try")),
+            whenShown("2 of 9", () -> server((level, player) -> look(level, player, at(BURNER, new Vec3(1.1, 0.9, -1.0)), at(BURNER, new Vec3(0.8, 0.1, 0.5))))),
+            new Step(20, () -> { }),
+            new Step(5, () -> shoot("kit_burn")),
+            new Step(20, () -> ClientAccess.openTerminal(CASE)),
+            new Step(5, () -> shoot("kit_terminal")),
+            new Step(20, () -> Minecraft.getInstance().player.closeContainer()),
+            new Step(20, () -> server((level, player) -> {
+                ItemStack chips = Registry.EPROM_WRITTEN.toStack(3);
+                chips.set(Registry.GAME.get(), new tactcraft.mod.console.WrittenGame("0".repeat(32), "OLD"));
+                hold(player, chips);
+                look(level, player, at(ERASER, new Vec3(0.9, 0.9, -0.9)), at(ERASER, new Vec3(0.5, 0.1, 0.5)));
+            })),
+            new Step(20, StepsDemo::click),
+            new Step(5, () -> shoot("kit_eraser")),
+            new Step(20, StepsDemo::click),
+            new Step(5, () -> shoot("kit_eraser_on")),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
     /** Whether the sound of the game got as far as the mixer. */
     private static void heardGame() {
         try {
@@ -688,6 +774,7 @@ final class StepsDemo {
             case "steps_tv" -> TV;
             case "steps_console" -> CONSOLE;
             case "steps_sound" -> SOUND;
+            case "steps_kit" -> KIT;
             default -> STEPS;
         };
         if (step == 0) {

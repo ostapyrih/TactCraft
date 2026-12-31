@@ -6,9 +6,6 @@
 ;   game_frame    called 60 times a second; carry set when the game is over, with the text of the end in A, X
 ;   song_melody, song_bass
 
-.p02
-.linecont +
-
 PPU_CTRL = $2000
 PPU_MASK = $2001
 PPU_STATUS = $2002
@@ -557,10 +554,8 @@ keep_best:
 
 ; ---- Sound ----
 
-; Effects are what four registers of the second rectangle do by themselves, or of the noise when the first is 0.
-.macro EFFECT duty, sweep, period, length
-    .byte duty, sweep, <(period), >(period) | length << 3
-.endmacro
+; Effects are what four registers of the second rectangle do by themselves, or of the noise when the first is 0:
+; loudness, how the note slides, how low it is (low byte), and the same (high byte) with the length.
 
 SOUND_CLICK = 0
 SOUND_BOUNCE = 4
@@ -572,12 +567,12 @@ SOUND_CRASH = 24
 
 .segment "RODATA"
 effects:
-    EFFECT $83, $08, $0D0, 6
-    EFFECT $83, $08, $17C, 5
-    EFFECT $84, $A3, $150, 5
-    EFFECT $44, $08, $0A9, 6
-    EFFECT $88, $C2, $0F0, 9
-    EFFECT $86, $AA, $1C0, 9
+    .byte $83, $08, $D0, $30
+    .byte $83, $08, $7C, $29
+    .byte $84, $A3, $50, $29
+    .byte $44, $08, $A9, $30
+    .byte $88, $C2, $F0, $48
+    .byte $86, $AA, $C0, $49
     .byte 0, $08, $0B, 9 << 3
 
 .segment "CODE"
@@ -712,12 +707,16 @@ music:
 
 .segment "RODATA"
 ; 55 Hz and up, 48 half tones
-.define PERIODS $7F0, $77E, $712, $6AE, $64E, $5F3, $59F, $54D, $501, $4B9, $475, $435, \
-        $3F8, $3BF, $389, $357, $327, $2F9, $2CF, $2A6, $280, $25C, $23A, $21A, \
-        $1FC, $1DF, $1C4, $1AB, $193, $17C, $167, $152, $13F, $12D, $11C, $10C, \
-        $0FD, $0EF, $0E1, $0D5, $0C9, $0BD, $0B3, $0A9, $09F, $096, $08E, $086
-notes_low:  .lobytes PERIODS
-notes_high: .hibytes PERIODS
+notes_low:
+    .lobytes $7F0, $77E, $712, $6AE, $64E, $5F3, $59F, $54D, $501, $4B9, $475, $435
+    .lobytes $3F8, $3BF, $389, $357, $327, $2F9, $2CF, $2A6, $280, $25C, $23A, $21A
+    .lobytes $1FC, $1DF, $1C4, $1AB, $193, $17C, $167, $152, $13F, $12D, $11C, $10C
+    .lobytes $0FD, $0EF, $0E1, $0D5, $0C9, $0BD, $0B3, $0A9, $09F, $096, $08E, $086
+notes_high:
+    .hibytes $7F0, $77E, $712, $6AE, $64E, $5F3, $59F, $54D, $501, $4B9, $475, $435
+    .hibytes $3F8, $3BF, $389, $357, $327, $2F9, $2CF, $2A6, $280, $25C, $23A, $21A
+    .hibytes $1FC, $1DF, $1C4, $1AB, $193, $17C, $167, $152, $13F, $12D, $11C, $10C
+    .hibytes $0FD, $0EF, $0E1, $0D5, $0C9, $0BD, $0B3, $0A9, $09F, $096, $08E, $086
 A1 = 1
 B1 = 3
 C2 = 4

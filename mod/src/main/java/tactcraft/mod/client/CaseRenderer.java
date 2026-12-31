@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.FloppyType;
@@ -20,10 +21,10 @@ import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.CaseFront;
 import tactcraft.mod.block.CaseFront.Drive;
 import tactcraft.mod.block.PcCaseBlock;
+import tactcraft.mod.block.ParallelPeer;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.ethernet.Coax;
-import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.client.PartModels.Plug;
 
 /** Draws what the model of the case lacks: the second floppy drive, floppies that stick out, cards and their cables. */
@@ -126,14 +127,14 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         BlockPos pos = computer.getBlockPos();
         for (int i = 0; i < CaseBack.CARDS; i++) {
             BlockPos printer = computer.parallel().cable(i);
-            if (printer != null && level.getBlockState(printer).getBlock() instanceof PrinterBlock) {
-                Vec3 socket = computer.socket(i);
-                Direction back = back(computer.getBlockState()), printerBack = back(level.getBlockState(printer));
-                Vec3 to = Vec3.atLowerCornerOf(printer.subtract(pos)).add(0.5, 2.2 / 16, 0.5)
-                        .add(CableRenderer.step(printerBack, 6.5 / 16)).add(CableRenderer.step(printerBack.getCounterClockWise(), 3 / 16.0));
+            if (printer != null && level.getBlockEntity(printer) instanceof ParallelPeer peer && peer.parallelSocket() != null) {
+                Vec3 socket = computer.socket(i), pixels = peer.parallelSocket();
+                Direction back = back(computer.getBlockState()), printerBack = back(((BlockEntity) peer).getBlockState());
+                Vec3 to = Vec3.atLowerCornerOf(printer.subtract(pos)).add(0.5, pixels.y / 16, 0.5)
+                        .add(CableRenderer.step(printerBack, (pixels.z - 8) / 16)).add(CableRenderer.step(printerBack.getCounterClockWise(), (8 - pixels.x) / 16));
                 PartModels.plug(Plug.DB25, level, pos, pose, buffers, socket, back, computer.isLying());
                 CableRenderer.hang(level, pos, pose, buffers, socket, back, to, printerBack, 0.032, CABLE);
-                PartModels.plug(Plug.CENTRONICS, level, pos, pose, buffers, to, printerBack, true);
+                PartModels.plug(peer.isPrinter() ? Plug.CENTRONICS : Plug.DB25, level, pos, pose, buffers, to, printerBack, true);
             }
         }
         SerialCables.draw(computer, pose, buffers);

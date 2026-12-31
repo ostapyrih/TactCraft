@@ -25,6 +25,8 @@ description: "Налаштування TactCraft для власника сер�
 | `archiveTopic` | `tactcraft-software` | за якою темою їх шукати |
 | `archiveAuthors` | порожньо | якщо вписати імена з GitHub, видно лише цих авторів |
 | `archiveHidden` | порожньо | кого сховати: автора або `автор/репозиторій` |
+| `cartridgeWriting` | true | чи можуть гравці записувати свої ігри на [картриджі](gamedev.html) |
+| `cartridgeFiles` | false | чи можна робити картриджі з файлів `.nes` на сервері. Права на тобі |
 
 ## tactcraft-common.toml
 

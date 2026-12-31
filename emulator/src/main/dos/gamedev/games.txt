@@ -1,0 +1,71 @@
+HOW TO MAKE A GAME FOR THE SIMEIKO CONSOLE
+
+Begin with EMPTY.ASM: a smile that walks. Change one thing, then
+
+    build empty
+    try empty
+
+SNAKE.ASM is a whole game to learn from.
+
+
+THE CONSOLE
+
+  Processor 6502, 1.8 MHz, three registers: A, X, Y
+  2 KB of memory, 8 KB more in the cartridge, which a battery keeps
+  Screen of 32 by 30 pictures of 8 by 8 dots, and 64 things that move
+  A cartridge of ours has 32 KB of program and 512 pictures
+
+
+WHAT YOUR GAME HAS TO HAVE
+
+  title_texts   texts of the title screen
+  palettes      32 colours: four times four for the background, four times
+                four for what moves. The first of each four is not drawn
+  song_melody, song_bass
+  game_start    is called when a game begins, while the screen is off
+  game_frame    is called 60 times a second. End it with CLC and RTS, and
+                the game goes on. With SEC and the address of a text in A
+                (low) and X (high) it is over
+
+
+WHAT THE LIBRARY HAS FOR YOU
+
+  pads, pads+1        what is pressed on both gamepads
+  presses, presses+1  what has just been pressed: PAD_LEFT, PAD_RIGHT,
+                      PAD_UP, PAD_DOWN, PAD_A, PAD_B, PAD_SELECT
+  players             1 or 2, chosen on the title screen
+  random              two numbers by chance, new ones 60 times a second
+  frame               counts the pictures
+  temp                8 bytes for you
+
+  SPRITES             64 times: row, picture, colours (0 to 3), column.
+                      Row 248 is out of sight
+  jsr put_tile        A, X: address on the screen, high and low; Y: picture
+  jsr draw_texts      A, X: address of texts, low and high. Only while the
+                      screen is off
+  jsr queue_text      one text while the screen is on; its address in from
+  jsr add_points      A: how many, X: player 0 or 1
+  jsr show_score      A, X: place on the screen, Y: 0, or 5 for player 2
+  jsr sound           A: SOUND_CLICK, SOUND_BOUNCE, SOUND_EAT, SOUND_BREAK,
+                      SOUND_LOSE, SOUND_WIN, SOUND_CRASH
+
+An address on the screen is $2000 + row * 32 + column. The best score is kept
+in the cartridge by itself.
+
+
+THE LANGUAGE OF ASM65
+
+  name:           a label                @name:  a label for a short while,
+  :               a label without name:          until the next real one
+                  :- is the last, :+ the next, :++ the one after that
+  name = 5        a number with a name
+  $1F %101 'A'    numbers                < >     low and high byte
+  + - * / & | ^ << >> ( )
+  .byte .word .res .align .include .segment .lobytes .hibytes
+  .tiles "MY.TIL" the pictures, from a text
+
+  Segments: ZEROPAGE for the most important 256 bytes of memory, BSS for
+  other memory, BATTERY for what stays, CODE, RODATA for what never changes.
+
+Large and small letters are different in names. This is a part of the language
+of ca65, so games can also be written on other computers.

@@ -648,5 +648,44 @@
     "uk": "Маленький Git: викладає твою програму на GitHub прямо з комп'ютера в грі, для всіх світів."
    }
   ]
+ },
+ {
+  "id": "gamedev",
+  "firm": "Pixelon",
+  "level": 4,
+  "emeralds": 14,
+  "sizes": [
+   "floppy_360k_gamedev",
+   "floppy_720k_gamedev"
+  ],
+  "programs": [
+   {
+    "id": "asm65",
+    "name": {
+     "en": "ASM65",
+     "uk": "ASM65"
+    },
+    "en": "The assembler for games of the Simeiko console.",
+    "uk": "Асемблер для ігор приставки «Сімейко»."
+   },
+   {
+    "id": "try",
+    "name": {
+     "en": "TRY",
+     "uk": "TRY"
+    },
+    "en": "Sends a game to a developer cartridge, and it runs on the television at once.",
+    "uk": "Надсилає гру в картридж розробника, і вона одразу йде на телевізорі."
+   },
+   {
+    "id": "burn",
+    "name": {
+     "en": "BURN",
+     "uk": "BURN"
+    },
+    "en": "Writes a game on as many chips as you like, and reads them back.",
+    "uk": "Записує гру на мікросхеми, скільки скажеш, і читає їх назад."
+   }
+  ]
  }
 ]

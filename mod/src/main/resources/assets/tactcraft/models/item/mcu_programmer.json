@@ -1,1 +1,3 @@
-{"parent":"tactcraft:block/mcu_programmer"}
+{
+  "parent": "tactcraft:block/mcu_programmer"
+}

@@ -416,4 +416,4 @@ game_frame:
     jmp draw
 
 .segment "TILES"
-    .incbin "snake.chr"
+    .tiles "snake.til"

@@ -48,6 +48,8 @@ A villager programmer of the firm **Pixelon** sells {% include i.html id="cartri
 
 The cartridge keeps the best score. The game waits while nobody looks, and goes on after a restart of the server.
 
+To make a game yourself see [Your own console games](gamedev.html).
+
 ## It does not work?
 
 | What you see | What to do |

@@ -95,6 +95,8 @@ final class VoltCraftPower implements MainsPower {
             registerDevice(event, Registry.TV_ENTITY.get());
             registerDevice(event, Registry.SPEAKERS_ENTITY.get());
             registerDevice(event, Registry.CONSOLE_ENTITY.get());
+            registerDevice(event, Registry.PROGRAMMER_ENTITY.get());
+            registerDevice(event, Registry.ERASER_ENTITY.get());
             registerDevice(event, Registry.RADIO_MODEM_ENTITY.get());
             registerDevice(event, Registry.TERMINAL_ENTITY.get());
             registerDevice(event, Registry.EXCHANGE_ENTITY.get());

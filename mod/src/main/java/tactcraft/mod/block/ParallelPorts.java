@@ -11,7 +11,6 @@ import tactcraft.emulator.ParallelDevice;
 import tactcraft.emulator.RunningComputer;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.HardwareCheck;
-import tactcraft.mod.printer.PrinterBlockEntity;
 
 /** The printer ports at the back of a case and the cables in them. Both ends remember a cable. */
 public final class ParallelPorts {
@@ -58,13 +57,13 @@ public final class ParallelPorts {
         return -1;
     }
 
-    private static PrinterBlockEntity printer(Level level, BlockPos pos) {
-        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PrinterBlockEntity printer ? printer : null;
+    private static ParallelPeer printer(Level level, BlockPos pos) {
+        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ParallelPeer printer && printer.parallelSocket() != null ? printer : null;
     }
 
-    private PrinterBlockEntity printer(int position) {
-        PrinterBlockEntity printer = printer(owner.getLevel(), cables[position]);
-        return printer != null && printer.isAt(owner.getBlockPos(), owner.firstPort() + position) ? printer : null;
+    private ParallelPeer printer(int position) {
+        ParallelPeer printer = printer(owner.getLevel(), cables[position]);
+        return printer != null && printer.parallelEnd().isAt(owner.getBlockPos(), owner.firstPort() + position) ? printer : null;
     }
 
     /** Whether this end of a cable is there. */
@@ -72,17 +71,17 @@ public final class ParallelPorts {
         return position >= 0 && position < CaseBack.CARDS && printer.equals(cables[position]);
     }
 
-    public void connect(PrinterBlockEntity printer, int position) {
+    public void connect(ParallelPeer printer, int position) {
         cables[position] = printer.getBlockPos();
-        printer.setComputer(owner.getBlockPos(), owner.firstPort() + position);
+        printer.parallelEnd().setComputer(owner.getBlockPos(), owner.firstPort() + position);
         owner.cablesChanged();
     }
 
     public void disconnect(int position) {
-        PrinterBlockEntity printer = printer(position);
+        ParallelPeer printer = printer(position);
         cables[position] = null;
         if (printer != null) {
-            printer.setComputer(null, 0);
+            printer.parallelEnd().setComputer(null, 0);
         }
         owner.cablesChanged();
     }
@@ -128,7 +127,7 @@ public final class ParallelPorts {
             if (number == 0) {
                 continue;
             }
-            PrinterBlockEntity printer = printer(i);
+            ParallelPeer printer = printer(i);
             ParallelDevice device = printer == null ? ParallelDevice.NOTHING : printer.link();
             if (!Objects.equals(connected[number - 1], device)) {
                 connected[number - 1] = device;

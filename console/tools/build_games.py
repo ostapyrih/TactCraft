@@ -15,7 +15,7 @@ def tiles(name):
         glyph = FONT[letter * 8:letter * 8 + 8]
         out[letter * 16:letter * 16 + 16] = glyph + glyph
     rows, number = [], None
-    for line in open(os.path.join(SOURCE, name + '.tiles')):
+    for line in open(os.path.join(SOURCE, name + '.til')):
         line = line.strip()
         if re.fullmatch('[.123]{8}', line) and number is not None and len(rows) < 8:
             rows.append(line.replace('.', '0'))
@@ -32,10 +32,13 @@ def tiles(name):
 
 
 os.makedirs(TARGET, exist_ok=True)
-for name in sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SOURCE) if f.endswith('.asm')):
+for name in sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SOURCE) if f.endswith('.asm') and f != 'empty.asm'):
     with tempfile.TemporaryDirectory() as folder:
         open(os.path.join(folder, name + '.chr'), 'wb').write(tiles(name))
         part = os.path.join(folder, name + '.o')
-        subprocess.run(['ca65', '-W1', '--bin-include-dir', folder, '-I', SOURCE, '-o', part, os.path.join(SOURCE, name + '.asm')], check=True)
+        # The pictures are for our own assembler: ASM65 on the floppy of the game kit
+        source = os.path.join(folder, name + '.asm')
+        open(source, 'w').write(open(os.path.join(SOURCE, name + '.asm')).read().replace('.tiles "%s.til"' % name, '.incbin "%s.chr"' % name))
+        subprocess.run(['ca65', '-W1', '--bin-include-dir', folder, '-I', SOURCE, '-o', part, source], check=True)
         subprocess.run(['ld65', '-C', os.path.join(SOURCE, 'cartridge.cfg'), '-o', os.path.join(TARGET, name + '.nes'), part], check=True)
     print(name, os.path.getsize(os.path.join(TARGET, name + '.nes')))

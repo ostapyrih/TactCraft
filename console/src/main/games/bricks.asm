@@ -584,4 +584,4 @@ sprites:
     rts
 
 .segment "TILES"
-    .incbin "bricks.chr"
+    .tiles "bricks.til"

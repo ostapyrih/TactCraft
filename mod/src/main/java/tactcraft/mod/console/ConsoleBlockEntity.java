@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,11 +25,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import tactcraft.console.Rom;
 import tactcraft.console.Simeiko;
+import tactcraft.emulator.ChipLink;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.block.ParallelEnd;
+import tactcraft.mod.block.ParallelPeer;
 import tactcraft.mod.network.ConsolePayloads;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.tv.AvCables;
@@ -43,11 +46,12 @@ import tactcraft.mod.tv.TvInput;
  * the same ticks, so all have the same game. One of them, the host, sends its state now and then: for those who come later,
  * for the save, and for the battery of the cartridge. While nobody looks, the game waits.
  */
-public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.Appliance, AvSource {
+public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.Appliance, AvSource, ParallelPeer {
     /** Televisions with an aerial socket find it there. */
     public static final int CHANNEL = 3;
     public static final int GAMEPADS = 2;
     private static final double WATTS = 7, SIGHT = 24, CORD = 6;
+    private static final Vec3 CARTRIDGE_SOCKET = new Vec3(8, 5.8, 9.4);
     private static final int CHECK_INTERVAL = 4, WAKE_PATIENCE = 100;
     /** How often the host sends its state, and how much may pass without one before the game waits, in ticks. */
     private static final int STATE_INTERVAL = 200, MOST_TICKS = 1200;
@@ -58,9 +62,17 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     private final UUID[] hands = new UUID[GAMEPADS];
     private final byte[] buttons = new byte[GAMEPADS];
     private ItemStack cartridge = ItemStack.EMPTY;
+    /** Of a cartridge for trying games out. */
+    private final ParallelEnd cable = new ParallelEnd(this);
+    private final ChipLink link = new ChipLink(ChipLink.CARTRIDGE, WrittenGame::judge);
+    private boolean dev;
+    /** Nothing has come over the cable yet. */
+    private boolean isEmpty;
     private boolean on, resetPressed;
     private int ticksSinceLoad;
     private Game game;
+    /** What was saved of a game until it goes on. The files of the world cannot be read while blocks are loaded. */
+    private CompoundTag interrupted;
     /** Games that have ended, whose last state is on its way: by session. */
     private final Map<Integer, Game> ending = new HashMap<>();
 
@@ -104,11 +116,24 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     public UUID hand(int gamepad) { return hands[gamepad]; }
 
     /** For tests: how many ticks of a game there have been, or -1. */
-    public int gameTicks() { return game == null ? -1 : game.tick; }
+    public int gameTicks() {
+        return game != null ? game.tick : interrupted != null ? interrupted.getByteArray("ticks").length / ConsolePayloads.TICK_BYTES : -1;
+    }
+
+    /** The game goes on where it was, if it is still the same. */
+    private void resume() {
+        if (interrupted != null && game.rom.id() == interrupted.getLong("rom")) {
+            game.state = interrupted.getByteArray("state");
+            byte[] ticks = interrupted.getByteArray("ticks");
+            game.tick = ticks.length / ConsolePayloads.TICK_BYTES;
+            game.log.write(ticks, 0, game.tick * ConsolePayloads.TICK_BYTES);
+        }
+        interrupted = null;
+    }
 
     // ---- What a player does ----
 
-    void togglePower() {
+    public void togglePower() {
         on = !on;
         mains.reset();
         level.playSound(null, worldPosition, Registry.SOUND_POWER_SWITCH.get(), SoundSource.BLOCKS, 0.4F, 1.3F);
@@ -126,13 +151,18 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
             Cables.say(player, "console_full");
             return;
         }
-        String contents = ((CartridgeItem) stack.getItem()).contents(stack);
+        CartridgeItem kind = (CartridgeItem) stack.getItem();
+        String contents = kind.contents(stack);
         try {
-            if (contents == null) {
+            if (kind.isDev() && !holdsGame(contents)) {
+                contents = CartridgeItem.DEV;  // it gets one here
+            } else if (contents == null) {
                 Cables.say(player, "cartridge_empty");
                 return;
             }
-            Cartridges.load(contents);
+            if (!contents.equals(CartridgeItem.DEV)) {
+                Cartridges.load(level.getServer(), contents);
+            }
         } catch (IOException e) {
             Cables.say(player, "cartridge_lost");
             return;
@@ -144,17 +174,32 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
         }
         cartridge = stack.consumeAndReturn(1, player);
+        isEmpty = false;
         loadedOrNot();
+    }
+
+    private boolean holdsGame(String contents) {
+        try {
+            Cartridges.load(level.getServer(), contents);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
     }
 
     void eject(Player player) {
         endGame();
+        if (cable.disconnect()) {
+            player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
+        }
         player.getInventory().placeItemBackInInventory(cartridge);
         cartridge = ItemStack.EMPTY;
         loadedOrNot();
     }
 
     private void loadedOrNot() {
+        dev = cartridge.is(Registry.CARTRIDGE_DEV.get());
+        tellClients();
         level.setBlock(worldPosition, getBlockState().setValue(ConsoleBlock.LOADED, !cartridge.isEmpty()), Block.UPDATE_ALL);
         Cables.click(level, worldPosition, cartridge.isEmpty() ? 0.7F : 0.9F);
         setChanged();
@@ -183,6 +228,11 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
                 Cables.click(level, worldPosition, 0.8F);
                 tellClients();
             }
+            return;
+        }
+        if (cable.disconnect()) {
+            Cables.click(level, worldPosition, 0.8F);
+            player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
             return;
         }
         for (TvInput kind : TvInput.values()) {
@@ -243,6 +293,12 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     // ---- The game ----
 
     void serverTick() {
+        cable.check();
+        link.setOn(dev);  // its battery is enough for its memory
+        ChipLink.File sent = link.takeFile();
+        if (sent != null && dev) {
+            receive(sent);
+        }
         if (mains.isPresent()) {
             ticksSinceLoad = WAKE_PATIENCE;
         } else if (ticksSinceLoad < WAKE_PATIENCE) {
@@ -268,6 +324,20 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         }
     }
 
+    /** The computer has sent a new game: it starts at once. */
+    private void receive(ChipLink.File sent) {
+        try {
+            WrittenGame.store(level.getServer(), cartridge.get(Registry.DISK_ID.get()).toString(), sent.data());
+        } catch (IOException e) {
+            TactCraft.LOG.error("Cannot keep a game", e);
+            return;
+        }
+        endGame();
+        isEmpty = false;
+        Cables.click(level, worldPosition, 1.5F);
+        update();
+    }
+
     private void update() {
         boolean lit = on && (mains.isPresent() || isLit() && ticksSinceLoad < WAKE_PATIENCE);
         if (lit != isLit()) {
@@ -275,16 +345,21 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         }
         if (!lit) {
             endGame();
-        } else if (game == null && !cartridge.isEmpty()) {
+        } else if (game == null && !cartridge.isEmpty() && !isEmpty) {
             startGame();
         }
     }
 
     private void startGame() {
+        if (dev && !holdsGame(((CartridgeItem) cartridge.getItem()).contents(cartridge))) {
+            isEmpty = true;
+            return;
+        }
         String contents = ((CartridgeItem) cartridge.getItem()).contents(cartridge);
         try {
-            game = new Game(contents, cartridge.get(Registry.DISK_ID.get()), Cartridges.load(contents));
+            game = new Game(contents, cartridge.get(Registry.DISK_ID.get()), Cartridges.load(level.getServer(), contents));
             game.memory = game.battery != null && game.rom.battery() ? Cartridges.pack(Cartridges.battery(level.getServer(), game.battery)) : new byte[0];
+            resume();
         } catch (IOException | IllegalArgumentException e) {
             TactCraft.LOG.warn("The cartridge at {} does not start: {}", worldPosition, e.getMessage());
             on = false;  // it was there when it was put in
@@ -294,6 +369,7 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     }
 
     private void endGame() {
+        interrupted = null;
         if (game != null) {
             for (UUID viewer : game.viewers) {
                 send(viewer, new ConsolePayloads.Stop(worldPosition, viewer.equals(game.host)));
@@ -407,6 +483,16 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     // ---- Cables ----
 
     @Override
+    public ParallelEnd parallelEnd() { return cable; }
+
+    @Override
+    public ChipLink link() { return link; }
+
+    /** At the back of the cartridge. */
+    @Override
+    public Vec3 parallelSocket() { return dev ? CARTRIDGE_SOCKET : null; }
+
+    @Override
     public boolean hasSocket(TvInput kind) { return kind != TvInput.SCART; }
 
     @Override
@@ -438,6 +524,9 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         if (!getBlockState().getValue(ConsoleBlock.LOADED)) {
             return Component.translatable("message.tactcraft.console_no_cartridge");
         }
+        if (dev && game == null) {
+            return Component.translatable("message.tactcraft.console_dev_empty");
+        }
         String worst = "console_no_tv";
         for (TvInput kind : TvInput.values()) {
             if (television(kind) != null && level.getBlockEntity(television(kind)) instanceof TvBlockEntity tv) {
@@ -452,6 +541,9 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
 
     void dropContents() {
         endGame();
+        if (cable.disconnect()) {
+            Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
+        }
         if (!cartridge.isEmpty()) {
             Block.popResource(level, worldPosition, cartridge);
             cartridge = ItemStack.EMPTY;
@@ -499,6 +591,8 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
 
     private void saveSettings(CompoundTag tag) {
         tag.putBoolean("on", on);
+        tag.putBoolean("dev", dev);
+        cable.save(tag);
         tag.putInt("gamepads", (plugged[0] ? 1 : 0) | (plugged[1] ? 2 : 0));
         CompoundTag cables = new CompoundTag();
         televisions.forEach((kind, pos) -> cables.put(kind.name(), NbtUtils.writeBlockPos(pos)));
@@ -513,6 +607,9 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         if (!cartridge.isEmpty()) {
             tag.put("cartridge", cartridge.save(registries));
         }
+        if (game == null && interrupted != null) {
+            tag.put("game", interrupted);
+        }
         if (game != null) {
             CompoundTag saved = new CompoundTag();
             saved.putLong("rom", game.rom.id());
@@ -526,6 +623,8 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         on = tag.getBoolean("on");
+        dev = tag.getBoolean("dev");
+        cable.load(tag);
         for (int i = 0; i < GAMEPADS; i++) {
             plugged[i] = (tag.getInt("gamepads") >> i & 1) != 0;
             hands[i] = tag.hasUUID("hand" + i) ? tag.getUUID("hand" + i) : null;  // only for clients
@@ -536,21 +635,6 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         }
         mains.load(tag);
         cartridge = ItemStack.parseOptional(registries, tag.getCompound("cartridge"));
-        if (tag.contains("game") && cartridge.getItem() instanceof CartridgeItem item) {
-            CompoundTag saved = tag.getCompound("game");
-            String contents = item.contents(cartridge);
-            try {
-                Game before = new Game(contents, cartridge.get(Registry.DISK_ID.get()), Cartridges.load(Objects.requireNonNull(contents)));
-                if (before.rom.id() == saved.getLong("rom")) {  // the file may have changed
-                    before.state = saved.getByteArray("state");
-                    byte[] ticks = saved.getByteArray("ticks");
-                    before.log.write(ticks, 0, ticks.length / ConsolePayloads.TICK_BYTES * ConsolePayloads.TICK_BYTES);
-                    before.tick = ticks.length / ConsolePayloads.TICK_BYTES;
-                    game = before;
-                }
-            } catch (IOException | RuntimeException e) {
-                TactCraft.LOG.warn("The game at {} starts anew: {}", worldPosition, e.getMessage());
-            }
-        }
+        interrupted = tag.contains("game") ? tag.getCompound("game") : null;
     }
 }

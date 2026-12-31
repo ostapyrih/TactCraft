@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,look=closed": {
+      "model": "tactcraft:block/uv_eraser"
+    },
+    "facing=north,look=open": {
+      "model": "tactcraft:block/uv_eraser_open"
+    },
+    "facing=north,look=on": {
+      "model": "tactcraft:block/uv_eraser_on"
+    },
+    "facing=east,look=closed": {
+      "model": "tactcraft:block/uv_eraser",
+      "y": 90
+    },
+    "facing=east,look=open": {
+      "model": "tactcraft:block/uv_eraser_open",
+      "y": 90
+    },
+    "facing=east,look=on": {
+      "model": "tactcraft:block/uv_eraser_on",
+      "y": 90
+    },
+    "facing=south,look=closed": {
+      "model": "tactcraft:block/uv_eraser",
+      "y": 180
+    },
+    "facing=south,look=open": {
+      "model": "tactcraft:block/uv_eraser_open",
+      "y": 180
+    },
+    "facing=south,look=on": {
+      "model": "tactcraft:block/uv_eraser_on",
+      "y": 180
+    },
+    "facing=west,look=closed": {
+      "model": "tactcraft:block/uv_eraser",
+      "y": 270
+    },
+    "facing=west,look=open": {
+      "model": "tactcraft:block/uv_eraser_open",
+      "y": 270
+    },
+    "facing=west,look=on": {
+      "model": "tactcraft:block/uv_eraser_on",
+      "y": 270
+    }
+  }
+}

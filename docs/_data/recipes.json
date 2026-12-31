@@ -1160,6 +1160,91 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "cartridge_dev",
+    "count": 1,
+    "grid": [
+     "redstone",
+     "copper_ingot",
+     "redstone",
+     "ram_64k",
+     "cartridge_blank",
+     "ram_64k",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "mcu_programmer",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "copper_ingot",
+     "iron_nugget",
+     "redstone",
+     "bios_chip",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "eprom_blank",
+    "count": 4,
+    "grid": [
+     "iron_nugget",
+     "glass_pane",
+     "iron_nugget",
+     "redstone",
+     "quartz",
+     "redstone",
+     "iron_nugget",
+     "iron_nugget",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "cartridge_blank",
+    "count": 2,
+    "grid": [
+     "dried_kelp",
+     "dried_kelp",
+     "dried_kelp",
+     "dried_kelp",
+     "",
+     "dried_kelp",
+     "gold_nugget",
+     "gold_nugget",
+     "gold_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "uv_eraser",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "glass_pane",
+     "iron_ingot",
+     "redstone",
+     "amethyst_shard",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },

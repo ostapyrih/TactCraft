@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -20,18 +19,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.PrintedPage;
 import tactcraft.emulator.PrinterLink;
 import tactcraft.mod.Registry;
-import tactcraft.mod.block.CaseBack;
-import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.ParallelEnd;
+import tactcraft.mod.block.ParallelPeer;
 import tactcraft.mod.power.MainsPower;
 
 /** A dot matrix printer: what is on its paper, how much of that is left, and its cable. */
-public final class PrinterBlockEntity extends BlockEntity implements MainsPower.Appliance {
+public final class PrinterBlockEntity extends BlockEntity implements MainsPower.Appliance, ParallelPeer {
     private static final double IDLE_WATTS = 12, PRINTING_WATTS = 45;
     /** 80 characters in a second. */
     private static final int SPEED = 4;
+    private static final Vec3 SOCKET = new Vec3(5, 2.2, 14.5);
     private static final int FEED_TICKS = 2, SKIP_SHEET_TICKS = 20, HEAD_SOUND = 10, CHECK_INTERVAL = 20;
     static final int SHEETS_IN_PACK = 32, MOST_SHEETS = 2 * SHEETS_IN_PACK;
     /** Printed sheets hang together; a longer strip falls out by itself. */
@@ -42,8 +43,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     private final PrintedPage page = new PrintedPage();
     private final List<String> printed = new ArrayList<>();
     private int sheets;
-    private BlockPos computer;
-    private int port;
+    private final ParallelEnd cable = new ParallelEnd(this);
     private int wait, sinceHeadSound = HEAD_SOUND;
     private boolean printing, broken;
 
@@ -55,35 +55,19 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     @Override
     public MainsPower mains() { return mains; }
 
+    @Override
     public PrinterLink link() { return link; }
 
-    public BlockPos computerPos() { return computer; }
+    @Override
+    public ParallelEnd parallelEnd() { return cable; }
+
+    @Override
+    public Vec3 parallelSocket() { return SOCKET; }
+
+    @Override
+    public boolean isPrinter() { return true; }
 
     public int sheets() { return sheets; }
-
-    public boolean isAt(BlockPos pcCase, int position) { return pcCase.equals(computer) && port == position; }
-
-    public void setComputer(BlockPos pcCase, int position) {
-        computer = pcCase;
-        port = position;
-        setChanged();
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-    }
-
-    /** Takes the cable off at both ends. Returns false when there is none. */
-    boolean disconnect() {
-        if (computer == null) {
-            return false;
-        }
-        if (PcCaseBlockEntity.at(level.getBlockEntity(computer), port) instanceof PcCaseBlockEntity pcCase
-                && pcCase.parallel().has(worldPosition, CaseBack.onShelf(port))) {
-            pcCase.parallel().disconnect(CaseBack.onShelf(port));
-        }
-        if (computer != null) {
-            setComputer(null, 0);
-        }
-        return true;
-    }
 
     private void play(SoundEvent sound, float volume) {
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, 1);
@@ -92,11 +76,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     // ---- Printing ----
 
     void serverTick() {
-        if (computer != null && level.getGameTime() % CHECK_INTERVAL == 0 && level.isLoaded(computer)
-                && !(PcCaseBlockEntity.at(level.getBlockEntity(computer), port) instanceof PcCaseBlockEntity pcCase
-                && pcCase.parallel().has(worldPosition, CaseBack.onShelf(port)))) {
-            setComputer(null, 0);
-        }
+        cable.check();
         boolean on = mains.isPresent();
         link.set(on, sheets > 0);
         sinceHeadSound++;
@@ -202,14 +182,14 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     }
 
     private Component describe() {
-        String state = !mains.isPresent() ? "printer_off" : sheets == 0 ? "printer_no_paper" : computer == null ? "printer_no_computer" : "printer_ready";
+        String state = !mains.isPresent() ? "printer_off" : sheets == 0 ? "printer_no_paper" : cable.computerPos() == null ? "printer_no_computer" : "printer_ready";
         return Component.translatable("message.tactcraft." + state, sheets);
     }
 
     /** What falls out when the block is broken. */
     void dismantle() {
         broken = true;  // or taking the last sheet would bring the block back
-        if (disconnect()) {
+        if (cable.disconnect()) {
             Block.popResource(level, worldPosition, Registry.PARALLEL_CABLE.toStack());
         }
         ItemStack paper = tearOff();
@@ -235,17 +215,10 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
         mains.detach();
     }
 
-    private void saveCable(CompoundTag tag) {
-        if (computer != null) {
-            tag.put("computer", NbtUtils.writeBlockPos(computer));
-            tag.putInt("port", port);
-        }
-    }
-
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        saveCable(tag);
+        cable.save(tag);
         tag.putInt("sheets", sheets);
         tag.putByteArray("buffer", link.save());
         if (page.isUsed()) {
@@ -261,8 +234,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        computer = NbtUtils.readBlockPos(tag, "computer").orElse(null);
-        port = tag.getInt("port");
+        cable.load(tag);
         if (tag.contains("sheets")) {  // clients get only the cable
             sheets = tag.getInt("sheets");
             link.load(tag.getByteArray("buffer"));
@@ -276,7 +248,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        saveCable(tag);
+        cable.save(tag);
         return tag;
     }
 

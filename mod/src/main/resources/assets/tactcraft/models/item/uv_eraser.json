@@ -1,1 +1,3 @@
-{"parent":"tactcraft:block/uv_eraser"}
+{
+  "parent": "tactcraft:block/uv_eraser"
+}

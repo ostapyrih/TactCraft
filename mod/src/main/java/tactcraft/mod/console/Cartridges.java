@@ -34,6 +34,8 @@ import tactcraft.mod.TactCraft;
  */
 public final class Cartridges {
     public static final String FILE = "file:";
+    /** Before the name of a file in the folder of the world: see {@link WrittenGame}. */
+    public static final String WRITTEN = "written:";
     private static final int BATTERY_BYTES = 0x2000, MAX_UNPACKED = 256 * 1024;
 
     private Cartridges() { }
@@ -61,7 +63,7 @@ public final class Cartridges {
             return 0;
         }
         try {
-            load(FILE + file);
+            load(source.getServer(), FILE + file);
         } catch (IOException e) {
             source.sendFailure(Component.translatable("message.tactcraft.cartridge_no_file", folder().toString()));
             return 0;
@@ -76,7 +78,7 @@ public final class Cartridges {
     }
 
     /** @throws IllegalArgumentException with what is wrong: "format", "size", "mapper" or "files_off" */
-    static byte[] load(String cartridge) throws IOException {
+    public static byte[] load(MinecraftServer server, String cartridge) throws IOException {
         byte[] file;
         if (cartridge.startsWith(FILE)) {
             if (!Config.CARTRIDGE_FILES.get()) {
@@ -91,6 +93,8 @@ public final class Cartridges {
                 throw new IllegalArgumentException("size");
             }
             file = Files.readAllBytes(path);
+        } else if (cartridge.startsWith(WRITTEN)) {
+            file = WrittenGame.load(server, cartridge.substring(WRITTEN.length()));
         } else {
             file = ofTheMod(cartridge);
         }

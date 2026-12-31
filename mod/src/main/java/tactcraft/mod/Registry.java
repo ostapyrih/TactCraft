@@ -152,6 +152,10 @@ public final class Registry {
     public static final Supplier<DataComponentType<String>> CARTRIDGE_FILE = COMPONENTS.registerComponentType("cartridge_file",
             b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** The game that a player has written on a chip or a cartridge. */
+    public static final Supplier<DataComponentType<tactcraft.mod.console.WrittenGame>> GAME = COMPONENTS.registerComponentType("game",
+            b -> b.persistent(tactcraft.mod.console.WrittenGame.CODEC).networkSynchronized(tactcraft.mod.console.WrittenGame.STREAM_CODEC));
+
     /** What is left in the battery of a UPS or an exchange, Wh. */
     public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
             b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
@@ -208,6 +212,8 @@ public final class Registry {
     public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
             () -> new BlockItem(MOUSE_SERIAL.get(), new Item.Properties()));
 
+    public static final DeferredBlock<tactcraft.mod.console.ProgrammerBlock> CHIP_PROGRAMMER = block("mcu_programmer", () -> new tactcraft.mod.console.ProgrammerBlock(plastic()));
+    public static final DeferredBlock<tactcraft.mod.console.EraserBlock> ERASER = block("uv_eraser", () -> new tactcraft.mod.console.EraserBlock(plastic()));
     public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(HubBlock.Kind.HUB, plastic()));
     public static final DeferredBlock<HubBlock> NETWORK_SWITCH = block("network_switch", () -> new HubBlock(HubBlock.Kind.SWITCH, plastic()));
     public static final DeferredBlock<KvmBlock> KVM = block("kvm_switch", () -> new KvmBlock(metal()));
@@ -412,6 +418,10 @@ public final class Registry {
     public static final DeferredItem<FloppyItem> FLOPPY_DRIVES_720K =
             ITEMS.register("floppy_720k_drives", () -> new FloppyItem(FloppyType.F720K, "software/drives_720", Firm.HAYLOFT, "made_by"));
     /** The player for music and recordings. */
+    public static final DeferredItem<FloppyItem> FLOPPY_GAMEDEV =
+            ITEMS.register("floppy_360k_gamedev", () -> new FloppyItem(FloppyType.F360K, "software/gamedev", Firm.PIXELON, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_GAMEDEV_720K =
+            ITEMS.register("floppy_720k_gamedev", () -> new FloppyItem(FloppyType.F720K, "software/gamedev_720", Firm.PIXELON, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_SOUND =
             ITEMS.register("floppy_360k_sound", () -> new FloppyItem(FloppyType.F360K, "software/sound", Firm.BLINCHYK, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_SOUND_720K =
@@ -443,7 +453,12 @@ public final class Registry {
     public static final DeferredItem<CartridgeItem> CARTRIDGE_SNAKE = ITEMS.register("cartridge_snake", () -> new CartridgeItem("snake"));
     public static final DeferredItem<CartridgeItem> CARTRIDGE_TENNIS = ITEMS.register("cartridge_tennis", () -> new CartridgeItem("tennis"));
     public static final DeferredItem<CartridgeItem> CARTRIDGE_BRICKS = ITEMS.register("cartridge_bricks", () -> new CartridgeItem("bricks"));
-    /** With a file of the owner of the server: see {@link tactcraft.mod.console.Cartridges}. */
+    public static final DeferredItem<Item> CARTRIDGE_BLANK = ITEMS.registerSimpleItem("cartridge_blank");
+    /** Its memory is filled over a cable, to try a game out. */
+    public static final DeferredItem<CartridgeItem> CARTRIDGE_DEV = ITEMS.register("cartridge_dev", () -> new CartridgeItem(CartridgeItem.DEV));
+    public static final DeferredItem<Item> EPROM_BLANK = ITEMS.registerSimpleItem("eprom_blank");
+    public static final DeferredItem<tactcraft.mod.console.ChipItem> EPROM_WRITTEN = ITEMS.register("eprom_written", tactcraft.mod.console.ChipItem::new);
+    /** With the game of a player, or a file of the owner of the server: see {@link tactcraft.mod.console.Cartridges}. */
     public static final DeferredItem<CartridgeItem> CARTRIDGE_WRITTEN = ITEMS.register("cartridge_written", () -> new CartridgeItem(null));
     public static final DeferredItem<Item> AUDIO_CABLE = ITEMS.registerSimpleItem("audio_cable");
     /** 3.5 mm to white and red, from a sound card to a television. */
@@ -558,6 +573,15 @@ public final class Registry {
     public static final Supplier<BlockEntityType<BatteryCabinetBlockEntity>> BATTERY_CABINET_ENTITY = BLOCK_ENTITIES.register(
             "battery_cabinet", () -> BlockEntityType.Builder.of(BatteryCabinetBlockEntity::new, BATTERY_CABINET.get()).build(null));
 
+    public static final Supplier<BlockEntityType<tactcraft.mod.console.ProgrammerBlockEntity>> PROGRAMMER_ENTITY = BLOCK_ENTITIES.register(
+            "mcu_programmer", () -> BlockEntityType.Builder.of(tactcraft.mod.console.ProgrammerBlockEntity::new, CHIP_PROGRAMMER.get()).build(null));
+    public static final Supplier<BlockEntityType<tactcraft.mod.console.EraserBlockEntity>> ERASER_ENTITY = BLOCK_ENTITIES.register(
+            "uv_eraser", () -> BlockEntityType.Builder.of(tactcraft.mod.console.EraserBlockEntity::new, ERASER.get()).build(null));
+
+    private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TactCraft.ID);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<tactcraft.mod.console.CartridgeRecipe>> CARTRIDGE_RECIPE = RECIPES.register(
+            "cartridge", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(tactcraft.mod.console.CartridgeRecipe::new));
+
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));
 
@@ -565,7 +589,7 @@ public final class Registry {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tactcraft"))
                 .icon(() -> MONITOR_MONO.asItem().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN)
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN && item != EPROM_WRITTEN)
                         .forEach(item -> output.accept(item.get())))
                 .build());
     }
@@ -626,7 +650,10 @@ public final class Registry {
         ITEMS.addAlias(TactCraft.id("floppy_360k_vikna"), TactCraft.id("floppy_360k_otaman"));
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        RECIPES.register(bus);
         MENUS.register(bus);
+        bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
+                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, PROGRAMMER_ENTITY.get(), (programmer, side) -> programmer.hopperSide()));
         TABS.register(bus);
         SOUNDS.register(bus);
         SITES.register(bus);

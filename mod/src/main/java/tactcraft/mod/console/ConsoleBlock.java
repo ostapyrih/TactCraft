@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import tactcraft.mod.Registry;
+import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.tv.AvCables;
@@ -86,12 +87,15 @@ public final class ConsoleBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         TvInput cable = AvCables.kind(stack);
         boolean cartridge = stack.getItem() instanceof CartridgeItem, gamepad = stack.is(Registry.CONSOLE_GAMEPAD.get()), tool = stack.is(Registry.SCREWDRIVER.get());
-        if (cable == null && !cartridge && !gamepad && !tool || DeviceButton.at(level, hit) != null) {
+        boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
+        if (cable == null && !cartridge && !gamepad && !tool && !parallel || DeviceButton.at(level, hit) != null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConsoleBlockEntity console) {
             if (cable != null) {
                 AvCables.use(player, stack, console, -1);
+            } else if (parallel) {
+                Cables.useParallelCable(player, stack, console, -1);
             } else if (cartridge) {
                 console.insert(player, stack);
             } else if (gamepad) {

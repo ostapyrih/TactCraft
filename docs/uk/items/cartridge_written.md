@@ -1,8 +1,14 @@
 ---
-description: "Картридж із файлом, який додав власник сервера."
-guides: [console]
-with: [console_8bit]
+description: "Картридж із грою гравця або з файлом власника сервера."
+guides: [gamedev, console]
+with: [console_8bit, eprom_written, cartridge_blank]
 ---
+## Гра гравця
+
+Склади {% include i.html id="eprom_written" text="мікросхему з грою" %} і {% include i.html id="cartridge_blank" text="порожній картридж" %} на верстаку. Назву міняє ковадло. Покладеш картридж на верстак сам, отримаєш мікросхему й порожній картридж назад.
+
+## Файл власника сервера
+
 Зробити його може лише власник сервера:
 
 1. У налаштуваннях сервера для мода став `cartridgeFiles = true`.

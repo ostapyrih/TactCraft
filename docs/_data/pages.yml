@@ -17,6 +17,7 @@
     - {id: dos, uk: Як користуватися DOS, en: Using DOS}
     - {id: tv, uk: Телевізор, en: Television}
     - {id: console, uk: Ігрова приставка, en: Game console}
+    - {id: gamedev, uk: Свої ігри для приставки, en: Your own console games}
     - {id: sound, uk: Звук, en: Sound}
     - {id: printer, uk: Принтер, en: Printer}
     - {id: programming, uk: Свої програми, en: Your own programs}

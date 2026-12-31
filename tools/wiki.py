@@ -51,7 +51,7 @@ GROUPS = [
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable ender_archive'),
     ('tv', 'Televisions', 'Телевізори', 'tv_color tv_wooden tv_remote av_cable'),
-    ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_written'),
+    ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_dev mcu_programmer eprom_blank cartridge_blank uv_eraser eprom_written cartridge_written'),
     ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
@@ -63,6 +63,10 @@ GROUPS = [
     ('mobile', 'Mobile network', 'Мобільна мережа', '''msc_rack hlr_rack bts_cabinet bts_carrier_module cell_antenna_omni cell_antenna_sector
         mast_light microwave_dish battery_cabinet sim_card phone_bag phone_brick phone_compact phone_flip phone_gsm_candybar phone_gsm_brick pager phone_data_cable palmtop_dos memory_card_512k memory_card_1mb card_memory_reader portable_floppy_drive'''),
 ]
+
+
+# Bought, or made by a machine
+NO_RECIPE = 'cartridge_snake cartridge_tennis cartridge_bricks cartridge_written eprom_written'.split()
 
 
 def ingredient(entry):
@@ -93,6 +97,8 @@ def recipes():
     found = {}
     for path in sorted((MOD / 'data/tactcraft/recipe').glob('*.json')):
         recipe = json.loads(path.read_text(encoding='utf-8'))
+        if recipe['type'].startswith('tactcraft:'):
+            continue  # described on the pages
         grid = [''] * 9
         if 'pattern' in recipe:
             keys = {k: ingredient(v) for k, v in recipe['key'].items()}
@@ -104,7 +110,7 @@ def recipes():
                 grid[i] = ingredient(entry)
         found[path.stem] = {'id': path.stem, 'count': recipe['result'].get('count', 1), 'grid': grid,
                             'optional': 'neoforge:conditions' in recipe, 'shapeless': 'pattern' not in recipe}
-    groups = [{'id': gid, 'en': en, 'uk': uk, 'recipes': [found.pop(name) for name in ids.split() if not name.startswith('cartridge_')]} for gid, en, uk, ids in GROUPS]
+    groups = [{'id': gid, 'en': en, 'uk': uk, 'recipes': [found.pop(name) for name in ids.split() if name not in NO_RECIPE]} for gid, en, uk, ids in GROUPS]
     if found:
         sys.exit('Put these into a group: ' + ' '.join(found))
     write('items.json', dict(sorted(items.items())))
@@ -135,14 +141,14 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo'''.split()
-FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev'.split()
+    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo asm65 try burn'''.split()
+FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev gamedev'.split()
 
 
 def programs(items):
     """Floppy by floppy, with who sells it, from the list of the villagers."""
     source = (ROOT / 'mod/src/main/java/tactcraft/mod/software/Product.java').read_text(encoding='utf-8')
-    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak', 'BLINCHYK': 'Blinchyk Labs'}
+    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak', 'BLINCHYK': 'Blinchyk Labs', 'PIXELON': 'Pixelon'}
     sold = {name.lower(): (firms.get(firm[5:]), int(level), int(price)) for name, firm, level, price in
             re.findall(r'new Product\(Registry\.FLOPPY_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
     if set(sold) != set(FLOPPIES):

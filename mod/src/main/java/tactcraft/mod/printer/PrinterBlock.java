@@ -76,7 +76,7 @@ public final class PrinterBlock extends FacingBlock implements EntityBlock {
             if (cable) {
                 Cables.useParallelCable(player, stack, printer, -1);
             } else if (!paper) {
-                if (printer.disconnect()) {
+                if (printer.parallelEnd().disconnect()) {
                     Cables.click(level, pos, 0.8F);
                     player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
                 }
