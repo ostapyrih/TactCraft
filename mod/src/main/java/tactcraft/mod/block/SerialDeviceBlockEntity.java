@@ -166,7 +166,7 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
     protected void saveCables(CompoundTag tag) {
         if (cable != null) {
             tag.put("computer", NbtUtils.writeBlockPos(cable.pos()));
-            tag.putByte("port", (byte) cable.port());
+            tag.putInt("port", cable.port());
         }
     }
 
@@ -182,8 +182,8 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        int port = tag.getByte("port");
-        cable = port < 0 || port >= SerialPorts.MAX ? null
+        int port = tag.getInt("port");
+        cable = port < 0 || port >= ServerRackBlockEntity.PORTS ? null
                 : NbtUtils.readBlockPos(tag, "computer").map(pos -> new End(pos, port)).orElse(null);
         if (tag.contains("on_disk")) {
             mains.load(tag);

@@ -64,7 +64,7 @@ public final class ParallelPorts {
 
     private PrinterBlockEntity printer(int position) {
         PrinterBlockEntity printer = printer(owner.getLevel(), cables[position]);
-        return printer != null && printer.isAt(owner.getBlockPos(), position) ? printer : null;
+        return printer != null && printer.isAt(owner.getBlockPos(), owner.firstPort() + position) ? printer : null;
     }
 
     /** Whether this end of a cable is there. */
@@ -74,7 +74,7 @@ public final class ParallelPorts {
 
     public void connect(PrinterBlockEntity printer, int position) {
         cables[position] = printer.getBlockPos();
-        printer.setComputer(owner.getBlockPos(), position);
+        printer.setComputer(owner.getBlockPos(), owner.firstPort() + position);
         owner.cablesChanged();
     }
 

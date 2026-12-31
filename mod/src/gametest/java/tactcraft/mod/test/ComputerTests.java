@@ -32,6 +32,7 @@ import tactcraft.mod.block.MonitorBlockEntity;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.RackServer;
 import tactcraft.mod.block.PeripheralBlockEntity.Port;
 import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.block.SerialPeer;
@@ -605,6 +606,9 @@ public final class ComputerTests {
     }
 
     static void type(ComputerHost computer, int... codes) {
+        if (computer instanceof RackServer server) {
+            server.select();  // its keyboard serves the one that is seen
+        }
         for (int code : codes) {
             computer.key(code);
         }

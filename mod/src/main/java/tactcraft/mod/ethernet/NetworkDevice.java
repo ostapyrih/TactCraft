@@ -24,6 +24,9 @@ public interface NetworkDevice {
 
     void cablesChanged();
 
+    /** Whether twisted pairs end here that come from cards. */
+    default boolean isHub() { return false; }
+
     /** Tells a player how the network at a socket is. */
     void describe(Player player, int port);
 

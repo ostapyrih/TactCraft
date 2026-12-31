@@ -81,8 +81,8 @@ public final class NetworkCabling {
         Node node = device.node(at), first = held(player);
         NetworkDevice other = first == null ? null : NetworkDevice.at(player.level(), first.pos());
         if (other == null || first.pos().equals(node.pos()) || !other.hasRj45(first.port()) || pairs.other(first) != null) {
-            take(player, node, device instanceof HubBlockEntity ? "cable_from_hub" : "cable_to_hub");
-        } else if (!(device instanceof HubBlockEntity) && !(other instanceof HubBlockEntity)) {
+            take(player, node, device.isHub() ? "cable_from_hub" : "cable_to_hub");
+        } else if (!device.isHub() && !other.isHub()) {
             Cables.say(player, "cable_needs_hub");
         } else if (!first.pos().closerThan(node.pos(), TwistedPairs.LONGEST_CABLE + 0.5)) {
             Cables.say(player, "cable_short");
@@ -126,7 +126,7 @@ public final class NetworkCabling {
     }
 
     /** Takes one thing off a socket: its twisted pair, or what is on the T-piece, or that. */
-    static ItemStack pull(ServerLevel level, Node node) {
+    public static ItemStack pull(ServerLevel level, Node node) {
         return TwistedPairs.of(level).pull(node) ? Registry.NETWORK_UTP_CABLE.toStack() : Coax.of(level).pull(node);
     }
 }

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.block.ServerRackBlock;
 
 /** The open case. Parts can be changed only while the computer is off; floppies at any time. */
 public final class CaseMenu extends AbstractContainerMenu {
@@ -46,7 +47,8 @@ public final class CaseMenu extends AbstractContainerMenu {
     }
 
     private static CaseType typeAt(Player player, BlockPos pos) {
-        return player.level().getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase ? pcCase.type() : CaseType.XT;
+        return player.level().getBlockState(pos).getBlock() instanceof PcCaseBlock pcCase ? pcCase.type()
+                : player.level().getBlockState(pos).getBlock() instanceof ServerRackBlock ? CaseType.SERVER : CaseType.XT;
     }
 
     public CaseMenu(int window, Inventory inventory, CaseInventory parts, PcCaseBlockEntity computer,
@@ -139,7 +141,7 @@ public final class CaseMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return access.evaluate((level, pos) -> level.getBlockState(pos).getBlock() instanceof PcCaseBlock && player.canInteractWithBlock(pos, 4), true);
+        return access.evaluate((level, pos) -> !computer.isRemoved() && player.canInteractWithBlock(pos, 4), true);
     }
 
     /** A connector inside the case. */

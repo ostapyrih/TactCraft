@@ -859,6 +859,23 @@
     "shapeless": false
    },
    {
+    "id": "server_rack",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "iron_bars",
+     "glass_pane",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
     "id": "card_scsi",
     "count": 1,
     "grid": [

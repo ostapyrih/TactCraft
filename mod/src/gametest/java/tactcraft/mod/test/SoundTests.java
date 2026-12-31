@@ -20,7 +20,7 @@ public final class SoundTests {
     private SoundTests() { }
 
     private static SoundPayload payload(int tick, boolean on, float hz, HeadMove... moves) {
-        return new SoundPayload(BlockPos.ZERO, tick, 100, new SoundPayload.State(on, on, 0, hz), List.of(moves));
+        return new SoundPayload(BlockPos.ZERO, 0, tick, 100, new SoundPayload.State(on, on, 0, hz), List.of(moves));
     }
 
     private static float[] seconds(ComputerMixer mixer, double seconds) {

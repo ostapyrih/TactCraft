@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.emulator.PrintedPage;
 import tactcraft.emulator.PrinterLink;
 import tactcraft.mod.Registry;
+import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.power.MainsPower;
 
@@ -74,8 +75,9 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
         if (computer == null) {
             return false;
         }
-        if (level.getBlockEntity(computer) instanceof PcCaseBlockEntity pcCase && pcCase.parallel().has(worldPosition, port)) {
-            pcCase.parallel().disconnect(port);
+        if (PcCaseBlockEntity.at(level.getBlockEntity(computer), port) instanceof PcCaseBlockEntity pcCase
+                && pcCase.parallel().has(worldPosition, CaseBack.onShelf(port))) {
+            pcCase.parallel().disconnect(CaseBack.onShelf(port));
         }
         if (computer != null) {
             setComputer(null, 0);
@@ -91,7 +93,8 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
 
     void serverTick() {
         if (computer != null && level.getGameTime() % CHECK_INTERVAL == 0 && level.isLoaded(computer)
-                && !(level.getBlockEntity(computer) instanceof PcCaseBlockEntity pcCase && pcCase.parallel().has(worldPosition, port))) {
+                && !(PcCaseBlockEntity.at(level.getBlockEntity(computer), port) instanceof PcCaseBlockEntity pcCase
+                && pcCase.parallel().has(worldPosition, CaseBack.onShelf(port)))) {
             setComputer(null, 0);
         }
         boolean on = mains.isPresent();
@@ -235,7 +238,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     private void saveCable(CompoundTag tag) {
         if (computer != null) {
             tag.put("computer", NbtUtils.writeBlockPos(computer));
-            tag.putByte("port", (byte) port);
+            tag.putInt("port", port);
         }
     }
 
@@ -259,7 +262,7 @@ public final class PrinterBlockEntity extends BlockEntity implements MainsPower.
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         computer = NbtUtils.readBlockPos(tag, "computer").orElse(null);
-        port = tag.getByte("port");
+        port = tag.getInt("port");
         if (tag.contains("sheets")) {  // clients get only the cable
             sheets = tag.getInt("sheets");
             link.load(tag.getByteArray("buffer"));

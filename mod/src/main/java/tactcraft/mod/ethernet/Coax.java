@@ -34,7 +34,7 @@ public final class Coax extends SavedData {
 
     /** A network card, by its case and the position of its bracket, or a socket of a hub. */
     public record Node(BlockPos pos, int port) {
-        static final Codec<Node> CODEC = RecordCodecBuilder.create(i -> i.group(
+        public static final Codec<Node> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(Node::pos), Codec.INT.fieldOf("port").forGetter(Node::port)).apply(i, Node::new));
 
         public Node {

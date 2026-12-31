@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -29,10 +30,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.Activity;
 import tactcraft.emulator.FloppyType;
 import tactcraft.emulator.HeadMove;
@@ -51,13 +54,14 @@ import tactcraft.mod.computer.Connector.Kind;
 import tactcraft.mod.computer.DiskStore;
 import tactcraft.mod.computer.MediumSlot;
 import tactcraft.mod.computer.HardwareCheck;
+import tactcraft.mod.ethernet.Coax;
 import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.SoundPayload;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.AntennaUser;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
+public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     /** Comes before the codes of the keys that an XT did not have. */
     private static final int PREFIX = 0xE0;
@@ -96,12 +100,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
     private final MediumSlot[] floppySlots = {new MediumSlot((machine, disk) -> machine.insertFloppy(0, disk)),
             new MediumSlot((machine, disk) -> machine.insertFloppy(1, disk))};
     private final MediumSlot cardSlot = new MediumSlot(Machine::insertCard), tapeSlot = new MediumSlot(Machine::insertTape);
-    private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0),
-            switch (type()) {
-                case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
-                case AT -> new MainsPower.Inlet(13.3, 2.6, 15.7);
-                case TOWER, SERVER -> new MainsPower.Inlet(5.4, 12.8, 15.35);
-            }, heat::celsius);
+    private final MainsPower mains = createMains();
     private int ticksOnBattery;
     private int ticksWithoutPower;
     /** Since the switch was pressed. A computer that wakes up has been on for long. */
@@ -136,6 +135,22 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         Arrays.fill(cards, CaseBack.Card.NONE);
     }
 
+    /** The cord. Called while this object is still being made. */
+    MainsPower createMains() {
+        return MainsPower.of(this, this::mainsWatts,
+                switch (type()) {
+                    case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
+                    case AT -> new MainsPower.Inlet(13.3, 2.6, 15.7);
+                    case TOWER, SERVER -> new MainsPower.Inlet(5.4, 12.8, 15.35);
+                }, heat::celsius);
+    }
+
+    /** The computer behind a port: that of a case, or one of those in a rack. Null for anything else. */
+    public static PcCaseBlockEntity at(BlockEntity entity, int port) {
+        return entity instanceof PcCaseBlockEntity computer ? computer
+                : entity instanceof ServerRackBlockEntity rack && port >= 0 ? rack.server(CaseBack.shelfOf(port)) : null;
+    }
+
     @Override
     public UUID computerId() { return id; }
 
@@ -155,6 +170,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         }
         return parts.load(activity(), driveNumbers, ticksOn < SPIN_UP_TICKS) / PSU_EFFICIENCY;
     }
+
+    /** What it takes from the mains, also for its battery, W. */
+    double mainsWatts() { return watts() + (isCharging() ? Battery.CHARGING_WATTS : 0); }
+
+    /** For a client, which learns from the block whether a computer is on, unless that is in a rack. */
+    void showOn(boolean value) { on = value; }
 
     /** What the UPS gives: a monitor that was on goes on, from an outlet of the UPS. */
     private double batteryWatts() {
@@ -320,12 +341,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
 
     /** Behind a switch box only the computer that is selected hears the keys. */
     private boolean hasKeyboard() {
-        KvmBlockEntity box = kvm();
+        ScreenSwitch box = screenSwitch();
         return box == null ? device(PeripheralBlockEntity.Port.KEYBOARD) != null
                 : box.device(PeripheralBlockEntity.Port.KEYBOARD) != null && box.selectedComputer() == this;
     }
 
-    private boolean hasPs2Mouse() { return (kvm() == null ? this : kvm()).device(PeripheralBlockEntity.Port.MOUSE) != null; }
+    private boolean hasPs2Mouse() { return (screenSwitch() == null ? this : screenSwitch()).device(PeripheralBlockEntity.Port.MOUSE) != null; }
 
     private SerialMouseBlockEntity serialMouse() {
         for (int i = 0; i < SerialPorts.MAX; i++) {
@@ -398,10 +419,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
             }
         }
         if (level.getGameTime() % SCREEN_INTERVAL == 0) {
-            screen.send((ServerLevel) level, worldPosition, frame());
+            sendScreen();
         }
         sendSound();
     }
+
+    void sendScreen() { screen.send((ServerLevel) level, worldPosition, frame()); }
 
     // ---- Cables ----
 
@@ -410,6 +433,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         return kvm != null && level.isLoaded(kvm) && level.getBlockEntity(kvm) instanceof KvmBlockEntity box
                 && box.indexOf(worldPosition) >= 0 ? box : null;
     }
+
+    /** What stands between this computer and its monitor, keyboard and mouse, or null. */
+    ScreenSwitch screenSwitch() { return kvm(); }
 
     /** Returns false when something else is at one of the ports. */
     boolean attach(KvmBlockEntity box) {
@@ -429,7 +455,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
     /** The position of the switch box when there is one. */
     @Override
     public BlockPos device(PeripheralBlockEntity.Port port) {
-        KvmBlockEntity box = kvm();
+        ScreenSwitch box = screenSwitch();
         return box != null ? box.getBlockPos() : PeripheralHost.check(level, worldPosition, devices, port);
     }
 
@@ -464,6 +490,27 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
     @Override
     public String connectedMessage(int socket) { return "connected"; }
 
+    /** Which computer of its block this is. */
+    int shelf() { return 0; }
+
+    /** What another block calls the first port of this computer. */
+    @Override
+    public int firstPort() { return shelf() * CaseBack.SHELF; }
+
+    /** Name of a network card for the cables. */
+    public Coax.Node networkNode(int card) { return new Coax.Node(worldPosition, card); }
+
+    /** Whether others look after its network cables. */
+    public boolean isMounted() { return false; }
+
+    /** Where a cable leaves the computer, in blocks from the corner of its block. @param up see {@link CaseBack#socket} */
+    public Vec3 socket(int place, double up) { return CaseBack.socket(getBlockState(), place, up); }
+
+    public final Vec3 socket(int place) { return socket(place, 0); }
+
+    /** Whether the brackets of its cards lie. */
+    public boolean isLying() { return CaseBack.isLying(type()); }
+
     /** The machine, or null when it is not running. */
     @Override
     public RunningComputer running() { return computer; }
@@ -471,11 +518,16 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
     @Override
     public void cablesChanged() {
         setChanged();
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        tellClients();
     }
 
+    void tellClients() { level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS); }
+
+    /** Shows a new state of the block. */
+    void show(BlockState next) { level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS); }
+
     private MonitorBlockEntity monitor() {
-        KvmBlockEntity box = kvm();
+        ScreenSwitch box = screenSwitch();
         if (box != null && box.selectedComputer() != this) {
             return null;
         }
@@ -540,7 +592,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
     }
 
     /** Sides where air can pass. Wires, keyboards and monitors leave room; walls do not. */
-    private int openSides() {
+    int openSides() {
         int open = 0;
         for (Direction side : Direction.values()) {
             BlockPos pos = worldPosition.relative(side);
@@ -711,7 +763,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         updateState();
     }
 
-    private void updateState() {
+    void updateState() {
         if (isRemoved()) {
             return;
         }
@@ -736,10 +788,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         // The model has only the first drive. The client draws the second one and floppies that stick out.
         BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, drives[0] == CaseFront.Drive.LOADED);
         if (next != state) {
-            level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
+            show(next);
         }
         if (changed) {
-            level.sendBlockUpdated(worldPosition, next, next, Block.UPDATE_CLIENTS);
+            tellClients();
         }
     }
 
@@ -749,14 +801,53 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
         on = false;
         sendSound();
         network.disconnectAll();
-        for (int count = parallel.disconnectAll(); count > 0; count--) {
-            Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
-        }
-        serial.dropAll();
+        dropCables();
         for (int slot = 0; slot < CaseInventory.SIZE; slot++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     parts.getStackInSlot(slot));
         }
+    }
+
+    void dropCables() {
+        for (int count = parallel.disconnectAll(); count > 0; count--) {
+            Cables.drop(level, worldPosition, Registry.PARALLEL_CABLE);
+        }
+        serial.dropAll();
+    }
+
+    /** Takes the computer with all its parts, and leaves an empty one here. Its cables fall off. */
+    ItemStack pack() {
+        stop(false);
+        on = false;
+        sendSound();
+        if (!isMounted()) {
+            network.disconnectAll();
+        }
+        dropCables();
+        CompoundTag tag = saveWithoutMetadata(level.registryAccess());
+        List.of("serial", "serial_adapters", "serial_rj45", "parallel").forEach(tag::remove);
+        tag.remove("computer");  // a copy from creative mode must be another one
+        mainsTag().getAllKeys().forEach(tag::remove);
+        ItemStack stack = new ItemStack(getBlockState().getBlock());
+        BlockItem.setBlockEntityData(stack, getType(), tag);
+        for (int slot = 0; slot < CaseInventory.SIZE; slot++) {
+            parts.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        return stack;
+    }
+
+    /** In creative mode the item stays in the hand, but its disks are in the world now. */
+    static void forget(Player player, ItemStack stack) {
+        if (player.hasInfiniteMaterials()) {
+            stack.remove(DataComponents.BLOCK_ENTITY_DATA);
+        }
+    }
+
+    /** What VoltCraft keeps belongs to the place, not to the computer. */
+    private CompoundTag mainsTag() {
+        CompoundTag tag = new CompoundTag();
+        mains.save(tag);
+        return tag;
     }
 
     @Override
@@ -810,7 +901,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHo
                 next.put(player.getUUID(), state);
             }
             if (computer == null ? known != null : !state.equals(known) || !moves.isEmpty()) {
-                player.connection.send(new SoundPayload(worldPosition, (int) level.getGameTime(), ticksOn, state, moves));
+                player.connection.send(new SoundPayload(worldPosition, shelf(), (int) level.getGameTime(), ticksOn, state, moves));
             }
         }
         listeners = next;

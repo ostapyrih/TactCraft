@@ -11,10 +11,11 @@ import tactcraft.emulator.HeadMove;
 /**
  * Server to client: what a computer does that can be heard.
  *
+ * @param shelf which computer of a rack
  * @param tick game time, so that the client can put events in their place however they arrive
  * @param ticksOn since the computer was switched on, up to a limit
  */
-public record SoundPayload(BlockPos pos, int tick, int ticksOn, State state, List<HeadMove> moves)
+public record SoundPayload(BlockPos pos, int shelf, int tick, int ticksOn, State state, List<HeadMove> moves)
         implements CustomPacketPayload {
     /** @param motors bit n is set while floppy drive n turns */
     public record State(boolean on, boolean hardDisk, int motors, float speakerHz) {
@@ -29,6 +30,7 @@ public record SoundPayload(BlockPos pos, int tick, int ticksOn, State state, Lis
 
     private void write(RegistryFriendlyByteBuf out) {
         out.writeBlockPos(pos);
+        out.writeByte(shelf);
         out.writeInt(tick);
         out.writeVarInt(ticksOn);
         out.writeBoolean(state.on);
@@ -46,6 +48,7 @@ public record SoundPayload(BlockPos pos, int tick, int ticksOn, State state, Lis
 
     private static SoundPayload read(RegistryFriendlyByteBuf in) {
         BlockPos pos = in.readBlockPos();
+        int shelf = in.readByte();
         int tick = in.readInt();
         int ticksOn = in.readVarInt();
         State state = new State(in.readBoolean(), in.readBoolean(), in.readUnsignedByte(), in.readFloat());
@@ -55,7 +58,7 @@ public record SoundPayload(BlockPos pos, int tick, int ticksOn, State state, Lis
             int drive = in.readUnsignedByte();
             moves.add(new HeadMove(drive >= 0x80, drive & 0x7F, in.readVarInt(), in.readVarInt()));
         }
-        return new SoundPayload(pos, tick, ticksOn, state, moves);
+        return new SoundPayload(pos, shelf, tick, ticksOn, state, moves);
     }
 
     @Override

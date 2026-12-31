@@ -119,6 +119,7 @@ A mirror does not bring back what was deleted, a cassette does. Put a {% include
 
 - **Terminal:** connect a {% include i.html id="serial_terminal" %} with a COM cable and type `console com1` on the server. Then the console is at both.
 - **One monitor for several computers:** a {% include i.html id="kvm_switch" %} switches the screen, keyboard and mouse between four.
+- **Several servers together:** a {% include i.html id="server_rack" %} holds up to four and connects them by itself.
 
 ## Watch it and switch it off
 

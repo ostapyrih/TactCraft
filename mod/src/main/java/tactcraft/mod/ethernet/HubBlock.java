@@ -40,7 +40,7 @@ public final class HubBlock extends FacingBlock implements EntityBlock {
 
         /** Sockets for twisted pair, which is also the number of the coaxial one. */
         public final int sockets;
-        final double watts;
+        public final double watts;
         private final double first, pitch, lamp;
 
         Kind(int sockets, double first, double pitch, double lamp, double watts) {

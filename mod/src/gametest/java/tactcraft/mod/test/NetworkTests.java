@@ -163,7 +163,7 @@ public final class NetworkTests {
     }
 
     /** Starts the network on both and pings the first from the second, then once more after the network is broken. */
-    private static void ping(GameTestHelper test, ServerPlayer player, PcCaseBlockEntity a, PcCaseBlockEntity b, Runnable breakIt) {
+    static void ping(GameTestHelper test, ServerPlayer player, PcCaseBlockEntity a, PcCaseBlockEntity b, Runnable breakIt) {
         test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(a.mains().isPresent() && b.mains().isPresent(), "no power"))
                 .thenExecute(() -> {
@@ -214,7 +214,7 @@ public final class NetworkTests {
                 .thenSucceed();
     }
 
-    private static PcCaseBlockEntity at(ServerPlayer player, BlockPos pos, CaseType type, DeferredItem<? extends Item> card) {
+    static PcCaseBlockEntity at(ServerPlayer player, BlockPos pos, CaseType type, DeferredItem<? extends Item> card) {
         PcCaseBlockEntity pc = TestComputer.build(player.level(), pos, Direction.NORTH, type);
         pc.parts().setStackInSlot(CaseInventory.HARD_DISK, ItemStack.EMPTY);
         pc.parts().setStackInSlot(CaseInventory.FIRST_DRIVE + 1, ItemStack.EMPTY);

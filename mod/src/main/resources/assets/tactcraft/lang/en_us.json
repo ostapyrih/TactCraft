@@ -545,5 +545,18 @@
   "item.tactcraft.hard_drive_scsi_300mb": "300 MB SCSI Hard Disk",
   "item.tactcraft.psu_server": "300 W Server Power Supply",
   "connector.tactcraft.bay_scsi": "SCSI hard disk bay",
-  "connector.tactcraft.psu_server": "server power supply"
+  "connector.tactcraft.psu_server": "server power supply",
+  "block.tactcraft.server_rack": "19\" Server Rack",
+  "message.tactcraft.rack_full": "There is no room for this",
+  "message.tactcraft.rack_point": "Point at a server or a socket in the rack",
+  "message.tactcraft.rack_running": "Switch the server off first",
+  "message.tactcraft.rack_no_hub": "The rack has no hub or switch",
+  "message.tactcraft.rack_no_kvm": "The rack has no screen switch",
+  "message.tactcraft.rack_shelf_empty": "Shelf %s is empty: a server tower goes here",
+  "gui.tactcraft.rack_server": "Shelf %s: server tower",
+  "gui.tactcraft.rack_hub": "Shelf for a hub or switch",
+  "gui.tactcraft.rack_screen": "Shelf for the screen switch",
+  "gui.tactcraft.rack_number": "Server %s",
+  "gui.tactcraft.rack_socket": "Socket %s",
+  "gui.tactcraft.rack_select": "Show server %s"
 }

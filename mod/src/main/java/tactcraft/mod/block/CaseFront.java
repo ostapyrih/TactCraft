@@ -42,17 +42,29 @@ public enum CaseFront {
         public static Face of(CaseType type, int drive, FloppyType floppies) {
             double x1 = type == CaseType.AT ? 1.4 : 3.7, x2 = type == CaseType.AT ? 8.35 : 12.3;
             double y2 = type == CaseType.AT ? drive == 0 ? 4.2 : 2.76 : 14.0 - 1.9 * drive, y1 = y2 - (type == CaseType.AT ? 1.4 : 1.6);
+            return of(x1, x2, y1, y2, 0, floppies);
+        }
+
+        /** @param z of the panel around it */
+        static Face of(double x1, double x2, double y1, double y2, double z, FloppyType floppies) {
             boolean small = floppies == FloppyType.F720K || floppies == FloppyType.F1440K;
             double middle = (x1 + x2) / 2, half = (x2 - x1) * (small ? 0.3 : 0.46), slot = y2 - 0.55;
-            return new Face(new AABB(x1, y1, 0.05, x2, y2, 0.6),
-                    new AABB(middle - half, slot - 0.12, 0, middle + half, slot + 0.12, 0.3),
-                    small ? new AABB(middle + half - 0.9, y1 + 0.15, -0.06, middle + half - 0.1, y1 + 0.45, 0.3)
-                            : new AABB(middle + half - 1.7, y1 + 0.15, -0.06, middle + half - 0.1, y1 + 0.5, 0.3));
+            return new Face(new AABB(x1, y1, z + 0.05, x2, y2, z + 0.6),
+                    new AABB(middle - half, slot - 0.12, z, middle + half, slot + 0.12, z + 0.3),
+                    small ? new AABB(middle + half - 0.9, y1 + 0.15, z - 0.06, middle + half - 0.1, y1 + 0.45, z + 0.3)
+                            : new AABB(middle + half - 1.7, y1 + 0.15, z - 0.06, middle + half - 0.1, y1 + 0.5, z + 0.3));
         }
     }
 
     /** Where one can click it. */
     private AABB area(CaseType type, PcCaseBlockEntity computer) {
+        if (computer.isMounted()) {
+            if (this == POWER || this == RESET) {
+                return RackLayout.button(computer.shelf(), this).inflate(0.15);
+            }
+            Face face = RackLayout.drive(computer.shelf(), this == TAPE ? 2 : drive, this == TAPE ? null : computer.driveType(drive));
+            return isLever() ? face.lever.inflate(0.12) : face.plate;
+        }
         if (this == TAPE) {
             return STREAMER.plate;
         }
@@ -75,6 +87,13 @@ public enum CaseFront {
     }
 
     private AABB outline(CaseType type, PcCaseBlockEntity computer) {
+        if (computer.isMounted()) {
+            if (this == POWER || this == RESET) {
+                return RackLayout.button(computer.shelf(), this);
+            }
+            Face face = RackLayout.drive(computer.shelf(), this == TAPE ? 2 : drive, this == TAPE ? null : computer.driveType(drive));
+            return (this == TAPE ? face.plate : isLever() ? face.lever : face.slot).inflate(0.06);
+        }
         if (this == TAPE) {
             return STREAMER.plate.inflate(0.06);
         }
@@ -114,11 +133,16 @@ public enum CaseFront {
         Direction left = hit.getDirection().getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
+        return at(computer, x, y);
+    }
+
+    /** The part at a point of the front, in pixels of the model, or null. */
+    static CaseFront at(PcCaseBlockEntity computer, double x, double y) {
         for (CaseFront part : values()) {
             if (part == TAPE && !computer.hasStreamer()) {
                 continue;
             }
-            AABB area = part.area(pcCase.type(), computer);
+            AABB area = part.area(computer.type(), computer);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
                 Drive drive = part.drive < 0 ? null : computer.drive(part.drive);
                 if (drive == Drive.MISSING) {

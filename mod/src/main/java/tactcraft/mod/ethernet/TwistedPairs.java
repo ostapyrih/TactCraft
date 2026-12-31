@@ -72,8 +72,8 @@ public final class TwistedPairs extends SavedData {
     }
 
     /** What went through a socket of a switch since the server started. */
-    static final class Traffic {
-        long in, out, lost;
+    public static final class Traffic {
+        public long in, out, lost;
         private final ArrayDeque<EthernetFrame> waiting = new ArrayDeque<>();
         private int bytesWaiting;
     }
@@ -221,10 +221,13 @@ public final class TwistedPairs extends SavedData {
 
     private Hub hub(BlockPos pos) { return hubs.getOrDefault(pos, Hub.NONE); }
 
-    private boolean isSwitch(BlockPos pos) { return hub(pos).kind == Kind.SWITCH; }
+    /** The cards of servers in a rack share a block with its hub. Their numbers are higher than those of its sockets. */
+    private boolean isSwitch(Node node) { return isHub(node) && hub(node.pos()).kind == Kind.SWITCH; }
+
+    private boolean isHub(Node node) { return node.port() < NetworkDevice.PORTS && hubs.containsKey(node.pos()); }
 
     /** Whether something is plugged in here. */
-    boolean isUsed(Node node) { return cables.containsKey(node) || Coax.of(level).state(node) != State.NO_TEE; }
+    public boolean isUsed(Node node) { return cables.containsKey(node) || Coax.of(level).state(node) != State.NO_TEE; }
 
     /** How many cards a card can reach, itself included. */
     public int computers(Node card) { return network(domain(card)).domains.stream().mapToInt(domain -> domain.cards.size()).sum(); }
@@ -236,7 +239,7 @@ public final class TwistedPairs extends SavedData {
 
     private boolean leadsSomewhere(Node socket) { return cables.containsKey(socket) || Coax.of(level).state(socket) == State.GOOD; }
 
-    Traffic traffic(Node socket) { return traffic.computeIfAbsent(socket, s -> new Traffic()); }
+    public Traffic traffic(Node socket) { return traffic.computeIfAbsent(socket, s -> new Traffic()); }
 
     /** Goes from switch to switch, so that there is exactly one way to each domain. */
     private Network network(Domain start) {
@@ -424,14 +427,14 @@ public final class TwistedPairs extends SavedData {
 
     private Domain follow(Node card) {
         Domain domain = new Domain();
-        domain.add(card, isSwitch(card.pos()));
+        domain.add(card, isSwitch(card));
         ArrayDeque<Step> todo = new ArrayDeque<>();
         Set<BlockPos> seen = new HashSet<>();
         Node first = cables.get(card);
         if (first != null) {
-            if (isSwitch(first.pos())) {
+            if (isSwitch(first)) {
                 domain.switches.add(first);
-            } else if (hubs.containsKey(first.pos())) {
+            } else if (isHub(first)) {
                 todo.add(new Step(first.pos(), cable(card, first)));
             } else {
                 domain.cards.add(first);
@@ -454,9 +457,9 @@ public final class TwistedPairs extends SavedData {
                 if (there == null || cable(here, there).equals(step.from)) {
                     continue;
                 }
-                if (isSwitch(there.pos())) {
+                if (isSwitch(there)) {
                     domain.switches.add(there);
-                } else if (hubs.containsKey(there.pos())) {
+                } else if (isHub(there)) {
                     todo.add(new Step(there.pos(), cable(here, there)));
                 } else {
                     domain.cards.add(there);
@@ -478,11 +481,11 @@ public final class TwistedPairs extends SavedData {
     private void line(Node from, BlockPos hub, Domain domain, ArrayDeque<Step> todo) {
         Coax.Line line = Coax.of(level).line(from);
         for (Node node : line.nodes()) {
-            if (isSwitch(node.pos())) {
+            if (isSwitch(node)) {
                 if (line.state() == State.GOOD) {
                     domain.switches.add(node);
                 }
-            } else if (hubs.containsKey(node.pos())) {
+            } else if (isHub(node)) {
                 if (!node.pos().equals(hub)) {
                     todo.add(new Step(node.pos(), line));
                 }

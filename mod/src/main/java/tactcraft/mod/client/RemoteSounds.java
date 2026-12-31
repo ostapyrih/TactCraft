@@ -31,19 +31,22 @@ final class RemoteSounds {
     private static final int MAX_PLAYING = 5;
     private static final double RANGE = 16, HUM_RANGE = 8, FORGET = 32;
     private static final int RETRY_TICKS = 20;
-    private static final Map<BlockPos, RemoteSound> SOUNDS = new HashMap<>();
+    private static final Map<Place, RemoteSound> SOUNDS = new HashMap<>();
     private static final Map<String, float[]> CLIPS = new HashMap<>();
+
+    private record Place(BlockPos pos, int shelf) { }
 
     private RemoteSounds() { }
 
     static void receive(SoundPayload payload) {
-        RemoteSound sound = SOUNDS.get(payload.pos());
+        Place place = new Place(payload.pos(), payload.shelf());
+        RemoteSound sound = SOUNDS.get(place);
         if (sound == null) {
             if (!payload.state().on()) {
                 return;
             }
             sound = new RemoteSound(payload.pos());
-            SOUNDS.put(payload.pos(), sound);
+            SOUNDS.put(place, sound);
         }
         sound.mixer.receive(payload);
     }

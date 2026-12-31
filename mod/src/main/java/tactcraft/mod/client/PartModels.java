@@ -23,6 +23,8 @@ import tactcraft.mod.block.CaseBack.Card;
 
 /** Models of things that are not blocks: card brackets, plugs, the second drive. */
 final class PartModels {
+    /** What goes into a rack, standing on the floor of the block. */
+    static final ModelResourceLocation RACK_SERVER = model("rack_server"), RACK_HUB = model("rack_hub"), RACK_SWITCH = model("rack_switch"), RACK_KVM = model("rack_kvm");
     static final ModelResourceLocation DRIVE_B = model("floppy_drive_b"), DRIVE_B_LOADED = model("floppy_drive_b_loaded");
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
@@ -48,7 +50,7 @@ final class PartModels {
             LAMP = model("network_lamp"), TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, LAMP, TEE, TERMINATOR).forEach(event::register);
+        List.of(RACK_SERVER, RACK_HUB, RACK_SWITCH, RACK_KVM, DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, LAMP, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }

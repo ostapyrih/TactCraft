@@ -67,6 +67,19 @@ public final class ApiTests {
 
     private static void remember(CallEvent event) { events(event.caller().line()).add(event); }
 
+    /**
+     * Ticks of a test server have no pauses, so they can outrun the threads of the radio and the computers and lose what in a real game
+     * arrives in time.
+     */
+    @SubscribeEvent
+    static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {
+            tactcraft.mod.radio.Airwaves.awaitWork();
+            tactcraft.mod.computer.ComputerManager.get().active().stream().map(tactcraft.mod.block.ComputerHost::running)
+                    .filter(java.util.Objects::nonNull).forEach(tactcraft.emulator.RunningComputer::awaitTick);
+        }
+    }
+
     @SubscribeEvent
     static void onCall(CallEvent.Connected event) {
         remember(event);

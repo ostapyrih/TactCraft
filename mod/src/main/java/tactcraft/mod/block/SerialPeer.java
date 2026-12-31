@@ -42,7 +42,7 @@ public interface SerialPeer {
 
     /** The serial ports of a block, or null. */
     static SerialPeer of(BlockEntity entity) {
-        return entity instanceof ComputerHost computer ? computer.serial() : entity instanceof SerialPeer peer ? peer
+        return entity instanceof ServerRackBlockEntity rack ? rack.serialPorts() : entity instanceof ComputerHost computer ? computer.serial() : entity instanceof SerialPeer peer ? peer
                 : entity instanceof SerialHost host ? (ForeignSerial) host.serialSocket() : null;
     }
 

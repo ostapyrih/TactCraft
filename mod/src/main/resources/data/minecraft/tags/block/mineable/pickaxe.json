@@ -44,6 +44,7 @@
     "tactcraft:mouse_ps2",
     "tactcraft:mouse_serial",
     "tactcraft:network_hub",
-    "tactcraft:network_switch"
+    "tactcraft:network_switch",
+    "tactcraft:server_rack"
   ]
 }

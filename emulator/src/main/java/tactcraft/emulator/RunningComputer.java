@@ -50,6 +50,9 @@ public final class RunningComputer {
         this.output = new Output(machine.frame(), machine.speakerHz(), cmos.clone(), Activity.IDLE);
     }
 
+    /** Waits until the current tick is simulated. Only for tests, whose ticks have no pauses. */
+    public void awaitTick() { work.exceptionally(e -> null).join(); }
+
     /** Starts simulating the next tick unless the last one is still running. */
     public void tick() {
         if (stopped || hasFailed()) {

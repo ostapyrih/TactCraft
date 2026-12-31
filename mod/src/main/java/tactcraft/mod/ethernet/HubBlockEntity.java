@@ -49,6 +49,9 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
     @Override
     public boolean hasRj45(int port) { return port >= 0 && port < sockets(); }
 
+    @Override
+    public boolean isHub() { return true; }
+
     /** How many sockets there are for twisted pair. */
     public int sockets() { return HubBlock.kind(getBlockState()).sockets; }
 

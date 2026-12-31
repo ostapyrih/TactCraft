@@ -36,6 +36,9 @@ public interface ComputerHost extends Desk {
 
     SerialPorts serial();
 
+    /** What another block calls the first port here. Not 0 when several computers share a block. */
+    default int firstPort() { return 0; }
+
     /** What sits at a port, see {@link CaseBack}. */
     CaseBack.Card card(int position);
 

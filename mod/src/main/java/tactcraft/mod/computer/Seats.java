@@ -24,7 +24,7 @@ public final class Seats {
         boolean isStillTaken() {
             return player.isAlive() && !player.hasDisconnected() && player.level() == level && level.isLoaded(pos)
                     && Cables.canReach(player, pos)
-                    && level.getBlockEntity(pos) instanceof ComputerHost host && host.computerId().equals(computer);
+                    && level.getBlockEntity(pos) instanceof ComputerHost host && computer.equals(host.computerId());
         }
     }
 
@@ -42,6 +42,9 @@ public final class Seats {
 
     /** The player can reach the computer. */
     public static void sit(ServerPlayer player, ComputerHost computer) {
+        if (computer.computerId() == null) {
+            return;  // a rack without a server
+        }
         Seat before = TAKEN.get(player.getUUID());
         if (before != null && before.computer.equals(computer.computerId())) {
             return;

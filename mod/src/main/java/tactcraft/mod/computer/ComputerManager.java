@@ -92,6 +92,9 @@ public final class ComputerManager {
 
     public static ComputerManager get() { return instance; }
 
+    /** The computers that are switched on. */
+    public java.util.Collection<ComputerHost> active() { return java.util.Collections.unmodifiableSet(active); }
+
     public DiskStore disks() { return disks; }
 
     public boolean isFull() { return active.size() >= Config.MAX_RUNNING.get(); }

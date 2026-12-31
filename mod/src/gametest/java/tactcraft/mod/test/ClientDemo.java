@@ -99,6 +99,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("rack")) {
+                    server(ClientDemo::buildRack);
+                    step = 1299;
                 } else if (SHOW.equals("servers")) {
                     server(ClientDemo::buildServers);
                     step = 1199;
@@ -117,6 +120,38 @@ public final class ClientDemo {
                 } else {
                     server(ClientDemo::build);
                 }
+            });
+            case 1300 -> when(true, 60, () -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(60);
+                server(level -> {
+                    ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+                    for (int i = 0; i < 3; i++) {
+                        ((tactcraft.mod.block.ServerRackBlockEntity) level.getBlockEntity(SERVERS)).server(i).togglePower(player);
+                    }
+                    level.getBlockEntity(SERVERS.west(2), Registry.MONITOR_ENTITY.get());
+                });
+            });
+            case 1301 -> when(true, 200, () -> {
+                shoot("rack");
+                server(level -> at(level, 0.5, -60.4, 0.6, 0, 8));
+            });
+            case 1302 -> when(true, 20, () -> {
+                shoot("rack_front");
+                server(level -> at(level, 0.3, -59.6, 5.6, 180, 20));
+            });
+            case 1303 -> when(true, 20, () -> {
+                shoot("rack_back");
+                mc.options.hideGui = false;
+                server(level -> at(level, 0.5, -60.6, 4.2, 180, 5));
+            });
+            case 1304 -> when(true, 20, () -> {
+                shoot("rack_ports");
+                ClientAccess.openTerminal(SERVERS);
+            });
+            case 1305 -> when(true, 30, () -> {
+                shoot("rack_screen");
+                mc.stop();
             });
             case 1200 -> when(true, 40, () -> {
                 mc.options.hideGui = true;
@@ -929,6 +964,39 @@ public final class ClientDemo {
     }
 
     private static final BlockPos SERVERS = new BlockPos(0, -60, 2);
+
+    /** Three servers in a rack with a switch, and a monitor and a hub outside. */
+    private static void buildRack(ServerLevel level) {
+        level.setDayTime(6000);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        var rack = RackTests.rack(level, SERVERS);
+        BlockPos bench = SERVERS.east(20), screen = SERVERS.west(1), keys = SERVERS.west(1).north();
+        for (int i = 0; i < 3; i++) {
+            PcCaseBlockEntity server = TestComputer.build(level, bench.above(2 * i), Direction.NORTH, tactcraft.mod.computer.CaseType.SERVER);
+            TestComputer.put(server, 11, Registry.CARD_NE2000);
+            TestComputer.put(server, 10, Registry.CARD_MULTI_SERIAL);
+            if (i == 0) {
+                TestComputer.put(server, tactcraft.mod.computer.CaseInventory.TAPE_DRIVE, Registry.TAPE_DRIVE);
+            }
+            rack.insert(RackTests.take(player, bench.above(2 * i)), i);
+        }
+        rack.insert(Registry.NETWORK_SWITCH.toStack(), -1);
+        rack.insert(Registry.KVM.toStack(), -1);
+        MobileTests.place(level, screen, Registry.MONITOR_VGA, Direction.NORTH);
+        MobileTests.place(level, keys, Registry.KEYBOARD_PS2, Direction.NORTH);
+        TestPower.connect(level, screen.west(2), Direction.NORTH, screen);
+        PhoneTests.hold(player, Registry.VGA_CABLE);
+        ComputerTests.click(player, screen, Direction.SOUTH, 0.2);
+        ComputerTests.click(player, SERVERS, Direction.UP, 0.2);
+        ((tactcraft.mod.block.PeripheralBlockEntity) level.getBlockEntity(keys)).connect(SERVERS);
+        BlockPos hub = SERVERS.east(3);
+        MobileTests.place(level, hub, Registry.NETWORK_HUB, Direction.NORTH);
+        PhoneTests.hold(player, Registry.NETWORK_UTP_CABLE);
+        NetworkTests.socket(player, hub, 0);
+        RackTests.back(player, SERVERS, tactcraft.mod.block.RackLayout.hubOutline(0));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        at(level, 0.1, -60, 0.1, 0, 14);
+    }
 
     /** A server with a streamer and a tower at one switch box; an XT with a card for more serial ports and a terminal. */
     private static void buildServers(ServerLevel level) {

@@ -139,7 +139,7 @@ public final class SerialMouseBlockEntity extends BlockEntity implements SerialP
     private void saveCable(CompoundTag tag) {
         if (cable != null) {
             tag.put("computer", NbtUtils.writeBlockPos(cable.pos()));
-            tag.putByte("port", (byte) cable.port());
+            tag.putInt("port", cable.port());
         }
     }
 
@@ -152,7 +152,7 @@ public final class SerialMouseBlockEntity extends BlockEntity implements SerialP
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        int port = Math.clamp(tag.getByte("port"), 0, SerialPorts.MAX - 1);
+        int port = Math.clamp(tag.getInt("port"), 0, ServerRackBlockEntity.PORTS - 1);
         cable = NbtUtils.readBlockPos(tag, "computer").map(pos -> new End(pos, port)).orElse(null);
     }
 

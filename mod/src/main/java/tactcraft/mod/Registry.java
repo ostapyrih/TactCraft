@@ -1,5 +1,11 @@
 package tactcraft.mod;
 
+import tactcraft.mod.block.ServerRackBlockEntity;
+import tactcraft.mod.block.ServerRackBlock;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -185,6 +191,8 @@ public final class Registry {
     public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(HubBlock.Kind.HUB, plastic()));
     public static final DeferredBlock<HubBlock> NETWORK_SWITCH = block("network_switch", () -> new HubBlock(HubBlock.Kind.SWITCH, plastic()));
     public static final DeferredBlock<KvmBlock> KVM = block("kvm_switch", () -> new KvmBlock(metal()));
+    /** Holds four servers, a hub and a switch box. */
+    public static final DeferredBlock<ServerRackBlock> SERVER_RACK = block("server_rack", () -> new ServerRackBlock(metal()));
     public static final DeferredBlock<TerminalBlock> TERMINAL = block("serial_terminal", () -> new TerminalBlock(plastic()));
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
@@ -431,7 +439,11 @@ public final class Registry {
     public static final DeferredItem<Item> TRUNK_CABLE = ITEMS.registerSimpleItem("trunk_cable");
     public static final DeferredItem<ExchangeBatteryItem> EXCHANGE_BATTERY = ITEMS.register("exchange_battery", ExchangeBatteryItem::new);
     public static final DeferredItem<Item> SCREWDRIVER =
-            ITEMS.registerSimpleItem("screwdriver", new Item.Properties().stacksTo(1));
+            ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)) {
+                /** Blocks notice when its owner sneaks. */
+                @Override
+                public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) { return true; }
+            });
 
     public static final Supplier<BlockEntityType<PcCaseBlockEntity>> PC_CASE_ENTITY = BLOCK_ENTITIES.register(
             "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get(), SERVER_TOWER.get()).build(null));
@@ -450,6 +462,8 @@ public final class Registry {
             "network_hub", () -> BlockEntityType.Builder.of(HubBlockEntity::new, NETWORK_HUB.get(), NETWORK_SWITCH.get()).build(null));
     public static final Supplier<BlockEntityType<KvmBlockEntity>> KVM_ENTITY = BLOCK_ENTITIES.register(
             "kvm_switch", () -> BlockEntityType.Builder.of(KvmBlockEntity::new, KVM.get()).build(null));
+    public static final Supplier<BlockEntityType<ServerRackBlockEntity>> SERVER_RACK_ENTITY = BLOCK_ENTITIES.register(
+            "server_rack", () -> BlockEntityType.Builder.of(ServerRackBlockEntity::new, SERVER_RACK.get()).build(null));
     public static final Supplier<BlockEntityType<TerminalBlockEntity>> TERMINAL_ENTITY = BLOCK_ENTITIES.register(
             "serial_terminal", () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(

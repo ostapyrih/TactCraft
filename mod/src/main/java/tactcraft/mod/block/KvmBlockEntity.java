@@ -20,7 +20,7 @@ import tactcraft.mod.Registry;
  * One monitor, one keyboard and one mouse for up to four computers. Each computer believes that all three are its own;
  * the box lives on the current of the keyboard sockets.
  */
-public final class KvmBlockEntity extends BlockEntity implements PeripheralHost {
+public final class KvmBlockEntity extends BlockEntity implements ScreenSwitch {
     public static final int COMPUTERS = 4, CABLE_LENGTH = 4;
 
     private final BlockPos[] computers = new BlockPos[COMPUTERS];
@@ -43,7 +43,7 @@ public final class KvmBlockEntity extends BlockEntity implements PeripheralHost 
         return true;
     }
 
-    /** Where the cord of a device goes in, from the corner of the block. */
+    @Override
     public Vec3 socket(PeripheralBlockEntity.Port port) {
         return turned(switch (port) {
             case VIDEO -> new Vec3(13.4, 1.5, 14.2);
@@ -65,6 +65,7 @@ public final class KvmBlockEntity extends BlockEntity implements PeripheralHost 
     /** Position of a computer, or null. */
     public BlockPos computer(int index) { return computers[index]; }
 
+    @Override
     public PcCaseBlockEntity selectedComputer() {
         BlockPos pos = computers[selected()];
         return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer ? computer : null;

@@ -271,6 +271,11 @@
     "uk": "Корпус сервера на 386: два диски SCSI, до 16 МБ пам'яті, працює цілодобово."
    },
    {
+    "id": "server_rack",
+    "en": "A cabinet for four servers: inside they are connected already, outside there are one cord and one cable.",
+    "uk": "Шафа на чотири сервери: усередині вони вже з'єднані, назовні йдуть один шнур і один кабель."
+   },
+   {
     "id": "card_scsi",
     "en": "One card for two SCSI disks and the floppy drives of a server.",
     "uk": "Одна карта на два диски SCSI і дисководи в сервері."

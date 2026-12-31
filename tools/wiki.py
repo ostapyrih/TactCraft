@@ -22,7 +22,7 @@ OTHERS = {
     'copper_ingot': ('Copper ingot', 'Мідний злиток'), 'gold_nugget': ('Gold nugget', 'Золотий самородок'), 'gold_ingot': ('Gold ingot', 'Золотий злиток'),
     'redstone': ('Redstone dust', 'Редстоуновий пил'), 'quartz': ('Nether quartz', 'Незерський кварц'),
     'diamond': ('Diamond', 'Діамант'), 'glowstone_dust': ('Glowstone dust', 'Світлопил'),
-    'glass_pane': ('Any glass pane', 'Будь-яка скляна панель'), 'redstone_block': ('Block of redstone', 'Блок редстоуну'),
+    'iron_bars': ('Iron bars', 'Залізні ґрати'), 'glass_pane': ('Any glass pane', 'Будь-яка скляна панель'), 'redstone_block': ('Block of redstone', 'Блок редстоуну'),
     'iron_block': ('Block of iron', 'Блок заліза'), 'copper_block': ('Block of copper', 'Блок міді'),
     'comparator': ('Redstone comparator', 'Редстоуновий компаратор'), 'note_block': ('Note block', 'Нотний блок'),
     'piston': ('Piston', 'Поршень'), 'stone_button': ('Stone button', "Кам'яна кнопка"), 'paper': ('Paper', 'Папір'),
@@ -49,7 +49,7 @@ GROUPS = [
         floppy_drive_1200k floppy_drive_720k hard_drive_mfm_40mb monitor_ega keyboard_at mouse_serial'''),
     ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
-    ('server', 'Server', 'Сервер', 'server_tower card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable'),
+    ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),

@@ -184,7 +184,7 @@ public final class SerialPorts implements SerialPeer {
                 drop(i);
             } else if (owner.getLevel().isLoaded(end.pos())) {
                 SerialPeer other = other(i);
-                if (other == null || !new End(owner.getBlockPos(), i).equals(other.cable(end.port()))) {
+                if (other == null || !new End(owner.getBlockPos(), owner.firstPort() + i).equals(other.cable(end.port()))) {
                     set(i, null);
                 }
             }
@@ -267,7 +267,7 @@ public final class SerialPorts implements SerialPeer {
                 CompoundTag cable = new CompoundTag();
                 cable.putByte("port", (byte) i);
                 cable.put("to", NbtUtils.writeBlockPos(cables[i].pos()));
-                cable.putByte("to_port", (byte) cables[i].port());
+                cable.putInt("to_port", cables[i].port());
                 list.add(cable);
             }
         }
@@ -291,8 +291,8 @@ public final class SerialPorts implements SerialPeer {
         }
         for (Tag entry : tag.getList("serial", Tag.TAG_COMPOUND)) {
             CompoundTag cable = (CompoundTag) entry;
-            int port = cable.getByte("port"), to = cable.getByte("to_port");
-            if (port >= 0 && port < MAX && to >= 0 && to < MAX) {
+            int port = cable.getByte("port"), to = cable.getInt("to_port");
+            if (port >= 0 && port < MAX && to >= 0 && to < ServerRackBlockEntity.PORTS) {
                 NbtUtils.readBlockPos(cable, "to").ifPresent(pos -> cables[port] = new End(pos, to));
             }
         }

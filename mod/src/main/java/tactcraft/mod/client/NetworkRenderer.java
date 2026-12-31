@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import tactcraft.mod.block.ServerRackBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,6 +47,10 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
             if (level.getBlockEntity(node.pos()) instanceof EthernetHost host) {
                 List<SocketPlace> places = host.ethernetSockets().places();
                 return node.port() >= places.size() ? null : new Socket(places.get(node.port()).at(state), places.get(node.port()).out(state), false);
+            }
+            if (level.getBlockEntity(node.pos()) instanceof ServerRackBlockEntity rack) {
+                Vec3 at = rack.hubSocket(node.port());
+                return at == null ? null : new Socket(at, state.getValue(HorizontalDirectionalBlock.FACING).getOpposite(), false);
             }
             if (!(state.getBlock() instanceof PcCaseBlock pcCase)) {
                 return null;
@@ -106,28 +111,33 @@ final class NetworkRenderer implements BlockEntityRenderer<HubBlockEntity> {
             tee(level, hub.node(hub.bnc()), hub.tee(), pose, buffers);
         }
         for (int i = 0; i < hub.sockets(); i++) {
-            Node other = hub.other(i);
-            if (other == null) {
-                continue;
-            }
-            Socket here = Socket.of(level, hub.node(i), true), there = Socket.of(level, other, true);
-            if (here == null) {
-                return;
-            }
-            PartModels.plug(Plug.RJ45, level, pos, pose, buffers, here.at, here.out, false);
-            if (HubBlock.isOn(hub.getBlockState())) {
+            pair(level, hub.node(i), hub.other(i), pose, buffers);
+            Socket here = hub.other(i) == null || !HubBlock.isOn(hub.getBlockState()) ? null : Socket.of(level, hub.node(i), true);
+            if (here != null) {
                 PartModels.lamp(pose, buffers, HubBlock.lamp(hub.getBlockState(), i), here.out);
             }
-            if (there != null && level.getBlockState(other.pos()).getBlock() instanceof HubBlock && isDrawnBy(other, hub.node(i))) {
-                continue;
-            }
-            Vec3 to = Vec3.atLowerCornerOf(other.pos().subtract(pos));
-            to = there == null ? to.add(0.5, 0.1, 0.5) : to.add(there.at);
-            if (there != null) {
-                PartModels.plug(Plug.RJ45, level, pos, pose, buffers, to, there.out, there.lying);
-            }
-            CableRenderer.hang(level, pos, pose, buffers, here.at, here.out, to, there == null ? here.out : there.out, 0.014, PAIR_COLOR);
         }
+    }
+
+    /** The cable in a socket of a hub. @param other where it goes, or null */
+    static void pair(Level level, Node node, Node other, PoseStack pose, MultiBufferSource buffers) {
+        Socket here = other == null ? null : Socket.of(level, node, true);
+        if (here == null) {
+            return;
+        }
+        BlockPos pos = node.pos();
+        Socket there = Socket.of(level, other, true);
+        PartModels.plug(Plug.RJ45, level, pos, pose, buffers, here.at, here.out, false);
+        boolean toHub = level.getBlockState(other.pos()).getBlock() instanceof HubBlock || level.getBlockEntity(other.pos()) instanceof ServerRackBlockEntity;
+        if (there != null && toHub && isDrawnBy(other, node)) {
+            return;
+        }
+        Vec3 to = Vec3.atLowerCornerOf(other.pos().subtract(pos));
+        to = there == null ? to.add(0.5, 0.1, 0.5) : to.add(there.at);
+        if (there != null) {
+            PartModels.plug(Plug.RJ45, level, pos, pose, buffers, to, there.out, there.lying);
+        }
+        CableRenderer.hang(level, pos, pose, buffers, here.at, here.out, to, there == null ? here.out : there.out, 0.014, PAIR_COLOR);
     }
 
     @Override

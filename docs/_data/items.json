@@ -479,6 +479,10 @@
   "uk": "Реєстр абонентів",
   "own": true
  },
+ "iron_bars": {
+  "en": "Iron bars",
+  "uk": "Залізні ґрати"
+ },
  "iron_block": {
   "en": "Block of iron",
   "uk": "Блок заліза"
@@ -906,6 +910,11 @@
  "serial_terminal": {
   "en": "Terminal",
   "uk": "Термінал",
+  "own": true
+ },
+ "server_rack": {
+  "en": "19\" Server Rack",
+  "uk": "Серверна стійка 19\"",
   "own": true
  },
  "server_tower": {

@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -120,7 +121,10 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
             int port = CaseBack.at(level, hit);
             if (screwdriver) {
-                if (!Cables.unscrew(player, computer, port)) {
+                if (type == CaseType.SERVER && player.isSecondaryUseActive() && !computer.isOn()) {
+                    player.getInventory().placeItemBackInInventory(computer.pack());  // as it is, for a rack
+                    level.removeBlock(pos, false);
+                } else if (!Cables.unscrew(player, computer, port)) {
                     player.openMenu(computer, pos);
                 }
             } else if (adapter) {
@@ -214,6 +218,13 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     private static boolean isMainsCord(ItemStack stack) {
         var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return id.getNamespace().equals("voltcraft") && id.getPath().startsWith("cord_");
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        if (!level.isClientSide && placer instanceof Player player) {
+            PcCaseBlockEntity.forget(player, stack);
+        }
     }
 
     @Override

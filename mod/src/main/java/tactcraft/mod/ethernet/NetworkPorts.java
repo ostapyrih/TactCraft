@@ -55,7 +55,7 @@ public final class NetworkPorts implements NetworkDevice {
     private Coax coax() { return Coax.of((ServerLevel) owner.getLevel()); }
 
     @Override
-    public Node node(int port) { return new Node(owner.getBlockPos(), port); }
+    public Node node(int port) { return owner.networkNode(port); }
 
     /** Addresses go to the cards in the order of their slots. Null for a card too many, or for no card. */
     private IoPort address(int port) { return HardwareCheck.networkPort(owner::card, port); }
@@ -101,7 +101,7 @@ public final class NetworkPorts implements NetworkDevice {
 
     /** Lets everything fall off a card that is no longer there, and off cases that vanished without a word. */
     public void check() {
-        if (owner.getLevel().getGameTime() % CHECK_INTERVAL != 0) {
+        if (owner.isMounted() || owner.getLevel().getGameTime() % CHECK_INTERVAL != 0) {
             return;
         }
         for (int i = 0; i < CaseBack.CARDS; i++) {

@@ -1,5 +1,7 @@
 package tactcraft.mod.client;
 
+import tactcraft.mod.block.ServerRackBlockEntity;
+import tactcraft.mod.block.ServerRackBlock;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,6 +46,14 @@ final class CaseHighlight {
             event.setCanceled(true);
             return;
         }
+        ServerRackBlockEntity rack = level == null ? null : ServerRackBlock.rack(level, hit.getBlockPos());
+        AABB inRack = rack == null ? null : RackLabels.outline(rack, hit);
+        if (inRack != null) {
+            LevelRenderer.renderLineBox(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.lines()),
+                    inRack.move(rack.getBlockPos()).move(event.getCamera().getPosition().reverse()), 1, 1, 0.6F, 0.9F);
+            event.setCanceled(true);
+            return;
+        }
         if (level == null || !(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
             return;
         }
@@ -80,6 +90,9 @@ final class CaseHighlight {
             return Component.translatable(((PalmtopBlockEntity) level.getBlockEntity(hit.getBlockPos())).hasCard()
                     ? "gui.tactcraft.take_card_a" : "gui.tactcraft.card_slot");
         }
+        if (ServerRackBlock.rack(level, hit.getBlockPos()) != null) {
+            return RackLabels.label(ServerRackBlock.rack(level, hit.getBlockPos()), hit);
+        }
         if (!(level.getBlockEntity(hit.getBlockPos()) instanceof PcCaseBlockEntity computer)) {
             return null;
         }
@@ -87,9 +100,11 @@ final class CaseHighlight {
         if (part != null) {
             return Component.translatable(key(part, computer));
         }
-        if (port < 0) {
-            return null;
-        }
+        return port < 0 ? null : port(computer, port);
+    }
+
+    /** What a place at the back of a computer is, or null. */
+    static Component port(PcCaseBlockEntity computer, int port) {
         if (port == CaseBack.KEYBOARD) {
             return Component.translatable("gui.tactcraft.port_keyboard");
         }
@@ -113,7 +128,7 @@ final class CaseHighlight {
         };
     }
 
-    private static String key(CaseFront part, PcCaseBlockEntity computer) {
+    static String key(CaseFront part, PcCaseBlockEntity computer) {
         if (part == CaseFront.POWER) {
             return "gui.tactcraft.power";
         }

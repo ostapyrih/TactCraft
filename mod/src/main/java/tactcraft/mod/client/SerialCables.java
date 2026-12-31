@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import tactcraft.mod.block.ServerRackBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -49,13 +50,15 @@ final class SerialCables {
             return facing == null ? null : switch (entity) {
                 case PalmtopBlockEntity palmtop -> new Socket(FacingBlock.turned(facing, new Vec3(15.1, 0.65, 9.27)), facing.getClockWise(), Plug.DE9, true);
                 case SerialMouseBlockEntity mouse -> new Socket(FacingBlock.turned(facing, new Vec3(8, 0.8, 11)), facing.getOpposite(), null, false);
+                case ServerRackBlockEntity rack -> rack.server(CaseBack.shelfOf(port)) == null ? null
+                        : of(rack.server(CaseBack.shelfOf(port)), CaseBack.onShelf(port));
                 case PcCaseBlockEntity computer when computer.serial().hasSeveral(port) ->
-                        new Socket(CaseBack.serialSocket(entity.getBlockState(), port), facing.getOpposite(), Plug.RJ45, CaseBack.isLying(computer.type()));
+                        new Socket(CaseBack.serialSocket(computer, port), facing.getOpposite(), Plug.RJ45, computer.isLying());
                 case PcCaseBlockEntity computer -> {
-                    Vec3 at = CaseBack.socket(entity.getBlockState(), port);
+                    Vec3 at = computer.socket(port);
                     Direction back = facing.getOpposite();
                     yield new Socket(computer.serial().hasAdapter(port) ? at.add(CableRenderer.step(back, ADAPTER)) : at, back,
-                            computer.serial().isSmall(port) ? Plug.DE9 : Plug.DB25, CaseBack.isLying(computer.type()));
+                            computer.serial().isSmall(port) ? Plug.DE9 : Plug.DB25, computer.isLying());
                 }
                 case PhoneModemBlockEntity modem -> new Socket(FacingBlock.turned(facing, new Vec3(8, 1.65, 13.3)), facing.getOpposite(), Plug.DB25, true);
                 case ExchangeBlockEntity exchange -> new Socket(ExchangeSockets.serial(facing), facing.getOpposite(), Plug.DB25, true);
@@ -83,13 +86,19 @@ final class SerialCables {
         PartModels.plug(to.plug, level, pos, pose, buffers, at, to.out, to.lying);
     }
 
+    /** Whether the other end of a cable comes before this one. Both can be in one rack. */
+    private static boolean isFirst(SerialPeer.End end, BlockPos pos, int port) {
+        int order = end.pos().compareTo(pos);
+        return order < 0 || order == 0 && end.port() < port;
+    }
+
     /** Each cable is drawn once. Between two computers the one that comes first does it, and each draws its own plug. */
     static <T extends BlockEntity & ComputerHost> void draw(T computer, PoseStack pose, MultiBufferSource buffers) {
         Level level = computer.getLevel();
         BlockPos pos = computer.getBlockPos();
         for (int i = 0; i < SerialPorts.MAX; i++) {
-            if (computer.serial().hasAdapter(i) && !computer.serial().hasSeveral(i) && computer instanceof PcCaseBlockEntity) {
-                Vec3 at = CaseBack.socket(computer.getBlockState(), i);
+            if (computer.serial().hasAdapter(i) && !computer.serial().hasSeveral(i) && computer instanceof PcCaseBlockEntity pcCase) {
+                Vec3 at = pcCase.socket(i);
                 Direction back = computer.getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite();
                 CableRenderer.straight(level, pos, pose, buffers, at.subtract(CableRenderer.step(back, 0.01)), at.add(CableRenderer.step(back, ADAPTER)), 0.03, COLOR);
             }
@@ -101,7 +110,7 @@ final class SerialCables {
             PartModels.plug(from.plug, level, pos, pose, buffers, from.at, from.out, from.lying);
             BlockEntity other = level.getBlockEntity(end.pos());
             Socket to = Socket.of(other, end.port());
-            if (to == null || other instanceof ComputerHost && end.pos().compareTo(pos) < 0) {
+            if (to == null || other instanceof ComputerHost && isFirst(end, pos, computer.firstPort() + i)) {
                 continue;
             }
             Vec3 at = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(to.at);

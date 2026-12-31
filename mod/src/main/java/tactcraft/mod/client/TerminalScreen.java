@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import tactcraft.mod.block.ServerRackBlock;
 import java.util.List;
 import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
@@ -54,7 +55,8 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     TerminalScreen(BlockPos pcCase) {
         super(Minecraft.getInstance().level.getBlockState(pcCase).getBlock().getName());
         this.pcCase = pcCase;
-        isAt = Minecraft.getInstance().level.getBlockState(pcCase).getBlock() instanceof PcCaseBlock block && block.type() != CaseType.XT;
+        isAt = Minecraft.getInstance().level.getBlockState(pcCase).getBlock() instanceof ServerRackBlock
+                || Minecraft.getInstance().level.getBlockState(pcCase).getBlock() instanceof PcCaseBlock block && block.type() != CaseType.XT;
     }
 
     @Override

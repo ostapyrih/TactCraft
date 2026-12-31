@@ -19,11 +19,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.CaseBack;
-import tactcraft.mod.block.KvmBlockEntity;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.PeripheralBlockEntity;
+import tactcraft.mod.block.ScreenSwitch;
 import tactcraft.mod.client.PartModels.Plug;
 
 /** Draws the cable from a monitor or keyboard to its computer. */
@@ -37,7 +37,7 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
     @Override
     public void render(T device, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockPos pcCase = device.hostPos();
-        KvmBlockEntity box = pcCase != null && device.getLevel().getBlockEntity(pcCase) instanceof KvmBlockEntity k ? k : null;
+        ScreenSwitch box = pcCase != null && device.getLevel().getBlockEntity(pcCase) instanceof ScreenSwitch k ? k : null;
         if (pcCase == null || box == null && !(device.getLevel().getBlockState(pcCase).getBlock() instanceof PcCaseBlock)) {
             return;
         }
@@ -83,6 +83,9 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
             if (behind < corner) {
                 way.add(middle.add(step(caseBack, corner)).add(step(side, 8.4 * PIXEL)).add(0, 0.3 * PIXEL, 0));
             }
+        }
+        if (to.y - middle.y > 1) {  // along the edge of a rack
+            way.add(middle.add(step(caseBack, 8.8 * PIXEL)).add(step(side, 8.4 * PIXEL)).add(0, to.y - middle.y - 0.1, 0));
         }
         way.add(to.add(step(caseBack, 0.08)));
         for (int i = 1; i < way.size(); i++) {

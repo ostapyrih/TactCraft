@@ -545,5 +545,18 @@
   "item.tactcraft.hard_drive_scsi_300mb": "Жорсткий диск SCSI 300 МБ",
   "item.tactcraft.psu_server": "Блок живлення сервера 300 Вт",
   "connector.tactcraft.bay_scsi": "відсік жорсткого диска SCSI",
-  "connector.tactcraft.psu_server": "блок живлення сервера"
+  "connector.tactcraft.psu_server": "блок живлення сервера",
+  "block.tactcraft.server_rack": "Серверна стійка 19\"",
+  "message.tactcraft.rack_full": "Тут уже немає місця",
+  "message.tactcraft.rack_point": "Наведи на сервер або роз'єм у стійці",
+  "message.tactcraft.rack_running": "Спершу вимкни сервер",
+  "message.tactcraft.rack_no_hub": "У стійці немає хаба чи комутатора",
+  "message.tactcraft.rack_no_kvm": "У стійці немає перемикача екрана",
+  "message.tactcraft.rack_shelf_empty": "Полиця %s порожня: сюди йде серверна вежа",
+  "gui.tactcraft.rack_server": "Полиця %s: серверна вежа",
+  "gui.tactcraft.rack_hub": "Полиця для хаба чи комутатора",
+  "gui.tactcraft.rack_screen": "Полиця для перемикача екрана",
+  "gui.tactcraft.rack_number": "Сервер %s",
+  "gui.tactcraft.rack_socket": "Гніздо %s",
+  "gui.tactcraft.rack_select": "Показати сервер %s"
 }

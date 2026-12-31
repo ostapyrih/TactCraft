@@ -52,7 +52,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     /** The computer it works for, also behind a switch box. Null while there is none or its chunk is not loaded. */
     public PcCaseBlockEntity computer() {
         PeripheralHost host = host();
-        return host instanceof KvmBlockEntity box ? box.selectedComputer() : (PcCaseBlockEntity) host;
+        return host instanceof ScreenSwitch box ? box.selectedComputer() : (PcCaseBlockEntity) host;
     }
 
     public boolean reaches(BlockPos pos) {

@@ -74,10 +74,10 @@ public final class Cables {
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
     static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
-        if (port >= 0 && !CaseBack.isCard(port)) {
+        if (port >= 0 && !CaseBack.isCard(CaseBack.onShelf(port))) {
             return true;
         }
-        CaseBack.Card card = port >= 0 && clicked instanceof PcCaseBlockEntity computer ? computer.card(port) : CaseBack.Card.NONE;
+        CaseBack.Card card = port >= 0 && PcCaseBlockEntity.at(clicked, port) instanceof PcCaseBlockEntity computer ? computer.card(CaseBack.onShelf(port)) : CaseBack.Card.NONE;
         return card.port() > 0 && !java.util.List.of(fits).contains(card);
     }
 
@@ -120,7 +120,11 @@ public final class Cables {
             say(player, "wrong_plug");
             return;
         }
-        if (clicked instanceof KvmBlockEntity && !vga) {
+        if (clicked instanceof ServerRackBlockEntity rack && rack.kvm().isEmpty()) {
+            say(player, "rack_no_kvm");
+            return;
+        }
+        if (clicked instanceof ScreenSwitch && !vga) {
             say(player, "wrong_plug");
             return;
         }
@@ -221,8 +225,17 @@ public final class Cables {
 
     /** The port that was pointed at if it takes this cable, or else the first free one, or -1. */
     private static int choose(SerialPeer peer, int port) {
-        boolean pointed = CaseBack.isCard(port) && peer.number(port) > 0;
+        boolean pointed = CaseBack.isCard(CaseBack.onShelf(port)) && peer.number(port) > 0;
         return !pointed ? peer.free() : peer.cable(port) == null ? port : -1;
+    }
+
+    /** The ports of the computer that has this one, or null for a device. */
+    private static SerialPorts ports(SerialPeer peer, int port) {
+        if (peer instanceof SerialPorts ports) {
+            return ports;
+        }
+        RackServer server = port >= 0 && peer instanceof ServerRackBlockEntity.Ports rack ? rack.server(port) : null;
+        return server == null ? null : server.serial();
     }
 
     /**
@@ -230,9 +243,11 @@ public final class Cables {
      * have none.
      */
     private static boolean adapt(Player player, SerialPeer peer, int port, boolean small) {
-        if (!(peer instanceof SerialPorts ports)) {
+        SerialPorts ports = ports(peer, port);
+        if (ports == null) {
             return true;
         }
+        port = CaseBack.onShelf(port);
         SerialPorts.Adapter fitted = ports.adapter(port), needed = ports.adapterFor(port);
         if (needed == SerialPorts.Adapter.RJ45 ? !small && fitted != null : ports.isSmall(port) == small) {
             return true;
@@ -282,7 +297,7 @@ public final class Cables {
 
     /** The cable of a telephone fits both sizes of a COM port. */
     private static boolean fitsAt(ItemStack cable, SerialPeer peer, int port) {
-        return !cable.is(Registry.SERIAL_CABLE.get()) && !(peer instanceof SerialPorts ports && ports.hasSeveral(port));
+        return !cable.is(Registry.SERIAL_CABLE.get()) && !(ports(peer, port) instanceof SerialPorts ports && ports.hasSeveral(CaseBack.onShelf(port)));
     }
 
     /** @param port the part of the back of a case that was clicked, or -1 */
@@ -295,11 +310,11 @@ public final class Cables {
             say(player, "no_serial_port");
         } else if (to < 0) {
             say(player, "port_taken");
-        } else if (first == null || first == peer || from < 0
+        } else if (first == null || first == peer && CaseBack.shelfOf(from) == CaseBack.shelfOf(to) || from < 0
                 || !fits(cable, first, peer)) {
             hold(player, clicked.getBlockPos(), to);
             click(player.level(), clicked.getBlockPos(), 1);
-            say(player, peer instanceof SerialPorts ? "cable_to_other" : "cable_to_computer");
+            say(player, ports(peer, to) != null ? "cable_to_other" : "cable_to_computer");
         } else if (!first.position().closerThan(peer.position(), SERIAL_LENGTH + 0.5)) {
             say(player, "cable_short");
         } else if ((fitsAt(cable, first, from) || adapt(player, first, from, false)) && (fitsAt(cable, peer, to) || adapt(player, peer, to, false))) {
@@ -308,7 +323,7 @@ public final class Cables {
             cable.consume(1, player);
             click(player.level(), clicked.getBlockPos(), 1.2F);
             int number = Math.max(first.number(from), peer.number(to));
-            boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
+            boolean two = ports(first, from) != null && ports(peer, to) != null;
             player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", first.number(from), peer.number(to))
                     : number == 0 ? Component.translatable("message.tactcraft.connected") : Component.translatable("message.tactcraft.device_connected", number), true);
         }
@@ -326,22 +341,22 @@ public final class Cables {
         }
         BlockEntity first = held(player);
         PrinterBlockEntity printer = clicked instanceof PrinterBlockEntity p ? p : first instanceof PrinterBlockEntity p ? p : null;
-        PcCaseBlockEntity computer = clicked instanceof PcCaseBlockEntity c ? c : first instanceof PcCaseBlockEntity c ? c : null;
-        if (clicked instanceof PcCaseBlockEntity c && !c.parallel().hasPorts()) {
+        PcCaseBlockEntity here = PcCaseBlockEntity.at(clicked, port), computer = here != null ? here : PcCaseBlockEntity.at(first, heldPort(player));
+        if (here != null && !here.parallel().hasPorts()) {
             say(player, "no_parallel_port");
             return;
         }
-        int pointed = clicked == computer ? port : heldPort(player), at = -1;
+        int pointed = CaseBack.onShelf(here != null ? port : heldPort(player)), at = -1;
         if (computer != null) {
             boolean exact = pointed >= 0 && computer.parallel().number(pointed) > 0;
             at = !exact ? computer.parallel().free() : computer.parallel().cable(pointed) == null ? pointed : -1;
         }
-        if (clicked instanceof PrinterBlockEntity p && p.computerPos() != null || clicked == computer && at < 0) {
+        if (clicked instanceof PrinterBlockEntity p && p.computerPos() != null || here != null && at < 0) {
             say(player, "port_taken");
         } else if (printer == null || computer == null || at < 0 || printer.computerPos() != null) {
-            hold(player, clicked.getBlockPos(), clicked == computer ? at : -1);
+            hold(player, clicked.getBlockPos(), here != null ? here.firstPort() + at : -1);
             click(player.level(), clicked.getBlockPos(), 1);
-            say(player, clicked == computer ? "cable_to_printer" : "cable_to_computer");
+            say(player, here != null ? "cable_to_printer" : "cable_to_computer");
         } else if (!printer.getBlockPos().closerThan(computer.getBlockPos(), PARALLEL_LENGTH + 0.5)) {
             say(player, "cable_short");
         } else {
@@ -479,6 +494,9 @@ public final class Cables {
     }
 
     private static boolean hasRoom(PeripheralHost computer, BlockEntity device) {
+        if (computer instanceof ServerRackBlockEntity rack && rack.kvm().isEmpty()) {
+            return false;
+        }
         return device instanceof PeripheralBlockEntity peripheral
                 ? peripheral.suits(computer) && computer.device(peripheral.port()) == null : computer instanceof PcCaseBlockEntity pcCase && freeSmall(pcCase) >= 0;
     }

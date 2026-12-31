@@ -16,7 +16,8 @@ public final class Connections {
         if (pos != null && level.getBlockEntity(pos) instanceof KvmBlockEntity box) {
             pos = box.computer(box.selected());
         }
-        return pos != null && level.getBlockState(pos).getBlock() instanceof PcCaseBlock ? pos : null;
+        return pos != null && (level.getBlockState(pos).getBlock() instanceof PcCaseBlock
+                || level.getBlockEntity(pos) instanceof ServerRackBlockEntity rack && rack.selectedComputer() != null) ? pos : null;
     }
 
     /**

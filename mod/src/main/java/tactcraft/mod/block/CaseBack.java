@@ -23,7 +23,7 @@ public final class CaseBack {
     public static final int KEYBOARD = CARDS, KEYBOARD_PS2 = CARDS + 1, MOUSE = CARDS + 2;
     /** The bracket of the first card in an XT, which is how its model is drawn. */
     public static final double BRACKET_X = 0.95, BRACKET_Y = 0.75, BRACKET_Z = 15;
-    private static final double PITCH = 1.15, WIDTH = 1.0, LENGTH = 3.3, SOCKET_OUT = 0.4;
+    static final double PITCH = 1.15, WIDTH = 1.0, LENGTH = 3.3, SOCKET_OUT = 0.4;
     /** The antenna socket of a wireless card, in pixels from the middle of its bracket. */
     public static final double ANTENNA_UP = -1.15;
 
@@ -72,15 +72,29 @@ public final class CaseBack {
     /** The card of a place, or the place itself if it is on the motherboard or nowhere. */
     public static int cardOf(int place) { return place < 0 ? place : place % SOCKET_STEP; }
 
-    public static int socketOf(int place) { return place / SOCKET_STEP; }
+    public static int socketOf(int place) { return place / SOCKET_STEP % SOCKETS; }
+
+    /** In a rack the places of each shelf begin at a multiple of this. */
+    public static final int SHELF = SOCKET_STEP * SOCKETS;
+
+    public static int shelfOf(int place) { return place / SHELF; }
+
+    /** The place as the computer on the shelf calls it. */
+    public static int onShelf(int place) { return place < 0 ? place : place % SHELF; }
 
     public static boolean isCard(int place) { return place >= 0 && cardOf(place) < CARDS; }
 
     /** Pixels from the middle of a bracket to one of its sockets. */
-    private static double up(int socket) { return SOCKET_PITCH * ((SOCKETS - 1) / 2.0 - socket); }
+    static double up(int socket) { return SOCKET_PITCH * ((SOCKETS - 1) / 2.0 - socket); }
+
+    /** The nearest of several sockets, given pixels from the middle of the bracket to the upper end. */
+    static int socketAt(double up) { return Math.clamp(Math.round((SOCKETS - 1) / 2.0 - up / SOCKET_PITCH), 0, SOCKETS - 1); }
+
+    /** Half the height of one of several sockets. */
+    static final double SOCKET_HALF = SOCKET_PITCH / 2;
 
     /** Where a cable leaves one of several sockets. */
-    public static Vec3 serialSocket(BlockState pcCase, int place) { return socket(pcCase, cardOf(place), up(socketOf(place))); }
+    public static Vec3 serialSocket(PcCaseBlockEntity computer, int place) { return computer.socket(cardOf(place), up(socketOf(place))); }
 
     /** The outline of a place. */
     public static AABB outline(CaseType type, int place, boolean several) {
@@ -154,7 +168,7 @@ public final class CaseBack {
             if (x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY) {
                 if (i < CARDS && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer && computer.card(i) == Card.MULTI_SERIAL) {
                     double up = isLying(pcCase.type()) ? box.getCenter().x - x : y - box.getCenter().y;
-                    return place(i, Math.clamp(Math.round((SOCKETS - 1) / 2.0 - up / SOCKET_PITCH), 0, SOCKETS - 1));
+                    return place(i, socketAt(up));
                 }
                 return i;
             }

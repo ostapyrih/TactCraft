@@ -197,6 +197,9 @@ public final class Airwaves {
         return open(mount == null ? new RadioCard(at, RadioCard.OWN_ANTENNA) : new RadioCard(mount.point(), mount.antenna(RadioCard.MHZ)));
     }
 
+    /** Waits until the radio thread has done everything so far. Only for tests, whose ticks have no pauses. */
+    public static void awaitWork() { java.util.concurrent.CompletableFuture.runAsync(() -> { }, THREAD).join(); }
+
     private void tick() {
         if (stations.isEmpty() && placed.isEmpty() && tasks.isEmpty()) {
             return;
