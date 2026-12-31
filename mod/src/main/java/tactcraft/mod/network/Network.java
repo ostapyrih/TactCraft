@@ -1,6 +1,7 @@
 package tactcraft.mod.network;
 
 import tactcraft.mod.console.ConsoleBlockEntity;
+import tactcraft.mod.pocket.Pockets;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,6 +66,22 @@ public final class Network {
                 console.press(context.player(), payload.buttons(), payload.held());
             }
         });
+        registrar.playToClient(PocketPayloads.Open.TYPE, PocketPayloads.Open.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
+        registrar.playToClient(PocketPayloads.Change.TYPE, PocketPayloads.Change.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
+        registrar.playToClient(PocketPayloads.Pair.TYPE, PocketPayloads.Pair.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
+        registrar.playToClient(PocketPayloads.Tick.TYPE, PocketPayloads.Tick.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
+        registrar.playToClient(PocketPayloads.Cable.TYPE, PocketPayloads.Cable.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
+        registrar.playBidirectional(PocketPayloads.RomFile.TYPE, PocketPayloads.RomFile.CODEC, (payload, context) -> {
+            if (context.flow().isClientbound()) {
+                ClientAccess.receivePocket(payload);
+            } else {
+                Pockets.sendRom((ServerPlayer) context.player(), payload.romId());
+            }
+        });
+        registrar.playToServer(PocketPayloads.Save.TYPE, PocketPayloads.Save.CODEC, (payload, context) -> Pockets.receive((ServerPlayer) context.player(), payload));
+        registrar.playToServer(PocketPayloads.Buttons.TYPE, PocketPayloads.Buttons.CODEC,
+                (payload, context) -> Pockets.buttons((ServerPlayer) context.player(), payload.buttons()));
+        registrar.playToServer(PocketPayloads.Press.TYPE, PocketPayloads.Press.CODEC, (payload, context) -> Pockets.press((ServerPlayer) context.player(), payload));
         registrar.playToServer(RepoAnswerPayload.TYPE, RepoAnswerPayload.CODEC,
                 (payload, context) -> Publishing.INSTANCE.answer((ServerPlayer) context.player(), payload));
         registrar.playToServer(MobileActionPayload.TYPE, MobileActionPayload.CODEC, (payload, context) -> Mobiles.act(context.player(), payload));

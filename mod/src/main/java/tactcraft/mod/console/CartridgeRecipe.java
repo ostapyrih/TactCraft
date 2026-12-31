@@ -23,16 +23,18 @@ public final class CartridgeRecipe extends CustomRecipe {
         for (ItemStack stack : input.items()) {
             if (stack.is(Registry.EPROM_WRITTEN.get()) && chip.isEmpty()) {
                 chip = stack;
-            } else if (stack.is(Registry.CARTRIDGE_BLANK.get()) && cartridge.isEmpty()) {
+            } else if ((stack.is(Registry.CARTRIDGE_BLANK.get()) || stack.is(Registry.POCKET_CARTRIDGE_BLANK.get())) && cartridge.isEmpty()) {
                 cartridge = stack;
-            } else if (stack.is(Registry.CARTRIDGE_WRITTEN.get()) && written.isEmpty()) {
+            } else if ((stack.is(Registry.CARTRIDGE_WRITTEN.get()) || stack.is(Registry.POCKET_CARTRIDGE_WRITTEN.get())) && written.isEmpty()) {
                 written = stack;
             } else if (!stack.isEmpty()) {
                 return ItemStack.EMPTY;
             }
         }
         if (written.isEmpty() && !chip.isEmpty() && !cartridge.isEmpty() && WrittenGame.of(chip) != null) {
-            return WrittenGame.of(chip).on(Registry.CARTRIDGE_WRITTEN.toStack());
+            boolean pocket = WrittenGame.of(chip).pocket();
+            return pocket != cartridge.is(Registry.POCKET_CARTRIDGE_BLANK.get()) ? ItemStack.EMPTY  // it would not fit
+                    : WrittenGame.of(chip).on((pocket ? Registry.POCKET_CARTRIDGE_WRITTEN : Registry.CARTRIDGE_WRITTEN).toStack());
         }
         return !written.isEmpty() && chip.isEmpty() && cartridge.isEmpty() && WrittenGame.of(written) != null
                 ? WrittenGame.of(written).on(Registry.EPROM_WRITTEN.toStack()) : ItemStack.EMPTY;
@@ -44,6 +46,8 @@ public final class CartridgeRecipe extends CustomRecipe {
         for (int i = 0; i < left.size(); i++) {
             if (input.getItem(i).is(Registry.CARTRIDGE_WRITTEN.get())) {
                 left.set(i, Registry.CARTRIDGE_BLANK.toStack());
+            } else if (input.getItem(i).is(Registry.POCKET_CARTRIDGE_WRITTEN.get())) {
+                left.set(i, Registry.POCKET_CARTRIDGE_BLANK.toStack());
             }
         }
         return left;

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "CRC"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:nuggets/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tactcraft:link_cable",
+    "count": 1
+  }
+}

@@ -127,7 +127,7 @@ public final class GameKitTests {
         TestPower.connect(level, at, Direction.NORTH, at);
         EraserBlockEntity eraser = (EraserBlockEntity) level.getBlockEntity(at);
         ItemStack chips = Registry.EPROM_WRITTEN.toStack(20);
-        chips.set(Registry.GAME.get(), new WrittenGame("0".repeat(32), "OLD"));
+        chips.set(Registry.GAME.get(), new WrittenGame("0".repeat(32), "OLD", false));
         player.setItemInHand(InteractionHand.MAIN_HAND, chips);
         click(player, at, Direction.UP, 0.1);
         test.assertTrue(player.getMainHandItem().getCount() == 4, "sixteen fit");

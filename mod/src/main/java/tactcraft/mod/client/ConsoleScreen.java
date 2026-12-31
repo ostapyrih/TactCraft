@@ -21,7 +21,7 @@ import tactcraft.mod.network.ConsolePayloads;
 final class ConsoleScreen extends Screen {
     private static final int FRAME = 0xFF2C2C30, FRAME_DARK = 0xFF141416, GLASS = 0xFF08080A, GREY = 0xFFA0A0A0;
     private static final int BORDER = 5, MARGIN = BORDER + 3, GAP = 12, PANEL = 92;
-    private static final Map<Integer, Integer> KEYS = Map.ofEntries(
+    static final Map<Integer, Integer> KEYS = Map.ofEntries(
             Map.entry(GLFW.GLFW_KEY_UP, Simeiko.UP), Map.entry(GLFW.GLFW_KEY_W, Simeiko.UP),
             Map.entry(GLFW.GLFW_KEY_DOWN, Simeiko.DOWN), Map.entry(GLFW.GLFW_KEY_S, Simeiko.DOWN),
             Map.entry(GLFW.GLFW_KEY_LEFT, Simeiko.LEFT), Map.entry(GLFW.GLFW_KEY_A, Simeiko.LEFT),

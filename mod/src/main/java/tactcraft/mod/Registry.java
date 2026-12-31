@@ -90,6 +90,9 @@ import tactcraft.mod.palmtop.PortableDriveBlockEntity;
 import tactcraft.mod.palmtop.PortableDriveItem;
 import tactcraft.mod.power.BatteryCabinetBlock;
 import tactcraft.mod.power.BatteryCabinetBlockEntity;
+import tactcraft.mod.pocket.LinkCableItem;
+import tactcraft.mod.pocket.PocketCartridgeItem;
+import tactcraft.mod.pocket.PocketItem;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.printer.PrinterBlock;
 import tactcraft.mod.printer.PrinterBlockEntity;
@@ -460,6 +463,18 @@ public final class Registry {
     public static final DeferredItem<tactcraft.mod.console.ChipItem> EPROM_WRITTEN = ITEMS.register("eprom_written", tactcraft.mod.console.ChipItem::new);
     /** With the game of a player, or a file of the owner of the server: see {@link tactcraft.mod.console.Cartridges}. */
     public static final DeferredItem<CartridgeItem> CARTRIDGE_WRITTEN = ITEMS.register("cartridge_written", () -> new CartridgeItem(null));
+    public static final DeferredItem<PocketItem> POCKET = ITEMS.register("console_handheld", MainsPower::pocket);
+    /** Between two pocket consoles. */
+    public static final DeferredItem<LinkCableItem> LINK_CABLE = ITEMS.register("link_cable", LinkCableItem::new);
+    public static final DeferredItem<PocketCartridgeItem> POCKET_CARTRIDGE_SNAKE =
+            ITEMS.register("pocket_cartridge_snake", () -> new PocketCartridgeItem("pocket_snake"));
+    public static final DeferredItem<PocketCartridgeItem> POCKET_CARTRIDGE_TENNIS =
+            ITEMS.register("pocket_cartridge_tennis", () -> new PocketCartridgeItem("pocket_tennis"));
+    public static final DeferredItem<PocketCartridgeItem> POCKET_CARTRIDGE_MINES =
+            ITEMS.register("pocket_cartridge_mines", () -> new PocketCartridgeItem("pocket_mines"));
+    public static final DeferredItem<Item> POCKET_CARTRIDGE_BLANK = ITEMS.registerSimpleItem("pocket_cartridge_blank");
+    public static final DeferredItem<PocketCartridgeItem> POCKET_CARTRIDGE_WRITTEN =
+            ITEMS.register("pocket_cartridge_written", () -> new PocketCartridgeItem(null));
     public static final DeferredItem<Item> AUDIO_CABLE = ITEMS.registerSimpleItem("audio_cable");
     /** 3.5 mm to white and red, from a sound card to a television. */
     public static final DeferredItem<Item> AUDIO_RCA_CABLE = ITEMS.registerSimpleItem("audio_rca_cable");
@@ -589,7 +604,8 @@ public final class Registry {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tactcraft"))
                 .icon(() -> MONITOR_MONO.asItem().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN && item != EPROM_WRITTEN)
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN
+                        && item != POCKET_CARTRIDGE_WRITTEN && item != EPROM_WRITTEN)
                         .forEach(item -> output.accept(item.get())))
                 .build());
     }

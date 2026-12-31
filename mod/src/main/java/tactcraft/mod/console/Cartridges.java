@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import tactcraft.console.PocketRom;
 import tactcraft.console.Rom;
 import tactcraft.mod.Config;
 import tactcraft.mod.Registry;
@@ -36,7 +37,7 @@ public final class Cartridges {
     public static final String FILE = "file:";
     /** Before the name of a file in the folder of the world: see {@link WrittenGame}. */
     public static final String WRITTEN = "written:";
-    private static final int BATTERY_BYTES = 0x2000, MAX_UNPACKED = 256 * 1024;
+    private static final int MOST_BATTERY_BYTES = 0x8000, MAX_UNPACKED = 256 * 1024;
 
     private Cartridges() { }
 
@@ -51,11 +52,13 @@ public final class Cartridges {
 
     private static List<String> files() {
         try (Stream<Path> files = Files.list(folder())) {
-            return files.map(file -> file.getFileName().toString()).filter(name -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".nes")).sorted().toList();
+            return files.map(file -> file.getFileName().toString()).filter(name -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".nes") || isPocket(name)).sorted().toList();
         } catch (IOException e) {
             return List.of();
         }
     }
+
+    private static boolean isPocket(String file) { return file.toLowerCase(java.util.Locale.ROOT).endsWith(".gb"); }
 
     private static int give(CommandSourceStack source, String file) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         if (!Config.CARTRIDGE_FILES.get()) {
@@ -63,7 +66,11 @@ public final class Cartridges {
             return 0;
         }
         try {
-            load(source.getServer(), FILE + file);
+            if (isPocket(file)) {
+                loadPocket(source.getServer(), FILE + file);
+            } else {
+                load(source.getServer(), FILE + file);
+            }
         } catch (IOException e) {
             source.sendFailure(Component.translatable("message.tactcraft.cartridge_no_file", folder().toString()));
             return 0;
@@ -71,7 +78,7 @@ public final class Cartridges {
             source.sendFailure(Component.translatable("message.tactcraft.cartridge_" + e.getMessage()));
             return 0;
         }
-        ItemStack stack = Registry.CARTRIDGE_WRITTEN.toStack();
+        ItemStack stack = (isPocket(file) ? Registry.POCKET_CARTRIDGE_WRITTEN : Registry.CARTRIDGE_WRITTEN).toStack();
         stack.set(Registry.CARTRIDGE_FILE.get(), file);
         source.getPlayerOrException().getInventory().placeItemBackInInventory(stack);
         return 1;
@@ -79,7 +86,19 @@ public final class Cartridges {
 
     /** @throws IllegalArgumentException with what is wrong: "format", "size", "mapper" or "files_off" */
     public static byte[] load(MinecraftServer server, String cartridge) throws IOException {
-        byte[] file;
+        byte[] file = read(server, cartridge);
+        Rom.of(file);
+        return file;
+    }
+
+    /** The same for a small cartridge. "colour" can be wrong with it, too. */
+    public static byte[] loadPocket(MinecraftServer server, String cartridge) throws IOException {
+        byte[] file = read(server, cartridge);
+        PocketRom.of(file);
+        return file;
+    }
+
+    private static byte[] read(MinecraftServer server, String cartridge) throws IOException {
         if (cartridge.startsWith(FILE)) {
             if (!Config.CARTRIDGE_FILES.get()) {
                 throw new IllegalArgumentException("files_off");
@@ -89,21 +108,19 @@ public final class Cartridges {
                 throw new IOException("no such file");
             }
             Path path = folder().resolve(name);
-            if (Files.size(path) > Rom.LARGEST) {
+            if (Files.size(path) > Math.max(Rom.LARGEST, PocketRom.LARGEST)) {
                 throw new IllegalArgumentException("size");
             }
-            file = Files.readAllBytes(path);
+            return Files.readAllBytes(path);
         } else if (cartridge.startsWith(WRITTEN)) {
-            file = WrittenGame.load(server, cartridge.substring(WRITTEN.length()));
+            return WrittenGame.load(server, cartridge.substring(WRITTEN.length()));
         } else {
-            file = ofTheMod(cartridge);
+            return ofTheMod(cartridge);
         }
-        Rom.of(file);
-        return file;
     }
 
     public static byte[] ofTheMod(String game) throws IOException {
-        try (InputStream in = Rom.class.getResourceAsStream("/tactcraft/cartridge/" + game + ".nes")) {
+        try (InputStream in = Rom.class.getResourceAsStream("/tactcraft/cartridge/" + game + (game.startsWith("pocket_") ? ".gb" : ".nes"))) {
             if (in == null) {
                 throw new IOException("no such game");
             }
@@ -116,16 +133,16 @@ public final class Cartridges {
     }
 
     /** What the battery of this cartridge has kept, or nothing. */
-    static byte[] battery(MinecraftServer server, UUID id) {
+    public static byte[] battery(MinecraftServer server, UUID id) {
         try {
             byte[] memory = Files.readAllBytes(batteryFile(server, id));
-            return memory.length == BATTERY_BYTES ? memory : new byte[0];
+            return memory.length <= MOST_BATTERY_BYTES ? memory : new byte[0];
         } catch (IOException e) {
             return new byte[0];
         }
     }
 
-    static void keep(MinecraftServer server, UUID id, byte[] memory) {
+    public static void keep(MinecraftServer server, UUID id, byte[] memory) {
         if (Arrays.equals(memory, battery(server, id))) {
             return;
         }

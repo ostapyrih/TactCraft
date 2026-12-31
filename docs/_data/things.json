@@ -418,6 +418,41 @@
     "id": "cartridge_written",
     "en": "A cartridge with the game of a player, or with a file of the owner of the server.",
     "uk": "Картридж із грою гравця або з файлом власника сервера."
+   },
+   {
+    "id": "console_handheld",
+    "en": "A pocket game console with small cartridges, on four AA cells.",
+    "uk": "Кишенькова ігрова приставка з малими картриджами, на чотирьох батарейках AA."
+   },
+   {
+    "id": "link_cable",
+    "en": "Connects two pocket consoles for a game for two.",
+    "uk": "З'єднує дві кишенькові приставки для гри вдвох."
+   },
+   {
+    "id": "pocket_cartridge_snake",
+    "en": "Snake for the pocket console, for one or two.",
+    "uk": "«Змійка» для кишенькової приставки, на одного або двох."
+   },
+   {
+    "id": "pocket_cartridge_tennis",
+    "en": "Tennis for the pocket console: against it or for two.",
+    "uk": "«Теніс» для кишенькової приставки: проти неї або вдвох."
+   },
+   {
+    "id": "pocket_cartridge_mines",
+    "en": "Mines for the pocket console: clear the field without a bang.",
+    "uk": "«Міни» для кишенькової приставки: відкрий поле й не підірвися."
+   },
+   {
+    "id": "pocket_cartridge_blank",
+    "en": "The shell of a small cartridge, for a chip with a game.",
+    "uk": "Корпус малого картриджа, у який вставляють мікросхему з грою."
+   },
+   {
+    "id": "pocket_cartridge_written",
+    "en": "A small cartridge with somebody's game.",
+    "uk": "Малий картридж із чиєюсь грою."
    }
   ]
  },

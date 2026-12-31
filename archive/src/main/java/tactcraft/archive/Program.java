@@ -34,7 +34,7 @@ public record Program(String name, String title, String author, String needs, in
     public int size() { return files.values().stream().mapToInt(Integer::intValue).sum(); }
 
     /** Whether there is a cartridge for the 8-bit console among its files. */
-    public boolean isGame() { return files.keySet().stream().anyMatch(f -> f.endsWith(".NES")); }
+    public boolean isGame() { return files.keySet().stream().anyMatch(f -> f.endsWith(".NES") || f.endsWith(".GB")); }
 
     boolean matches(String text) {
         String wanted = text.toUpperCase(Locale.ROOT);

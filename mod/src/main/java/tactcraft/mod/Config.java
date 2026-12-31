@@ -60,7 +60,7 @@ public final class Config {
         CARTRIDGE_WRITING = b.comment("Whether players may write games from computers on chips and cartridges.",
                         "The game cannot tell whose game it is: switch it off if players write games that are not theirs.")
                 .define("cartridgeWriting", true);
-        CARTRIDGE_FILES = b.comment("Whether the owner of the server may put .nes files from config/tactcraft/cartridges on cartridges, with /tactcraft cartridge.",
+        CARTRIDGE_FILES = b.comment("Whether the owner of the server may put .nes and .gb files from config/tactcraft/cartridges on cartridges, with /tactcraft cartridge.",
                         "Players get these files when they see the game. Put only files there that you may hand out.")
                 .define("cartridgeFiles", false);
         SPEC = b.build();

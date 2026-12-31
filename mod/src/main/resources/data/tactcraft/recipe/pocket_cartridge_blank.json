@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "kkk",
+    "ggg"
+  ],
+  "key": {
+    "k": {
+      "item": "minecraft:dried_kelp"
+    },
+    "g": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "tactcraft:pocket_cartridge_blank",
+    "count": 2
+  }
+}

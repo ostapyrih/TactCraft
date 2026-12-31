@@ -15,6 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
+import tactcraft.console.PocketRom;
 import tactcraft.console.Rom;
 import tactcraft.emulator.ChipLink;
 import tactcraft.mod.Config;
@@ -23,14 +24,17 @@ import tactcraft.mod.Registry;
 /**
  * A game that a player has written on a chip. The file itself is in the folder of the world, named after what is in it,
  * so that a thousand copies take the place of one.
+ *
+ * @param pocket whether it is for the pocket console
  */
-public record WrittenGame(String id, String title) {
+public record WrittenGame(String id, String title, boolean pocket) {
     private static final Pattern ID = Pattern.compile("[0-9a-f-]{32,40}");
     private static final int LONGEST_TITLE = 32;
     public static final Codec<WrittenGame> CODEC = RecordCodecBuilder.create(b -> b.group(Codec.STRING.fieldOf("id").forGetter(WrittenGame::id),
-            Codec.string(0, LONGEST_TITLE).fieldOf("title").forGetter(WrittenGame::title)).apply(b, WrittenGame::new));
+            Codec.string(0, LONGEST_TITLE).fieldOf("title").forGetter(WrittenGame::title),
+            Codec.BOOL.optionalFieldOf("pocket", false).forGetter(WrittenGame::pocket)).apply(b, WrittenGame::new));
     public static final StreamCodec<ByteBuf, WrittenGame> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), WrittenGame::id,
-            ByteBufCodecs.stringUtf8(LONGEST_TITLE), WrittenGame::title, WrittenGame::new);
+            ByteBufCodecs.stringUtf8(LONGEST_TITLE), WrittenGame::title, ByteBufCodecs.BOOL, WrittenGame::pocket, WrittenGame::new);
 
     public static WrittenGame of(ItemStack stack) { return stack.get(Registry.GAME.get()); }
 
@@ -39,8 +43,21 @@ public record WrittenGame(String id, String title) {
         return stack;
     }
 
-    /** What a device answers to a computer that sends this file. */
+    /** What a device that writes any chip answers to a computer that sends this file. */
     static int judge(byte[] file) {
+        if (!PocketRom.looksLikeOne(file) || !Config.CARTRIDGE_WRITING.get()) {
+            return judgeLarge(file);
+        }
+        try {
+            PocketRom.of(file);
+            return ChipLink.OK;
+        } catch (IllegalArgumentException e) {
+            return ChipLink.REFUSED;
+        }
+    }
+
+    /** The same for the console at the television. */
+    static int judgeLarge(byte[] file) {
         if (!Config.CARTRIDGE_WRITING.get()) {
             return ChipLink.FORBIDDEN;
         }
@@ -64,7 +81,7 @@ public record WrittenGame(String id, String title) {
             byte[] sum = MessageDigest.getInstance("SHA-256").digest(sent.data());
             String id = HexFormat.of().formatHex(sum, 0, 16);
             store(server, id, sent.data());
-            return new WrittenGame(id, sent.name());
+            return new WrittenGame(id, sent.name(), PocketRom.looksLikeOne(sent.data()));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
@@ -78,7 +95,7 @@ public record WrittenGame(String id, String title) {
 
     static byte[] load(MinecraftServer server, String id) throws IOException {
         Path file = file(server, id);
-        if (Files.size(file) > Rom.LARGEST) {
+        if (Files.size(file) > Math.max(Rom.LARGEST, PocketRom.LARGEST)) {
             throw new IOException("too large");
         }
         return Files.readAllBytes(file);

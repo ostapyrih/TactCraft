@@ -51,7 +51,7 @@ GROUPS = [
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable ender_archive'),
     ('tv', 'Televisions', 'Телевізори', 'tv_color tv_wooden tv_remote av_cable'),
-    ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_dev mcu_programmer eprom_blank cartridge_blank uv_eraser eprom_written cartridge_written'),
+    ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_dev mcu_programmer eprom_blank cartridge_blank uv_eraser eprom_written cartridge_written console_handheld link_cable pocket_cartridge_snake pocket_cartridge_tennis pocket_cartridge_mines pocket_cartridge_blank pocket_cartridge_written'),
     ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
@@ -66,7 +66,7 @@ GROUPS = [
 
 
 # Bought, or made by a machine
-NO_RECIPE = 'cartridge_snake cartridge_tennis cartridge_bricks cartridge_written eprom_written'.split()
+NO_RECIPE = 'pocket_cartridge_snake pocket_cartridge_tennis pocket_cartridge_mines pocket_cartridge_written cartridge_snake cartridge_tennis cartridge_bricks cartridge_written eprom_written'.split()
 
 
 def ingredient(entry):

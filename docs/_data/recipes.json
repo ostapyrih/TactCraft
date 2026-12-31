@@ -1245,6 +1245,57 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "console_handheld",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "glass_pane",
+     "iron_nugget",
+     "redstone",
+     "quartz",
+     "redstone",
+     "iron_nugget",
+     "stone_button",
+     "iron_nugget"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "link_cable",
+    "count": 1,
+    "grid": [
+     "iron_nugget",
+     "",
+     "iron_nugget",
+     "copper_ingot",
+     "redstone",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "pocket_cartridge_blank",
+    "count": 2,
+    "grid": [
+     "dried_kelp",
+     "dried_kelp",
+     "dried_kelp",
+     "gold_nugget",
+     "gold_nugget",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },

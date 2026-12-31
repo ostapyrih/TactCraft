@@ -64,7 +64,7 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     private ItemStack cartridge = ItemStack.EMPTY;
     /** Of a cartridge for trying games out. */
     private final ParallelEnd cable = new ParallelEnd(this);
-    private final ChipLink link = new ChipLink(ChipLink.CARTRIDGE, WrittenGame::judge);
+    private final ChipLink link = new ChipLink(ChipLink.CARTRIDGE, WrittenGame::judgeLarge);
     private boolean dev;
     /** Nothing has come over the cable yet. */
     private boolean isEmpty;

@@ -242,6 +242,11 @@
   "uk": "Джойстик до приставки",
   "own": true
  },
+ "console_handheld": {
+  "en": "Pocket Khlop",
+  "uk": "Приставка «Покет Хлоп»",
+  "own": true
+ },
  "copper_block": {
   "en": "Block of copper",
   "uk": "Блок міді"
@@ -636,6 +641,11 @@
   "en": "Lime dye",
   "uk": "Лаймовий барвник"
  },
+ "link_cable": {
+  "en": "Pocket Khlop Link Cable",
+  "uk": "Кабель для двох «Покет Хлопів»",
+  "own": true
+ },
  "mast_light": {
   "en": "Mast Light",
   "uk": "Вогник щогли",
@@ -885,6 +895,31 @@
  "piston": {
   "en": "Piston",
   "uk": "Поршень"
+ },
+ "pocket_cartridge_blank": {
+  "en": "Empty Small Cartridge",
+  "uk": "Порожній малий картридж",
+  "own": true
+ },
+ "pocket_cartridge_mines": {
+  "en": "Small Cartridge: Mines",
+  "uk": "Малий картридж «Міни»",
+  "own": true
+ },
+ "pocket_cartridge_snake": {
+  "en": "Small Cartridge: Snake",
+  "uk": "Малий картридж «Змійка»",
+  "own": true
+ },
+ "pocket_cartridge_tennis": {
+  "en": "Small Cartridge: Tennis",
+  "uk": "Малий картридж «Теніс»",
+  "own": true
+ },
+ "pocket_cartridge_written": {
+  "en": "Written Small Cartridge",
+  "uk": "Записаний малий картридж",
+  "own": true
  },
  "portable_floppy_drive": {
   "en": "Portable Floppy Drive",

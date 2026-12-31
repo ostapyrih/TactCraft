@@ -17,6 +17,6 @@ public final class ChipItem extends Item {
         if (game != null) {
             lines.add(Component.literal(game.title()).withStyle(ChatFormatting.GRAY));
         }
-        lines.add(Component.translatable("tooltip.tactcraft.chip_written").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(game != null && game.pocket() ? "tooltip.tactcraft.chip_pocket" : "tooltip.tactcraft.chip_written").withStyle(ChatFormatting.GRAY));
     }
 }

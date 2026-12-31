@@ -61,6 +61,7 @@ public final class ClientSetup {
             event.registerAbove(VanillaGuiLayers.HOTBAR, TactCraft.id("mobile"), MobileHud::draw);
         });
         NeoForge.EVENT_BUS.addListener(CaseHighlight::outline);
+        NeoForge.EVENT_BUS.addListener(LinkCables::render);
         NeoForge.EVENT_BUS.addListener(PhoneHighlight::outline);
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Registry.CASE_MENU.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
@@ -69,6 +70,7 @@ public final class ClientSetup {
                 RemoteSounds.clear();
                 CardSounds.clear();
                 ConsoleGames.clear();
+                PocketGame.clear();
                 ModemSound.clear();
                 WalkieSound.clear();
                 Spectra.clear();

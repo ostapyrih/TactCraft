@@ -27,7 +27,10 @@ final class StreamedSound {
     /** @param mixer fills the next piece with samples from -1 to 1, on the sound thread */
     StreamedSound(BlockPos pos, int rate, Consumer<float[]> mixer) { this(pos, rate, 70, mixer); }
 
-    /** @param pieceMillis four times this is the delay */
+    /**
+     * @param pos null for one at the ear
+     * @param pieceMillis four times this is the delay
+     */
     StreamedSound(BlockPos pos, int rate, int pieceMillis, Consumer<float[]> mixer) {
         this.pieceMillis = pieceMillis;
         this.pos = pos;
@@ -59,9 +62,14 @@ final class StreamedSound {
     private final class Playing extends AbstractTickableSoundInstance {
         Playing() {
             super(Registry.SOUND_COMPUTER.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
-            x = pos.getX() + 0.5;
-            y = pos.getY() + 0.5;
-            z = pos.getZ() + 0.5;
+            if (pos == null) {
+                relative = true;
+                attenuation = Attenuation.NONE;
+            } else {
+                x = pos.getX() + 0.5;
+                y = pos.getY() + 0.5;
+                z = pos.getZ() + 0.5;
+            }
             looping = true;
         }
 

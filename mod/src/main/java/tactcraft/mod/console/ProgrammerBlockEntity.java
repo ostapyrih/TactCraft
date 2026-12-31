@@ -208,6 +208,7 @@ public final class ProgrammerBlockEntity extends BlockEntity implements MainsPow
         if (left > 0) {
             tag.putString("game", job.id());
             tag.putString("title", job.title());
+            tag.putBoolean("pocket", job.pocket());
             tag.putIntArray("job", new int[] {kilobytes, left, done, progress});
         }
     }
@@ -221,7 +222,7 @@ public final class ProgrammerBlockEntity extends BlockEntity implements MainsPow
             chips.deserializeNBT(registries, tag.getCompound("chips"));
             int[] work = tag.getIntArray("job");
             if (work.length == 4) {
-                job = new WrittenGame(tag.getString("game"), tag.getString("title"));
+                job = new WrittenGame(tag.getString("game"), tag.getString("title"), tag.getBoolean("pocket"));
                 kilobytes = work[0];
                 left = work[1];
                 done = work[2];

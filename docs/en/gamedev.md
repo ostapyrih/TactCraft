@@ -64,6 +64,8 @@ You need not sit there and write each one.
 
 **Without hands:** a hopper with blank chips above, a hopper below takes the finished ones away, and a crafter puts them into cartridges. Type `burn my 255` at once.
 
+**For the pocket console:** a `.GB` file is written the same way, `burn my.gb`, but the chip fits only a {% include i.html id="pocket_cartridge_blank" text="small cartridge" %}.
+
 **The label:** an anvil changes the name of a cartridge.
 
 ## Sharing a game

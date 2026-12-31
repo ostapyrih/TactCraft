@@ -60,6 +60,8 @@ public final class ClientAccess {
 
     public static void receiveConsole(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) { ConsoleGames.receive(payload); }
 
+    public static void receivePocket(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) { PocketGame.receive(payload); }
+
     public static void openTvRemote(boolean offHand) { Minecraft.getInstance().setScreen(new TvRemoteScreen(offHand)); }
 
     public static void openWalkie(boolean offHand) {

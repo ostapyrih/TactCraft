@@ -655,7 +655,7 @@ final class StepsDemo {
             new Step(20, () -> Minecraft.getInstance().player.closeContainer()),
             new Step(20, () -> server((level, player) -> {
                 ItemStack chips = Registry.EPROM_WRITTEN.toStack(3);
-                chips.set(Registry.GAME.get(), new tactcraft.mod.console.WrittenGame("0".repeat(32), "OLD"));
+                chips.set(Registry.GAME.get(), new tactcraft.mod.console.WrittenGame("0".repeat(32), "OLD", false));
                 hold(player, chips);
                 look(level, player, at(ERASER, new Vec3(0.9, 0.9, -0.9)), at(ERASER, new Vec3(0.5, 0.1, 0.5)));
             })),
@@ -687,6 +687,106 @@ final class StepsDemo {
             throw new IllegalStateException(e);
         }
     }
+
+    /** The other player of the pictures with the cable; this side answers for their computer. */
+    private static PocketTests.Client friend;
+
+    private static void callFriend(ServerLevel level) {
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Friend"), false);
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        friend = new PocketTests.Client(player);
+        ItemStack console = Registry.POCKET.toStack();
+        if (TestPower.exists()) {
+            TestPower.cells(console, "alkaline", 1);
+        }
+        console.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(Registry.POCKET_CARTRIDGE_TENNIS.toStack())));
+        player.setItemInHand(InteractionHand.OFF_HAND, console);
+        player.teleportTo(level, 0.5, -60, 3.5, 180, 15);
+        player.setYHeadRot(180);
+        player.setYBodyRot(180);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) -> friend.receive());
+    }
+
+    /** As the right mouse button does without a block: on a player, or with what is in the hands. */
+    private static void useItem() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameRenderer.pick(1);
+        if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && mc.gameMode.interact(mc.player, hit.getEntity(), InteractionHand.MAIN_HAND).consumesAction()) {
+            return;
+        }
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (!mc.player.getItemInHand(hand).isEmpty() && mc.gameMode.useItem(mc.player, hand).consumesAction()) {
+                return;
+            }
+        }
+    }
+
+    /** Holds a key of the real keyboard down for some ticks. */
+    private static Step hold(int key, int ticks) {
+        return new Step(ticks, () -> Minecraft.getInstance().screen.keyPressed(key, 0, 0));
+    }
+
+    private static Step release(int key, int ticks) {
+        return new Step(ticks, () -> Minecraft.getInstance().screen.keyReleased(key, 0, 0));
+    }
+
+    private static final int ENTER = 257, DOWN = 264, UP = 265;
+
+    private static final List<Step> POCKET = List.of(
+            new Step(40, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                ItemStack console = Registry.POCKET.toStack();
+                if (TestPower.exists()) {
+                    TestPower.cells(console, "alkaline", 1);
+                }
+                hold(player, Registry.POCKET_CARTRIDGE_SNAKE.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                look(level, player, new Vec3(0.5, -58.4, 0.5), new Vec3(0.5, -59.3, 3.5));
+            })),
+            new Step(5, () -> shoot("pocket_cartridge")),
+            new Step(20, StepsDemo::useItem),
+            new Step(20, StepsDemo::useItem),
+            new Step(20, () -> { }),
+            new Step(5, () -> shoot("pocket_boot")),
+            new Step(100, () -> { }),
+            new Step(5, () -> shoot("pocket_title")),
+            hold(ENTER, 5), release(ENTER, 5), hold(ENTER, 5), release(ENTER, 25), hold(DOWN, 5), release(DOWN, 12),
+            new Step(1, () -> heardGame()),
+            new Step(5, () -> shoot("pocket_play")),
+            new Step(20, () -> Minecraft.getInstance().screen.onClose()),
+            new Step(20, () -> server((level, player) -> player.getOffhandItem().use(level, player, InteractionHand.OFF_HAND))),
+            new Step(5, () -> shoot("pocket_again")),
+            new Step(20, () -> Minecraft.getInstance().screen.onClose()),
+            new Step(20, () -> server((level, player) -> {
+                ItemStack console = player.getOffhandItem();
+                hold(player, Registry.POCKET_CARTRIDGE_TENNIS.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
+                hold(player, Registry.LINK_CABLE.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                callFriend(level);
+                look(level, player, new Vec3(0.5, -58.4, 0.9), new Vec3(0.5, -59.2, 3.5));
+            })),
+            new Step(5, () -> shoot("pocket_friend")),
+            new Step(20, StepsDemo::useItem),
+            new Step(5, () -> shoot("pocket_cable")),
+            new Step(20, () -> server((level, player) -> player.getOffhandItem().use(level, player, InteractionHand.OFF_HAND))),
+            new Step(5, () -> shoot("pocket_waiting")),
+            new Step(130, () -> server((level, player) -> PocketTests.play(friend.player))),
+            hold(ENTER, 5), release(ENTER, 5), hold(DOWN, 4), release(DOWN, 5), hold(DOWN, 4), release(DOWN, 5),
+            new Step(5, () -> shoot("pocket_menu")),
+            hold(ENTER, 5), release(ENTER, 40),
+            hold(UP, 12), release(UP, 5),
+            new Step(5, () -> shoot("pocket_two")),
+            new Step(5, () -> server((level, player) -> org.slf4j.LoggerFactory.getLogger("Heard").info("friend: {} ticks, together {}", friend.ticks,
+                    tactcraft.mod.pocket.Pockets.isPlayingTogether(player)))),
+            new Step(40, () -> server((level, player) -> friend.close())),
+            new Step(5, () -> shoot("pocket_wait_again")));
 
     private static final BlockPos SPEAKERS = CASE.west();
 
@@ -775,6 +875,7 @@ final class StepsDemo {
             case "steps_console" -> CONSOLE;
             case "steps_sound" -> SOUND;
             case "steps_kit" -> KIT;
+            case "steps_pocket" -> POCKET;
             default -> STEPS;
         };
         if (step == 0) {

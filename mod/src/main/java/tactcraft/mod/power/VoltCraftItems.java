@@ -13,6 +13,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.mobile.MobileItem;
 import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.palmtop.PortableDriveItem;
+import tactcraft.mod.pocket.PocketItem;
 import tactcraft.mod.tv.TvRemoteItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
@@ -96,6 +97,31 @@ final class VoltCraftItems {
         public int percent(ItemStack stack) { return (int) Math.ceil(100 * batteryCharge(stack)); }
 
         /** In the time of the player, as for the batteries below. */
+        @Override
+        public void drain(ItemStack stack, double watts, int ticks) { drainBattery(stack, watts / VoltcraftApi.TIME_SCALE, ticks); }
+
+        @Override
+        protected void openCells(Player player, InteractionHand hand) { openBatteryBay(player, hand); }
+    }
+
+    static PocketItem pocket() { return new Pocket(); }
+
+    static final class Pocket extends PocketItem implements BatteryPowered {
+        private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AA, 4, WATTS, 3.6);
+
+        @Override
+        public BatteryBaySpec batteryBay() { return BAY; }
+
+        @Override
+        public boolean hasCells() { return true; }
+
+        @Override
+        public boolean hasPower(ItemStack stack) { return batteryStatus(stack, 1) == BatteryBaySpec.Status.READY; }
+
+        @Override
+        public int percent(ItemStack stack) { return (int) Math.ceil(100 * batteryCharge(stack)); }
+
+        /** In the time of the player: about fifteen hours on new cells. */
         @Override
         public void drain(ItemStack stack, double watts, int ticks) { drainBattery(stack, watts / VoltcraftApi.TIME_SCALE, ticks); }
 
