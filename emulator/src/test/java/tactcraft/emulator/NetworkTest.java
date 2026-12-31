@@ -541,6 +541,66 @@ class NetworkTest {
     }
 
     @Test
+    void repoFindsTheArchiveOnTheNetwork(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[2];
+        Console a = computer(1, disks);
+        cables.add(new ArrayList<>(List.of(a)));
+        var web = new tactcraft.archive.FakeGitHub();
+        byte[] code = new byte[20_000];
+        new java.util.Random(1).nextBytes(code);
+        web.push("Olena/cave", "First", "dist/CAVE.COM", code);
+        web.push("Olena/cave", "Second", "tactcraft.json", "{\"name\":\"CAVE\",\"title\":\"Dark\",\"version\":\"1\",\"folder\":\"dist\",\"files\":[\"CAVE.COM\"]}".getBytes());
+        try (var catalog = new tactcraft.archive.Catalog(directory, web, System::currentTimeMillis,
+                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000))) {
+            var game = new tactcraft.archive.GitHub(web, directory.resolve("key.json"), System::currentTimeMillis, ms -> { });
+            var host = new tactcraft.archive.IpHost(new byte[] {2, 0, 0, 0, 0, 1}, 0);
+            var server = new tactcraft.archive.RepoServer(host, catalog, web.yes(game, new ArrayList<>()));
+            int[] count = new int[1];
+            link = () -> {
+                seen.forEach(frame -> host.receive(frame.data()));
+                seen.clear();
+                host.tick();
+                server.tick();
+                java.util.concurrent.locks.LockSupport.parkNanos(200_000);  // the other threads
+                a.machine.receiveFrames(NET, host.takeFrames().stream().filter(f -> loss == 0 || ++count[0] % loss != 0).map(f -> new EthernetFrame(0, f)).toList());
+            };
+            type(a, "copy tcp.cfg a:\\\r");
+            await(a, "=>>", 30);
+            run(60);
+            type(a, "set mtcpcfg=a:\\tcp.cfg\r");
+            run(100);
+            a.machine.insertFloppy(1, disk("software", "dev.img"));
+            type(a, "md c\r");
+            run(60);
+            type(a, "cd c\r");
+            await(a, "B:\\C>", 30);
+            type(a, "cls\r");
+            loss = 9;
+            type(a, "..\\repo get Olena/cave\r");
+            await(a, "newest version of Olena/cave", 120);
+            loss = 0;
+            type(a, "cls\rdir\r");
+            await(a, "20,000", 30);
+            type(a, "cls\r..\\repo commit x\r");
+            await(a, "Nothing has changed", 30);
+            type(a, "echo x>x.txt\r..\\repo login\r");
+            await(a, "Your name", 30);
+            type(a, "Ivan\r");
+            await(a, "Hello, Ivan", 30);
+            type(a, "cls\r..\\repo commit x\r");
+            await(a, "not yours", 30);
+            assertFalse(web.files("Olena/cave").containsKey("dist/X.TXT"));
+            // Nobody there
+            type(a, "cls\rset archive=77\r..\\repo\r");
+            await(a, "B:\\C>", 5);
+            run(400);
+            assertTrue(a.screen().strip().endsWith("B:\\C>"), a.screen());
+            run(100);
+            assertEquals(0, server.callers());
+        }
+    }
+
+    @Test
     void gatesJoinNetworksOverACable() throws Exception {
         build(2, 2, new MemoryDisk[5]);
         Console a = cables.get(0).get(1), b = cables.get(1).get(1);

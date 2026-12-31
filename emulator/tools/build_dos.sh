@@ -75,10 +75,12 @@ assemble_window bbs
 assemble xfer
 build_floppy bbs HAYLOFT_BBS bbs/install.bat bbs.asm bbslines.inc bbswin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt bbs.txt
 assemble edit
+assemble repo
+assemble_window repo
 cp tools/tinyasm/TINYASM.EXE "$work/disk/"
 # Tinyasm wants numbers like 0x4C00
 sed -E 's/\b([0-9][0-9A-F]*)h\b/0x\1/g; s/$/\r/' src/main/dos/vikna.inc > "$work/disk/VIKNA.INC"
-build_floppy dev BORSHLAND dev/readme.txt dev/build.bat dev/hello.asm dev/window.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \
+build_floppy dev BORSHLAND dev/readme.txt dev/repo.txt dev/build.bat dev/hello.asm dev/window.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt

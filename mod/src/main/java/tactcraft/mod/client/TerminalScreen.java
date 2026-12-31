@@ -77,6 +77,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
                 .bounds(left + pictureWidth + GAP, top + pictureHeight - 18, PANEL, 18).build());
     }
 
+    /** The middle of the picture in a window of this width: it is left of the middle, because of the buttons. */
+    static int middle(int width) { return (width - GAP - PANEL) / 2; }
+
     private Button button(String text, int row, Runnable action) {
         return addRenderableWidget(Button.builder(Component.translatable(text), b -> {
             action.run();
@@ -202,7 +205,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         String hint = screen == null ? terminal() != null ? "message.tactcraft.terminal_off" : "message.tactcraft.switched_off"
                 : problem;
         if (hint != null) {
-            graphics.drawCenteredString(font, Component.translatable(hint), width / 2, top + pictureHeight / 2, 0xFFE0E0E0);
+            graphics.drawCenteredString(font, Component.translatable(hint), left + pictureWidth / 2, top + pictureHeight / 2, 0xFFE0E0E0);
         }
     }
 
@@ -339,6 +342,13 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         if (minecraft.getConnection() != null) {
             PacketDistributor.sendToServer(new SeatPayload(pcCase, false));
         }
+    }
+
+    /** Another window comes in front of this one, and the player stays at the computer. */
+    void coverWith(Screen window) {
+        capture(false);
+        releaseAll();
+        minecraft.pushGuiLayer(window);
     }
 
     /** Or the computer would think they are still down. */

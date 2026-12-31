@@ -1442,7 +1442,10 @@ msg_net_off db 'The network is not running. Start it first, for example: NET 5',
 msg_net_busy db 'Another program is using the network card.', 13, 10, '$'
 msg_no_gateway db 'That address is in another network, and no GATEWAY is set.$'
 msg_no_computer db 'That computer does not answer.$'
-msg_refused db 'That computer has no web server running.$'
+%ifndef NO_SERVER_TEXT
+%define NO_SERVER_TEXT 'That computer has no web server running.'
+%endif
+msg_refused db NO_SERVER_TEXT, '$'
 msg_stopped db 'Stopped.$'
 
 section .bss

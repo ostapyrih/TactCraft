@@ -21,6 +21,7 @@ import tactcraft.archive.ArchivePort;
 import tactcraft.archive.FtpServer;
 import tactcraft.archive.IpHost;
 import tactcraft.archive.Library;
+import tactcraft.archive.RepoServer;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Config;
 import tactcraft.mod.Registry;
@@ -48,6 +49,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     /** The network part, only while there is a library. */
     private IpHost host;
     private FtpServer server;
+    private RepoServer repo;
     private int number;
     private ArchivePort port;
     private boolean on;
@@ -64,7 +66,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     public DeferredItem<Item> cableItem() { return null; }
 
     @Override
-    protected double demand() { return port != null && (port.isBusy() || server.callers() > 0) ? BUSY_WATTS : IDLE_WATTS; }
+    protected double demand() { return port != null && (port.isBusy() || server.callers() + repo.callers() > 0) ? BUSY_WATTS : IDLE_WATTS; }
 
     @Override
     protected boolean isWorking() { return on && port != null; }
@@ -96,7 +98,8 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
             if (library != null) {
                 host = new IpHost(card(), number);
                 server = new FtpServer(host, library, Archive.catalog());
-                port = new ArchivePort(library, Archive.catalog(), System::currentTimeMillis, Config.ARCHIVE_UPLOADS);
+                repo = new RepoServer(host, Archive.catalog(), Publishing.INSTANCE);
+                port = new ArchivePort(library, Archive.catalog(), System::currentTimeMillis, Config.ARCHIVE_UPLOADS, Publishing.INSTANCE);
             }
         }
         if (isWorking()) {
@@ -120,6 +123,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
         }
         host.tick();
         server.tick();
+        repo.tick();
         network.send(0, host.takeFrames());
         if (host.saved() != number) {
             number = host.saved();

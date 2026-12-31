@@ -227,7 +227,7 @@ class CatalogTest {
         open(List.of(), List.of(), 5_000_000);
         search();
         Library library = new Library(directory.resolve("own"), 4_000_000);
-        ArchivePort port = new ArchivePort(library, catalog, () -> now, () -> true);
+        ArchivePort port = new ArchivePort(library, catalog, () -> now, () -> true, null);
         port.tick(ArchivePort.Kind.COMPUTER, false);  // plugs the cable in
         say(port, "");
         String list = say(port, "list");

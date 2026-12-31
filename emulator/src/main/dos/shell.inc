@@ -2145,6 +2145,9 @@ known:
 %endif
             db 'MOZAIKA.COM', 0, 0, ICON_NETWORK, 'Mozaika', 0, 0, 0, 0, 0, 0
             db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
+%ifdef POINTER
+            db 'VREPO.COM', 0, 0, 0, 0, ICON_NETWORK, 'GitHub', 0, 0, 0, 0, 0, 0, 0
+%endif
 .networks:                  ; OC has a menu for these
             db 'NOVAK.BAT', 0, 0, 0, 0, ICON_NETWORK, 'Novak server', 0
             db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0

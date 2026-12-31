@@ -32,6 +32,9 @@ public record Remote(String owner, String repository, String pushed, int stars, 
 
     static boolean isRepository(String text) { return text.matches("[A-Za-z0-9._-]{1,100}") && !text.endsWith("."); }
 
+    /** Empty for the root. */
+    static boolean isFolder(String text) { return text.isEmpty() || text.matches(PART + "(/" + PART + "){0,5}"); }
+
     /** What is wrong with a manifest, in words for its author. */
     static final class Broken extends Exception {
         Broken(String reason) { super(reason); }
@@ -64,7 +67,7 @@ public record Remote(String owner, String repository, String pushed, int stars, 
             throw new Broken("version or license is too long or has strange letters");
         }
         String folder = text(json, "folder", "");
-        if (!folder.isEmpty() && !folder.matches(PART + "(/" + PART + "){0,5}")) {
+        if (!isFolder(folder)) {
             throw new Broken("folder: like dist or build/dos");
         }
         Map<String, Integer> sizes = new TreeMap<>();

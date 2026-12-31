@@ -4,7 +4,7 @@ description: "Перетворює текст на асемблері на пр�
 floppies: [dev]
 run: "build hello"
 guides: [programming]
-programs: [edit, term]
+programs: [edit, term, repo]
 ---
 ```
 md c:\asm

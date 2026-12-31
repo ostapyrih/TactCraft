@@ -1,4 +1,7 @@
-plugins { id 'java-library' }
+plugins {
+    id 'java-library'
+    id 'java-test-fixtures'
+}
 
 repositories { mavenCentral() }
 
@@ -7,6 +10,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 dependencies {
     // Minecraft brings it.
     implementation 'com.google.code.gson:gson:2.10.1'
+    testFixturesImplementation 'com.google.code.gson:gson:2.10.1'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

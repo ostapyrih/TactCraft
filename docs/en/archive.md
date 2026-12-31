@@ -40,7 +40,9 @@ To replace it later, use `PUT` with the same name and password. **Never use a re
 
 ## Give a program to all worlds
 
-You need a free account on [GitHub](https://github.com).
+**The easiest way is in the game.** The program {% include p.html id="repo" %} on the programming floppy makes the repository, sets the topic and sends the files.
+
+**Or on the website.** You need a free account on [GitHub](https://github.com).
 
 1. Make a public repository and put the files of your program into it.
 2. Add a file `tactcraft.json` at the top:

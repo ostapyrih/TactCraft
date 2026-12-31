@@ -24,7 +24,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | a [shell](#shells) for a 386 and the mouse driver |
 | {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | notepad, painting, calculator, clock, solitaire, minesweeper; [only for Vikna](#programs-for-vikna) |
 | {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | the other computers as icons, their files and chat; [only for Vikna](#programs-for-vikna) |
-| {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, an assembler, examples |
+| {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, an assembler, examples, `REPO` |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` for a telephone exchange |
 | {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` for calls with a modem, `XFER` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, your own bulletin board |

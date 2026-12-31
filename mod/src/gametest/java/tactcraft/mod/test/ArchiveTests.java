@@ -19,10 +19,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import tactcraft.archive.Library;
+import tactcraft.archive.Publisher;
 import tactcraft.mod.Registry;
 import tactcraft.mod.TactCraft;
 import tactcraft.mod.archive.Archive;
 import tactcraft.mod.archive.ArchiveBlockEntity;
+import tactcraft.mod.archive.Publishing;
+import tactcraft.mod.network.RepoAnswerPayload;
 import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.block.TerminalBlockEntity;
@@ -241,5 +244,28 @@ public final class ArchiveTests {
                     leave(test, player);
                 })
                 .thenSucceed();
+    }
+
+    /** REPO asks one player at a time and believes nobody else. */
+    @GameTest(template = "empty")
+    public static void onlyThePlayerAnswersForGitHub(GameTestHelper test) {
+        ServerPlayer player = enter(test), other = enter(test);
+        var asked = Publishing.INSTANCE.ask(player, new Publisher.Commit("Ivan/snake", "0".repeat(40), "x", Map.of("A.COM", new byte[500_000]), java.util.List.of()));
+        test.assertTrue(Publishing.INSTANCE.ask(player, new Publisher.Login()).isCompletedExceptionally(), "two questions");
+        for (int id = 0; id < 1000; id++) {
+            Publishing.INSTANCE.answer(other, new RepoAnswerPayload(id, true, "me"));
+        }
+        test.assertFalse(asked.isDone(), "the wrong player");
+        for (int id = 0; id < 1000; id++) {
+            Publishing.INSTANCE.answer(player, new RepoAnswerPayload(id, true, "good\u0007"));
+        }
+        test.assertTrue("good?".equals(asked.getNow("")), "no answer");
+        var again = Publishing.INSTANCE.ask(player, new Publisher.Login());
+        again.cancel(true);
+        test.assertFalse(Publishing.INSTANCE.ask(player, new Publisher.Logout()).isDone(), "it still waits for the first");
+        test.assertTrue(Publishing.INSTANCE.ask("Nobody_here", new Publisher.Login()).isCompletedExceptionally(), "nobody");
+        leave(test, player);
+        leave(test, other);
+        test.succeed();
     }
 }

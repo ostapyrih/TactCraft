@@ -40,6 +40,7 @@ public final class ArchivePort {
     private final Catalog catalog;
     private final LongSupplier clock;
     private final BooleanSupplier takesPrograms;
+    private final Publisher publisher;
 
     private Kind kind = Kind.NOTHING;
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -60,6 +61,8 @@ public final class ArchivePort {
     private CompletableFuture<Catalog.Fetched> coming;
     private String comingFile;
     private Runnable afterRest;
+    /** A command of REPO, which has the line for itself. */
+    private RepoSession repo;
     // A program that somebody is sending
     private String name, title, author, needs, password;
     private final Map<String, byte[]> files = new TreeMap<>();
@@ -67,8 +70,10 @@ public final class ArchivePort {
     /**
      * @param catalog programs from GitHub, or null
      * @param clock milliseconds since 1970
+     * @param publisher for REPO
      */
-    public ArchivePort(Library library, Catalog catalog, LongSupplier clock, BooleanSupplier takesPrograms) {
+    public ArchivePort(Library library, Catalog catalog, LongSupplier clock, BooleanSupplier takesPrograms, Publisher publisher) {
+        this.publisher = publisher;
         this.takesPrograms = takesPrograms;
         this.library = library;
         this.catalog = catalog;
@@ -96,6 +101,10 @@ public final class ArchivePort {
         caller = null;
         transfer = null;
         coming = null;
+        if (repo != null) {
+            repo.stop();
+            repo = null;
+        }
         afterRest = null;
         rest = 0;
         frames.reset();
@@ -138,6 +147,17 @@ public final class ArchivePort {
                 begin(null);
             } else if (kind != Kind.COMPUTER && !modemReady && ++asked >= SETUP_AGAIN) {
                 setUp();
+            }
+            return;
+        }
+        if (repo != null) {
+            repo.tick(out.size() == 0);
+            if (repo.isOver()) {
+                repo = null;
+                silence = 0;
+                if (kind != Kind.TELEPHONE) {
+                    end();
+                }
             }
             return;
         }
@@ -260,7 +280,7 @@ public final class ArchivePort {
         if (frame != null) {
             received(frame);
         }
-        if (framed || kind == Kind.RADIO) {
+        if (framed || kind == Kind.RADIO || repo != null) {
             return;
         }
         if (!session) {
@@ -321,13 +341,28 @@ public final class ArchivePort {
         }
         Frames.Message message = Frames.read(frame);
         if (message != null) {
-            if (transfer != null) {
+            if (message.type() == 'G') {
+                startRepo(message);
+            } else if (repo != null) {
+                repo.receive(message);
+            } else if (transfer != null) {
                 transfer.receive(message);
                 check();
             }
-        } else if (kind == Kind.RADIO && !isTransferring()) {
+        } else if (kind == Kind.RADIO && !isTransferring() && repo == null) {
             heard(Frames.sender(frame), frame);
         }
+    }
+
+    /** On the radio only when nobody else is there; a telephone or a cable has one end. */
+    private void startRepo(Frames.Message message) {
+        if (repo != null && repo.id() == message.session() || kind == Kind.RADIO && session || kind == Kind.TELEPHONE && !session) {
+            return;
+        }
+        end();
+        session = true;
+        int block = kind == Kind.RADIO ? 128 : 255;
+        repo = new RepoSession(out::writeBytes, message.session(), block, RepoSession.command(message), catalog, publisher);
     }
 
     /** Somebody has said something on the radio. */

@@ -161,6 +161,37 @@ public final class ClientDemo {
             });
             case 1404 -> when(true, 30, () -> {
                 shoot("archive_screen");
+                fakeGitHub();
+                java.util.Map<String, byte[]> files = new java.util.TreeMap<>();
+                for (int i = 0; i < 9; i++) {
+                    files.put(i == 0 ? "SNAKE.COM" : "LEVEL" + i + ".DAT", new byte[i == 0 ? 300_000 : 900]);
+                }
+                askRepo(new tactcraft.archive.Publisher.Commit("Ivan/snake", "0".repeat(40), "Faster snakes", files, java.util.List.of("OLD.TXT")));
+            });
+            case 1405 -> when(true, 20, () -> {
+                shoot("repo_commit");
+                clickFirst(mc);  // there is no key yet, so the server gets a no
+            });
+            case 1406 -> when(true, 20, () -> {
+                if (!repoAnswer.equals("Log in first: REPO LOGIN") || mc.screen == null || mc.screen.getClass().getSimpleName().equals("RepoScreen")) {
+                    throw new IllegalStateException(repoAnswer + " " + mc.screen);
+                }
+                askRepo(new tactcraft.archive.Publisher.Login());
+            });
+            case 1407 -> when(true, 20, () -> {
+                shoot("repo_login");
+                clickFirst(mc);
+            });
+            case 1408 -> when(true, 20, () -> {
+                shoot("repo_code");
+                // The command at the computer ends
+                server(level -> repoTask.cancel(true));
+            });
+            case 1409 -> when(true, 20, () -> {
+                shoot("repo_over");
+                if (!mc.screen.getClass().getSimpleName().equals("TerminalScreen")) {
+                    throw new IllegalStateException("still there: " + mc.screen);
+                }
                 mc.stop();
             });
             case 1300 -> when(true, 60, () -> {
@@ -1008,6 +1039,33 @@ public final class ClientDemo {
     private static final BlockPos SERVERS = new BlockPos(0, -60, 2);
 
     /** An archive with a terminal at its cable, and another one with a modem. */
+    private static volatile String repoAnswer = "";
+    private static java.util.concurrent.CompletableFuture<String> repoTask;
+
+    private static void askRepo(tactcraft.archive.Publisher.Task task) {
+        server(level -> {
+            repoTask = tactcraft.mod.archive.Publishing.INSTANCE.ask(level.getServer().getPlayerList().getPlayers().getFirst(), task);
+            repoTask.whenComplete((text, problem) -> repoAnswer = problem == null ? text : problem.getMessage());
+        });
+    }
+
+    /** It gives a code and then waits for ever. */
+    private static void fakeGitHub() {
+        tactcraft.archive.Http http = request -> new tactcraft.archive.Http.Answer(200, request.address().getPath().endsWith("/code")
+                ? "{\"device_code\":\"D\",\"user_code\":\"ABCD-1234\",\"verification_uri\":\"https://github.com/login/device\",\"interval\":5}" : "{\"error\":\"authorization_pending\"}");
+        try {
+            var field = Class.forName("tactcraft.mod.client.RepoClient").getDeclaredField("gitHub");
+            field.setAccessible(true);
+            field.set(null, new tactcraft.archive.GitHub(http, java.nio.file.Path.of("no-key.json"), System::currentTimeMillis, Thread::sleep));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void clickFirst(net.minecraft.client.Minecraft mc) {
+        ((net.minecraft.client.gui.components.Button) mc.screen.children().getFirst()).onPress();
+    }
+
     private static void buildArchive(ServerLevel level) {
         ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
         ArchiveTests.archive(level, SERVERS);

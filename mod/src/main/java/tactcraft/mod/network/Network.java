@@ -11,6 +11,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import tactcraft.mod.Registry;
+import tactcraft.mod.archive.Publishing;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.ComputerHost;
 import tactcraft.mod.block.Desk;
@@ -26,7 +27,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("15");
+        PayloadRegistrar registrar = event.registrar("16");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -39,6 +40,9 @@ public final class Network {
         registrar.playToClient(StationPayload.TYPE, StationPayload.CODEC, (payload, context) -> ClientAccess.receiveStation(payload));
         registrar.playToClient(SpectrumPayload.TYPE, SpectrumPayload.CODEC, (payload, context) -> ClientAccess.receiveSpectrum(payload));
         registrar.playToClient(MobilePayload.TYPE, MobilePayload.CODEC, (payload, context) -> payload.remember());
+        registrar.playToClient(RepoTaskPayload.TYPE, RepoTaskPayload.CODEC, (payload, context) -> ClientAccess.receiveRepoTask(payload));
+        registrar.playToServer(RepoAnswerPayload.TYPE, RepoAnswerPayload.CODEC,
+                (payload, context) -> Publishing.INSTANCE.answer((ServerPlayer) context.player(), payload));
         registrar.playToServer(MobileActionPayload.TYPE, MobileActionPayload.CODEC, (payload, context) -> Mobiles.act(context.player(), payload));
         registrar.playToServer(StationTunePayload.TYPE, StationTunePayload.CODEC, (payload, context) -> {
             if (reach(payload.pos(), context) instanceof TunableRadio radio) {

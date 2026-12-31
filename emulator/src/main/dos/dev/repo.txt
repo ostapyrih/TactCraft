@@ -1,0 +1,44 @@
+HAYLOFT REPO
+
+Keeps a program on GitHub, where ender archives of all worlds find it.
+You need an ender archive and an account at github.com, which is free.
+
+THE WAY TO THE ARCHIVE
+
+On a network REPO finds it by itself when NET is running. Without a network
+it takes COM1. If the archive is somewhere else, say where:
+
+    set archive=COM2
+    set archive=2.250
+
+With a telephone modem call it with COMM first. Leave with Alt+X, the call
+goes on, and start REPO.
+
+A NEW PROGRAM
+
+    md c:\snake            each program has a directory of its own
+    cd \snake              put its files there, up to 32
+    repo login             once. The game opens a window with a code
+    repo new snake         makes a public repository
+    repo commit "First"    sends all files
+
+The game asks you before each of these. Archives show the program within half
+an hour. Files are public, so keep nothing secret in this directory.
+
+LATER
+
+    repo status            what has changed here
+    repo commit "Faster"   a new version
+    repo pull              takes what is newer on GitHub, for example from
+                           your real computer
+    repo log               the last versions
+
+PROGRAMS OF OTHERS
+
+    md c:\cave
+    cd \cave
+    repo get ivan/cave     with everything that is in the repository
+
+REPO.DAT belongs to REPO: it remembers what the last version was. REPO.CFG
+beside the program has your name in the game. Your key for GitHub is neither
+here nor on the server, only on your real computer.

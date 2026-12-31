@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream;
 /** KISS frames, in which XFER.COM and radio modems talk. */
 final class Frames {
     static final int FEND = 0xC0;
-    private static final int FESC = 0xDB, TFEND = 0xDC, TFESC = 0xDD, LONGEST = 400;
+    private static final int FESC = 0xDB, TFEND = 0xDC, TFESC = 0xDD, LONGEST = 1100;
     /** AX.25: from NOCALL to TCFILE, as XFER.COM says it. */
     private static final int HEADER = 16;
 

@@ -41,6 +41,8 @@ public final class ClientAccess {
 
     public static void receiveStation(StationPayload payload) { WalkieSound.receive(payload); }
 
+    public static void receiveRepoTask(tactcraft.mod.network.RepoTaskPayload payload) { RepoClient.receive(payload); }
+
     public static void receiveSpectrum(SpectrumPayload payload) { Spectra.receive(payload); }
 
     /** The panel of a base station or a jammer. */

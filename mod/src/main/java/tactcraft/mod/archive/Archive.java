@@ -23,6 +23,7 @@ public final class Archive {
     private Archive() { }
 
     public static void register() {
+        Publishing.register();
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             library = null;
             if (catalog != null) {

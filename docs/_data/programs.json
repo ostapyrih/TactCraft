@@ -598,6 +598,15 @@
     },
     "en": "Turns a text in assembly language into a program that runs.",
     "uk": "Перетворює текст на асемблері на програму, яку можна запустити."
+   },
+   {
+    "id": "repo",
+    "name": {
+     "en": "REPO",
+     "uk": "REPO"
+    },
+    "en": "A small Git: puts your program on GitHub right from a computer in the game, for all worlds.",
+    "uk": "Маленький Git: викладає твою програму на GitHub прямо з комп'ютера в грі, для всіх світів."
    }
   ]
  }

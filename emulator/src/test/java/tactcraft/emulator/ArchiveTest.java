@@ -25,7 +25,7 @@ class ArchiveTest {
     @BeforeEach
     void boot() throws Exception {
         library = new Library(directory, 4_000_000);
-        port = new ArchivePort(library, null, () -> 700_000_000_000L, () -> true);
+        port = new ArchivePort(library, null, () -> 700_000_000_000L, () -> true, null);
         c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA,
                 List.of(FloppyType.F360K, FloppyType.F360K), List.of(), List.of(IoPort.COM1), new byte[128],
                 () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));

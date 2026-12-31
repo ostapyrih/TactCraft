@@ -30,7 +30,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 - **Radio:** frequencies, noise, interference, distance and terrain. Radio modems carry chat and files between computers.
 - **Telephones:** a 24-line exchange that is only hardware. A program on a computer decides who gets connected, and you can write your own.
 - **Mobile networks:** build towers, run the switching centre from a computer, hand out SIM cards. Calls and SMS go over the same simulated spectrum.
-- **Programs by players:** the ender archive shares them inside a world, and with all worlds from their authors' own GitHub repositories.
+- **Programs by players:** the ender archive shares them inside a world, and with all worlds from their authors' own GitHub repositories. `REPO`, a small Git for DOS, commits to them right from a computer in the game.
 - **Power, heat and sound:** consumption follows the load, computers overheat, and drives sound like what they are doing.
 - **Made for servers:** emulation runs in its own threads, players receive only what changed on a screen, and a computer in an unloaded chunk sleeps and later continues where it was.
 

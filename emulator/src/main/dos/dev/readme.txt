@@ -24,6 +24,8 @@ On the floppy:
   GUESS.ASM     a small game
   SWITCH.ASM    runs a telephone exchange at COM1
   COMPORT.INC   a serial port for your own programs
+  REPO.COM      keeps your program on GitHub, for all worlds: see REPO.TXT
+  VREPO.COM     the same as a window for MidSoft Vikna
   PC.TXT        the calls and ports of this computer
   EXCHANGE.TXT  what a telephone exchange understands
   MODEM.TXT     what a telephone modem understands

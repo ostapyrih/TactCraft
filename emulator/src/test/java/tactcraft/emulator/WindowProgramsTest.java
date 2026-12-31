@@ -118,6 +118,58 @@ class WindowProgramsTest {
     }
 
     @Test
+    void repoInAWindow(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
+        var web = new tactcraft.archive.FakeGitHub();
+        try (var catalog = new tactcraft.archive.Catalog(directory, web, System::currentTimeMillis,
+                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000))) {
+            var game = new tactcraft.archive.GitHub(web, directory.resolve("key.json"), System::currentTimeMillis, ms -> { });
+            var port = new tactcraft.archive.ArchivePort(new tactcraft.archive.Library(directory.resolve("library"), 4_000_000), catalog,
+                    System::currentTimeMillis, () -> true, web.yes(game, new ArrayList<>()));
+            Console c = boot(VideoCard.EGA, "dev.img");
+            world = () -> {
+                port.receive(sent(c));
+                port.tick(tactcraft.archive.ArchivePort.Kind.COMPUTER, false);
+                give(c, port.takeOutput(48));
+            };
+            see(c, "GitHub");
+            type(c, "g");
+            press(c, ENTER);
+            see(c, "Keeps the program in this folder");
+            alt(c, 0x21);
+            see(c, "Folder with one program");
+            for (int i = 0; i < 6; i++) {
+                press(c, 0x0E);
+            }
+            type(c, "snake\r");
+            see(c, "B:\\SNAKE");
+            shot(c, "repo-empty");
+            alt(c, 0x16);
+            see(c, "Your name in Minecraft");
+            type(c, "Ivan\r");
+            see(c, "Hello, Ivan!");
+            run(20, c);
+            alt(c, 0x31);
+            see(c, "Name of the new program");
+            type(c, "snake\r");
+            see(c, "One line about it");
+            type(c, "Eats apples\r");
+            see(c, "What does it need");
+            type(c, "\r");
+            see(c, "github.com/Ivan/snake is ready");
+            shot(c, "repo");
+            press(c, ESC);
+            see(c, "Editor");
+        }
+    }
+
+    private void alt(Console c, int key) {
+        c.machine.key(ALT);
+        press(c, key);
+        c.machine.key(ALT + 0x80);
+        run(4, c);
+    }
+
+    @Test
     void exchangeInColour() throws Exception { exchange(VideoCard.EGA); }
 
     @Test

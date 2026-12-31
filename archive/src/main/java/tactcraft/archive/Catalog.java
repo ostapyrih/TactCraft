@@ -264,15 +264,120 @@ public final class Catalog implements AutoCloseable {
     /** Only from parts that have been checked. */
     private static URI raw(String owner, String repository, String path) { return URI.create(RAW + owner + "/" + repository + "/HEAD/" + path); }
 
-    // ---- Files ----
+    // ---- Repositories, for REPO ----
 
-    /** Fetches a program, or takes it from the disk. Fails without either. */
-    public CompletableFuture<Fetched> fetch(Remote program) {
-        CompletableFuture<Fetched> result = new CompletableFuture<>();
+    /** @param sha as Git counts a file, see {@link RepoSession#blob} */
+    record Source(String path, int size, String sha) { }
+
+    /**
+     * What a repository has now.
+     *
+     * @param files beside its tactcraft.json or in the folder that it names, those that DOS can have, with their names there
+     * @param folder with a / at its end, or empty
+     */
+    record Snapshot(String address, String commit, String folder, Map<String, Source> files) { }
+
+    CompletableFuture<Snapshot> snapshot(String wanted) {
+        return later(() -> {
+            JsonObject repository = api("/repos/" + checked(wanted));
+            String address = checked(repository.get("full_name").getAsString());  // as its owner writes it
+            boolean ours = false;
+            for (JsonElement topic : repository.getAsJsonArray("topics")) {
+                ours |= topic.getAsString().equals(settings.topic);
+            }
+            if (!ours) {
+                throw new Publisher.Problem("It does not have the topic " + settings.topic + ".");
+            }
+            JsonObject commit = api("/repos/" + address + "/commits/HEAD");
+            String sha = commit.get("sha").getAsString(), tree = commit.getAsJsonObject("commit").getAsJsonObject("tree").get("sha").getAsString();
+            if (!(sha + tree).matches("[0-9a-f]{80}")) {
+                throw new IOException("strange numbers");
+            }
+            Web.Reply manifest = web.get(at(address, sha, MANIFEST), Remote.LONGEST_MANIFEST);
+            JsonObject json = manifest.status() == 200 ? GSON.fromJson(new String(manifest.body(), StandardCharsets.UTF_8), JsonObject.class) : null;
+            String folder = json == null || !json.has("folder") ? "" : json.get("folder").getAsString();
+            if (json == null || !Remote.isFolder(folder)) {
+                throw new Publisher.Problem("It has no good tactcraft.json.");
+            }
+            folder = folder.isEmpty() ? "" : folder + "/";
+            Map<String, Source> files = new TreeMap<>();
+            long size = 0;
+            for (JsonElement each : api("/repos/" + address + "/git/trees/" + tree + "?recursive=1").getAsJsonArray("tree")) {
+                JsonObject file = each.getAsJsonObject();
+                String path = file.get("path").getAsString();
+                if (!file.get("type").getAsString().equals("blob") || !path.startsWith(folder) || !GitHub.isPath(path)) {
+                    continue;
+                }
+                String name = path.substring(folder.length()).toUpperCase(Locale.ROOT);
+                if (name.indexOf('/') < 0 && !RepoSession.isOurs(name) && files.putIfAbsent(name, new Source(path, file.get("size").getAsInt(), file.get("sha").getAsString())) == null) {
+                    size += file.get("size").getAsLong();
+                }
+            }
+            if (files.size() > RepoSession.MOST_FILES || size > Library.LARGEST_PROGRAM) {
+                throw new Publisher.Problem("It has too many files, or they are too big.");
+            }
+            return new Snapshot(address, sha, folder, files);
+        });
+    }
+
+    CompletableFuture<byte[]> content(Snapshot from, Source file) {
+        return later(() -> {
+            Web.Reply reply = web.get(at(from.address, from.commit, file.path), Library.LARGEST_PROGRAM);
+            if (reply.status() != 200 || !RepoSession.blob(reply.body()).equals(file.sha)) {
+                throw new IOException("no " + file.path);
+            }
+            return reply.body();
+        });
+    }
+
+    /** The last commits, a line for each. */
+    CompletableFuture<List<String>> history(String address) {
+        return later(() -> {
+            List<String> lines = new ArrayList<>();
+            for (JsonElement each : GSON.fromJson(apiText("/repos/" + checked(address) + "/commits?per_page=10"), com.google.gson.JsonArray.class)) {
+                JsonObject commit = each.getAsJsonObject().getAsJsonObject("commit"), author = commit.getAsJsonObject("author");
+                String line = author.get("date").getAsString().substring(0, 10) + "  " + String.format("%-16.15s", author.get("name").getAsString())
+                        + commit.get("message").getAsString().lines().findFirst().orElse("");
+                lines.add(GitHub.plain(line, 79));
+            }
+            return lines;
+        });
+    }
+
+    private String checked(String address) {
+        if (!GitHub.isAddress(address)) {
+            throw new Publisher.Problem("Write it as OWNER/NAME.");
+        }
+        if (!isAllowed(address.substring(0, address.indexOf('/')), address.substring(address.indexOf('/') + 1))) {
+            throw new Publisher.Problem("This archive does not show it.");
+        }
+        return address;
+    }
+
+    private JsonObject api(String path) throws IOException, InterruptedException { return GSON.fromJson(apiText(path), JsonObject.class); }
+
+    private String apiText(String path) throws IOException, InterruptedException {
+        Web.Reply reply = web.get(URI.create("https://api.github.com" + path), LONGEST_PAGE);
+        if (reply.status() == 404) {
+            throw new Publisher.Problem("There is no such repository.");
+        }
+        if (reply.status() == 403 || reply.status() == 429) {
+            throw new Publisher.Problem("GitHub has had too many questions from this server. Try again within the hour.");
+        }
+        if (reply.status() != 200) {
+            throw new IOException("GitHub answers " + reply.status());
+        }
+        return new String(reply.body(), StandardCharsets.UTF_8);
+    }
+
+    private static URI at(String address, String commit, String path) { return URI.create(RAW + address + "/" + commit + "/" + path); }
+
+    private <T> CompletableFuture<T> later(java.util.concurrent.Callable<T> task) {
+        CompletableFuture<T> result = new CompletableFuture<>();
         try {
             worker.execute(() -> {
                 try {
-                    result.complete(take(program));
+                    result.complete(task.call());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     result.completeExceptionally(e);
@@ -285,6 +390,11 @@ public final class Catalog implements AutoCloseable {
         }
         return result;
     }
+
+    // ---- Files ----
+
+    /** Fetches a program, or takes it from the disk. Fails without either. */
+    public CompletableFuture<Fetched> fetch(Remote program) { return later(() -> take(program)); }
 
     private Fetched take(Remote program) throws IOException, InterruptedException {
         // GitHub does not tell capital letters apart, a disk may
