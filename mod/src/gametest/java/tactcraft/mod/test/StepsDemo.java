@@ -38,9 +38,11 @@ final class StepsDemo {
     private record Step(int pause, Runnable action) { }
 
     /** Not before this text is on the screen of the computer. */
-    private static Step whenShown(String text, Runnable action) {
+    private static Step whenShown(String text, Runnable action) { return whenShown(CASE, text, action); }
+
+    private static Step whenShown(BlockPos pos, String text, Runnable action) {
         return new Step(5, () -> {
-            if (ClientDemo.shows(Minecraft.getInstance(), CASE, text)) {
+            if (ClientDemo.shows(Minecraft.getInstance(), pos, text)) {
                 action.run();
             } else {
                 step--;
@@ -240,6 +242,193 @@ final class StepsDemo {
             new Step(5, () -> shoot("phone_trunk")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    private static final BlockPos STATION = new BlockPos(0, -59, 2), REPEATER = STATION.west(3), MAST = STATION.offset(-1, 1, 6),
+            RECEIVER = MAST.west(2), TRANSMITTER = MAST.west(3);
+    private static final Vec3 BY_STATION = new Vec3(-0.4, -57.3, 5.4), BY_REPEATER = new Vec3(-3.9, -57.4, 5.0);
+
+    /** Points at something, and shows it. */
+    private static Step aim(java.util.function.Function<ServerLevel, Vec3> eye, java.util.function.Function<ServerLevel, Vec3> target) {
+        return new Step(20, () -> server((level, player) -> look(level, player, eye.apply(level), target.apply(level))));
+    }
+
+    private static Step aim(Vec3 eye, java.util.function.Function<ServerLevel, Vec3> target) { return aim(level -> eye, target); }
+
+    private static Step take(java.util.function.Supplier<ItemStack> stack) { return new Step(8, () -> server((level, player) -> hold(player, stack.get()))); }
+
+    private static Step photo(String name) { return new Step(5, () -> shoot(name)); }
+
+    private static Step press() { return new Step(12, StepsDemo::click); }
+
+    private static ItemStack walkie(boolean shift) {
+        ItemStack stack = Registry.WALKIE_VHF.toStack();
+        stack.set(Registry.WALKIE.get(), new tactcraft.mod.walkie.WalkieSettings(true, 60, 7, 0));
+        if (shift) {
+            var usual = tactcraft.mod.walkie.WalkieSettings.usual(tactcraft.mod.walkie.Band.VHF);
+            stack.set(Registry.WALKIE.get(), new tactcraft.mod.walkie.WalkieSettings(true, tactcraft.mod.walkie.Band.VHF.channelAt(145.6), 7, usual.squelch(), true));
+        }
+        return stack;
+    }
+
+    private static Vec3 socket(ServerLevel level, BlockPos radio, int socket) {
+        return at(radio, ((tactcraft.mod.radio.RadioDeviceBlockEntity) level.getBlockEntity(radio)).sockets().get(socket).scale(1 / 16.0));
+    }
+
+    private static Vec3 antenna(BlockPos pos) { return at(pos, new Vec3(0.5, 0.12, 0.6)); }
+
+    private static final List<Step> RADIO = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                for (BlockPos pos : List.of(MAST, RECEIVER, TRANSMITTER)) {
+                    level.setBlockAndUpdate(pos.below(2), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+                    level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+                    level.setBlockAndUpdate(pos, Registry.ANTENNA_WHIP.get().defaultBlockState());
+                }
+                for (BlockPos pos : List.of(STATION, REPEATER)) {
+                    level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+                    level.setBlockAndUpdate(pos, (pos == STATION ? Registry.BASE_STATION : Registry.REPEATER).get().defaultBlockState());
+                    TestPower.connect(level, pos.below(), Direction.NORTH, pos);
+                }
+                BlockPos charger = STATION.offset(3, 0, 0);
+                level.setBlockAndUpdate(charger.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+                level.setBlockAndUpdate(charger, Registry.CHARGER.get().defaultBlockState());
+                ((tactcraft.mod.radio.TunableRadio) level.getBlockEntity(STATION)).tune(tactcraft.mod.walkie.Band.VHF,
+                        new tactcraft.mod.walkie.WalkieSettings(true, 60, 7, 0));
+                hold(player, walkie(false));
+                look(level, player, new Vec3(3.6, -57.7, 0.2), at(charger, new Vec3(0.5, 0.3, 0.5)));
+            })),
+            new Step(20, () -> ClientAccess.openWalkie(false)),
+            new Step(10, () -> moveMouse(438, 470)),
+            photo("radio_panel"),
+            new Step(10, () -> Minecraft.getInstance().setScreen(null)),
+            aim(new Vec3(4.5, -57.8, -1.5), level -> new Vec3(1, -58.6, 2.5)),
+            new Step(20, () -> Minecraft.getInstance().options.keyUse.setDown(true)),
+            photo("radio_talk"),
+            new Step(10, () -> Minecraft.getInstance().options.keyUse.setDown(false)),
+            aim(new Vec3(3.6, -57.7, 0.2), level -> at(STATION.offset(3, 0, 0), new Vec3(0.5, 0.3, 0.5))),
+            press(),
+            photo("radio_charger"),
+            take(Registry.COAX_CABLE::toStack),
+            aim(BY_STATION, level -> socket(level, STATION, 0)),
+            press(),
+            photo("radio_coax_station"),
+            aim(new Vec3(-1.9, -56.9, 5.7), level -> antenna(MAST)),
+            photo("radio_coax_antenna"),
+            press(),
+            take(() -> ItemStack.EMPTY),
+            aim(new Vec3(0.2, -57.8, 0.4), level -> at(STATION, new Vec3(5 / 16.0, 3.4 / 16, 0.09))),
+            photo("radio_display"),
+            aim(new Vec3(0.2, -57.8, 0.4), level -> at(STATION, new Vec3(10 / 16.0, 0.05, 0.09))),
+            new Step(20, () -> Minecraft.getInstance().options.keyUse.setDown(true)),
+            photo("radio_station_talk"),
+            new Step(10, () -> Minecraft.getInstance().options.keyUse.setDown(false)),
+            take(Registry.COAX_CABLE::toStack),
+            aim(BY_REPEATER, level -> socket(level, REPEATER, 0)),
+            press(),
+            aim(new Vec3(-3.9, -56.9, 5.7), level -> antenna(RECEIVER)),
+            press(),
+            aim(BY_REPEATER, level -> socket(level, REPEATER, 1)),
+            press(),
+            aim(new Vec3(-4.6, -56.9, 5.7), level -> antenna(TRANSMITTER)),
+            press(),
+            take(() -> ItemStack.EMPTY),
+            aim(new Vec3(-4.4, -57.0, 5.6), level -> at(REPEATER, new Vec3(0.3, 0.5, 1.0))),
+            photo("radio_repeater_back"),
+            aim(new Vec3(-2.9, -57.9, 0.6), level -> at(REPEATER, new Vec3(10.3 / 16, 9.4 / 16, 0.07))),
+            photo("radio_repeater_lamp"),
+            aim(new Vec3(-2.9, -57.9, 0.6), level -> at(REPEATER, new Vec3(0.5, 0.3, 0.07))),
+            press(),
+            photo("radio_repeater_tells"),
+            take(() -> walkie(true)),
+            new Step(20, () -> ClientAccess.openWalkie(false)),
+            new Step(10, () -> moveMouse(468, 470)),
+            photo("radio_shift"),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
+    private static final BlockPos SECOND = CASE.east(3), AT = CASE.east(8), TOWER = CASE.east(14), HUB = CASE.offset(10, 0, 3);
+    private static final Vec3 BEHIND_FIRST = new Vec3(-0.6, -58.8, 2.7), BEHIND_SECOND = new Vec3(2.4, -58.8, 2.7), BY_HUB = new Vec3(10.4, -58.6, 5.6);
+
+    private static final List<Step> NETWORK = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                for (BlockPos pos : List.of(CASE, SECOND)) {
+                    PcCaseBlockEntity computer = PhoneTests.computer(player, pos, Registry.FLOPPY_NET);
+                    computer.parts().setStackInSlot(tactcraft.mod.computer.CaseInventory.FIRST_FLOPPY + 1, NetworkTests.copy());
+                    TestComputer.put(computer, 11, Registry.CARD_NE1000);
+                }
+                for (BlockPos pos : List.of(AT, TOWER)) {
+                    TestComputer.put(TestComputer.build(level, pos, Direction.NORTH, pos == AT ? tactcraft.mod.computer.CaseType.AT
+                            : tactcraft.mod.computer.CaseType.TOWER), 10, Registry.CARD_NE2000);
+                }
+                level.setBlockAndUpdate(HUB, Registry.NETWORK_HUB.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+                TestPower.connect(level, HUB.offset(3, 0, 1), Direction.SOUTH, HUB);
+            })),
+            new Step(5, () -> server((level, player) -> {
+                ((PcCaseBlockEntity) level.getBlockEntity(CASE)).togglePower(player);
+                ((PcCaseBlockEntity) level.getBlockEntity(SECOND)).togglePower(player);
+            })),
+            take(Registry.BNC_TEE::toStack),
+            aim(BEHIND_FIRST, level -> back(level, 11)),
+            photo("net_tee"),
+            press(),
+            aim(BEHIND_SECOND, level -> back(level, SECOND, 11)),
+            press(),
+            take(Registry.NETWORK_COAX_CABLE::toStack),
+            aim(BEHIND_FIRST, level -> back(level, 11)),
+            press(),
+            photo("net_cable_first"),
+            aim(BEHIND_SECOND, level -> back(level, SECOND, 11)),
+            photo("net_cable_second"),
+            press(),
+            take(Registry.BNC_TERMINATOR::toStack),
+            press(),
+            photo("net_terminator"),
+            aim(BEHIND_FIRST, level -> back(level, 11)),
+            press(),
+            take(() -> ItemStack.EMPTY),
+            new Step(40, () -> { }),
+            press(),
+            photo("net_works"),
+            take(Registry.NETWORK_UTP_CABLE::toStack),
+            aim(new Vec3(7.3, -58.7, 2.9), level -> back(level, AT, 10)),
+            press(),
+            photo("net_utp_card"),
+            aim(BY_HUB, level -> at(HUB, tactcraft.mod.ethernet.HubBlock.socket(level.getBlockState(HUB), 0))),
+            photo("net_utp_hub"),
+            press(),
+            aim(new Vec3(14.2, -58.7, 3.4), level -> back(level, TOWER, 10)),
+            press(),
+            aim(BY_HUB, level -> at(HUB, tactcraft.mod.ethernet.HubBlock.socket(level.getBlockState(HUB), 1))),
+            press(),
+            take(() -> ItemStack.EMPTY),
+            new Step(40, () -> { }),
+            press(),
+            photo("net_hub_works"),
+            whenShown("Press any key", () -> { }),
+            whenShown(SECOND, "Press any key", () -> server((level, player) -> {
+                for (BlockPos pos : List.of(CASE, SECOND)) {
+                    ComputerTests.type((PcCaseBlockEntity) level.getBlockEntity(pos), 0x01, 0x81);
+                }
+            })),
+            whenShown("A:\\>", () -> { }),
+            whenShown(SECOND, "A:\\>", () -> server((level, player) -> {
+                for (BlockPos pos : List.of(CASE, SECOND)) {
+                    PcCaseBlockEntity computer = (PcCaseBlockEntity) level.getBlockEntity(pos);
+                    PhoneTests.startSecondDrive(computer, "");
+                    ComputerTests.type(computer, pos == CASE ? "net 5\r" : "net 6\r");
+                }
+            })),
+            whenShown("FTPALL", () -> { }),
+            whenShown(SECOND, "FTPALL", () -> { }),
+            new Step(100, () -> server((level, player) -> {
+                ComputerTests.type((PcCaseBlockEntity) level.getBlockEntity(CASE), "cls\rshare\r");
+                ComputerTests.type((PcCaseBlockEntity) level.getBlockEntity(SECOND), "cls\r");
+            })),
+            whenShown("end the server", () -> server((level, player) ->
+                    ComputerTests.type((PcCaseBlockEntity) level.getBlockEntity(SECOND), "net test 5\r"))),
+            new Step(400, () -> ClientAccess.openTerminal(SECOND)),
+            photo("net_test"),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
     private static Vec3 at(BlockPos pos, Vec3 inside) { return Vec3.atLowerCornerOf(pos).add(inside); }
 
     /** Turns to a hole of the dial. */
@@ -249,7 +438,12 @@ final class StepsDemo {
 
     /** Does the next thing. Returns how many ticks to wait. */
     static int next(String show) {
-        List<Step> steps = show.equals("steps_phones") ? PHONES : STEPS;
+        List<Step> steps = switch (show) {
+            case "steps_phones" -> PHONES;
+            case "steps_radio" -> RADIO;
+            case "steps_network" -> NETWORK;
+            default -> STEPS;
+        };
         if (step == 0) {
             Minecraft.getInstance().options.fov().set(45);
         }
@@ -261,7 +455,9 @@ final class StepsDemo {
         return now.pause;
     }
 
-    private static Vec3 back(ServerLevel level, int slot) { return CaseBack.socket(level.getBlockState(CASE), slot - 7).add(0, CASE.getY(), 0); }
+    private static Vec3 back(ServerLevel level, int slot) { return back(level, CASE, slot); }
+
+    private static Vec3 back(ServerLevel level, BlockPos pos, int slot) { return at(pos, CaseBack.socket(level.getBlockState(pos), slot - 7)); }
 
     /** The double socket lies on the floor. */
     private static Vec3 outlet(double x) { return Vec3.atBottomCenterOf(TestPower.socketOf(CASE, Direction.NORTH)).add(x, 0.05, 0); }

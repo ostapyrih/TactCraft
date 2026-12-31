@@ -17,6 +17,10 @@ Computers on one cable can see each other: take files from one another and chat.
 
 The line is a **chain** without rings or branches: up to 185 blocks and 30 computers. If one terminator is missing, the whole network is silent. The screwdriver takes everything off.
 
+{% include steps.html a="net_tee|The T-connector goes on the port of the card;net_cable_first|The cable: the first computer;net_cable_second|Then the second;net_terminator|A terminator on the free side, at both ends" %}
+
+{% include steps.html a="net_works|An empty hand: the line works" %}
+
 > The antenna cable does not fit here, it is a different coax.
 {: .warn}
 
@@ -30,6 +34,10 @@ The line is a **chain** without rings or branches: up to 185 blocks and 30 compu
 
 1. Place {% include i.html id="network_hub" %} and plug it into the mains.
 2. Click the card with {% include i.html id="network_utp_cable" text="twisted pair" %}, then the hub. A cable reaches **100 blocks**.
+
+{% include steps.html a="net_utp_card|Twisted pair: the card first;net_utp_hub|Then any socket of the hub" %}
+
+{% include steps.html a="net_hub_works|Green lamps: both computers are connected" %}
 
 When one cable breaks, the others keep working. Hubs can be joined, at most **four** in a row and without loops. A hub also has a port for coaxial cable, which joins an old line to a new one.
 
@@ -103,6 +111,8 @@ If a Novak server [gives out addresses](novak.html#names-and-addresses), type `N
 | `Names` | whether the server for names works |
 
 With a number or a name, as in `NET TEST 7`, it also asks the one you want. **It notices somebody with the same number only while a network program runs there**: DOS alone does not answer.
+
+{% include steps.html a="net_test|All is well: computer 5 has answered" %}
 
 ## With Vikna
 

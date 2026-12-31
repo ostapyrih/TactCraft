@@ -10,6 +10,8 @@ description: "CB, VHF and UHF walkie-talkies, base station, repeater and antenna
 3. Choose a channel with the wheel; with <kbd>Shift</kbd> ten at once. **Everybody needs the same kind of radio and the same channel.**
 4. **Hold use** to talk and let go to listen. If your voice chat is set to push to talk, hold its key too.
 
+{% include steps.html a="radio_panel|The panel. The green lamp at the lower left is the power;radio_talk|Talking: the frequency and a red TX in the corner" %}
+
 | Radio | Channels | Flat land, blocks | Hills, blocks |
 |---|---|---|---|
 | {% include i.html id="walkie_cb" %} | 40 | about 1000 | about 370 |
@@ -23,6 +25,8 @@ A model gave these ranges. Your world will differ.
 - **The battery** fills up in a {% include i.html id="phone_charger" %} in about 15 minutes. Click it with the radio.
 - A radio that is switched on is heard even from your inventory.
 
+{% include steps.html a="radio_charger|A radio in its charger" %}
+
 ## Base station
 
 {% include chain.html c="radio_base_station|coax_cable:32|antenna_whip" %}
@@ -32,6 +36,8 @@ A model gave these ranges. Your world will differ.
 1. Plug it in and connect an antenna: whip or beam for VHF and UHF, {% include i.html id="antenna_wire" text="wire" %} for CB.
 2. **Click its display or knob** and the panel opens: the green lamp is the power, the red one changes the band.
 3. Hold use on **any other part** of it to talk.
+
+{% include steps.html a="radio_coax_station|The antenna cable: the socket at the back of the radio first;radio_coax_antenna|Then the antenna;radio_display|The display opens the panel;radio_station_talk|Anywhere else: hold and talk" %}
 
 ![Radio devices](../images/stations.png)
 
@@ -45,7 +51,13 @@ It hears a weak radio and sends it on with 25 W. Put it on a hill, and two peopl
 2. Connect **two antennas**. The first receives, the second sends.
 3. Click it with an empty hand and it tells you its frequencies. **The top lamp** at the front is its switch. At first it sends on **145.600** and listens on **145.000**.
 
+{% include steps.html a="radio_repeater_back|Two cables at the back, one to each antenna;radio_repeater_lamp|The top lamp is the switch" %}
+
+{% include steps.html a="radio_repeater_tells|Click it with an empty hand and it tells you its frequencies" %}
+
 **On a VHF radio:** choose 145.600 and press the **middle lamp** of the panel. The frequency shows `R`, and the radio talks on 145.000 by itself. Those who only listen do not need the lamp.
+
+{% include steps.html a="radio_shift|The middle lamp is on, and the frequency shows R" %}
 
 **To change the frequency,** connect a computer with a COM cable and start `TERM`.
 

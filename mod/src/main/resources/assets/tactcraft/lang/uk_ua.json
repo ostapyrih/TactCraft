@@ -127,7 +127,7 @@
   "block.tactcraft.mast_section": "Секція щогли",
   "item.tactcraft.coax_cable": "Антенний кабель",
   "message.tactcraft.cable_to_antenna": "Тепер клацни антену або її щоглу",
-  "message.tactcraft.cable_to_radio": "Тепер клацни радіомодем",
+  "message.tactcraft.cable_to_radio": "Тепер клацни радіопристрій",
   "message.tactcraft.modem_off": "Радіомодем без живлення",
   "message.tactcraft.modem_status": "%s МГц, %s біт/с, позивний %s",
   "message.tactcraft.modem_no_antenna": "%s МГц, %s біт/с, позивний %s. Немає антени!",
