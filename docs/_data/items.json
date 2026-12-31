@@ -23,6 +23,16 @@
   "uk": "Напрямлена антена",
   "own": true
  },
+ "audio_cable": {
+  "en": "Audio Cable (3.5 mm)",
+  "uk": "Звуковий кабель (3,5 мм)",
+  "own": true
+ },
+ "audio_rca_cable": {
+  "en": "Audio Cable (3.5 mm to RCA)",
+  "uk": "Звуковий кабель (3,5 мм на тюльпани)",
+  "own": true
+ },
  "av_cable": {
   "en": "AV Cable (RCA)",
   "uk": "Кабель із тюльпанами (RCA)",
@@ -147,6 +157,11 @@
  "card_serial_at": {
   "en": "Serial Card (DE-9)",
   "uk": "Карта COM (DE-9)",
+  "own": true
+ },
+ "card_sound": {
+  "en": "Sound Card «Blinchyk» (ISA)",
+  "uk": "Звукова карта «Блінчик» (ISA)",
   "own": true
  },
  "card_vga": {
@@ -337,6 +352,12 @@
   "own": true,
   "software": true
  },
+ "floppy_360k_sound": {
+  "en": "Sound Floppy",
+  "uk": "Дискета «Звук»",
+  "own": true,
+  "software": true
+ },
  "floppy_720k_bbs": {
   "en": "BBS floppy 3.5\"",
   "uk": "Дискета BBS 3,5\"",
@@ -411,6 +432,12 @@
  "floppy_720k_pbx": {
   "en": "PBX floppy 3.5\"",
   "uk": "Дискета PBX 3,5\"",
+  "own": true,
+  "software": true
+ },
+ "floppy_720k_sound": {
+  "en": "Sound Floppy 3.5\"",
+  "uk": "Дискета «Звук» 3,5\"",
   "own": true,
   "software": true
  },
@@ -940,6 +967,11 @@
  "software_counter": {
   "en": "Software Counter",
   "uk": "Прилавок із софтом",
+  "own": true
+ },
+ "speakers": {
+  "en": "Speakers",
+  "uk": "Колонки",
   "own": true
  },
  "spectrum_analyzer": {

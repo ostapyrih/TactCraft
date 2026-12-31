@@ -49,6 +49,7 @@ final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         BlockState state = tv.getBlockState();
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
         cable(tv, facing, pose, buffers);
+        AudioCableRenderer.toTelevision(tv, facing, pose, buffers);
         if (!state.getValue(TvBlock.LIT)) {
             return;
         }

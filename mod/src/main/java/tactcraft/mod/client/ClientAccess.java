@@ -2,6 +2,7 @@ package tactcraft.mod.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import tactcraft.mod.network.CardSoundPayload;
 import tactcraft.mod.network.HandsetPayload;
 import tactcraft.mod.network.ModemSoundPayload;
 import tactcraft.mod.network.RadioPayload;
@@ -26,6 +27,8 @@ public final class ClientAccess {
     public static void receiveScreen(ScreenPayload payload) {
         RemoteScreens.receive(payload);
     }
+
+    public static void receiveCardSound(CardSoundPayload payload) { CardSounds.receive(payload); }
 
     public static void receiveSound(SoundPayload payload) {
         RemoteSounds.receive(payload);

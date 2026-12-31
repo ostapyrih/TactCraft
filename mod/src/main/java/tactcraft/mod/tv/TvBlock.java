@@ -30,6 +30,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.DeviceButton;
 import tactcraft.mod.block.FacingBlock;
 import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.sound.AudioCables;
 
 /** A television. {@link TvBlockEntity} does the work. */
 public final class TvBlock extends FacingBlock implements EntityBlock {
@@ -129,14 +130,17 @@ public final class TvBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean cable = stack.is(Registry.AV_CABLE.get());
-        if (!cable && !stack.is(Registry.SCREWDRIVER.get())) {
+        boolean sound = AudioCables.isCable(stack);
+        if (!cable && !sound && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TvBlockEntity tv) {
             if (cable) {
                 AvCables.use(player, stack, tv);
-            } else {
-                AvCables.pull(player, tv, TvInput.RCA);
+            } else if (sound) {
+                AudioCables.use(player, stack, tv);
+            } else if (!AvCables.pull(player, tv, TvInput.RCA)) {
+                AudioCables.pull(player, tv);
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

@@ -22,6 +22,8 @@ import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.radio.AntennaUser;
 import tactcraft.mod.radio.RadioDeviceBlockEntity;
+import tactcraft.mod.sound.AudioCables;
+import tactcraft.mod.sound.SoundOutput;
 import tactcraft.mod.tv.AvCables;
 import tactcraft.mod.tv.TvBlockEntity;
 import tactcraft.mod.tv.TvInput;
@@ -449,6 +451,9 @@ public final class Cables {
         }
         if (port == computer.videoCard() && computer.television() != null) {
             return AvCables.pull(player, (TvBlockEntity) player.level().getBlockEntity(computer.television()), TvInput.RCA);
+        }
+        if (computer.card(port) == CaseBack.Card.SOUND && computer.soundOutput() != null) {
+            return AudioCables.pull(player, (SoundOutput) player.level().getBlockEntity(computer.soundOutput()));
         }
         if (computer.parallel().cable(port) != null) {
             computer.parallel().disconnect(port);

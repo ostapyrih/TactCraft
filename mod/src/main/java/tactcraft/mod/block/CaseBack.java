@@ -29,7 +29,7 @@ public final class CaseBack {
 
     /** What sticks in a slot, as seen from outside. */
     public enum Card {
-        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL;
+        NONE, MDA, CGA, SERIAL, FLOPPY, DISK, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, DISK_AT, IDE, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, SOUND;
 
         public boolean isVideo() { return this == MDA || this == CGA || this == EGA || this == VGA; }
 
@@ -41,7 +41,7 @@ public final class CaseBack {
         public boolean isNetwork() { return this == ETHERNET || this == NE2000 || this == WAVELAN; }
 
         /** Half the height of its port in pixels, or 0 without one. */
-        public double port() { return this == MULTI_SERIAL ? 1.5 : this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : this == NE2000 ? 1.3 : 0; }
+        public double port() { return this == MULTI_SERIAL ? 1.5 : this == SERIAL || this == PARALLEL ? 1.05 : isVideo() || this == SERIAL_AT ? 0.6 : this == ETHERNET ? 0.45 : this == SOUND ? 1.4 : this == NE2000 ? 1.3 : 0; }
 
         public static Card of(ItemStack stack) {
             return stack.is(Registry.CARD_MDA.get()) ? MDA : stack.is(Registry.CARD_CGA.get()) ? CGA
@@ -53,7 +53,8 @@ public final class CaseBack {
                     : stack.is(Registry.CARD_NE2000.get()) ? NE2000 : stack.is(Registry.CARD_WAVELAN.get()) ? WAVELAN
                     : stack.is(Registry.CARD_MEMORY_READER.get()) ? READER
                     : stack.is(Registry.CARD_SCSI.get()) ? SCSI
-                    : stack.is(Registry.CARD_MULTI_SERIAL.get()) ? MULTI_SERIAL : NONE;
+                    : stack.is(Registry.CARD_MULTI_SERIAL.get()) ? MULTI_SERIAL
+                    : stack.is(Registry.CARD_SOUND.get()) ? SOUND : NONE;
         }
     }
 
@@ -146,6 +147,9 @@ public final class CaseBack {
         return socket(pcCase, position).add(FacingBlock.turned(pcCase.getValue(HorizontalDirectionalBlock.FACING),
                 isLying(type) ? new Vec3(8 - up, 0, 8) : new Vec3(8, up, 8)).subtract(0.5, 0, 0.5));
     }
+
+    /** The 3.5 mm socket of a sound card. Its other one is for joysticks. */
+    public static final double AUDIO_UP = 0.9;
 
     /** Where the two sockets of an NE2000 are, for {@link #socket}. */
     public static final double BNC_UP = 0.8, RJ45_UP = -0.7;

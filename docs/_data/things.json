@@ -350,6 +350,33 @@
   ]
  },
  {
+  "id": "sound",
+  "en": "Sound",
+  "uk": "Звук",
+  "things": [
+   {
+    "id": "card_sound",
+    "en": "Music and recorded sound for a computer.",
+    "uk": "Музика й записаний звук для комп'ютера."
+   },
+   {
+    "id": "speakers",
+    "en": "A pair of speakers: they play what the sound card plays.",
+    "uk": "Пара колонок: відтворюють те, що грає звукова карта."
+   },
+   {
+    "id": "audio_cable",
+    "en": "A 3.5 mm cable from the sound card to speakers, up to 4 blocks.",
+    "uk": "Кабель 3,5 мм від звукової карти до колонок, до 4 блоків."
+   },
+   {
+    "id": "audio_rca_cable",
+    "en": "From the sound card to a television: 3.5 mm to white and red RCA plugs, up to 4 blocks.",
+    "uk": "Кабель від звукової карти до телевізора: 3,5 мм на білий і червоний тюльпани, до 4 блоків."
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",

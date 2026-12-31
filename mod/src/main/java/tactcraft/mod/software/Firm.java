@@ -14,6 +14,7 @@ public enum Firm {
     SOTA("Sota Telecom", 0xF0923C),
     VEZHA("Vezha Broadcast", 0xA070E0),
     NOVAK("Novak", 0xC03838),
+    BLINCHYK("Blinchyk Labs", 0x40B8C8),
     PIXELON("Pixelon", 0xE84C3C),
     LABS("TactCraft Labs", 0xA8A8A8);
 

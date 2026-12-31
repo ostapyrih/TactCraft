@@ -18,7 +18,9 @@ public enum IoPort {
     COM5(0x100, 8, 7), COM6(0x108, 8, 7), COM7(0x110, 8, 7), COM8(0x118, 8, 7),
     COM9(0x120, 8, 7), COM10(0x128, 8, 7), COM11(0x130, 8, 7), COM12(0x138, 8, 7),
     /** The streamer of a server. It pulls no interrupt. */
-    TAPE(0x230, 8, 5);
+    TAPE(0x230, 8, 5),
+    /** A sound card. Its jumper chooses the interrupt line. */
+    SOUND_IRQ7(0x220, 16, 7), SOUND_IRQ5(0x220, 16, 5), SOUND_IRQ3(0x220, 16, 3), SOUND_IRQ2(0x220, 16, 2);
 
     /** All serial ports, COM1 first. */
     public static final java.util.List<IoPort> SERIAL = java.util.List.of(COM1, COM2, COM3, COM4,
@@ -35,6 +37,11 @@ public enum IoPort {
     public boolean isNetwork() { return this == NET_FIRST || this == NET_SECOND || isWide(); }
 
     boolean isWide() { return this == NET_FIRST_16 || this == NET_SECOND_16; }
+
+    /** The settings of the jumper on a sound card; the first one is how it is sold. */
+    public static final java.util.List<IoPort> SOUND = java.util.List.of(SOUND_IRQ7, SOUND_IRQ5, SOUND_IRQ3, SOUND_IRQ2);
+
+    public int irq() { return irq; }
 
     public boolean isSerial() { return SERIAL.contains(this); }
 }

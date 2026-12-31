@@ -57,6 +57,9 @@ import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.Coax;
 import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.SoundPayload;
+import tactcraft.mod.sound.AudioSource;
+import tactcraft.mod.sound.CardSoundSender;
+import tactcraft.mod.sound.SoundOutput;
 import tactcraft.mod.tv.AvSource;
 import tactcraft.mod.tv.TvBlockEntity;
 import tactcraft.mod.tv.TvInput;
@@ -64,7 +67,7 @@ import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.AntennaUser;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, AvSource, MenuProvider, MainsPower.Appliance {
+public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, AvSource, AudioSource, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     /** Comes before the codes of the keys that an XT did not have. */
     private static final int PREFIX = 0xE0;
@@ -113,6 +116,9 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
     private BlockPos kvm;
     /** At the round socket of a CGA. */
     private BlockPos television;
+    /** What is at the socket of the sound card. */
+    private BlockPos soundOutput;
+    private final CardSoundSender cardSound = new CardSoundSender();
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
@@ -713,6 +719,9 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
         if (television() != null) {
             tag.put("television", NbtUtils.writeBlockPos(television));
         }
+        if (soundOutput() != null) {
+            tag.put("sound", NbtUtils.writeBlockPos(soundOutput));
+        }
         tag.putBoolean("streamer", hasStreamer());
         tag.putBoolean("cassette", hasCassette());
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
@@ -744,6 +753,40 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
         }
         if (!pos.equals(television)) {
             television = pos.immutable();
+            tellClients();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean hasAudioSocket() { return !isMounted() && soundCard() >= 0; }
+
+    /** The place of the sound card, or -1. */
+    public int soundCard() {
+        for (int i = 0; i < CaseBack.CARDS; i++) {
+            if (card(i) == CaseBack.Card.SOUND) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private SoundOutput soundOutputEntity() {
+        return soundOutput != null && level.isLoaded(soundOutput) && level.getBlockEntity(soundOutput) instanceof SoundOutput output
+                && worldPosition.equals(output.soundSource()) ? output : null;
+    }
+
+    @Override
+    public BlockPos soundOutput() { return soundOutputEntity() == null ? null : soundOutput; }
+
+    @Override
+    public boolean attachSound(BlockPos pos) {
+        BlockPos other = soundOutput();
+        if (other != null && !other.equals(pos)) {
+            return false;
+        }
+        if (!pos.equals(soundOutput)) {
+            soundOutput = pos.immutable();
             tellClients();
         }
         return true;
@@ -913,8 +956,14 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
         level.playSound(null, pos, sound.get(), SoundSource.BLOCKS, volume, 1);
     }
 
+    /** What the synthesizer on the sound card plays now, or null. */
+    public byte[] synthRegisters() { return computer == null ? null : computer.synthRegisters(); }
+
     /** Tells the players in earshot what the machine does. Their games make the sound of it. */
     private void sendSound() {
+        SoundOutput speakers = soundOutputEntity();
+        cardSound.send((ServerLevel) level, speakers != null && speakers.loudness() > 0 ? speakers : null,
+                computer == null ? List.of() : computer.takeSounds(), synthRegisters());
         List<HeadMove> moves = computer == null ? List.of() : computer.takeHeadMoves();
         if (computer == null && listeners.isEmpty()) {
             return;
@@ -985,6 +1034,7 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
             cardInReader = tag.getBoolean("memory_card");
             kvm = NbtUtils.readBlockPos(tag, "kvm").orElse(null);
             television = NbtUtils.readBlockPos(tag, "television").orElse(null);
+            soundOutput = NbtUtils.readBlockPos(tag, "sound").orElse(null);
             streamer = tag.getBoolean("streamer");
             cassette = tag.getBoolean("cassette");
             int[] back = tag.getIntArray("back");

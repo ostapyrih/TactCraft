@@ -106,6 +106,12 @@ for version in 2 3; do
         build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
     fi
 done
+sizes="360 720"
+assemble play
+assemble_window play
+python3 tools/make_recordings.py "$work/disk"
+build_floppy sound BLINCHYK sound/readme.txt sound/install.bat sound/song.txt sound/odejoy.tun sound/shchedr.tun sound/minuet.tun \
+    sound/blinchyk.tun play.asm vikna.inc
 sizes="1200 720"
 for program in clock calc cards mines paint; do
     assemble $program

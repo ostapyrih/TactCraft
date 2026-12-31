@@ -482,6 +482,76 @@ final class StepsDemo {
             new Step(5, () -> shoot("tv_terminal")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    private static final BlockPos SPEAKERS = CASE.west();
+
+    /** What the client heard, although nobody listens to its sound engine here. */
+    private static void hear(String what) {
+        try {
+            var outputs = Class.forName("tactcraft.mod.client.CardSounds").getDeclaredField("OUTPUTS");
+            outputs.setAccessible(true);
+            for (Object output : ((java.util.Map<?, ?>) outputs.get(null)).values()) {
+                var mixer = output.getClass().getDeclaredField("mixer");
+                mixer.setAccessible(true);
+                float[] heard = new float[tactcraft.mod.client.CardMixer.RATE];
+                ((tactcraft.mod.client.CardMixer) mixer.get(output)).render(heard);
+                double sum = 0;
+                for (float sample : heard) {
+                    sum += sample * sample;
+                }
+                tactcraft.mod.TactCraft.LOG.info("Heard {}: {}", what, Math.sqrt(sum / heard.length));
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static final List<Step> SOUND = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                PcCaseBlockEntity computer = TestComputer.build(level, CASE, Direction.NORTH, true);
+                TestComputer.put(computer, 10, Registry.CARD_SOUND);
+                computer.parts().setStackInSlot(9, ItemStack.EMPTY);
+                computer.parts().setStackInSlot(14, ItemStack.EMPTY);  // an empty disk would start the installer
+                TestComputer.put(computer, tactcraft.mod.computer.CaseInventory.FIRST_DRIVE + 1, Registry.FLOPPY_DRIVE_360K);
+                TestComputer.put(computer, tactcraft.mod.computer.CaseInventory.FIRST_FLOPPY, Registry.FLOPPY_FREEDOS);
+                TestComputer.put(computer, tactcraft.mod.computer.CaseInventory.FIRST_FLOPPY + 1, Registry.FLOPPY_SOUND);
+                level.setBlockAndUpdate(SPEAKERS, Registry.SPEAKERS.get().defaultBlockState());
+                TestPower.connect(level, SPEAKERS.west(3), Direction.NORTH, SPEAKERS);
+                hold(player, Registry.AUDIO_CABLE.toStack());
+                look(level, player, BACK, at(SPEAKERS, new Vec3(0.2, 0.3, 0.75)));
+            })),
+            new Step(40, () -> server((level, player) -> computer(level).togglePower(player))),
+            new Step(5, () -> shoot("sound_cable_speakers")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, BACK, back(level, 10)))),
+            new Step(5, () -> shoot("sound_cable_case")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, new Vec3(0.2, -58.7, 2.6), at(SPEAKERS, new Vec3(0.9, 0.2, 0.8)));
+            })),
+            new Step(5, () -> shoot("sound_back")),
+            new Step(20, () -> server((level, player) -> look(level, player, at(SPEAKERS, new Vec3(0.4, 0.8, -0.9)), at(SPEAKERS, new Vec3(3.25 / 16, 1.75 / 16, 0.28))))),
+            new Step(10, StepsDemo::click),
+            new Step(5, () -> shoot("sound_knob")),
+            new Step(10, StepsDemo::click),
+            whenShown("Press any key", () -> server((level, player) -> ComputerTests.type(computer(level), 0x01, 0x81))),
+            whenShown("A:\\>", () -> server((level, player) -> ComputerTests.type(computer(level), "b:\r"))),
+            whenShown("B:\\>", () -> server((level, player) -> ComputerTests.type(computer(level), "play\r"))),
+            whenShown("ODEJOY", () -> server((level, player) -> {
+                look(level, player, at(SPEAKERS, new Vec3(0.8, 1.5, -2.4)), at(SPEAKERS, new Vec3(0.8, 0.5, 0)));
+                ComputerTests.type(computer(level), 0x50, 0xD0, 0x1C, 0x9C);
+            })),
+            new Step(100, () -> { }),
+            new Step(5, () -> shoot("sound_play")),
+            new Step(5, () -> hear("music")),
+            new Step(5, () -> server((level, player) -> ComputerTests.type(computer(level), 0x39, 0xB9))),
+            new Step(60, () -> server((level, player) -> ComputerTests.type(computer(level), 0x48, 0xC8, 0x1C, 0x9C))),
+            new Step(5, () -> hear("a recording")),
+            new Step(20, () -> ClientAccess.openTerminal(CASE)),
+            new Step(5, () -> shoot("sound_terminal")),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
     private static Vec3 at(BlockPos pos, Vec3 inside) { return Vec3.atLowerCornerOf(pos).add(inside); }
 
     /** Turns to a hole of the dial. */
@@ -496,6 +566,7 @@ final class StepsDemo {
             case "steps_radio" -> RADIO;
             case "steps_network" -> NETWORK;
             case "steps_tv" -> TV;
+            case "steps_sound" -> SOUND;
             default -> STEPS;
         };
         if (step == 0) {

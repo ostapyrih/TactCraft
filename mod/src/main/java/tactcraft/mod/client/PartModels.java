@@ -29,7 +29,7 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS, RCA,
+        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS, RCA, RCA_WHITE, RCA_RED, JACK,
         /** Not a plug, but it sits in its slot like one. */
         MEMORY_CARD;
 
@@ -46,11 +46,11 @@ final class PartModels {
             SERIAL = model("bracket_serial"), PLAIN = model("bracket_plain"),
             PARALLEL = model("bracket_parallel"), ETHERNET = model("bracket_ne1000"),
             EGA = model("bracket_ega"), VGA = model("bracket_vga"), SERIAL_AT = model("bracket_serial_at"),
-            NE2000 = model("bracket_ne2000"), WAVELAN = model("bracket_wavelan"), READER = model("bracket_card_reader"), SCSI = model("bracket_scsi"), MULTI_SERIAL = model("bracket_multi_serial"),
+            NE2000 = model("bracket_ne2000"), WAVELAN = model("bracket_wavelan"), READER = model("bracket_card_reader"), SCSI = model("bracket_scsi"), MULTI_SERIAL = model("bracket_multi_serial"), SOUND = model("bracket_sound"),
             LAMP = model("network_lamp"), TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(RACK_SERVER, RACK_HUB, RACK_SWITCH, RACK_KVM, DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, LAMP, TEE, TERMINATOR).forEach(event::register);
+        List.of(RACK_SERVER, RACK_HUB, RACK_SWITCH, RACK_KVM, DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, SOUND, LAMP, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }
@@ -73,6 +73,7 @@ final class PartModels {
             case READER -> READER;
             case SCSI -> SCSI;
             case MULTI_SERIAL -> MULTI_SERIAL;
+            case SOUND -> SOUND;
         };
     }
 

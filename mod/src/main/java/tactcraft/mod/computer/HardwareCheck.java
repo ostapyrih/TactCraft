@@ -129,6 +129,10 @@ public final class HardwareCheck {
         if (hasStreamer(parts)) {
             ports.add(IoPort.TAPE);
         }
+        if (has(parts, Card.SOUND)) {
+            // Whoever fits the card sets its jumper to an interrupt that nothing else uses, if there is one.
+            ports.add(IoPort.SOUND.stream().filter(sound -> ports.stream().noneMatch(port -> port.irq() == sound.irq())).findFirst().orElse(IoPort.SOUND_IRQ7));
+        }
         return ports;
     }
 

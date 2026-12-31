@@ -572,6 +572,27 @@
   ]
  },
  {
+  "id": "sound",
+  "firm": "Blinchyk Labs",
+  "level": 2,
+  "emeralds": 6,
+  "sizes": [
+   "floppy_360k_sound",
+   "floppy_720k_sound"
+  ],
+  "programs": [
+   {
+    "id": "play",
+    "name": {
+     "en": "PLAY",
+     "uk": "PLAY"
+    },
+    "en": "Plays music and recordings on the sound card.",
+    "uk": "Програвач музики й записів для звукової карти."
+   }
+  ]
+ },
+ {
   "id": "dev",
   "firm": "Borshland",
   "level": 2,

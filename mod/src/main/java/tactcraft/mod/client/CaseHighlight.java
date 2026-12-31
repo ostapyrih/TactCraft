@@ -121,6 +121,7 @@ final class CaseHighlight {
                     : "gui.tactcraft.port_com_taken", computer.serial().number(port));
             case PARALLEL -> Component.translatable(computer.parallel().cable(port) == null ? "gui.tactcraft.port_lpt"
                     : "gui.tactcraft.port_lpt_taken", computer.parallel().number(port));
+            case SOUND -> Component.translatable(computer.soundOutput() == null ? "gui.tactcraft.port_sound" : "gui.tactcraft.port_sound_taken");
             case READER -> Component.translatable(computer.hasMemoryCard() ? "gui.tactcraft.take_card" : "gui.tactcraft.card_slot");
             case WAVELAN -> Component.translatable(computer.network().antenna(port) == null ? "gui.tactcraft.port_antenna" : "gui.tactcraft.port_antenna_taken");
             case ETHERNET, NE2000 -> Component.translatable("gui.tactcraft.port_network", computer.network().text(port, computer.network().state(port)));

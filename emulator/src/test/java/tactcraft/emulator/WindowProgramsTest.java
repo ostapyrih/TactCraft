@@ -38,7 +38,7 @@ class WindowProgramsTest {
 
     private static Console bootDos(VideoCard card, String software) throws Exception {
         Console c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, card,
-                List.of(FloppyType.F360K, FloppyType.F1200K), List.of(), List.of(IoPort.COM1), new byte[128],
+                List.of(FloppyType.F360K, FloppyType.F1200K), List.of(), List.of(IoPort.COM1, IoPort.SOUND_IRQ7), new byte[128],
                 () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
         c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(),
                 Files.readAllBytes(Path.of(System.getProperty("freedos.image"))), false));
@@ -115,6 +115,35 @@ class WindowProgramsTest {
             events.add(SerialEvent.data(0, b, 12, SerialEvent.FORMAT_8N1));
         }
         c.machine.receiveSerial(IoPort.COM1, events);
+    }
+
+    /** The window stays alive while the music plays. */
+    @Test
+    void musicInAWindow() throws Exception {
+        Console c = boot(VideoCard.EGA, "sound.img");
+        see(c, "Music");
+        type(c, "m");
+        press(c, ENTER);
+        see(c, "MINUET");
+        c.machine.takeSound();
+        shot(c, "play-list");
+        press(c, DOWN, ENTER);
+        List<CardSound> heard = new ArrayList<>();
+        for (int i = 0; i < 200; i++) {
+            c.run(1);
+            heard.add(c.machine.takeSound());
+        }
+        shot(c, "play-playing");
+        assertTrue(heard.stream().mapToInt(sound -> sound.writes().length).sum() > 200, "nothing plays: " + text(c));
+        press(c, ESC, ESC);
+        run(40, c);
+        assertFalse(text(c).contains("MINUET"), text(c));
+        for (int i = 0; i < 20; i++) {
+            c.run(1);
+        }
+        c.machine.takeSound();
+        c.run(20);
+        assertEquals(0, c.machine.takeSound().writes().length, "it should be quiet");
     }
 
     @Test

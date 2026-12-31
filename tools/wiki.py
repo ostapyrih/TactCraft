@@ -51,6 +51,7 @@ GROUPS = [
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable ender_archive'),
     ('tv', 'Televisions', 'Телевізори', 'tv_color tv_wooden tv_remote av_cable'),
+    ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),
@@ -133,14 +134,14 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery build repo'''.split()
-FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives dev'.split()
+    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play build repo'''.split()
+FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev'.split()
 
 
 def programs(items):
     """Floppy by floppy, with who sells it, from the list of the villagers."""
     source = (ROOT / 'mod/src/main/java/tactcraft/mod/software/Product.java').read_text(encoding='utf-8')
-    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak'}
+    firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak', 'BLINCHYK': 'Blinchyk Labs'}
     sold = {name.lower(): (firms.get(firm[5:]), int(level), int(price)) for name, firm, level, price in
             re.findall(r'new Product\(Registry\.FLOPPY_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
     if set(sold) != set(FLOPPIES):

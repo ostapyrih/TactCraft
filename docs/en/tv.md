@@ -36,4 +36,4 @@ The {% include i.html id="tv_remote" %} works up to 10 blocks away. With VoltCra
 | Snow | choose the **AV** input |
 | Dark on the AV input | switch the computer on, check the cable and the CGA card |
 | "The television has no power" | it needs a power cord to an outlet |
-| No sound | televisions do not have it yet |
+| No sound | it has [a cable of its own, from the sound card](sound.html); check the volume |

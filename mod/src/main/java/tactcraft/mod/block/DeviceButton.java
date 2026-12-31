@@ -13,6 +13,7 @@ import tactcraft.emulator.VideoCard;
 import tactcraft.mod.radio.AnalyzerBlock;
 import tactcraft.mod.radio.BaseStationBlock;
 import tactcraft.mod.radio.SwitchedRadioBlock;
+import tactcraft.mod.sound.SpeakersBlock;
 import tactcraft.mod.tv.TvBlock;
 
 /**
@@ -48,6 +49,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
             case MonitorBlock monitor -> List.of((monitor.signal() == VideoCard.MDA ? MONO : COLOUR)
                     .move(0, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP : 0, 0));
             case KvmBlock box -> KVM;
+            case SpeakersBlock speakers -> List.of(SpeakersBlock.KNOB);
             case TvBlock tv -> tv.model().buttons();
             default -> List.of();
         };
@@ -57,7 +59,8 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
         Direction left = hit.getDirection().getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
-        String label = state.getBlock() instanceof KvmBlock ? "gui.tactcraft.kvm_button" : state.getBlock() instanceof BaseStationBlock ? "gui.tactcraft.settings" : "gui.tactcraft.power";
+        String label = state.getBlock() instanceof KvmBlock ? "gui.tactcraft.kvm_button" : state.getBlock() instanceof BaseStationBlock ? "gui.tactcraft.settings"
+                : state.getBlock() instanceof SpeakersBlock ? "gui.tactcraft.tv_volume_knob" : "gui.tactcraft.power";
         for (int i = 0; i < boxes.size(); i++) {
             AABB box = boxes.get(i), area = box.inflate(state.getBlock() instanceof TvBlock ? 0.1 : MARGIN);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {

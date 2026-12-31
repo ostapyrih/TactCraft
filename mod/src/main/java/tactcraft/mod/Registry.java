@@ -93,6 +93,8 @@ import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.printer.PrintoutItem;
 import tactcraft.mod.software.CraftableSoftware;
 import tactcraft.mod.software.Firm;
+import tactcraft.mod.sound.SpeakersBlock;
+import tactcraft.mod.sound.SpeakersBlockEntity;
 import tactcraft.mod.telephone.ExchangeBatteryItem;
 import tactcraft.mod.radio.AnalyzerBlock;
 import tactcraft.mod.radio.AnalyzerBlockEntity;
@@ -191,6 +193,7 @@ public final class Registry {
     public static final DeferredBlock<TvBlock> TV_WOODEN = block("tv_wooden",
             () -> new TvBlock(plastic().mapColor(MapColor.WOOD).sound(SoundType.WOOD), TvBlock.Model.WOODEN));
     public static final DeferredBlock<TvBlock> TV_COLOR = block("tv_color", () -> new TvBlock(plastic().mapColor(MapColor.COLOR_BLACK), TvBlock.Model.COLOUR));
+    public static final DeferredBlock<SpeakersBlock> SPEAKERS = block("speakers", () -> new SpeakersBlock(plastic()));
     public static final DeferredBlock<MouseBlock> MOUSE_PS2 = block("mouse_ps2", () -> new MouseBlock(plastic(), false));
     public static final DeferredBlock<MouseBlock> MOUSE_SERIAL = BLOCKS.register("mouse_serial", () -> new MouseBlock(plastic(), true));
     public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
@@ -269,6 +272,8 @@ public final class Registry {
     public static final DeferredItem<PartItem> RAM_256K = part("ram_256k", Connector.RAM_DIP, PowerUse.between(2, 3));
     public static final DeferredItem<PartItem> CARD_MDA = part("card_mda", Connector.ISA_8, PowerUse.constant(6));
     public static final DeferredItem<PartItem> CARD_CGA = part("card_cga", Connector.ISA_8, PowerUse.constant(6));
+    /** Music from an FM synthesizer and recordings, as a Sound Blaster of 1989. */
+    public static final DeferredItem<PartItem> CARD_SOUND = part("card_sound", Connector.ISA_8, PowerUse.constant(6));
     /** One RS-232 port, DB-25 at the back. */
     public static final DeferredItem<PartItem> CARD_SERIAL = part("card_serial", Connector.ISA_8, PowerUse.constant(4));
     /** One printer port, DB-25 with holes at the back. */
@@ -397,6 +402,11 @@ public final class Registry {
             ITEMS.register("floppy_360k_drives", () -> new FloppyItem(FloppyType.F360K, "software/drives", Firm.HAYLOFT, "made_by"));
     public static final DeferredItem<FloppyItem> FLOPPY_DRIVES_720K =
             ITEMS.register("floppy_720k_drives", () -> new FloppyItem(FloppyType.F720K, "software/drives_720", Firm.HAYLOFT, "made_by"));
+    /** The player for music and recordings. */
+    public static final DeferredItem<FloppyItem> FLOPPY_SOUND =
+            ITEMS.register("floppy_360k_sound", () -> new FloppyItem(FloppyType.F360K, "software/sound", Firm.BLINCHYK, "made_by"));
+    public static final DeferredItem<FloppyItem> FLOPPY_SOUND_720K =
+            ITEMS.register("floppy_720k_sound", () -> new FloppyItem(FloppyType.F720K, "software/sound_720", Firm.BLINCHYK, "made_by"));
     public static final DeferredItem<PalmtopItem> PALMTOP_ITEM = ITEMS.register("palmtop_dos", MainsPower::palmtop);
     public static final DeferredItem<PortableDriveItem> PORTABLE_DRIVE_ITEM = ITEMS.register("portable_floppy_drive", MainsPower::portableDrive);
     public static final DeferredItem<MemoryCardItem> MEMORY_CARD_512K = ITEMS.register("memory_card_512k", () -> new MemoryCardItem(DiskGeometry.CARD_512K));
@@ -418,6 +428,10 @@ public final class Registry {
     public static final DeferredItem<TvRemoteItem> TV_REMOTE = ITEMS.register("tv_remote", MainsPower::tvRemote);
     /** Yellow, white and red, for the sockets of a television. */
     public static final DeferredItem<Item> AV_CABLE = ITEMS.registerSimpleItem("av_cable");
+    /** 3.5 mm at both ends, from a sound card to speakers. */
+    public static final DeferredItem<Item> AUDIO_CABLE = ITEMS.registerSimpleItem("audio_cable");
+    /** 3.5 mm to white and red, from a sound card to a television. */
+    public static final DeferredItem<Item> AUDIO_RCA_CABLE = ITEMS.registerSimpleItem("audio_rca_cable");
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** Fifteen pins. */
     public static final DeferredItem<Item> VGA_CABLE = ITEMS.registerSimpleItem("vga_cable");
@@ -461,6 +475,8 @@ public final class Registry {
             "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get(), SERVER_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<TvBlockEntity>> TV_ENTITY = BLOCK_ENTITIES.register(
             "television", () -> BlockEntityType.Builder.of(TvBlockEntity::new, TV_WOODEN.get(), TV_COLOR.get()).build(null));
+    public static final Supplier<BlockEntityType<SpeakersBlockEntity>> SPEAKERS_ENTITY = BLOCK_ENTITIES.register(
+            "speakers", () -> BlockEntityType.Builder.of(SpeakersBlockEntity::new, SPEAKERS.get()).build(null));
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
             "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get(), MONITOR_EGA.get(), MONITOR_VGA.get())
                     .build(null));

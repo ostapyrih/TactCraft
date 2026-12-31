@@ -88,6 +88,9 @@ public final class Machine {
     private final DiskController.Drive[] floppies;
     private final Cpu cpu;
     private final Card[] cards;
+    private final DmaController dma;
+    /** The sound card, or null. */
+    private final SoundCard sound;
     /** The card at each address, or null. */
     private final Card[] cardAt = new Card[0x400];
     private int cardLines;
@@ -130,7 +133,9 @@ public final class Machine {
                 .map(type -> new DiskController.Drive(type, null)).toArray(DiskController.Drive[]::new);
         disks = new DiskController(mem, floppies, config.hardDisks().stream()
                 .map(disk -> new DiskController.Drive(null, disk)).toArray(DiskController.Drive[]::new));
-        cards = config.ports().stream().map(Machine::card).toArray(Card[]::new);
+        dma = new DmaController(mem);
+        cards = config.ports().stream().map(this::card).toArray(Card[]::new);
+        sound = java.util.Arrays.stream(cards).filter(SoundCard.class::isInstance).map(SoundCard.class::cast).findFirst().orElse(null);
         for (Card card : cards) {
             java.util.Arrays.fill(cardAt, card.port().base, card.port().base + card.port().size, card);
         }
@@ -146,8 +151,8 @@ public final class Machine {
         }
     }
 
-    private static Card card(IoPort port) {
-        return port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port)
+    private Card card(IoPort port) {
+        return IoPort.SOUND.contains(port) ? new SoundCard(port, dma) : port.isSerial() ? new SerialPort(port) : port.isNetwork() ? new EthernetCard(port)
                 : port == IoPort.CARD_READER ? new CardReader() : port == IoPort.TAPE ? new TapeDrive() : new ParallelPort(port);
     }
 
@@ -383,6 +388,15 @@ public final class Machine {
 
     /** What the eight data lines of a printer port carry. */
     public int parallelData(IoPort port) { return ((ParallelPort) cardAt[port.base]).data(); }
+
+    /** Whether a sound card is fitted. */
+    public boolean hasSoundCard() { return sound != null; }
+
+    /** What the sound card did since the last call. Call it after every tick. */
+    public CardSound takeSound() { return sound == null ? CardSound.NONE : sound.takeSound(tickStart, clock()); }
+
+    /** The registers of its synthesizer, for someone who begins to listen. */
+    public byte[] synthRegisters() { return sound.synthRegisters(); }
 
     public ScreenFrame frame() { return video.frame(mem); }
 
@@ -646,6 +660,15 @@ public final class Machine {
             if (battery != null && port >= BatteryGauge.BASE && port < BatteryGauge.BASE + BatteryGauge.SIZE) {
                 return battery.read(port - BatteryGauge.BASE);
             }
+            if (DmaController.owns(port)) {
+                if (sound != null) {
+                    sound.syncDma(clock());
+                }
+                return dma.read(port);
+            }
+            if (sound != null && port >> 1 == SoundCard.ADLIB >> 1) {
+                return sound.read(8, clock());
+            }
             Card card = cardAt[port];
             if (card != null) {
                 int value = card.read(port - card.port().base, clock());
@@ -675,6 +698,18 @@ public final class Machine {
             if (port >= DiskController.BASE && port < DiskController.BASE + 16) {
                 disks.write(port - DiskController.BASE, value, clock());
                 cpu.stop();  // the next event may have moved
+                return;
+            }
+            if (DmaController.owns(port)) {
+                if (sound != null) {
+                    sound.syncDma(clock());
+                    updateCardLines();
+                }
+                dma.write(port, value);
+                return;
+            }
+            if (sound != null && port >> 1 == SoundCard.ADLIB >> 1) {
+                sound.write(8 | port & 1, value, clock());
                 return;
             }
             Card card = cardAt[port];

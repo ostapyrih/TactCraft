@@ -28,11 +28,12 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("16");
+        PayloadRegistrar registrar = event.registrar("17");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveSound(payload));
+        registrar.playToClient(CardSoundPayload.TYPE, CardSoundPayload.CODEC, (payload, context) -> ClientAccess.receiveCardSound(payload));
         registrar.playToClient(HandsetPayload.TYPE, HandsetPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveHandset(payload));
         registrar.playToClient(ModemSoundPayload.TYPE, ModemSoundPayload.CODEC,

@@ -19,9 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.power.MainsPower;
+import tactcraft.mod.sound.AudioCables;
+import tactcraft.mod.sound.SoundOutput;
 
 /** A television: its switch, its channel, and where its cables go. The picture itself is made by the clients. */
-public final class TvBlockEntity extends BlockEntity implements MainsPower.Appliance {
+public final class TvBlockEntity extends BlockEntity implements MainsPower.Appliance, SoundOutput {
     public static final int LOUDEST = 10;
     private static final int CHECK_INTERVAL = 4;
     /** After a chunk loads, its power network needs a moment. A set that was on waits this long for it. */
@@ -29,6 +31,8 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
 
     private final MainsPower mains;
     private final Map<TvInput, BlockPos> sources = new EnumMap<>(TvInput.class);
+    /** At the white and the red socket. */
+    private BlockPos sound;
     private boolean on;
     private int channel = 1, volume = 5;
     private TvInput input = TvInput.ANTENNA;
@@ -127,13 +131,29 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
         tellClients();
     }
 
+    @Override
+    public BlockPos soundSource() { return sound; }
+
+    @Override
+    public void connectSound(BlockPos computer) {
+        sound = computer == null ? null : computer.immutable();
+        AudioCables.check(level, this);
+        tellClients();
+    }
+
+    @Override
+    public float loudness() { return isLit() && input == TvInput.RCA ? (float) volume / LOUDEST : 0; }
+
     void dropCables() {
+        AudioCables.drop(level, this);
         sources.keySet().forEach(socket -> Cables.drop(level, worldPosition, AvCables.item(socket)));
         sources.clear();
     }
 
     void serverTick() {
-        if (ticksSinceLoad < WAKE_PATIENCE) {
+        if (mains.isPresent()) {
+            ticksSinceLoad = WAKE_PATIENCE;  // its network is awake, so from now on no power means no power
+        } else if (ticksSinceLoad < WAKE_PATIENCE) {
             ticksSinceLoad++;
         }
         if (level.getGameTime() % CHECK_INTERVAL != 0) {
@@ -148,6 +168,7 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
                 }
             }
         }
+        AudioCables.check(level, this);
         update();
     }
 
@@ -196,6 +217,9 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
         CompoundTag cables = new CompoundTag();
         sources.forEach((socket, pos) -> cables.put(socket.name(), NbtUtils.writeBlockPos(pos)));
         tag.put("cables", cables);
+        if (sound != null) {
+            tag.put("sound", NbtUtils.writeBlockPos(sound));
+        }
     }
 
     @Override
@@ -224,6 +248,7 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
                 NbtUtils.readBlockPos(tag.getCompound("cables"), socket.name()).ifPresent(pos -> sources.put(socket, pos));
             }
         }
+        sound = NbtUtils.readBlockPos(tag, "sound").orElse(null);
         if (wasOn != on || oldChannel != channel || oldVolume != volume || oldInput != input) {
             changedAt = Util.getMillis();
             volumeChanged = oldVolume != volume;

@@ -12,4 +12,5 @@ with: [tv_remote, av_cable, card_cga]
 - **Buttons at the front:** power, previous channel, next channel, input.
 - **Click the screen** to type on the computer.
 - It takes about 70 W, and 8 W in standby.
-- The aerial and SCART sockets wait for game consoles: for now they give only snow and a dark screen. There is no sound yet, either.
+- The aerial and SCART sockets wait for game consoles: for now they give only snow and a dark screen.
+- The sound of a computer comes separately: {% include i.html id="audio_rca_cable" %} from its sound card.

@@ -604,5 +604,21 @@
   "message.tactcraft.remote_no_tv": "Жоден телевізор не реагує: дивись на нього, не далі 10 блоків",
   "message.tactcraft.remote_empty": "Пульту потрібні дві батарейки AAA: клацни ним із Shift",
   "tooltip.tactcraft.tv_remote": "Для кольорових телевізорів, до 10 блоків",
-  "tooltip.tactcraft.remote_cells": "Shift і клацнути: дві батарейки AAA"
+  "tooltip.tactcraft.remote_cells": "Shift і клацнути: дві батарейки AAA",
+  "block.tactcraft.speakers": "Колонки",
+  "item.tactcraft.card_sound": "Звукова карта «Блінчик» (ISA)",
+  "item.tactcraft.audio_cable": "Звуковий кабель (3,5 мм)",
+  "item.tactcraft.audio_rca_cable": "Звуковий кабель (3,5 мм на тюльпани)",
+  "item.tactcraft.floppy_360k_sound": "Дискета «Звук»",
+  "item.tactcraft.floppy_720k_sound": "Дискета «Звук» 3,5\"",
+  "gui.tactcraft.port_sound": "Звук: 3,5 мм для колонок або телевізора",
+  "gui.tactcraft.port_sound_taken": "Звук: 3,5 мм, під'єднано",
+  "message.tactcraft.no_sound_port": "У цьому комп'ютері немає звукової карти",
+  "message.tactcraft.cable_to_speakers": "Тепер клацни колонки",
+  "message.tactcraft.sound_needs_rca": "Для телевізора потрібен кабель 3,5 мм на тюльпани",
+  "message.tactcraft.sound_needs_jack": "Для колонок потрібен кабель 3,5 мм з обох боків",
+  "message.tactcraft.speakers_off": "Колонки вимкнено: поверни ручку на правій",
+  "message.tactcraft.speakers_unplugged": "Колонки без струму: з'єднай їх із розеткою мережевим шнуром",
+  "message.tactcraft.speakers_no_cable": "До колонок нічого не під'єднано",
+  "message.tactcraft.speakers_volume": "Гучність %s із %s"
 }

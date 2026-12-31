@@ -2146,6 +2146,10 @@ known:
             db 'MOZAIKA.COM', 0, 0, ICON_NETWORK, 'Mozaika', 0, 0, 0, 0, 0, 0
             db 'DRVLINK.COM', 0, 0, ICON_NETWORK, 'Drive link', 0, 0, 0
 %ifdef POINTER
+            db 'VPLAY.COM', 0, 0, 0, 0, ICON_TALK+80h, 'Music', 0, 0, 0, 0, 0, 0, 0, 0
+%endif
+            db 'PLAY.COM', 0, 0, 0, 0, 0, ICON_TALK, 'Music', 0, 0, 0, 0, 0, 0, 0, 0
+%ifdef POINTER
             db 'VREPO.COM', 0, 0, 0, 0, ICON_NETWORK, 'GitHub', 0, 0, 0, 0, 0, 0, 0
 %endif
 .networks:                  ; OC has a menu for these

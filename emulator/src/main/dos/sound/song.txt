@@ -1,0 +1,39 @@
+WRITE YOUR OWN TUNE
+
+A .TUN file is a text. Write it with EDIT, then: PLAY MYSONG.TUN
+
+    TITLE My first song
+    TEMPO 120
+    1 PIANO O4 L4 CDEF G2 G2
+    2 BASS  O2 L2 C G C G
+
+Each line begins with its voice, 1 to 9. All voices play together.
+More lines of the same voice go on where it stopped.
+
+    C D E F G A B   notes. C+ is a half tone higher, B- one lower
+    R               silence
+    4 8 16 2 1      behind a note: a quarter, an eighth and so on
+                    3 6 12 24 are thirds: three of 12 last as long as a 4
+    .               behind that: half as long again, C4.
+    &               makes the last note longer: C2&8
+    L8              the length of notes without a number
+    O4              octave, 0 to 7. O4 C is the middle of a piano
+    < >             one octave down or up
+    V12             volume, 0 to 15
+    |               only for your eyes, like spaces
+    ;               the rest of the line is a remark
+
+After the number may stand an instrument:
+    PIANO ORGAN FLUTE STRING BRASS GUITAR BASS BELL SQUARE DRUMS
+DRUMS are always voice 7, and then 8 and 9 are silent. There
+    C is the bass drum, D the snare, E a tom-tom, F a cymbal, G a hi-hat
+
+PLAY also knows .IMF music and .WAV recordings: mono, 8 bits, up to 23000 Hz.
+In a batch file: PLAY DINGDONG.WAV
+
+FOR YOUR OWN PROGRAMS
+    388h, 389h   synthesizer, as on an AdLib: number of a register, value
+    220h - 22Fh  recordings: 226h reset, 22Ah read, 22Ch write, 22Eh status
+    DMA channel 1. The interrupt is 7, or the next free one of 5, 3 and 2.
+    HELLO in assembler: MOV DX,388h / MOV AL,number / OUT DX,AL
+                        INC DX / MOV AL,value / OUT DX,AL

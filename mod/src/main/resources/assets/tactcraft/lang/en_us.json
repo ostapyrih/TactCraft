@@ -604,5 +604,21 @@
   "message.tactcraft.remote_no_tv": "No television in front of you reacts: look at one up to 10 blocks away",
   "message.tactcraft.remote_empty": "The remote control needs two AAA cells: sneak and use it",
   "tooltip.tactcraft.tv_remote": "For colour televisions, up to 10 blocks away",
-  "tooltip.tactcraft.remote_cells": "Shift+use: two AAA cells"
+  "tooltip.tactcraft.remote_cells": "Shift+use: two AAA cells",
+  "block.tactcraft.speakers": "Speakers",
+  "item.tactcraft.card_sound": "Sound Card «Blinchyk» (ISA)",
+  "item.tactcraft.audio_cable": "Audio Cable (3.5 mm)",
+  "item.tactcraft.audio_rca_cable": "Audio Cable (3.5 mm to RCA)",
+  "item.tactcraft.floppy_360k_sound": "Sound Floppy",
+  "item.tactcraft.floppy_720k_sound": "Sound Floppy 3.5\"",
+  "gui.tactcraft.port_sound": "Sound: 3.5 mm for speakers or a television",
+  "gui.tactcraft.port_sound_taken": "Sound: 3.5 mm, connected",
+  "message.tactcraft.no_sound_port": "This computer has no sound card",
+  "message.tactcraft.cable_to_speakers": "Now click the speakers",
+  "message.tactcraft.sound_needs_rca": "A television takes the cable from 3.5 mm to RCA",
+  "message.tactcraft.sound_needs_jack": "Speakers take the cable with 3.5 mm at both ends",
+  "message.tactcraft.speakers_off": "The speakers are off: turn the knob on the right one",
+  "message.tactcraft.speakers_unplugged": "The speakers have no power: connect them to an outlet with a power cord",
+  "message.tactcraft.speakers_no_cable": "Nothing is connected to the speakers",
+  "message.tactcraft.speakers_volume": "Volume %s of %s"
 }

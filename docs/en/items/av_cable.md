@@ -11,4 +11,4 @@ with: [tv_color, card_cga]
 - The computer needs a {% include i.html id="card_cga" %}. Other video cards have no such socket.
 - The monitor may stay: a CGA shows on both.
 - A screwdriver on the television or on the card takes it off.
-- A computer uses only the yellow plug. White and red are for sound, which does not exist yet.
+- A computer uses only the yellow plug. Sound comes from the sound card with another: {% include i.html id="audio_rca_cable" %}.

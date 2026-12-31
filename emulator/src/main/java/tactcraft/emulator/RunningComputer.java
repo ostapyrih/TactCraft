@@ -35,6 +35,8 @@ public final class RunningComputer {
     private final List<IoPort> serialPorts, networkPorts;
     private final ConcurrentLinkedQueue<SentFrames> frames = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<Sent> serial = new ConcurrentLinkedQueue<>();
+    private final ConcurrentLinkedQueue<CardSound> sounds = new ConcurrentLinkedQueue<>();
+    private volatile byte[] synthRegisters;
     private CompletableFuture<Void> work = CompletableFuture.completedFuture(null);
     private volatile Output output;
     private long skippedTicks;
@@ -83,6 +85,21 @@ public final class RunningComputer {
         }
         return taken;
     }
+
+    /** What the sound card did in the ticks since the last call. The host must keep calling this. */
+    public List<CardSound> takeSounds() {
+        if (sounds.isEmpty()) {
+            return List.of();
+        }
+        List<CardSound> taken = new ArrayList<>();
+        for (CardSound sound; (sound = sounds.poll()) != null; ) {
+            taken.add(sound);
+        }
+        return taken;
+    }
+
+    /** The registers of the synthesizer after all the sounds, or null without a sound card. */
+    public byte[] synthRegisters() { return synthRegisters; }
 
     /** What the serial ports sent since the last call. The host must keep calling this. */
     public List<Sent> takeSerial() {
@@ -137,6 +154,15 @@ public final class RunningComputer {
         output = new Output(frame.sameAs(previous.frame()) ? previous.frame() : frame, machine.speakerHz(),
                 Arrays.equals(cmos, previous.cmos()) ? previous.cmos() : cmos.clone(), machine.activity());
         headMoves.addAll(machine.headMoves());
+        if (machine.hasSoundCard()) {
+            CardSound sound = machine.takeSound();
+            if (!sound.isEmpty()) {
+                sounds.add(sound);
+            }
+            if (synthRegisters == null || sound.writes().length > 0) {
+                synthRegisters = machine.synthRegisters();
+            }
+        }
         for (IoPort port : serialPorts) {
             List<SerialEvent> events = machine.takeSerial(port);
             if (!events.isEmpty()) {

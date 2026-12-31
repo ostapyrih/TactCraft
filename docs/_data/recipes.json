@@ -1106,6 +1106,81 @@
   ]
  },
  {
+  "id": "sound",
+  "en": "Sound",
+  "uk": "Звук",
+  "recipes": [
+   {
+    "id": "card_sound",
+    "count": 1,
+    "grid": [
+     "note_block",
+     "quartz",
+     "green_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "speakers",
+    "count": 1,
+    "grid": [
+     "oak_planks",
+     "redstone",
+     "oak_planks",
+     "paper",
+     "copper_ingot",
+     "paper",
+     "oak_planks",
+     "iron_ingot",
+     "oak_planks"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "audio_cable",
+    "count": 1,
+    "grid": [
+     "gold_nugget",
+     "copper_ingot",
+     "gold_nugget",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "audio_rca_cable",
+    "count": 1,
+    "grid": [
+     "white_dye",
+     "",
+     "red_dye",
+     "gold_nugget",
+     "copper_ingot",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",
