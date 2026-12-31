@@ -313,6 +313,7 @@
   "message.tactcraft.cable_to_tee": "Тепер клацни мережеву карту наступного комп'ютера",
   "message.tactcraft.network_line": "Мережа: %s. Комп'ютерів: %s, кабелю: %s блоків",
   "message.tactcraft.network_no_tee": "немає трійника",
+  "message.tactcraft.network_no_cable": "немає кабелю",
   "message.tactcraft.network_good": "лінія працює",
   "message.tactcraft.network_open": "на кінці бракує термінатора",
   "message.tactcraft.network_loop": "кабель замкнуто в кільце, а треба два кінці",

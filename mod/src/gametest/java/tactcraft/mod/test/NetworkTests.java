@@ -328,6 +328,8 @@ public final class NetworkTests {
         ServerPlayer player = enter(test);
         PcCaseBlockEntity a = at(player, posA, CaseType.AT, Registry.CARD_NE2000), b = at(player, posB, CaseType.TOWER, Registry.CARD_NE2000);
         hub(player, box);
+        test.assertTrue(a.network().text(PORT, a.network().state(PORT)).equals(
+                net.minecraft.network.chat.Component.translatable("message.tactcraft.network_no_cable")), "a card for twisted pair needs no T-piece");
         TestPower.connect(test.getLevel(), box, Direction.NORTH, box);
         for (int i = 0; i < 2; i++) {
             hold(player, Registry.NETWORK_UTP_CABLE);

@@ -2,6 +2,7 @@ package tactcraft.mod.ethernet;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import tactcraft.api.EthernetHost;
@@ -26,6 +27,12 @@ public interface NetworkDevice {
 
     /** Whether twisted pairs end here that come from cards. */
     default boolean isHub() { return false; }
+
+    /** A state in words. Only a socket for nothing but coax misses a T-piece; twisted pair needs none. */
+    default Component text(int port, Coax.State state) {
+        return Component.translatable("message.tactcraft.network_" + (state == Coax.State.NO_TEE && hasRj45(port) ? "no_cable"
+                : state.name().toLowerCase(java.util.Locale.ROOT)));
+    }
 
     /** Tells a player how the network at a socket is. */
     void describe(Player player, int port);

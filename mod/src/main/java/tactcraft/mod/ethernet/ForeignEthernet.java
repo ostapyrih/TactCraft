@@ -157,7 +157,7 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
         State state = state(port);
         player.displayClientMessage(state == State.GOOD
                 ? Component.translatable("message.tactcraft.network_hub", pairs().computers(node(port)))
-                : Component.translatable("message.tactcraft.network_" + state.name().toLowerCase(java.util.Locale.ROOT)), true);
+                : text(port, state), true);
     }
 
     /** What a network carries in a tick is the most that can wait here, since every tick empties it. */

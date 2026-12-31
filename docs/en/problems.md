@@ -66,6 +66,7 @@ Click the port of the network card with an **empty hand**: the game tells you th
 
 | What you see | What to do |
 |---|---|
+| No cable | join the card to a hub with {% include i.html id="network_utp_cable" text="twisted pair" %}, or use a T-connector |
 | No T-connector | put a {% include i.html id="bnc_tee" text="T-connector" %} on the port of the card |
 | A terminator is missing | both ends of the whole line need a {% include i.html id="bnc_terminator" text="terminator" %} |
 | The cable forms a ring | take one cable off with a screwdriver and add two terminators |

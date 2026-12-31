@@ -313,6 +313,7 @@
   "message.tactcraft.cable_to_tee": "Now click the network card of the next computer",
   "message.tactcraft.network_line": "Network: %s. Computers: %s, cable: %s blocks",
   "message.tactcraft.network_no_tee": "no T-connector",
+  "message.tactcraft.network_no_cable": "no cable",
   "message.tactcraft.network_good": "the line works",
   "message.tactcraft.network_open": "a terminator is missing at an end",
   "message.tactcraft.network_loop": "the cable makes a ring, it must have two ends",

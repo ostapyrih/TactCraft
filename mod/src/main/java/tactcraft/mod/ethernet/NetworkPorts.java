@@ -83,7 +83,7 @@ public final class NetworkPorts implements NetworkDevice {
     @Override
     public void describe(Player player, int port) {
         State state = state(port);
-        Component text = Component.translatable("message.tactcraft.network_" + state.name().toLowerCase(java.util.Locale.ROOT));
+        Component text = text(port, state);
         if (state == State.NO_TEE) {
             text = Component.translatable("gui.tactcraft.port_network", text);
         } else if (state == State.RADIO) {
