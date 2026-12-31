@@ -14,6 +14,8 @@ An **exchange** connects the telephones, and a **program on a computer** runs th
 
 The first line has the number **101**, the second 102, and so on to 124. Telephones work as long as `PBX` runs.
 
+{% include steps.html a="phone_com_computer|The COM cable: the socket of the card at the back of the computer;phone_com_exchange|Then the exchange;phone_cable|The telephone cable: the telephone first;phone_socket|Then a socket at the front of the exchange, here line 1" %}
+
 ![An exchange, a computer and telephones](../images/telephones.png)
 
 ## Making a call
@@ -21,6 +23,10 @@ The first line has the number **101**, the second 102, and so on to 124. Telepho
 1. Click the telephone: the handset is up and you hear the dial tone.
 2. Click the holes of the dial or the buttons, for example `1`, `0`, `2`.
 3. To hang up, click the telephone beside the digits, or just walk away.
+
+{% include steps.html a="phone_dial|The handset is up, the cross-hair is on the digit 1" %}
+
+{% include steps.html a="phone_pbx|PBX shows who calls whom" %}
 
 | Telephone | What is special |
 |---|---|
@@ -53,6 +59,8 @@ One cable reaches 64 blocks, but they can form a chain.
 2. Click one after the other with cables: exchange, pole, pole, telephone. Each span takes one cable.
 3. The {% include i.html id="phone_junction_box" %} brings a line along a wall into a house.
 
+{% include steps.html a="phone_pole|A cable from pole to pole;phone_boxes|On the wall: the large distribution box and the small junction box, each with a cable to a telephone" %}
+
 ![A telephone line on poles](../images/poles.png)
 
 **Many telephones in one place:** the {% include i.html id="phone_cable_multi" %} takes 12 lines at once from the exchange to a {% include i.html id="phone_distribution_box" text="distribution box" %}. Plug the telephones into the sockets at the bottom of the box.
@@ -66,6 +74,8 @@ When a pole breaks, all lines on it are cut, and `PBX` tells you which.
 3. Start `pbx 12`.
 
 The second exchange gets the numbers 201–224. Up to 8 pairs can talk within one exchange, and up to 8 between the two.
+
+{% include steps.html a="phone_trunk|Two exchanges from behind, joined by the trunk cable" %}
 
 ## When the power fails
 

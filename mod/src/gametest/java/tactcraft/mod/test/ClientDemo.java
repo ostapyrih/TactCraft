@@ -102,7 +102,7 @@ public final class ClientDemo {
                 } else if (SHOW.equals("sockets")) {
                     server(level -> TestComputer.build(level, SERVERS.above(), Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER));
                     step = 1499;
-                } else if (SHOW.equals("steps")) {
+                } else if (SHOW.startsWith("steps")) {
                     step = 1599;
                 } else if (SHOW.equals("archive")) {
                     server(ClientDemo::buildArchive);
@@ -129,7 +129,7 @@ public final class ClientDemo {
                     server(ClientDemo::build);
                 }
             });
-            case 1600 -> wait = StepsDemo.next();
+            case 1600 -> wait = StepsDemo.next(SHOW);
             // The cross-hair on each socket and card at the back
             case 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510 -> when(true, 30, () -> {
                 int place = step - 1500;
@@ -871,7 +871,7 @@ public final class ClientDemo {
     }
 
     /** Two exchanges with a trunk, a row of poles, and a house with boxes and a telephone. */
-    private static void buildLine(ServerLevel level) {
+    static void buildLine(ServerLevel level) {
         BlockPos at = MONO.offset(7, 0, 0);
         WirePoint[] exchanges = new WirePoint[2];
         for (int i = 0; i < 2; i++) {
@@ -1276,7 +1276,7 @@ public final class ClientDemo {
     }
 
     /** Whether a computer in the world has a text on its screen. A slow machine boots it slowly, too. */
-    private static boolean shows(Minecraft mc, BlockPos pos, String text) {
+    static boolean shows(Minecraft mc, BlockPos pos, String text) {
         var server = mc.getSingleplayerServer();
         return server.submit(() -> TestComputer.text((ComputerHost) server.overworld().getBlockEntity(pos)).contains(text)).join();
     }

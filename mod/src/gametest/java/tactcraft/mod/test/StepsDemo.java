@@ -17,6 +17,12 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.block.CaseBack;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
+import tactcraft.mod.client.ClientAccess;
+import tactcraft.mod.telephone.ExchangeSockets;
+import tactcraft.mod.telephone.LineDevice;
+import tactcraft.mod.telephone.Lines;
+import tactcraft.mod.telephone.PhoneBlock;
+import tactcraft.mod.telephone.PhoneKeys;
 
 /** Builds the first computer as a player does, click by click, for the pictures of the wiki. */
 final class StepsDemo {
@@ -30,6 +36,17 @@ final class StepsDemo {
     private StepsDemo() { }
 
     private record Step(int pause, Runnable action) { }
+
+    /** Not before this text is on the screen of the computer. */
+    private static Step whenShown(String text, Runnable action) {
+        return new Step(5, () -> {
+            if (ClientDemo.shows(Minecraft.getInstance(), CASE, text)) {
+                action.run();
+            } else {
+                step--;
+            }
+        });
+    }
 
     private static final List<Step> STEPS = List.of(
             new Step(40, () -> server((level, player) -> {
@@ -151,12 +168,92 @@ final class StepsDemo {
             new Step(5, () -> shoot("take")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    private static final BlockPos EXCHANGE = CASE.west(2), DIAL = CASE.offset(-4, 1, 0), BUTTONS = DIAL.west(), FAR = CASE.east(7);
+    /** Where one stands behind the computer, in front of the exchange and before the telephones. */
+    private static final Vec3 BACK = new Vec3(-0.5, -58.5, 3.4), WIRING = new Vec3(-2.3, -58.0, -2.7), CALL = new Vec3(-3.4, -58.0, -1.1);
+
+    private static final List<Step> PHONES = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                PcCaseBlockEntity computer = PhoneTests.computer(player, CASE, Registry.FLOPPY_PBX);
+                level.setBlockAndUpdate(EXCHANGE, Registry.PHONE_EXCHANGE.get().defaultBlockState());
+                TestPower.connect(level, CASE.west(5), Direction.NORTH, EXCHANGE);
+                for (BlockPos pos : List.of(DIAL, BUTTONS)) {
+                    level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+                    level.setBlockAndUpdate(pos, (pos == DIAL ? Registry.PHONE_ROTARY : Registry.PHONE_DESK).get().defaultBlockState());
+                }
+                hold(player, Registry.SERIAL_CABLE.toStack());
+                look(level, player, BACK, back(level, 10));
+            })),
+            new Step(40, () -> server((level, player) -> computer(level).togglePower(player))),
+            new Step(5, () -> shoot("phone_com_computer")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, BACK, at(EXCHANGE, ExchangeSockets.serial(Direction.NORTH))))),
+            new Step(5, () -> shoot("phone_com_exchange")),
+            new Step(20, StepsDemo::click),
+            new Step(30, () -> server((level, player) -> {
+                hold(player, Registry.PHONE_CABLE.toStack());
+                look(level, player, WIRING, at(DIAL, new Vec3(0.5, 0.2, 0.3)));
+            })),
+            new Step(8, StepsDemo::click),
+            new Step(5, () -> shoot("phone_cable")),
+            new Step(20, () -> server((level, player) -> look(level, player, WIRING, at(EXCHANGE, ExchangeSockets.socket(Direction.NORTH, 0))))),
+            new Step(5, () -> shoot("phone_socket")),
+            new Step(20, StepsDemo::click),
+            new Step(10, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                Lines.connect((LineDevice) level.getBlockEntity(BUTTONS), (tactcraft.mod.telephone.ExchangeBlockEntity) level.getBlockEntity(EXCHANGE), 1);
+            })),
+            whenShown("Press any key", () -> server((level, player) -> ComputerTests.type(computer(level), 0x01, 0x81))),
+            whenShown("A:\\>", () -> server((level, player) -> PhoneTests.startSecondDrive(computer(level), "pbx"))),
+            whenShown("The exchange is ready", () -> server((level, player) -> look(level, player, CALL, at(DIAL, new Vec3(0.5, 0.2, 0.3))))),
+            new Step(20, () -> { }),
+            new Step(30, StepsDemo::click),
+            new Step(20, () -> key('1')),
+            new Step(5, () -> shoot("phone_dial")),
+            new Step(60, StepsDemo::click),
+            new Step(20, () -> key('0')),
+            new Step(80, StepsDemo::click),
+            new Step(20, () -> key('2')),
+            new Step(80, StepsDemo::click),
+            new Step(30, () -> ClientAccess.openTerminal(CASE)),
+            new Step(5, () -> shoot("phone_pbx")),
+            new Step(60, () -> {
+                Minecraft.getInstance().setScreen(null);
+                server((level, player) -> {
+                    ClientDemo.buildLine(level);
+                    hold(player, Registry.PHONE_CABLE.toStack());
+                    look(level, player, at(FAR, new Vec3(0.9, 5.6, 1.6)), at(FAR, new Vec3(3.5, 4.75, 4.5)));
+                });
+            }),
+            new Step(8, StepsDemo::click),
+            new Step(5, () -> shoot("phone_pole")),
+            new Step(40, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(FAR, new Vec3(2, 2.3, 14.4)), at(FAR, new Vec3(2, 1.4, 17.8)));
+            })),
+            new Step(5, () -> shoot("phone_boxes")),
+            new Step(40, () -> server((level, player) -> {
+                hold(player, Registry.TRUNK_CABLE.toStack());
+                look(level, player, at(FAR, new Vec3(1.6, 1.5, 3.3)), at(FAR, new Vec3(1.1, 0.3, 0.95)));
+            })),
+            new Step(5, () -> shoot("phone_trunk")),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
+    private static Vec3 at(BlockPos pos, Vec3 inside) { return Vec3.atLowerCornerOf(pos).add(inside); }
+
+    /** Turns to a hole of the dial. */
+    private static void key(char name) {
+        server((level, player) -> look(level, player, CALL, at(DIAL, PhoneKeys.middle(PhoneBlock.Kind.ROTARY, Direction.NORTH, name))));
+    }
+
     /** Does the next thing. Returns how many ticks to wait. */
-    static int next() {
+    static int next(String show) {
+        List<Step> steps = show.equals("steps_phones") ? PHONES : STEPS;
         if (step == 0) {
             Minecraft.getInstance().options.fov().set(45);
         }
-        return step < STEPS.size() ? run(STEPS.get(step++)) : 1000;
+        return step < steps.size() ? run(steps.get(step++)) : 1000;
     }
 
     private static int run(Step now) {
