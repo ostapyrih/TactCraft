@@ -1106,6 +1106,64 @@
   ]
  },
  {
+  "id": "console",
+  "en": "Game console",
+  "uk": "Ігрова приставка",
+  "recipes": [
+   {
+    "id": "console_8bit",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "glass_pane",
+     "iron_ingot",
+     "redstone",
+     "quartz",
+     "redstone",
+     "iron_ingot",
+     "cpu_8086",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "console_gamepad",
+    "count": 1,
+    "grid": [
+     "",
+     "",
+     "string",
+     "stone_button",
+     "redstone",
+     "stone_button",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "tv_antenna_cable",
+    "count": 1,
+    "grid": [
+     "white_dye",
+     "white_dye",
+     "white_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
   "id": "sound",
   "en": "Sound",
   "uk": "Звук",

@@ -56,6 +56,10 @@ public final class ClientAccess {
     /** The keys and the display of the mobile telephone in a hand. */
     public static void openMobile(boolean offHand) { Minecraft.getInstance().setScreen(new MobileScreen(offHand)); }
 
+    public static void openConsole(BlockPos pos, int gamepad) { Minecraft.getInstance().setScreen(new ConsoleScreen(pos, gamepad)); }
+
+    public static void receiveConsole(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) { ConsoleGames.receive(payload); }
+
     public static void openTvRemote(boolean offHand) { Minecraft.getInstance().setScreen(new TvRemoteScreen(offHand)); }
 
     public static void openWalkie(boolean offHand) {

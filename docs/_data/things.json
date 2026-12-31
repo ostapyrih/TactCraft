@@ -350,6 +350,48 @@
   ]
  },
  {
+  "id": "console",
+  "en": "Game console",
+  "uk": "Ігрова приставка",
+  "things": [
+   {
+    "id": "console_8bit",
+    "en": "An 8-bit game console for a television: cartridges, two gamepads.",
+    "uk": "8-бітна ігрова приставка до телевізора: картриджі, два джойстики."
+   },
+   {
+    "id": "console_gamepad",
+    "en": "The gamepad of the console, with a cord of 6 blocks.",
+    "uk": "Джойстик до приставки зі шнуром на 6 блоків."
+   },
+   {
+    "id": "tv_antenna_cable",
+    "en": "The cable for the aerial socket of a television, up to 32 blocks.",
+    "uk": "Кабель до антенного гнізда телевізора, до 32 блоків."
+   },
+   {
+    "id": "cartridge_snake",
+    "en": "Snake for one or two on one television.",
+    "uk": "Змійка для одного або двох на одному телевізорі."
+   },
+   {
+    "id": "cartridge_tennis",
+    "en": "Table tennis against the console or a friend.",
+    "uk": "Теніс проти приставки або друга."
+   },
+   {
+    "id": "cartridge_bricks",
+    "en": "Knock out the bricks with a ball, alone or together.",
+    "uk": "Вибивай цеглинки м'ячиком, сам або вдвох."
+   },
+   {
+    "id": "cartridge_written",
+    "en": "A cartridge with a file that the owner of the server has added.",
+    "uk": "Картридж із файлом, який додав власник сервера."
+   }
+  ]
+ },
+ {
   "id": "sound",
   "en": "Sound",
   "uk": "Звук",

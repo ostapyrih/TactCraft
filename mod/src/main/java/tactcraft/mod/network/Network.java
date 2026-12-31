@@ -1,5 +1,6 @@
 package tactcraft.mod.network;
 
+import tactcraft.mod.console.ConsoleBlockEntity;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public final class Network {
     private Network() { }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("17");
+        PayloadRegistrar registrar = event.registrar("18");
         registrar.playToClient(ScreenPayload.TYPE, ScreenPayload.CODEC,
                 (payload, context) -> ClientAccess.receiveScreen(payload));
         registrar.playToClient(SoundPayload.TYPE, SoundPayload.CODEC,
@@ -43,6 +44,27 @@ public final class Network {
         registrar.playToClient(SpectrumPayload.TYPE, SpectrumPayload.CODEC, (payload, context) -> ClientAccess.receiveSpectrum(payload));
         registrar.playToClient(MobilePayload.TYPE, MobilePayload.CODEC, (payload, context) -> payload.remember());
         registrar.playToClient(RepoTaskPayload.TYPE, RepoTaskPayload.CODEC, (payload, context) -> ClientAccess.receiveRepoTask(payload));
+        registrar.playToClient(ConsolePayloads.Start.TYPE, ConsolePayloads.Start.CODEC, (payload, context) -> ClientAccess.receiveConsole(payload));
+        registrar.playToClient(ConsolePayloads.Tick.TYPE, ConsolePayloads.Tick.CODEC, (payload, context) -> ClientAccess.receiveConsole(payload));
+        registrar.playToClient(ConsolePayloads.Stop.TYPE, ConsolePayloads.Stop.CODEC, (payload, context) -> ClientAccess.receiveConsole(payload));
+        registrar.playToClient(ConsolePayloads.Play.TYPE, ConsolePayloads.Play.CODEC, (payload, context) -> ClientAccess.openConsole(payload.pos(), payload.gamepad()));
+        registrar.playBidirectional(ConsolePayloads.RomFile.TYPE, ConsolePayloads.RomFile.CODEC, (payload, context) -> {
+            if (context.flow().isClientbound()) {
+                ClientAccess.receiveConsole(payload);
+            } else if (console(context.player(), payload.pos()) instanceof ConsoleBlockEntity console) {
+                console.sendRom((ServerPlayer) context.player(), payload.romId());
+            }
+        });
+        registrar.playToServer(ConsolePayloads.State.TYPE, ConsolePayloads.State.CODEC, (payload, context) -> {
+            if (ConsolePayloads.State.fits(payload.state()) && console(context.player(), payload.pos()) instanceof ConsoleBlockEntity console) {
+                console.receiveState(context.player(), payload);
+            }
+        });
+        registrar.playToServer(ConsolePayloads.Buttons.TYPE, ConsolePayloads.Buttons.CODEC, (payload, context) -> {
+            if (console(context.player(), payload.pos()) instanceof ConsoleBlockEntity console) {
+                console.press(context.player(), payload.buttons(), payload.held());
+            }
+        });
         registrar.playToServer(RepoAnswerPayload.TYPE, RepoAnswerPayload.CODEC,
                 (payload, context) -> Publishing.INSTANCE.answer((ServerPlayer) context.player(), payload));
         registrar.playToServer(MobileActionPayload.TYPE, MobileActionPayload.CODEC, (payload, context) -> Mobiles.act(context.player(), payload));
@@ -128,5 +150,9 @@ public final class Network {
         if (!player.isSpectator() && Cables.canReach(player, pos) && player.level().getBlockEntity(pos) instanceof Desk desk) {
             action.accept(desk);
         }
+    }
+
+    private static ConsoleBlockEntity console(Player player, BlockPos pos) {
+        return player.level().isLoaded(pos) && player.level().getBlockEntity(pos) instanceof ConsoleBlockEntity console ? console : null;
     }
 }

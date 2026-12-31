@@ -47,6 +47,7 @@
     "tactcraft:network_hub",
     "tactcraft:network_switch",
     "tactcraft:server_rack",
-    "tactcraft:tv_color"
+    "tactcraft:tv_color",
+    "tactcraft:console_8bit"
   ]
 }

@@ -25,11 +25,12 @@ import tactcraft.mod.block.CaseBack.Card;
 final class PartModels {
     /** What goes into a rack, standing on the floor of the block. */
     static final ModelResourceLocation RACK_SERVER = model("rack_server"), RACK_HUB = model("rack_hub"), RACK_SWITCH = model("rack_switch"), RACK_KVM = model("rack_kvm");
+    static final ModelResourceLocation GAMEPAD = model("console_gamepad");
     static final ModelResourceLocation DRIVE_B = model("floppy_drive_b"), DRIVE_B_LOADED = model("floppy_drive_b_loaded");
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS, RCA, RCA_WHITE, RCA_RED, JACK,
+        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS, RCA, RCA_WHITE, RCA_RED, JACK, TV_AERIAL,
         /** Not a plug, but it sits in its slot like one. */
         MEMORY_CARD;
 
@@ -50,7 +51,7 @@ final class PartModels {
             LAMP = model("network_lamp"), TEE = model("bnc_tee_plugged"), TERMINATOR = model("bnc_terminator_plugged");
 
     static void register(ModelEvent.RegisterAdditional event) {
-        List.of(RACK_SERVER, RACK_HUB, RACK_SWITCH, RACK_KVM, DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, SOUND, LAMP, TEE, TERMINATOR).forEach(event::register);
+        List.of(GAMEPAD, RACK_SERVER, RACK_HUB, RACK_SWITCH, RACK_KVM, DRIVE_B, DRIVE_B_LOADED, BLANK, MDA, CGA, SERIAL, PLAIN, PARALLEL, ETHERNET, EGA, VGA, SERIAL_AT, NE2000, WAVELAN, READER, SCSI, MULTI_SERIAL, SOUND, LAMP, TEE, TERMINATOR).forEach(event::register);
         for (Plug plug : Plug.values()) {
             event.register(plug.model);
         }

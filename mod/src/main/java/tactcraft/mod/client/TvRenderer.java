@@ -1,5 +1,6 @@
 package tactcraft.mod.client;
 
+import tactcraft.mod.console.ConsoleBlock;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -31,7 +32,7 @@ import tactcraft.mod.tv.TvInput;
 
 /** The picture of a television, what it writes over it, and its cables. */
 final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
-    private static final int YELLOW = 0xFFB89A28, SNOW_SIZE = 128, MESSAGE_MILLIS = 2500, GREEN = 0xFF50F060;
+    private static final int YELLOW = 0xFFB89A28, WHITE = 0xFFC8C8C0, SNOW_SIZE = 128, MESSAGE_MILLIS = 2500, GREEN = 0xFF50F060;
     /** From the middle of a bracket of a CGA down to its round socket, in pixels. */
     private static final double RCA_UP = -1.15;
     /** Textures are blended with their other side at the rim; this keeps it out. */
@@ -49,6 +50,7 @@ final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         BlockState state = tv.getBlockState();
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
         cable(tv, facing, pose, buffers);
+        consoleCables(tv, facing, pose, buffers);
         AudioCableRenderer.toTelevision(tv, facing, pose, buffers);
         if (!state.getValue(TvBlock.LIT)) {
             return;
@@ -58,7 +60,10 @@ final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
         pose.translate(-0.5, 0, -0.5);
-        if (tv.input() == TvInput.ANTENNA) {
+        ResourceLocation game = tv.shownSource() == null ? null : ConsoleGames.picture(tv.shownSource());
+        if (game != null) {
+            quad(game, pose, buffers, glass, 0, 0, 1);
+        } else if (tv.input() == TvInput.ANTENNA) {
             // Another part of the same noise in every picture looks like new noise.
             quad(snow(), pose, buffers, glass, RANDOM.nextFloat() / 2, RANDOM.nextFloat() / 2, 0.5F);
         } else {
@@ -136,6 +141,32 @@ final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         CableRenderer.hang(tv.getLevel(), pos, pose, buffers, from, back, to, caseBack, 0.014, YELLOW);
         PartModels.plug(PartModels.Plug.RCA, tv.getLevel(), pos, pose, buffers, from, back, false);
         PartModels.plug(PartModels.Plug.RCA, tv.getLevel(), pos, pose, buffers, to, caseBack, CaseBack.isLying(block.type()));
+    }
+
+    /** Those of a console: one with an aerial plug, or a pair with a yellow and a white plug. */
+    private static void consoleCables(TvBlockEntity tv, Direction facing, PoseStack pose, MultiBufferSource buffers) {
+        BlockPos aerial = tv.source(TvInput.ANTENNA), video = tv.source(TvInput.RCA);
+        if (aerial != null) {
+            console(tv, facing, aerial, tv.model().antennaSocket(), ConsoleBlock.ANTENNA_SOCKET, PartModels.Plug.TV_AERIAL, 0.018, WHITE, pose, buffers);
+        }
+        if (video != null) {
+            console(tv, facing, video, TvInput.VIDEO_SOCKET, ConsoleBlock.VIDEO_SOCKET, PartModels.Plug.RCA, 0.014, YELLOW, pose, buffers);
+            console(tv, facing, video, TvInput.LEFT_SOCKET, ConsoleBlock.SOUND_SOCKET, PartModels.Plug.RCA_WHITE, 0.014, WHITE, pose, buffers);
+        }
+    }
+
+    private static void console(TvBlockEntity tv, Direction facing, BlockPos source, Vec3 socket, Vec3 there, PartModels.Plug plug, double thickness, int color,
+                                PoseStack pose, MultiBufferSource buffers) {
+        BlockState console = tv.getLevel().getBlockState(source);
+        if (!(console.getBlock() instanceof ConsoleBlock)) {
+            return;
+        }
+        BlockPos pos = tv.getBlockPos();
+        Direction back = facing.getOpposite(), consoleBack = console.getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+        Vec3 from = FacingBlock.turned(facing, socket), to = Vec3.atLowerCornerOf(source.subtract(pos)).add(FacingBlock.turned(consoleBack.getOpposite(), there));
+        CableRenderer.hang(tv.getLevel(), pos, pose, buffers, from, back, to, consoleBack, thickness, color);
+        PartModels.plug(plug, tv.getLevel(), pos, pose, buffers, from, back, false);
+        PartModels.plug(plug, tv.getLevel(), pos, pose, buffers, to, consoleBack, false);
     }
 
     @Override

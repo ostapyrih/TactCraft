@@ -12,6 +12,7 @@ evaluationDependsOn(':emulator')
 evaluationDependsOn(':radio')
 evaluationDependsOn(':telephone')
 evaluationDependsOn(':archive')
+evaluationDependsOn(':console')
 
 repositories {
     exclusiveContent {
@@ -37,6 +38,7 @@ neoForge {
             sourceSet project(':radio').sourceSets.main
             sourceSet project(':telephone').sourceSets.main
             sourceSet project(':archive').sourceSets.main
+            sourceSet project(':console').sourceSets.main
             sourceSet sourceSets.gametest
         }
     }
@@ -54,7 +56,7 @@ neoForge {
         demo {
             client()
             systemProperty 'tactcraft.demo', project.findProperty('demo') ?: 'all'
-def size = [logo: ['1000', '1000'], icons: ['1920', '1080']].getOrDefault(project.findProperty('demo'), ['1280', '720'])
+def size = [logo: ['1000', '1000'], icons: ['1920', '1440']].getOrDefault(project.findProperty('demo'), ['1280', '720'])
             programArguments.addAll '--width', size[0], '--height', size[1]
             gameDirectory = project.file('run/demo')
         }
@@ -67,10 +69,12 @@ dependencies {
     compileOnly project(':radio')
     compileOnly project(':telephone')
     compileOnly project(':archive')
+    compileOnly project(':console')
     gametestCompileOnly project(':emulator')
     gametestCompileOnly project(':radio')
     gametestCompileOnly project(':telephone')
     gametestCompileOnly project(':archive')
+    gametestCompileOnly project(':console')
     // Voices over the telephone need Simple Voice Chat, which is optional too. Try it with -PwithVoiceChat.
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.27'
     if (project.hasProperty('withVoiceChat')) {
@@ -107,6 +111,6 @@ processResources {
 }
 
 jar {
-    from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output, project(':archive').sourceSets.main.output
+    from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output, project(':archive').sourceSets.main.output, project(':console').sourceSets.main.output
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_tactcraft.txt' } }
 }

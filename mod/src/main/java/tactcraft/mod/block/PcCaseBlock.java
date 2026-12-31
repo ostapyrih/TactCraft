@@ -116,7 +116,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         boolean adapter = stack.is(Registry.ADAPTER.get()) || stack.is(Registry.SERIAL_RJ45_CABLE.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
-        boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get()), av = stack.is(Registry.AV_CABLE.get()), sound = AudioCables.isCable(stack);
+        boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get()), av = AvCables.kind(stack) != null, sound = AudioCables.isCable(stack);
         if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !av && !sound && !stack.is(Registry.TAPE_CASSETTE.get()) && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

@@ -41,7 +41,7 @@ public final class AudioCables {
             Cables.say(player, "tv_no_rca");
         } else if (!cable.is(cable(output))) {
             Cables.say(player, output instanceof TvBlockEntity ? "sound_needs_rca" : "sound_needs_jack");
-        } else if (output.soundSource() != null) {
+        } else if (output.soundSource() != null || output instanceof TvBlockEntity set && set.hasConsoleSound()) {
             Cables.say(player, "port_taken");
         } else {
             join(player, cable, (BlockEntity) output);

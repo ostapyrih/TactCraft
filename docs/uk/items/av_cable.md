@@ -1,7 +1,7 @@
 ---
 description: "Жовтий, білий і червоний тюльпани (RCA): картинка до телевізора, до 8 блоків."
 guides: [tv, connections]
-with: [tv_color, card_cga]
+with: [tv_color, card_cga, console_8bit]
 ---
 {% include chain.html c="tv_color|av_cable:8|pc_case_xt" %}
 
@@ -11,4 +11,5 @@ with: [tv_color, card_cga]
 - Комп'ютеру потрібна {% include i.html id="card_cga" %}. Інші відеокарти такого гнізда не мають.
 - Монітор може лишатися: CGA показує на обох.
 - Знімає його викрутка, по телевізору або по карті.
+- До {% include i.html id="console_8bit" text="приставки" %} він теж підходить і несе й звук.
 - Комп'ютер використовує лише жовтий штекер. Звук іде від звукової карти іншим: {% include i.html id="audio_rca_cable" %}.

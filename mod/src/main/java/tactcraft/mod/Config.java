@@ -20,6 +20,7 @@ public final class Config {
     public static final ModConfigSpec.ConfigValue<String> ARCHIVE_TOPIC;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ARCHIVE_AUTHORS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ARCHIVE_HIDDEN;
+    public static final ModConfigSpec.BooleanValue CARTRIDGE_FILES;
     static final ModConfigSpec SPEC;
 
     static {
@@ -56,6 +57,9 @@ public final class Config {
                 .worldRestart().defineListAllowEmpty("archiveAuthors", List.of(), () -> "", o -> o instanceof String);
         ARCHIVE_HIDDEN = b.comment("Never offered: owners on GitHub, or single repositories as owner/name.")
                 .worldRestart().defineListAllowEmpty("archiveHidden", List.of(), () -> "", o -> o instanceof String);
+        CARTRIDGE_FILES = b.comment("Whether the owner of the server may put .nes files from config/tactcraft/cartridges on cartridges, with /tactcraft cartridge.",
+                        "Players get these files when they see the game. Put only files there that you may hand out.")
+                .define("cartridgeFiles", false);
         SPEC = b.build();
     }
 

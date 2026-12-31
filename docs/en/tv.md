@@ -4,7 +4,7 @@ description: "A television instead of a monitor: the cable, the AV input and the
 > Televisions arrive in version 0.19.0.
 {: .warn}
 
-A colour television can be the screen of a computer. Game consoles for it are still to come.
+A colour television can be the screen of a computer. A [game console](console.html) connects to it too.
 
 ## Connecting a computer
 

@@ -41,6 +41,7 @@ public final class TactCraft {
         TwistedPairs.register();
         Mobiles.register();
         Programmer.register();
+        tactcraft.mod.console.Cartridges.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT) {

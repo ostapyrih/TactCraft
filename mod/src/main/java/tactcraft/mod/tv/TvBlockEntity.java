@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.console.ConsoleBlockEntity;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.sound.AudioCables;
 import tactcraft.mod.sound.SoundOutput;
@@ -69,6 +70,12 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
     /** Where the cable at this socket goes, or null. */
     public BlockPos source(TvInput socket) { return sources.get(socket); }
 
+    /** The computer or console that it is set to, or null. */
+    public BlockPos shownSource() { return input == TvInput.ANTENNA && channel != ConsoleBlockEntity.CHANNEL ? null : sources.get(input); }
+
+    /** Whether the white and the red socket have the sound of a console. */
+    public boolean hasConsoleSound() { return sourceEntity(TvInput.RCA) instanceof AvSource source && source.hasSound(); }
+
     private AvSource sourceEntity(TvInput socket) {
         BlockPos pos = sources.get(socket);
         return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof AvSource source ? source : null;
@@ -76,8 +83,11 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
 
     /** What a player should know who looks at it and sees no picture. */
     Component advice() {
+        if (isLit() && shownSource() != null && level.getBlockEntity(shownSource()) instanceof ConsoleBlockEntity console && console.problem() != null) {
+            return console.problem();
+        }
         String key = !on ? "tv_off" : !isLit() ? "tv_unplugged"
-                : input == TvInput.ANTENNA ? model() == TvBlock.Model.WOODEN ? "tv_snow" : "tv_snow_input" : "tv_no_cable";
+                : input == TvInput.ANTENNA && sources.get(input) != null ? "console_tv_channel" : input == TvInput.ANTENNA ? model() == TvBlock.Model.WOODEN ? "tv_snow" : "tv_snow_input" : "tv_no_cable";
         return Component.translatable("message.tactcraft." + key);
     }
 
@@ -126,7 +136,7 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
             sources.remove(socket);
         } else {
             sources.put(socket, pos.immutable());
-            sourceEntity(socket).attachTelevision(worldPosition);
+            sourceEntity(socket).attachTelevision(socket, worldPosition);
         }
         tellClients();
     }
@@ -142,7 +152,10 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
     }
 
     @Override
-    public float loudness() { return isLit() && input == TvInput.RCA ? (float) volume / LOUDEST : 0; }
+    public float loudness() { return input == TvInput.RCA ? ownLoudness() : 0; }
+
+    /** Of whatever it is set to. */
+    public float ownLoudness() { return isLit() ? (float) volume / LOUDEST : 0; }
 
     void dropCables() {
         AudioCables.drop(level, this);
@@ -162,7 +175,7 @@ public final class TvBlockEntity extends BlockEntity implements MainsPower.Appli
         for (TvInput socket : TvInput.values()) {
             if (sources.get(socket) != null && level.isLoaded(sources.get(socket))) {
                 AvSource source = sourceEntity(socket);
-                if (source == null || !source.hasSocket(socket) || !source.attachTelevision(worldPosition)) {
+                if (source == null || !source.hasSocket(socket) || !source.attachTelevision(socket, worldPosition)) {
                     connect(socket, null);  // the computer or its card is gone
                     Cables.drop(level, worldPosition, AvCables.item(socket));
                 }

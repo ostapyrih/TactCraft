@@ -740,13 +740,13 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
     public boolean hasSocket(TvInput kind) { return kind == TvInput.RCA && !isMounted() && videoCard() >= 0 && card(videoCard()) == CaseBack.Card.CGA; }
 
     @Override
-    public BlockPos television() {
-        return television != null && level.isLoaded(television) && level.getBlockEntity(television) instanceof TvBlockEntity tv
+    public BlockPos television(TvInput kind) {
+        return kind == TvInput.RCA && television != null && level.isLoaded(television) && level.getBlockEntity(television) instanceof TvBlockEntity tv
                 && worldPosition.equals(tv.source(TvInput.RCA)) ? television : null;
     }
 
     @Override
-    public boolean attachTelevision(BlockPos pos) {
+    public boolean attachTelevision(TvInput kind, BlockPos pos) {
         BlockPos other = television();
         if (other != null && !other.equals(pos)) {
             return false;

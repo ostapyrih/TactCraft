@@ -1,7 +1,7 @@
 ---
 description: "Кольоровий телевізор кінця 1980-х: показує картинку з комп'ютера й слухається пульта."
-guides: [tv, connections]
-with: [tv_remote, av_cable, card_cga]
+guides: [tv, console, connections]
+with: [tv_remote, av_cable, card_cga, console_8bit]
 ---
 {% include chain.html c="tv_color|av_cable:8|pc_case_xt" %}
 
@@ -12,5 +12,5 @@ with: [tv_remote, av_cable, card_cga]
 - **Кнопки спереду:** живлення, канал назад, канал уперед, вхід.
 - **Клацни екран**, щоб друкувати на комп'ютері.
 - Бере близько 70 Вт, у режимі очікування 8 Вт.
-- Антенне гніздо і SCART чекають на ігрові приставки: поки там лише сніг і темний екран.
+- {% include i.html id="console_8bit" %} вмикається в антенне гніздо (3 канал) або в тюльпани (AV). SCART чекає на приставку з майбутніх версій.
 - Звук комп'ютера йде окремо: {% include i.html id="audio_rca_cable" %} від звукової карти.

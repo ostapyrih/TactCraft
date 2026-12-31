@@ -23,6 +23,7 @@ public final class ClientSetup {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new PresentOnly<>(new MonitorRenderer()));
             event.registerBlockEntityRenderer(Registry.TV_ENTITY.get(), context -> new PresentOnly<>(new TvRenderer()));
+            event.registerBlockEntityRenderer(Registry.CONSOLE_ENTITY.get(), context -> new PresentOnly<>(new ConsoleRenderer()));
             event.registerBlockEntityRenderer(Registry.SPEAKERS_ENTITY.get(), context -> new PresentOnly<>(new SpeakersRenderer()));
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
             event.registerBlockEntityRenderer(Registry.MOUSE_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
@@ -67,6 +68,7 @@ public final class ClientSetup {
                 RemoteScreens.clear();
                 RemoteSounds.clear();
                 CardSounds.clear();
+                ConsoleGames.clear();
                 ModemSound.clear();
                 WalkieSound.clear();
                 Spectra.clear();
@@ -79,6 +81,7 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             RemoteSounds.tick(CardSounds.tick());
             WalkieSound.tick();
+            ConsoleGames.tick();
         });
     }
 }

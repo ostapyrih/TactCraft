@@ -1,5 +1,6 @@
 package tactcraft.mod.block;
 
+import tactcraft.mod.console.ConsoleBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,6 +52,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
             case KvmBlock box -> KVM;
             case SpeakersBlock speakers -> List.of(SpeakersBlock.KNOB);
             case TvBlock tv -> tv.model().buttons();
+            case ConsoleBlock console -> ConsoleBlock.BUTTONS;
             default -> List.of();
         };
         if (boxes.isEmpty() || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)) {
@@ -64,7 +66,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
         for (int i = 0; i < boxes.size(); i++) {
             AABB box = boxes.get(i), area = box.inflate(state.getBlock() instanceof TvBlock ? 0.1 : MARGIN);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
-                return new DeviceButton(state.getBlock() instanceof TvBlock tv ? tv.model().key(i).label() : label, pos, CaseFront.turned(box, hit.getDirection()), i);
+                return new DeviceButton(state.getBlock() instanceof TvBlock tv ? tv.model().key(i).label() : state.getBlock() instanceof ConsoleBlock && i == 1 ? "gui.tactcraft.reset" : label, pos, CaseFront.turned(box, hit.getDirection()), i);
             }
         }
         return null;

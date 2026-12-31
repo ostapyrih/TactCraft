@@ -19,13 +19,17 @@ import tactcraft.mod.Registry;
 final class StreamedSound {
     private static final int RETRY_TICKS = 20;
     private final BlockPos pos;
-    private final int rate;
+    private final int rate, pieceMillis;
     private final Consumer<float[]> mixer;
     private Playing playing;
     private int retry;
 
     /** @param mixer fills the next piece with samples from -1 to 1, on the sound thread */
-    StreamedSound(BlockPos pos, int rate, Consumer<float[]> mixer) {
+    StreamedSound(BlockPos pos, int rate, Consumer<float[]> mixer) { this(pos, rate, 70, mixer); }
+
+    /** @param pieceMillis four times this is the delay */
+    StreamedSound(BlockPos pos, int rate, int pieceMillis, Consumer<float[]> mixer) {
+        this.pieceMillis = pieceMillis;
         this.pos = pos;
         this.rate = rate;
         this.mixer = mixer;
@@ -73,7 +77,7 @@ final class StreamedSound {
     /** Hands out short pieces: the game keeps four in advance, and they are the delay of the sound. */
     private final class Stream implements AudioStream {
         private final AudioFormat format = new AudioFormat(rate, 16, 1, true, false);
-        private final float[] piece = new float[rate * 7 / 100];
+        private final float[] piece = new float[rate * pieceMillis / 1000];
 
         @Override
         public AudioFormat getFormat() { return format; }

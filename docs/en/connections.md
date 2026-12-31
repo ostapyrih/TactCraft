@@ -73,6 +73,14 @@ One rule for everything: **click the first device with the cable, then the secon
 
 Keyboards and mice belong to their generation: [which fits where](newer-computers.html#what-fits-what).
 
+## To a television
+
+| What | With | Blocks, up to | Choose on the television |
+|---|---|---|---|
+| {% include i.html id="console_8bit" %} | {% include i.html id="tv_antenna_cable" %} | 32 | channel **3** |
+| {% include i.html id="console_8bit" %} | {% include i.html id="av_cable" %} | 8 | input **AV**, colour set only |
+| A PC with {% include i.html id="card_cga" %} | {% include i.html id="av_cable" %} | 8 | input **AV**, colour set only |
+
 ## To a COM port
 
 The {% include i.html id="serial_cable" %} connects all of this, up to **12 blocks**. The computer needs a {% include i.html id="card_serial" %}; a 286 or 386 may have a {% include i.html id="card_serial_at" %} instead.

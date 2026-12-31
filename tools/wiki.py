@@ -4,7 +4,7 @@ Every block and item has a page of its own in docs/uk/items and docs/en/items; i
 Every program has one in docs/uk/programs and docs/en/programs, which names the floppies it is on.
 
     python3 tools/wiki.py            names and recipes; run it after changing either
-    python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons on a screen of 1920x1080; needs Pillow
+    python3 tools/wiki.py --icons    pictures too, after ./gradlew :mod:runDemo -Pdemo=icons on a screen of 1920x1440; needs Pillow
 """
 import json
 import re
@@ -51,6 +51,7 @@ GROUPS = [
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable ender_archive'),
     ('tv', 'Televisions', 'Телевізори', 'tv_color tv_wooden tv_remote av_cable'),
+    ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_written'),
     ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
@@ -103,7 +104,7 @@ def recipes():
                 grid[i] = ingredient(entry)
         found[path.stem] = {'id': path.stem, 'count': recipe['result'].get('count', 1), 'grid': grid,
                             'optional': 'neoforge:conditions' in recipe, 'shapeless': 'pattern' not in recipe}
-    groups = [{'id': gid, 'en': en, 'uk': uk, 'recipes': [found.pop(name) for name in ids.split()]} for gid, en, uk, ids in GROUPS]
+    groups = [{'id': gid, 'en': en, 'uk': uk, 'recipes': [found.pop(name) for name in ids.split() if not name.startswith('cartridge_')]} for gid, en, uk, ids in GROUPS]
     if found:
         sys.exit('Put these into a group: ' + ' '.join(found))
     write('items.json', dict(sorted(items.items())))

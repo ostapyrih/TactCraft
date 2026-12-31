@@ -39,6 +39,7 @@ TactCraft додає справжні комп'ютери 1981–1993 років
 <li><a href="newer-computers.html"><img src="../images/items/pc_case_tower.png" alt=""><span>Скласти 286 або 386<small>миша, кольори, більше пам'яті</small></span></a></li>
 <li><a href="palmtop.html"><img src="../images/items/palmtop_dos.png" alt=""><span>Взяти комп'ютер із собою<small>кишеньковий DOS і картки</small></span></a></li>
 <li><a href="tv.html"><img src="../images/items/tv_color.png" alt=""><span>Телевізор замість монітора<small>кабель, вхід AV, пульт</small></span></a></li>
+<li><a href="console.html"><img src="../images/items/console_8bit.png" alt=""><span>Грати на приставці<small>картриджі, джойстики, гра вдвох</small></span></a></li>
 <li><a href="sound.html"><img src="../images/items/speakers.png" alt=""><span>Музика й звук<small>звукова карта, колонки, свої мелодії</small></span></a></li>
 <li><a href="printer.html"><img src="../images/items/printer_dot_matrix.png" alt=""><span>Надрукувати<small>принтер і папір</small></span></a></li>
 <li><a href="archive.html"><img src="../images/items/ender_archive.png" alt=""><span>Скачати програми гравців<small>з твого світу й з усіх інших</small></span></a></li>

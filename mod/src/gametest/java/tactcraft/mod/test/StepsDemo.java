@@ -482,6 +482,126 @@ final class StepsDemo {
             new Step(5, () -> shoot("tv_terminal")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    /** Consoles: 1 is at a wooden set, 2 at a colour set. */
+    private static final BlockPos GAME = CASE, GAME_SET = CASE.west(2);
+
+    private static tactcraft.mod.console.ConsoleBlockEntity console(net.minecraft.server.level.ServerLevel level) {
+        return (tactcraft.mod.console.ConsoleBlockEntity) level.getBlockEntity(GAME);
+    }
+
+    /** Presses buttons of a gamepad for so many ticks. */
+    private static Step pad(int gamepad, int ticks, int buttons) {
+        return new Step(ticks, () -> server((level, player) -> {
+            var uuid = console(level).hand(gamepad);
+            if (uuid == null) {
+                throw new IllegalStateException("nobody has gamepad " + gamepad);
+            }
+            console(level).press(player, (byte) buttons, true);
+        }));
+    }
+
+    private static final List<Step> CONSOLE = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                level.setBlockAndUpdate(GAME, Registry.CONSOLE.get().defaultBlockState());
+                level.setBlockAndUpdate(GAME_SET, Registry.TV_WOODEN.get().defaultBlockState());
+                TestPower.connect(level, GAME_SET.west(2), Direction.NORTH, GAME_SET);
+                TestPower.plugIn(level, GAME_SET.west(2), Direction.NORTH, 1, GAME);
+                hold(player, Registry.TV_ANTENNA_CABLE.toStack());
+                look(level, player, BACK, at(GAME_SET, new Vec3(0.5, 0.31, 0.95)));
+            })),
+            new Step(40, () -> { }),
+            new Step(5, () -> shoot("console_cable_set")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, BACK, at(GAME, new Vec3(4.5 / 16, 2.0 / 16, 13 / 16.0))))),
+            new Step(5, () -> shoot("console_cable")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, new Vec3(-0.4, -58.7, 3.0), at(GAME_SET, new Vec3(1.3, 0.2, 0.95)));
+            })),
+            new Step(5, () -> shoot("console_back")),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, Registry.CONSOLE_GAMEPAD.toStack(2));
+                look(level, player, at(GAME, new Vec3(0.9, 1.1, -1.1)), at(GAME, new Vec3(0.5, 0.2, 0.4)));
+            })),
+            new Step(10, StepsDemo::click),
+            new Step(5, () -> shoot("console_gamepad")),
+            new Step(10, StepsDemo::click),
+            new Step(10, () -> server((level, player) -> hold(player, Registry.CARTRIDGE_SNAKE.toStack()))),
+            new Step(5, () -> shoot("console_cartridge")),
+            new Step(20, StepsDemo::click),
+            new Step(10, () -> server((level, player) -> hold(player, ItemStack.EMPTY))),
+            new Step(10, () -> server((level, player) -> look(level, player, at(GAME, new Vec3(0.9, 0.9, -0.9)), at(GAME, new Vec3(12.1 / 16, 2.5 / 16, 2.6 / 16))))),
+            new Step(20, () -> { }),
+            new Step(5, () -> shoot("console_power")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                var tv = (tactcraft.mod.tv.TvBlockEntity) level.getBlockEntity(GAME_SET);
+                tv.press(tactcraft.mod.tv.TvKey.POWER, player);
+                look(level, player, at(GAME_SET, new Vec3(0.6, 0.9, -1)), at(GAME_SET, new Vec3(3.3 / 16, (11 - 1.2) / 16, 1 / 16.0)));
+            })),
+            new Step(20, () -> { }),
+            new Step(5, () -> shoot("console_channel")),
+            new Step(20, StepsDemo::click),
+            new Step(40, () -> server((level, player) -> look(level, player, at(GAME_SET, new Vec3(1.1, 1.3, -2.0)), at(GAME_SET, new Vec3(1.1, 0.4, 0))))),
+            new Step(5, () -> shoot("console_title")),
+            new Step(20, () -> server((level, player) -> console(level).play(player))),
+            new Step(20, () -> { }),
+            pad(0, 4, 8), pad(0, 24, 0), pad(0, 3, 16), pad(0, 9, 0),
+            new Step(1, () -> heardGame()),
+            new Step(5, () -> shoot("console_play")),
+            new Step(20, () -> Minecraft.getInstance().player.closeContainer()),
+            new Step(20, () -> server((level, player) -> {
+                // The other way: a colour set and the cable with three plugs
+                level.destroyBlock(GAME_SET, false);
+                level.setBlockAndUpdate(GAME_SET, Registry.TV_COLOR.get().defaultBlockState());
+                TestPower.unplug(level, GAME_SET.west(2), Direction.NORTH, 0);
+                TestPower.plugIn(level, GAME_SET.west(2), Direction.NORTH, 0, GAME_SET);
+                hold(player, Registry.AV_CABLE.toStack());
+                tactcraft.mod.tv.AvCables.use(player, player.getMainHandItem(), console(level), -1);
+                look(level, player, BACK, at(GAME_SET, new Vec3(0.5, 0.31, 0.95)));
+            })),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                var tv = (tactcraft.mod.tv.TvBlockEntity) level.getBlockEntity(GAME_SET);
+                tv.press(tactcraft.mod.tv.TvKey.POWER, player);
+                tv.press(tactcraft.mod.tv.TvKey.INPUT, player);
+                console(level).reset();
+                look(level, player, new Vec3(-0.4, -58.7, 3.0), at(GAME_SET, new Vec3(1.3, 0.2, 0.95)));
+            })),
+            new Step(5, () -> shoot("console_back_rca")),
+            new Step(40, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(GAME_SET, new Vec3(1.1, 1.3, -2.0)), at(GAME_SET, new Vec3(1.1, 0.4, 0)));
+            })),
+            new Step(5, () -> shoot("console_colour")),
+            new Step(5, () -> heardGame()),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
+    /** Whether the sound of the game got as far as the mixer. */
+    private static void heardGame() {
+        try {
+            var games = Class.forName("tactcraft.mod.client.ConsoleGames").getDeclaredField("GAMES");
+            games.setAccessible(true);
+            for (Object game : ((java.util.Map<?, ?>) games.get(null)).values()) {
+                var sound = game.getClass().getDeclaredField("sound");
+                sound.setAccessible(true);
+                var take = sound.getType().getDeclaredMethod("take", float[].class);
+                take.setAccessible(true);
+                float[] heard = new float[4000];
+                take.invoke(sound.get(game), (Object) heard);
+                float most = 0;
+                for (float sample : heard) {
+                    most = Math.max(most, Math.abs(sample));
+                }
+                tactcraft.mod.TactCraft.LOG.info("Heard the game: {}", most);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static final BlockPos SPEAKERS = CASE.west();
 
     /** What the client heard, although nobody listens to its sound engine here. */
@@ -566,6 +686,7 @@ final class StepsDemo {
             case "steps_radio" -> RADIO;
             case "steps_network" -> NETWORK;
             case "steps_tv" -> TV;
+            case "steps_console" -> CONSOLE;
             case "steps_sound" -> SOUND;
             default -> STEPS;
         };

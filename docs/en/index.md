@@ -39,6 +39,7 @@ Walkie-talkies work without a computer, so you can begin with them, too.
 <li><a href="newer-computers.html"><img src="../images/items/pc_case_tower.png" alt=""><span>Build a 286 or 386<small>mouse, colours, more memory</small></span></a></li>
 <li><a href="palmtop.html"><img src="../images/items/palmtop_dos.png" alt=""><span>Take a computer along<small>palmtop with DOS and cards</small></span></a></li>
 <li><a href="tv.html"><img src="../images/items/tv_color.png" alt=""><span>Use a television<small>cable, AV input, remote control</small></span></a></li>
+<li><a href="console.html"><img src="../images/items/console_8bit.png" alt=""><span>Play on a console<small>cartridges, gamepads, two players</small></span></a></li>
 <li><a href="sound.html"><img src="../images/items/speakers.png" alt=""><span>Music and sound<small>sound card, speakers, your own tunes</small></span></a></li>
 <li><a href="printer.html"><img src="../images/items/printer_dot_matrix.png" alt=""><span>Print<small>printer and paper</small></span></a></li>
 <li><a href="archive.html"><img src="../images/items/ender_archive.png" alt=""><span>Get programs by players<small>from your world and all others</small></span></a></li>

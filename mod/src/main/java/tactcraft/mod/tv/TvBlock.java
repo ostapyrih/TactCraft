@@ -1,5 +1,9 @@
 package tactcraft.mod.tv;
 
+import tactcraft.mod.console.ConsoleBlockEntity;
+import tactcraft.mod.block.PcCaseBlockEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerPlayer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -76,6 +80,9 @@ public final class TvBlock extends FacingBlock implements EntityBlock {
 
         public TvKey key(int button) { return keys.get(button); }
 
+        /** In pixels of a model that faces north. */
+        public Vec3 antennaSocket() { return this == COLOUR ? new Vec3(5.5, 3, 15.3) : new Vec3(8, 5, 15.35); }
+
         public boolean hasRemote() { return this == COLOUR; }
 
         public boolean has(TvInput input) { return this == COLOUR || input == TvInput.ANTENNA; }
@@ -129,7 +136,7 @@ public final class TvBlock extends FacingBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean cable = stack.is(Registry.AV_CABLE.get());
+        boolean cable = AvCables.kind(stack) != null;
         boolean sound = AudioCables.isCable(stack);
         if (!cable && !sound && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -139,7 +146,7 @@ public final class TvBlock extends FacingBlock implements EntityBlock {
                 AvCables.use(player, stack, tv);
             } else if (sound) {
                 AudioCables.use(player, stack, tv);
-            } else if (!AvCables.pull(player, tv, TvInput.RCA)) {
+            } else if (!AvCables.pull(player, tv, tv.input()) && !AvCables.pull(player, tv, TvInput.RCA) && !AvCables.pull(player, tv, TvInput.ANTENNA)) {
                 AudioCables.pull(player, tv);
             }
         }
@@ -156,9 +163,13 @@ public final class TvBlock extends FacingBlock implements EntityBlock {
             if (!level.isClientSide) {
                 tv.press(model.key(button.index()), player);
             }
+        } else if (tv.isLit() && tv.shownSource() != null && level.getBlockEntity(tv.shownSource()) instanceof ConsoleBlockEntity console && console.problem() == null) {
+            if (player instanceof ServerPlayer server) {
+                console.play(server);
+            }
         } else if (level.isClientSide) {
-            BlockPos source = tv.source(tv.input());
-            if (tv.isLit() && source != null && tv.input() == TvInput.RCA) {
+            BlockPos source = tv.shownSource();
+            if (tv.isLit() && source != null && level.getBlockEntity(source) instanceof PcCaseBlockEntity) {
                 ClientAccess.openTerminal(source);  // as at a monitor
             } else {
                 player.displayClientMessage(tv.advice(), true);

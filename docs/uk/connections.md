@@ -73,6 +73,14 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 
 Клавіатури й миші свого покоління: які куди, [сказано тут](newer-computers.html#що-з-чим-сумісне).
 
+## До телевізора
+
+| Що | Чим | Блоків, до | Вибрати на телевізорі |
+|---|---|---|---|
+| {% include i.html id="console_8bit" %} | {% include i.html id="tv_antenna_cable" %} | 32 | **3** канал |
+| {% include i.html id="console_8bit" %} | {% include i.html id="av_cable" %} | 8 | вхід **AV**, лише кольоровий |
+| ПК із картою {% include i.html id="card_cga" %} | {% include i.html id="av_cable" %} | 8 | вхід **AV**, лише кольоровий |
+
 ## До порту COM
 
 Усе це під'єднує {% include i.html id="serial_cable" %}, до **12 блоків**. У комп'ютері має бути {% include i.html id="card_serial" %}, у 286 і 386 підходить і {% include i.html id="card_serial_at" %}.

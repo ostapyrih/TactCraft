@@ -54,7 +54,9 @@ public final class SoftwareTests {
             test.assertTrue(count(villager, o -> o.getResult().is(product.item().get())) == (mine ? 1 : 0), "wrong goods");
         }
         for (Product product : Product.ALL) {  // the floppy has what it promises
-            var floppy = (tactcraft.mod.computer.FloppyItem) product.item().get();
+            if (!(product.item().get() instanceof tactcraft.mod.computer.FloppyItem floppy)) {
+                continue;  // cartridges have their own tests
+            }
             try (var image = Registry.class.getResourceAsStream(floppy.image())) {
                 test.assertTrue(image != null && image.readAllBytes().length == floppy.type().geometry().totalBytes(), floppy + ": wrong image");
             } catch (java.io.IOException e) {

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false,loaded=false": {
+      "model": "tactcraft:block/console_8bit"
+    },
+    "facing=north,lit=false,loaded=true": {
+      "model": "tactcraft:block/console_8bit_loaded"
+    },
+    "facing=north,lit=true,loaded=false": {
+      "model": "tactcraft:block/console_8bit_on"
+    },
+    "facing=north,lit=true,loaded=true": {
+      "model": "tactcraft:block/console_8bit_on_loaded"
+    },
+    "facing=east,lit=false,loaded=false": {
+      "model": "tactcraft:block/console_8bit",
+      "y": 90
+    },
+    "facing=east,lit=false,loaded=true": {
+      "model": "tactcraft:block/console_8bit_loaded",
+      "y": 90
+    },
+    "facing=east,lit=true,loaded=false": {
+      "model": "tactcraft:block/console_8bit_on",
+      "y": 90
+    },
+    "facing=east,lit=true,loaded=true": {
+      "model": "tactcraft:block/console_8bit_on_loaded",
+      "y": 90
+    },
+    "facing=south,lit=false,loaded=false": {
+      "model": "tactcraft:block/console_8bit",
+      "y": 180
+    },
+    "facing=south,lit=false,loaded=true": {
+      "model": "tactcraft:block/console_8bit_loaded",
+      "y": 180
+    },
+    "facing=south,lit=true,loaded=false": {
+      "model": "tactcraft:block/console_8bit_on",
+      "y": 180
+    },
+    "facing=south,lit=true,loaded=true": {
+      "model": "tactcraft:block/console_8bit_on_loaded",
+      "y": 180
+    },
+    "facing=west,lit=false,loaded=false": {
+      "model": "tactcraft:block/console_8bit",
+      "y": 270
+    },
+    "facing=west,lit=false,loaded=true": {
+      "model": "tactcraft:block/console_8bit_loaded",
+      "y": 270
+    },
+    "facing=west,lit=true,loaded=false": {
+      "model": "tactcraft:block/console_8bit_on",
+      "y": 270
+    },
+    "facing=west,lit=true,loaded=true": {
+      "model": "tactcraft:block/console_8bit_on_loaded",
+      "y": 270
+    }
+  }
+}

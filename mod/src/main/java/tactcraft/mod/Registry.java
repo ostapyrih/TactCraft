@@ -1,5 +1,8 @@
 package tactcraft.mod;
 
+import tactcraft.mod.console.CartridgeItem;
+import tactcraft.mod.console.ConsoleBlock;
+import tactcraft.mod.console.ConsoleBlockEntity;
 import tactcraft.mod.archive.ArchiveBlock;
 import tactcraft.mod.archive.ArchiveBlockEntity;
 import tactcraft.mod.block.ServerRackBlockEntity;
@@ -145,6 +148,10 @@ public final class Registry {
     public static final Supplier<DataComponentType<UUID>> DISK_ID = COMPONENTS.registerComponentType("disk_id",
             b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
+    /** The name of the file on a cartridge. */
+    public static final Supplier<DataComponentType<String>> CARTRIDGE_FILE = COMPONENTS.registerComponentType("cartridge_file",
+            b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** What is left in the battery of a UPS or an exchange, Wh. */
     public static final Supplier<DataComponentType<Double>> UPS_CHARGE = COMPONENTS.registerComponentType("ups_charge",
             b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
@@ -193,6 +200,8 @@ public final class Registry {
     public static final DeferredBlock<TvBlock> TV_WOODEN = block("tv_wooden",
             () -> new TvBlock(plastic().mapColor(MapColor.WOOD).sound(SoundType.WOOD), TvBlock.Model.WOODEN));
     public static final DeferredBlock<TvBlock> TV_COLOR = block("tv_color", () -> new TvBlock(plastic().mapColor(MapColor.COLOR_BLACK), TvBlock.Model.COLOUR));
+    /** The 8-bit game console. */
+    public static final DeferredBlock<ConsoleBlock> CONSOLE = block("console_8bit", () -> new ConsoleBlock(plastic().dynamicShape()));
     public static final DeferredBlock<SpeakersBlock> SPEAKERS = block("speakers", () -> new SpeakersBlock(plastic()));
     public static final DeferredBlock<MouseBlock> MOUSE_PS2 = block("mouse_ps2", () -> new MouseBlock(plastic(), false));
     public static final DeferredBlock<MouseBlock> MOUSE_SERIAL = BLOCKS.register("mouse_serial", () -> new MouseBlock(plastic(), true));
@@ -429,6 +438,13 @@ public final class Registry {
     /** Yellow, white and red, for the sockets of a television. */
     public static final DeferredItem<Item> AV_CABLE = ITEMS.registerSimpleItem("av_cable");
     /** 3.5 mm at both ends, from a sound card to speakers. */
+    public static final DeferredItem<Item> TV_ANTENNA_CABLE = ITEMS.registerSimpleItem("tv_antenna_cable");
+    public static final DeferredItem<Item> CONSOLE_GAMEPAD = ITEMS.registerSimpleItem("console_gamepad");
+    public static final DeferredItem<CartridgeItem> CARTRIDGE_SNAKE = ITEMS.register("cartridge_snake", () -> new CartridgeItem("snake"));
+    public static final DeferredItem<CartridgeItem> CARTRIDGE_TENNIS = ITEMS.register("cartridge_tennis", () -> new CartridgeItem("tennis"));
+    public static final DeferredItem<CartridgeItem> CARTRIDGE_BRICKS = ITEMS.register("cartridge_bricks", () -> new CartridgeItem("bricks"));
+    /** With a file of the owner of the server: see {@link tactcraft.mod.console.Cartridges}. */
+    public static final DeferredItem<CartridgeItem> CARTRIDGE_WRITTEN = ITEMS.register("cartridge_written", () -> new CartridgeItem(null));
     public static final DeferredItem<Item> AUDIO_CABLE = ITEMS.registerSimpleItem("audio_cable");
     /** 3.5 mm to white and red, from a sound card to a television. */
     public static final DeferredItem<Item> AUDIO_RCA_CABLE = ITEMS.registerSimpleItem("audio_rca_cable");
@@ -475,6 +491,8 @@ public final class Registry {
             "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get(), SERVER_TOWER.get()).build(null));
     public static final Supplier<BlockEntityType<TvBlockEntity>> TV_ENTITY = BLOCK_ENTITIES.register(
             "television", () -> BlockEntityType.Builder.of(TvBlockEntity::new, TV_WOODEN.get(), TV_COLOR.get()).build(null));
+    public static final Supplier<BlockEntityType<ConsoleBlockEntity>> CONSOLE_ENTITY = BLOCK_ENTITIES.register(
+            "console_8bit", () -> BlockEntityType.Builder.of(ConsoleBlockEntity::new, CONSOLE.get()).build(null));
     public static final Supplier<BlockEntityType<SpeakersBlockEntity>> SPEAKERS_ENTITY = BLOCK_ENTITIES.register(
             "speakers", () -> BlockEntityType.Builder.of(SpeakersBlockEntity::new, SPEAKERS.get()).build(null));
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
@@ -547,7 +565,7 @@ public final class Registry {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tactcraft"))
                 .icon(() -> MONITOR_MONO.asItem().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT)
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN)
                         .forEach(item -> output.accept(item.get())))
                 .build());
     }
