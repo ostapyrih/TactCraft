@@ -133,3 +133,8 @@ body.choice { display: block; padding: 3rem; font-size: 1.4rem; }
   .thing { gap: .9rem; font-size: 1.05rem; }
   .thing img { width: 80px; height: 80px; padding: 8px; }
 }
+
+/* Pictures of steps: next to each other, on a phone below each other */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin: 1rem 0; align-items: start; }
+.steps figure { margin: 0; }
+.steps figcaption { margin-top: .3rem; font-size: .9em; }

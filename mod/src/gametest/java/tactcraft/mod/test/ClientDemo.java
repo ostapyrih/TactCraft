@@ -102,6 +102,8 @@ public final class ClientDemo {
                 } else if (SHOW.equals("sockets")) {
                     server(level -> TestComputer.build(level, SERVERS.above(), Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER));
                     step = 1499;
+                } else if (SHOW.equals("steps")) {
+                    step = 1599;
                 } else if (SHOW.equals("archive")) {
                     server(ClientDemo::buildArchive);
                     step = 1399;
@@ -127,6 +129,7 @@ public final class ClientDemo {
                     server(ClientDemo::build);
                 }
             });
+            case 1600 -> wait = StepsDemo.next();
             // The cross-hair on each socket and card at the back
             case 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510 -> when(true, 30, () -> {
                 int place = step - 1500;
@@ -749,7 +752,7 @@ public final class ClientDemo {
     }
 
     /** Clicks what is under the cross-hair, once the camera has turned there. */
-    private static void use(Minecraft mc) {
+    static void use(Minecraft mc) {
         mc.gameRenderer.pick(1);
         if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
@@ -1286,7 +1289,7 @@ public final class ClientDemo {
                         .getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
     }
 
-    private static void server(java.util.function.Consumer<ServerLevel> action) {
+    static void server(java.util.function.Consumer<ServerLevel> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> action.accept(server.overworld()));
     }
@@ -1346,7 +1349,7 @@ public final class ClientDemo {
         computer(level, COLOUR).togglePower(player);
     }
 
-    private static void shoot(String name) {
+    static void shoot(String name) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), message -> { });
     }

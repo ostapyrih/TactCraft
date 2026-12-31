@@ -1,0 +1,8 @@
+{%- comment -%} Pictures of steps next to each other: a="picture|caption;picture|caption" {%- endcomment -%}
+{%- assign steps = include.a | split: ";" -%}
+<div class="steps">
+{%- for step in steps -%}
+{%- assign part = step | split: "|" -%}
+<figure><img src="../images/step_{{ part[0] }}.png" alt="{{ part[1] | escape }}" loading="lazy"><figcaption>{{ part[1] }}</figcaption></figure>
+{%- endfor -%}
+</div>

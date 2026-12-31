@@ -34,15 +34,19 @@ Want colour? Take {% include i.html id="card_cga" %} and {% include i.html id="m
 3. Add the other parts. Pick one up with the mouse, and the places where it fits light up green.
 4. The side of the window says what is still missing. When everything is there, it says “Ready to start”.
 
-![The case window with parts](../images/case.png)
+{% include steps.html a="parts|With a card in the hand, green shows where it fits. On the right is what is still missing" %}
 
 ## 3. Connect it
 
 {% include chain.html c="monitor_mono|video_cable:4|pc_case_xt|:3|keyboard_xt" %}
 
-1. Place the monitor on the case or next to it. Click the monitor with the **video cable**, then the case.
+1. Place the monitor on the case or next to it. Click the monitor with the **video cable**, then the case. Their sockets are at the back.
 2. Just place the keyboard within 3 blocks. It connects itself.
 3. With VoltCraft, plug in **both the computer and the monitor**. Craft an [earthed mains cord](power.html) for each, click the device with it, then a socket. The socket has to be within 3 blocks.
+
+{% include steps.html a="cable_monitor|The video cable: the monitor first;cable_case|Then the video card at the back of the case;cord_case|The mains cord: the computer first;cord_socket|Then the socket. The same for the monitor" %}
+
+{% include steps.html a="back|Done: the video cable, and two cords in the socket. The purple block is a creative generator, any source of 230 V will do" %}
 
 ## 4. Buy FreeDOS
 
@@ -50,6 +54,8 @@ The {% include i.html id="floppy_360k_freedos" %} is sold, not crafted.
 
 1. Make a {% include i.html id="software_counter" %} and place it in a village near an unemployed villager, who becomes a programmer.
 2. FreeDOS costs 5 emeralds from any programmer, from the first level on. Sometimes the wandering trader has it too.
+
+{% include steps.html a="programmer|The counter and its programmer;trade|FreeDOS among the goods, for 5 emeralds" %}
 
 No villages? The owner of the world can [switch a recipe on](server.html).
 
@@ -61,7 +67,9 @@ No villages? The owner of the world can [switch a recipe on](server.html).
 4. The setup does everything itself and only asks for a key. After the first step it restarts the computer, so **leave the floppy in**.
 5. When you see `FreeDOS is installed. Take out the floppy now`, take it out: click the lever of the drive, then the floppy that comes out. Press a key.
 
-This takes some minutes, because the disk is as fast as a real one. When you see `C:\>`, it worked.
+{% include steps.html a="floppy|The floppy goes in here;power|The power switch is at the lower left;lever|The lever pushes the floppy out;take|Now you can take it" %}
+
+The setup takes some minutes, because the disk is as fast as a real one. When you see `C:\>`, it worked.
 
 ![Installing FreeDOS](../images/freedos.png)
 
