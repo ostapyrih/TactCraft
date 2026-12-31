@@ -28,6 +28,7 @@
     - {id: mobile, uk: "Мобільна мережа", en: Mobile network}
     - {id: palmtop, uk: "Кишеньковий комп'ютер", en: Palmtop}
     - {id: modem, uk: Модем і BBS, en: Modem and BBS}
+    - {id: archive, uk: Програми інших гравців, en: Programs by other players}
 - title: {uk: Довідка, en: Reference}
   pages:
     - {id: recipes, uk: Усі рецепти, en: All recipes}

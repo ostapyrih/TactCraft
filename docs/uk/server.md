@@ -18,6 +18,12 @@ description: "Налаштування TactCraft для власника сер�
 | `radioMetresPerBlock` | 10 | більше, то менша дальність радіо |
 | `radioFadingPer1000Blocks` | 10 | додаткове згасання з відстанню. 0 дає чисту фізику й величезну дальність |
 | `telephonesLoadChunks` | true | знята слухавка тримає станцію та її комп'ютер завантаженими |
+| `archiveMegabytes` | 64 | місце на диску для програм гравців в [ендер-архіві](archive.html), МБ. Скачані з GitHub займають ще стільки ж |
+| `archiveUploads` | true | чи можуть гравці викладати програми в архів |
+| `archiveGithub` | true | чи показувати програми з GitHub |
+| `archiveTopic` | `tactcraft-software` | за якою темою їх шукати |
+| `archiveAuthors` | порожньо | якщо вписати імена з GitHub, видно лише цих авторів |
+| `archiveHidden` | порожньо | кого сховати: автора або `автор/репозиторій` |
 
 ## tactcraft-common.toml
 

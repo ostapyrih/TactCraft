@@ -217,6 +217,11 @@
   "en": "Emerald",
   "uk": "Смарагд"
  },
+ "ender_archive": {
+  "en": "Ender Archive",
+  "uk": "Ендер-архів",
+  "own": true
+ },
  "exchange_battery": {
   "en": "48 V battery",
   "uk": "Батарея 48 В",

@@ -1010,6 +1010,23 @@
     ],
     "optional": false,
     "shapeless": false
+   },
+   {
+    "id": "ender_archive",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "ender_eye",
+     "iron_ingot",
+     "redstone",
+     "motherboard_xt",
+     "redstone",
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
    }
   ]
  },

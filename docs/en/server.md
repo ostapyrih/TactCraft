@@ -18,6 +18,12 @@ Install the **same version** on the server and for every player.
 | `radioMetresPerBlock` | 10 | more makes radio ranges shorter |
 | `radioFadingPer1000Blocks` | 10 | extra loss with distance. 0 is pure physics and gives huge ranges |
 | `telephonesLoadChunks` | true | a lifted handset keeps the exchange and its computer loaded |
+| `archiveMegabytes` | 64 | disk space for programs by players in the [ender archive](archive.html), MB. Those from GitHub take as much again |
+| `archiveUploads` | true | whether players may put programs into the archive |
+| `archiveGithub` | true | whether it shows programs from GitHub |
+| `archiveTopic` | `tactcraft-software` | the topic to look for |
+| `archiveAuthors` | empty | with names from GitHub in it, only these authors are shown |
+| `archiveHidden` | empty | whom to hide: an author or `author/repository` |
 
 ## tactcraft-common.toml
 

@@ -30,6 +30,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 - **Radio:** frequencies, noise, interference, distance and terrain. Radio modems carry chat and files between computers.
 - **Telephones:** a 24-line exchange that is only hardware. A program on a computer decides who gets connected, and you can write your own.
 - **Mobile networks:** build towers, run the switching centre from a computer, hand out SIM cards. Calls and SMS go over the same simulated spectrum.
+- **Programs by players:** the ender archive shares them inside a world, and with all worlds from their authors' own GitHub repositories.
 - **Power, heat and sound:** consumption follows the load, computers overheat, and drives sound like what they are doing.
 - **Made for servers:** emulation runs in its own threads, players receive only what changed on a screen, and a computer in an unloaded chunk sleeps and later continues where it was.
 
@@ -69,6 +70,7 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 📟 | DOS palmtop, data calls by mobile telephone, roaming, battery cabinet | ✅ done |
 | 🖥️ | 286 and 386, EGA and VGA, mice, hubs, wireless network, Otaman Commander and Vikna 2.1 and 3.1 | ✅ done |
 | 🗄️ | Servers: Novak NetWork, SCSI, network switch, backups on tape, terminals, switch box for monitors | ✅ done |
+| 📚 | Server rack, ender archive with programs by players from GitHub | ✅ done |
 | 📺 | FM radio and television with studios and towers | later |
 | 🎮 | Game consoles and cartridges | later |
 | 🔧 | 8051 microcontrollers | later |
