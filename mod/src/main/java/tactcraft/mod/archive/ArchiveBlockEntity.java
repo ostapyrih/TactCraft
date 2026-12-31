@@ -70,7 +70,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity {
         if (on && port == null) {
             Library library = Archive.library();
             if (library != null) {
-                port = new ArchivePort(library, System::currentTimeMillis, Config.ARCHIVE_UPLOADS);
+                port = new ArchivePort(library, Archive.catalog(), System::currentTimeMillis, Config.ARCHIVE_UPLOADS);
             }
         }
         if (isWorking()) {

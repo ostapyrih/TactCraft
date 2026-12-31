@@ -203,7 +203,7 @@ public final class Library {
     }
 
     /** A directory of ours: it has no other directories in it. */
-    private static void delete(Path directory) throws IOException {
+    static void delete(Path directory) throws IOException {
         if (Files.isDirectory(directory)) {
             try (Stream<Path> files = Files.list(directory)) {
                 for (Path file : (Iterable<Path>) files::iterator) {

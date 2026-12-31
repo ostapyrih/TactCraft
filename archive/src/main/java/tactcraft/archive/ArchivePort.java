@@ -7,10 +7,12 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
@@ -34,6 +36,8 @@ public final class ArchivePort {
     private enum Step { MENU, NAME, PASSWORD, TITLE, AUTHOR, NEEDS, NEW_PASSWORD, FILES, DELETE }
 
     private final Library library;
+    /** Programs from GitHub, or null. */
+    private final Catalog catalog;
     private final LongSupplier clock;
     private final BooleanSupplier takesPrograms;
 
@@ -52,15 +56,22 @@ public final class ArchivePort {
 
     private Step step = Step.MENU;
     private Transfer transfer;
+    /** What comes from the internet, and what to take of it. */
+    private CompletableFuture<Catalog.Fetched> coming;
+    private String comingFile;
     private Runnable afterRest;
     // A program that somebody is sending
     private String name, title, author, needs, password;
     private final Map<String, byte[]> files = new TreeMap<>();
 
-    /** @param clock milliseconds since 1970 */
-    public ArchivePort(Library library, LongSupplier clock, BooleanSupplier takesPrograms) {
+    /**
+     * @param catalog programs from GitHub, or null
+     * @param clock milliseconds since 1970
+     */
+    public ArchivePort(Library library, Catalog catalog, LongSupplier clock, BooleanSupplier takesPrograms) {
         this.takesPrograms = takesPrograms;
         this.library = library;
+        this.catalog = catalog;
         this.clock = clock;
     }
 
@@ -84,6 +95,7 @@ public final class ArchivePort {
         session = false;
         caller = null;
         transfer = null;
+        coming = null;
         afterRest = null;
         rest = 0;
         frames.reset();
@@ -136,6 +148,13 @@ public final class ArchivePort {
                 next1.run();
             }
         }
+        if (coming != null) {
+            silence = 0;
+            if (coming.isDone()) {
+                arrived();
+            }
+            return;
+        }
         silence = isTransferring() ? 0 : silence + 1;
         if (transfer != null) {
             transfer.tick(out.size() == 0);
@@ -167,12 +186,16 @@ public final class ArchivePort {
     private void begin(String who) {
         end();
         session = true;
+        if (catalog != null) {
+            catalog.refresh();
+        }
         caller = who;
         silence = 0;
         if (kind != Kind.RADIO) {
             rest = kind == Kind.TELEPHONE ? SETTLE : 1;
             afterRest = () -> {
-                say("\n=== ENDER ARCHIVE ===\nPrograms by players: " + library.programs().size() + "\n");
+                say("\n=== ENDER ARCHIVE ===\nPrograms by players: " + library.programs().size()
+                        + (catalog == null ? "" : " here, " + catalog.programs().size() + " of all worlds") + "\n");
                 help();
                 prompt();
             };
@@ -247,7 +270,7 @@ public final class ArchivePort {
                 sending.stop();
                 check();
             }
-        } else if (rest == 0 && !isTransferring()) {
+        } else if (rest == 0 && coming == null && !isTransferring()) {
             type(value);
         }
     }
@@ -327,6 +350,9 @@ public final class ArchivePort {
         if (!session) {
             begin(who);
         }
+        if (coming != null) {
+            return;
+        }
         silence = 0;
         command(called ? text.replaceFirst("\\S+\\s*", "") : text);
     }
@@ -335,6 +361,7 @@ public final class ArchivePort {
 
     private void help() {
         say("LIST, NEW, FIND word     what there is\n"
+                + (catalog == null ? "" : "TOP                      what people like most\n")
                 + "INFO name                about a program\n"
                 + "GET name [file]          take it\n"
                 + "PUT                      give one\n"
@@ -365,9 +392,11 @@ public final class ArchivePort {
                 }
             }
             case "HELP", "?" -> help();
-            case "LIST" -> list(List.copyOf(library.programs()), argument, "LIST");
-            case "NEW" -> list(library.newest(), argument, "NEW");
-            case "FIND" -> list(argument.isEmpty() ? List.of() : library.find(argument), "", "");
+            case "LIST" -> list(all(), argument, "LIST");
+            case "NEW" -> list(all().stream().sorted(Comparator.comparingLong((Offer o) -> o.program.changed()).reversed()).toList(), argument, "NEW");
+            case "TOP" -> list(all().stream().filter(o -> o.remote != null)
+                    .sorted(Comparator.comparingInt((Offer o) -> o.remote.stars()).reversed()).toList(), argument, "TOP");
+            case "FIND" -> list(argument.isEmpty() ? List.of() : all().stream().filter(o -> o.matches(argument)).toList(), "", "");
             case "INFO" -> info(argument);
             case "GET" -> get(argument, words.length > 2 ? words[2] : null);
             case "PUT" -> {
@@ -395,14 +424,60 @@ public final class ArchivePort {
             }
             default -> say("I do not know this word. HELP shows all.\n");
         }
-        if (transfer == null && afterRest == null) {
+        if (transfer == null && afterRest == null && coming == null) {
             prompt();
         }
     }
 
     private void unknown() { say("There is no such program.\n"); }
 
-    private void list(List<Program> programs, String page, String command) {
+    /** A program of this world, or one from GitHub. */
+    private record Offer(Program program, Remote remote) {
+        /** Whose it is, for people who read a list. */
+        String owner() { return remote == null ? "here" : remote.owner(); }
+
+        boolean matches(String text) { return program.matches(text) || remote != null && remote.address().toUpperCase(Locale.ROOT).contains(text); }
+    }
+
+    private List<Offer> all() {
+        List<Offer> result = new ArrayList<>();
+        library.programs().forEach(p -> result.add(new Offer(p, null)));
+        if (catalog != null) {
+            catalog.programs().forEach(r -> result.add(new Offer(r.program(), r)));
+        }
+        result.sort(Comparator.comparing(o -> o.program.name()));
+        return result;
+    }
+
+    /** The one that somebody means by a name, or by OWNER/NAME. Says why, if there is none. */
+    private Offer offer(String text) {
+        int slash = text.indexOf('/');
+        String owner = slash < 0 ? "" : text.substring(0, slash), name = text.substring(slash + 1);
+        if (slash < 0 && library.get(name) != null) {
+            return new Offer(library.get(name), null);
+        }
+        List<Offer> found = all().stream().filter(o -> slash < 0 ? o.program.name().equals(name)
+                : o.remote != null && o.remote.owner().equalsIgnoreCase(owner) && (o.program.name().equals(name) || o.remote.repository().equalsIgnoreCase(name))).toList();
+        if (found.size() == 1) {
+            return found.getFirst();
+        }
+        String problem = catalog == null || slash < 0 ? null : catalog.problem(text);
+        if (problem != null) {
+            say("It cannot be shown: " + problem + ".\n");
+        } else if (found.isEmpty()) {
+            unknown();
+        } else {
+            StringBuilder names = new StringBuilder("There are several. Say which:\n");
+            for (Offer o : found.subList(0, Math.min(found.size(), RADIO_PAGE))) {
+                boolean same = found.stream().filter(p -> p.owner().equalsIgnoreCase(o.owner())).count() > 1;
+                names.append("  ").append(o.owner()).append('/').append(same ? o.remote.repository() : name).append('\n');
+            }
+            say(names.toString());
+        }
+        return null;
+    }
+
+    private void list(List<Offer> programs, String page, String command) {
         if (programs.isEmpty()) {
             say("Nothing.\n");
             return;
@@ -410,8 +485,10 @@ public final class ArchivePort {
         int size = kind == Kind.RADIO ? RADIO_PAGE : PAGE, pages = (programs.size() + size - 1) / size;
         int number = page.matches("\\d{1,4}") ? Math.clamp(Integer.parseInt(page), 1, pages) : 1;
         StringBuilder text = new StringBuilder();
-        for (Program p : programs.subList((number - 1) * size, Math.min(number * size, programs.size()))) {
-            text.append(String.format("%-9s", p.name())).append(p.title()).append('\n');
+        for (Offer o : programs.subList((number - 1) * size, Math.min(number * size, programs.size()))) {
+            // A line has 80 characters, and the last one would begin another
+            String line = String.format("%-9s", o.program.name()) + (catalog == null ? "" : String.format("%-13.12s", o.owner())) + o.program.title();
+            text.append(line, 0, Math.min(line.length(), 79)).append('\n');
         }
         if (number < pages) {
             text.append(command.isEmpty() ? "And more: use a longer word.\n" : "Page " + number + " of " + pages + ", next: " + command + " " + (number + 1) + "\n");
@@ -420,25 +497,36 @@ public final class ArchivePort {
     }
 
     private void info(String which) {
-        Program p = library.get(which);
-        if (p == null) {
-            unknown();
+        Offer offer = offer(which);
+        if (offer == null) {
             return;
         }
-        StringBuilder text = new StringBuilder(p.name() + ": " + p.title() + "\nBy " + p.author() + ", version " + p.version() + ", "
+        Program p = offer.program;
+        Remote remote = offer.remote;
+        StringBuilder text = new StringBuilder(p.name() + ": " + p.title() + "\nBy " + (remote == null ? p.author() : remote.owner())
+                + ", version " + (remote == null ? p.version() : remote.version()) + ", "
                 + Instant.ofEpochMilli(p.changed()).atZone(ZoneOffset.UTC).toLocalDate() + "\nNeeds " + p.needs() + "\n");
-        p.files().forEach((file, size) -> text.append(String.format("  %-13s%d%n", file, size).replace("\r", "")));
+        if (remote != null) {
+            text.append("github.com/").append(remote.address()).append("\nLicense: ").append(remote.licence()).append(", stars: ").append(remote.stars()).append('\n');
+        }
+        p.files().forEach((file, size) -> text.append("  ").append(size == 0 && remote != null ? file : String.format("%-13s%d", file, size)).append('\n'));
         say(text.toString());
     }
 
     private void get(String which, String file) {
-        Program p = library.get(which);
-        if (p == null) {
-            unknown();
+        Offer offer = offer(which);
+        if (offer == null) {
             return;
         }
+        Program p = offer.program;
         if (file != null && !p.files().containsKey(file)) {
             say("It has no such file.\n");
+            return;
+        }
+        if (offer.remote != null) {
+            say("Asking GitHub for " + offer.remote.address() + "...\n");
+            coming = catalog.fetch(offer.remote);
+            comingFile = file;
             return;
         }
         List<Transfer.Named> wanted = new ArrayList<>();
@@ -450,6 +538,37 @@ public final class ArchivePort {
             say("The archive cannot read it.\n");
             return;
         }
+        send(wanted);
+    }
+
+    /** The files from GitHub are here, or will not come. */
+    private void arrived() {
+        CompletableFuture<Catalog.Fetched> done = coming;
+        coming = null;
+        if (done.isCompletedExceptionally() || done.isCancelled()) {
+            say("It did not come. Perhaps there is no internet now, or a file is missing there.\n");
+            prompt();
+            return;
+        }
+        Catalog.Fetched fetched = done.join();
+        if (fetched.old()) {
+            say("The new version did not come, so this is an earlier one.\n");
+        }
+        List<Transfer.Named> wanted = new ArrayList<>();
+        fetched.files().forEach((name, content) -> {
+            if (comingFile == null || comingFile.equals(name)) {
+                wanted.add(new Transfer.Named(name, content));
+            }
+        });
+        if (wanted.isEmpty()) {
+            say("It has no such file.\n");
+            prompt();
+        } else {
+            send(wanted);
+        }
+    }
+
+    private void send(List<Transfer.Named> wanted) {
         int size = wanted.stream().mapToInt(f -> f.content().length).sum();
         say(wanted.size() + (wanted.size() == 1 ? " file, " : " files, ") + size + " bytes.\nStart XFER GET now. In COMM press Alt+R. Esc stops.\n");
         rest = BEFORE_SENDING;

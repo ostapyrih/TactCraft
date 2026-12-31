@@ -21,7 +21,7 @@ class ArchivePortTest {
     @BeforeEach
     void open() throws Exception {
         library = new Library(directory, 4_000_000);
-        port = new ArchivePort(library, () -> 700_000_000_000L, () -> true);
+        port = new ArchivePort(library, null, () -> 700_000_000_000L, () -> true);
     }
 
     private static byte[] noise(int size) {

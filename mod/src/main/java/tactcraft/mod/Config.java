@@ -1,5 +1,6 @@
 package tactcraft.mod;
 
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import tactcraft.emulator.Machine;
 
@@ -14,6 +15,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue TELEPHONES_LOAD_CHUNKS;
     public static final ModConfigSpec.IntValue ARCHIVE_MEGABYTES;
     public static final ModConfigSpec.BooleanValue ARCHIVE_UPLOADS;
+    public static final ModConfigSpec.BooleanValue ARCHIVE_GITHUB;
+    public static final ModConfigSpec.ConfigValue<String> ARCHIVE_TOPIC;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ARCHIVE_AUTHORS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ARCHIVE_HIDDEN;
     static final ModConfigSpec SPEC;
 
     static {
@@ -40,6 +45,14 @@ public final class Config {
                 .worldRestart().defineInRange("archiveMegabytes", 64, 2, 4096);
         ARCHIVE_UPLOADS = b.comment("Whether players may put programs into the ender archive.")
                 .define("archiveUploads", true);
+        ARCHIVE_GITHUB = b.comment("Whether the ender archive also offers programs from public repositories on GitHub. Fetched ones take as much again on the disk.")
+                .worldRestart().define("archiveGithub", true);
+        ARCHIVE_TOPIC = b.comment("The topic that authors put on such a repository.")
+                .worldRestart().define("archiveTopic", "tactcraft-software", o -> o instanceof String s && s.matches("[a-z0-9][a-z0-9-]{0,49}"));
+        ARCHIVE_AUTHORS = b.comment("If not empty, only programs of these owners on GitHub are offered.")
+                .worldRestart().defineListAllowEmpty("archiveAuthors", List.of(), () -> "", o -> o instanceof String);
+        ARCHIVE_HIDDEN = b.comment("Never offered: owners on GitHub, or single repositories as owner/name.")
+                .worldRestart().defineListAllowEmpty("archiveHidden", List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
     }
 
