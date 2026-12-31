@@ -3,7 +3,7 @@ description: "Мережева карта для XT: спільні файли �
 guides: [network]
 with: [bnc_tee, network_coax_cable, bnc_terminator, floppy_360k_net]
 ---
-{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+{% include chain.html c="bnc_terminator||pc_case_xt|network_coax_cable:32|pc_case_xt||bnc_terminator" %}
 
 1. Постав по карті в кожен комп'ютер.
 2. На її порт ззаду встав {% include i.html id="bnc_tee" text="трійник" %}, а до нього кабель.

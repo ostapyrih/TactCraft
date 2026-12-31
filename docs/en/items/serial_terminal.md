@@ -5,7 +5,7 @@ with: [serial_cable, card_serial, phone_modem, server_tower]
 ---
 {% include chain.html c="serial_terminal|serial_cable:12|server_tower" %}
 
-1. Plug the terminal in, a thin cord will do.
+1. Plug the terminal in, it takes the earthed cord.
 2. Connect it to the computer with a {% include i.html id="serial_cable" text="COM cable" %}, up to **12 blocks**.
 3. Tell the computer about it:
 

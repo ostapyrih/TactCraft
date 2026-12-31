@@ -60,7 +60,7 @@ To replace it later, use `PUT` with the same name and password. **Never use a re
 
 3. On the page of the repository, click the gear next to **About** and add the topic `tactcraft-software`.
 
-A few minutes later the archives of all worlds show it. For a new version just commit, they see it by themselves.
+Within half an hour the archives of all worlds show it. For a new version just commit, they see it by themselves.
 
 | Field | What to write |
 |---|---|

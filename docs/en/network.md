@@ -3,7 +3,7 @@ description: "Ethernet in TactCraft: cards, coaxial cable, shared files, chat an
 ---
 Computers on one cable can see each other: take files from one another and chat.
 
-{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+{% include chain.html c="bnc_terminator||pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt||bnc_terminator" %}
 
 ![One computer asks another with PING](../images/network.png)
 

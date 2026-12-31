@@ -3,42 +3,6 @@ description: "All ports, cables and lengths in TactCraft: what connects to what.
 ---
 One rule for everything: **click the first device with the cable, then the second.** The order does not matter. When there is no port, first put the card that has it into the case.
 
-## The whole table
-
-| Connect | To | With | Length | Needed in the case |
-|---|---|---|---|---|
-| {% include i.html id="monitor_mono" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
-| {% include i.html id="monitor_color" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
-| {% include i.html id="keyboard_xt" %} | computer | its own cord, by itself | 3 | nothing |
-| {% include i.html id="keyboard_at" %} | 286, 386 | its own cord, by itself | 3 | nothing |
-| {% include i.html id="keyboard_ps2" %} | 386 | its own cord, by itself | 3 | nothing |
-| {% include i.html id="mouse_ps2" %} | 386 | its own cord, Shift + empty hand | 3 | nothing |
-| {% include i.html id="mouse_serial" %} | computer | its own cord, Shift + empty hand | 3 | {% include i.html id="card_serial_at" %} |
-| {% include i.html id="monitor_ega" %} | computer | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_ega" %} |
-| {% include i.html id="monitor_vga" %} | computer | {% include i.html id="vga_cable" %} | 4 | {% include i.html id="card_vga" %} |
-| Another computer | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} in both |
-| {% include i.html id="radio_modem" %} | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="phone_modem" %} | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="phone_exchange" %} | computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="repeater" %} | computer, only to set it up | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="spectrum_analyzer" %} | computer, if you like | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="palmtop_dos" %} | computer or modem | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="portable_floppy_drive" %} | palmtop or computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="memory_card_512k" %} | palmtop, or the slot at the back of a computer | by hand | | {% include i.html id="card_memory_reader" %} |
-| {% include i.html id="phone_charger" %} with a telephone | computer | {% include i.html id="phone_data_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="printer_dot_matrix" %} | computer | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
-| A computer in a [network](network.html) | the next computer | {% include i.html id="network_coax_cable" %} | 32 | {% include i.html id="card_ne1000" %} and a {% include i.html id="bnc_tee" %} on its port |
-| A computer with {% include i.html id="card_ne2000" %} | {% include i.html id="network_hub" %}, {% include i.html id="network_switch" %} | {% include i.html id="network_utp_cable" %} | 100 | {% include i.html id="card_ne2000" %} |
-| Antenna or its mast | radio device | {% include i.html id="coax_cable" %} | 32 | |
-| Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span | |
-| {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span | |
-| Second exchange | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 per span | |
-| {% include i.html id="msc_rack" %} | a computer | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="hlr_rack" %} | a computer, only to set it up | {% include i.html id="serial_cable" %} | 12 | {% include i.html id="card_serial" %} |
-| {% include i.html id="hlr_rack" %}, {% include i.html id="bts_cabinet" %}, {% include i.html id="phone_exchange" %} | {% include i.html id="msc_rack" %} | {% include i.html id="trunk_cable" %} | 64 per span | |
-| {% include i.html id="cell_antenna_omni" %}, {% include i.html id="cell_antenna_sector" %} | {% include i.html id="bts_cabinet" %} | {% include i.html id="coax_cable" %} | 32 | |
-| Computer, monitor and everything else on the mains | VoltCraft socket | [mains cord](power.html) | 3 | |
-
 ## Typical setups
 
 **Computer**
@@ -55,7 +19,7 @@ One rule for everything: **click the first device with the cable, then the secon
 
 **Network:** terminators at both ends
 
-{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+{% include chain.html c="bnc_terminator||pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt||bnc_terminator" %}
 
 **Telephones**
 
@@ -81,6 +45,59 @@ One rule for everything: **click the first device with the cable, then the secon
 
 {% include chain.html c="pc_case_xt|parallel_cable:4|printer_dot_matrix" %}
 
+## To a computer
+
+| What | With | Blocks, up to | Needed in the case |
+|---|---|---|---|
+| {% include i.html id="monitor_mono" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
+| {% include i.html id="monitor_color" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
+| {% include i.html id="monitor_ega" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_ega" %} |
+| {% include i.html id="monitor_vga" %} | {% include i.html id="vga_cable" %} | 4 | {% include i.html id="card_vga" %} |
+| {% include i.html id="keyboard_xt" %}, {% include i.html id="keyboard_at" %}, {% include i.html id="keyboard_ps2" %} | its own cord, by itself | 3 | nothing |
+| {% include i.html id="mouse_ps2" %} | its own cord, Shift + empty hand | 3 | nothing |
+| {% include i.html id="mouse_serial" %} | its own cord, Shift + empty hand | 3 | {% include i.html id="card_serial_at" %} |
+| {% include i.html id="printer_dot_matrix" %} | {% include i.html id="parallel_cable" %} | 4 | {% include i.html id="card_parallel" %} |
+| {% include i.html id="memory_card_512k" %} | by hand |  | {% include i.html id="card_memory_reader" %} |
+| {% include i.html id="kvm_switch" %} | {% include i.html id="kvm_cable" %} | 4 | VGA and PS/2 sockets: a 386 or a server |
+
+Keyboards and mice belong to their generation: [which fits where](newer-computers.html#what-fits-what).
+
+## To a COM port
+
+The {% include i.html id="serial_cable" %} connects all of this, up to **12 blocks**. The computer needs a {% include i.html id="card_serial" %}; a 286 or 386 may have a {% include i.html id="card_serial_at" %} instead.
+
+| Device | What the computer does for it |
+|---|---|
+| Another computer | [send files](files.html), both need a card |
+| {% include i.html id="radio_modem" %} | [talk by radio](files.html#by-radio) |
+| {% include i.html id="phone_modem" %} | [calls](modem.html) |
+| {% include i.html id="phone_exchange" %} | **does not work without a program**, [Telephones](telephones.html) |
+| {% include i.html id="msc_rack" %} | **does not work without a program**, [Mobile network](mobile.html) |
+| {% include i.html id="hlr_rack" %}, {% include i.html id="bts_cabinet" %}, {% include i.html id="repeater" %} | only to set it up |
+| {% include i.html id="spectrum_analyzer" %} | if you like, for your own programs |
+| {% include i.html id="ender_archive" %} | [get programs](archive.html) |
+| {% include i.html id="serial_terminal" %} | a second place at the same computer |
+| {% include i.html id="palmtop_dos" %}, {% include i.html id="portable_floppy_drive" %} | [share drives](palmtop.html) |
+| {% include i.html id="phone_charger" %} with a telephone | [telephone as a modem](palmtop.html#a-telephone-as-a-modem), but this one takes a {% include i.html id="phone_data_cable" %} |
+
+## Network, radio and telephones
+
+| Connect | To | With | Blocks, up to |
+|---|---|---|---|
+| Computer with {% include i.html id="card_ne1000" %} and {% include i.html id="bnc_tee" %} | the next computer | {% include i.html id="network_coax_cable" %} | 32 |
+| Computer with {% include i.html id="card_ne2000" %}, {% include i.html id="ender_archive" %}, {% include i.html id="server_rack" %} | {% include i.html id="network_hub" %}, {% include i.html id="network_switch" %} | {% include i.html id="network_utp_cable" %} | 100 |
+| Computer with {% include i.html id="card_wavelan" %} | {% include i.html id="cell_antenna_omni" %}, {% include i.html id="cell_antenna_sector" %}, if you like | {% include i.html id="coax_cable" %} | 32 |
+| Antenna or its mast | radio modem, base station, repeater, analyser, jammer | {% include i.html id="coax_cable" %} | 32 |
+| Telephone, payphone, telephone modem | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable" %} | 64 per span |
+| {% include i.html id="phone_distribution_box" %} | {% include i.html id="phone_exchange" %} | {% include i.html id="phone_cable_multi" %} | 64 per span |
+| Second exchange | {% include i.html id="phone_exchange" %} | {% include i.html id="trunk_cable" %} | 64 per span |
+| {% include i.html id="hlr_rack" %}, {% include i.html id="bts_cabinet" %}, {% include i.html id="phone_exchange" %} | {% include i.html id="msc_rack" %} | {% include i.html id="trunk_cable" %} | 64 per span |
+| {% include i.html id="cell_antenna_omni" %}, {% include i.html id="cell_antenna_sector" %} | {% include i.html id="bts_cabinet" %} | {% include i.html id="coax_cable" %} | 32 |
+
+## To a socket
+
+With VoltCraft, plug everything that needs power in with a [mains cord](power.html), up to **3 blocks**. Without VoltCraft there is no need.
+
 ## Connectors at the back
 
 ![Cards and cables at the back](../images/ports.png)
@@ -91,12 +108,15 @@ The back shows the cards you put in. Point at a connector and the game tells you
 |---|---|---|
 | Keyboard (DIN-5) | motherboard | keyboard |
 | MDA (DE-9) | MDA video card | green monitor |
-| CGA (DE-9) | CGA video card | colour monitor |
+| CGA, EGA (DE-9) | CGA or EGA video card | colour monitor of the same kind |
+| VGA (DE-15) | VGA video card | VGA monitor |
+| PS/2 | 386 motherboard | keyboard and mouse |
 | COM1, COM2… (DB-25) | each serial card | modems, exchange, another computer |
 | LPT1 (DB-25) | printer card | printer |
 | Network (BNC) | network card | a T-connector, and into it the cable and a terminator |
+| Network (RJ-45) | NE2000 card | twisted pair from a hub |
 
-- **Several devices on COM?** Add another serial card: one card, one port. Programs take the number of the port at the end, as in `TERM 2`.
+- **Several devices on COM?** Add another serial card: one card, one port. For a BBS with many callers there is the {% include i.html id="card_multi_serial" %}. Programs take the number of the port at the end, as in `TERM 2`.
 - **COM1 and COM3** cannot work at the same time, nor can **COM2 and COM4**. Real computers were like that.
 
 ## Taking cables off

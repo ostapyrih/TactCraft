@@ -3,7 +3,7 @@ description: "Мережа Ethernet у TactCraft: карти, коаксіал, 
 ---
 Кілька комп'ютерів на одному кабелі бачать один одного: можна брати чужі файли й переписуватися.
 
-{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+{% include chain.html c="bnc_terminator||pc_case_xt|network_coax_cable:32|pc_case_xt|network_coax_cable:32|pc_case_xt||bnc_terminator" %}
 
 ![Один комп'ютер питає інший командою PING](../images/network.png)
 

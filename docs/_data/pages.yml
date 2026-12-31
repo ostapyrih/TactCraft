@@ -1,10 +1,11 @@
 # The menu, in the order in which one needs the pages.
 - title: {uk: Початок, en: Start here}
   pages:
-    - {id: index, uk: Що ти хочеш зробити?, en: What do you want to do?}
+    - {id: index, uk: Про мод, en: About the mod}
     - {id: first-computer, uk: "Перший комп'ютер", en: Your first computer}
     - {id: connections, uk: Що куди вмикати, en: What goes where}
     - {id: items, uk: Блоки й предмети, en: Blocks and items}
+    - {id: words, uk: Слова простою мовою, en: Words in plain language}
     - {id: problems, uk: Не працює?, en: Not working?}
 - title: {uk: "Комп'ютер", en: Computer}
   pages:

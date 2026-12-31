@@ -3,24 +3,26 @@ description: "How to build your first computer in TactCraft: parts, cables, inst
 ---
 From empty hands to DOS on a hard disk. Click the name of an item for its recipe.
 
+**You will need** a village nearby and 6 emeralds, because a villager sells the system DOS. A word you do not know? Look [here](words.html).
+
 ## 1. Make the parts
 
 | Number | Item | What for |
 |---|---|---|
 | 1 | {% include i.html id="screwdriver" %} | opens the case |
 | 1 | {% include i.html id="pc_case_xt" %} | the rest goes in here |
-| 1 | {% include i.html id="motherboard_xt" %} | |
-| 1 | {% include i.html id="cpu_8086" %} | |
-| 1 | {% include i.html id="bios_chip" %} | |
+| 1 | {% include i.html id="motherboard_xt" %} | the base for the other parts |
+| 1 | {% include i.html id="cpu_8086" %} | runs the programs |
+| 1 | {% include i.html id="bios_chip" %} | starts the computer |
 | 2 | {% include i.html id="ram_256k" %} | 512 KB, enough for every program |
 | 1 | {% include i.html id="card_mda" %} | green text |
 | 1 | {% include i.html id="card_floppy_xt" %} | the floppy drive needs it |
-| 1 | {% include i.html id="floppy_drive_360k" %} | |
+| 1 | {% include i.html id="floppy_drive_360k" %} | reads floppies |
 | 1 | {% include i.html id="card_mfm_xt" %} | the hard disk needs it |
-| 1 | {% include i.html id="hard_drive_mfm_20mb" %} | |
+| 1 | {% include i.html id="hard_drive_mfm_20mb" %} | DOS and programs live here |
 | 1 | {% include i.html id="psu_xt_130w" %} | 63 W do not start a hard disk |
-| 1 | {% include i.html id="monitor_mono" %} | |
-| 1 | {% include i.html id="video_cable" %} | |
+| 1 | {% include i.html id="monitor_mono" %} | the screen |
+| 1 | {% include i.html id="video_cable" %} | from the computer to the monitor |
 | 1 | {% include i.html id="keyboard_xt" %} | has its own cord |
 
 Want colour? Take {% include i.html id="card_cga" %} and {% include i.html id="monitor_color" %} instead of the green pair. They cannot be mixed.
@@ -66,5 +68,7 @@ This takes some minutes, because the disk is as fast as a real one. When you see
 ## Next
 
 - [Using DOS](dos.html), if you have never seen it.
-- [What else to buy](software.html).
+- [Which programs to buy](software.html): begin with the editor `EDIT` on the Office floppy.
+- [What to do next](index.html): telephones, radio, a network.
+- Something wrong? [Not working?](problems.html)
 - A trap for beginners: floppies with programs are **write-protected**. Save your files on the hard disk or on a {% include i.html id="floppy_360k_blank" text="blank floppy" %}.

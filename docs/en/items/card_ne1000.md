@@ -3,7 +3,7 @@ description: "The network card of an XT: shared files and chat between computers
 guides: [network]
 with: [bnc_tee, network_coax_cable, bnc_terminator, floppy_360k_net]
 ---
-{% include chain.html c="bnc_terminator|pc_case_xt|network_coax_cable:32|pc_case_xt|bnc_terminator" %}
+{% include chain.html c="bnc_terminator||pc_case_xt|network_coax_cable:32|pc_case_xt||bnc_terminator" %}
 
 1. Put a card into each computer.
 2. Put a {% include i.html id="bnc_tee" text="T-connector" %} on its port at the back, and the cable on that.

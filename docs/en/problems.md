@@ -11,7 +11,7 @@ Find your message or problem. The search at the top looks here too.
 | Beep! No memory | add {% include i.html id="ram_256k" %} |
 | Beep! No video card | add {% include i.html id="card_mda" %} or {% include i.html id="card_cga" %} |
 | Beep! Two video cards conflict | leave one |
-| The parts need more than the power supply gives | use {% include i.html id="psu_xt_130w" %} |
+| The parts need more than the power supply gives | use {% include i.html id="psu_xt_130w" %}; a 286 and a 386 have their own, [see here](newer-computers.html#three-generations) |
 | No mains power | click the case with a [mains cord](power.html), then a socket. Check that the socket has 230 V |
 | Too hot | let it cool down and [see why](power.html#heat) |
 | Too many computers are running on this server | the [owner of the server](server.html) sets the limit |
@@ -22,7 +22,7 @@ Find your message or problem. The search at the top looks here too.
 - **The monitor is switched off:** it has a power button of its own under the screen. Point at it and you see **Power**.
 - **The monitor has no power:** it needs a mains cord of its own, apart from the computer.
 - **The cord does not fit:** a computer and a monitor need the **earthed** cord and refuse the thin one.
-- **The monitor does not understand the video card:** green works only with MDA, colour only with CGA.
+- **The monitor does not understand the video card:** green works only with MDA, colour only with CGA, EGA with EGA and VGA with VGA.
 
 ## Disks and floppies
 
@@ -93,5 +93,19 @@ Click the port of the network card with an **empty hand**: the game tells you th
 | `LINE 5 BROKEN` in PBX | a pole or box on line 5 is gone |
 | Connected, but no voice | Simple Voice Chat is needed on the server and by both players |
 | The payphone does not call | lift the handset, insert a gold nugget, and only then dial |
+
+## A program is not like in the wiki
+
+After an update of the mod the programs on your disk stay old. Take a new floppy and [install it again](software.html#moving-a-program-to-the-hard-disk).
+
+## Mobile telephone, server, site, archive
+
+They have advice of their own:
+
+- [The telephone has no signal](mobile.html#no-signal)
+- [The server or drive F: does not answer](novak.html#not-working)
+- [A site does not open](sites.html#not-working)
+- [A program is not in the archive](archive.html#give-a-program-to-all-worlds)
+- [The palmtop does not see a drive](palmtop.html#palmtop)
 
 Still stuck? [Write on GitHub](https://github.com/ostapyrih/TactCraft/issues) what you did and what you saw, best with a screenshot.

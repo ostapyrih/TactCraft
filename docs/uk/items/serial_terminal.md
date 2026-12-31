@@ -5,7 +5,7 @@ with: [serial_cable, card_serial, phone_modem, server_tower]
 ---
 {% include chain.html c="serial_terminal|serial_cable:12|server_tower" %}
 
-1. Увімкни термінал у розетку, вистачить тонкого шнура.
+1. Увімкни термінал у розетку, шнур потрібен із заземленням.
 2. З'єднай {% include i.html id="serial_cable" text="кабелем COM" %} з комп'ютером, до **12 блоків**.
 3. Скажи комп'ютеру, що термінал є:
 

@@ -5,7 +5,7 @@ with: [serial_cable, network_utp_cable, phone_modem, radio_modem, network_hub]
 ---
 {% include chain.html c="ender_archive|serial_cable:12|pc_case_xt" %}
 
-1. Plug it into an outlet; the thin cord will do.
+1. Plug it into an outlet, it takes the earthed cord.
 2. Connect it to a computer with a {% include i.html id="serial_cable" %}, start {% include p.html id="comm" %} and press **Enter**: there is the menu.
 3. `list` shows what there is, `get snake` takes a program: then press **Alt+R**.
 

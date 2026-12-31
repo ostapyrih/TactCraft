@@ -19,6 +19,10 @@ hello
 
 The floppy also has a game, `GUESS`, a telephone exchange of your own, `SWITCH`, and `PC.TXT` about the ports of the computer.
 
+## Share a program
+
+Copy it to a floppy, put it into an [ender archive](archive.html), or send it to GitHub with {% include p.html id="repo" %}, and all worlds see it.
+
 ## Controlling devices
 
 Everything on a COM port talks in plain text at 9600 baud. Try it by hand with `TERM` first, then write the program.

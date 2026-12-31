@@ -12,13 +12,15 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 | Cord of VoltCraft | Recipe | For |
 |---|---|---|
 | **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything |
-| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, network hub, microwave dish, charger and palmtop |
+| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, network hub, network switch, microwave dish, charger and palmtop |
 
 **To pull a cord out,** press <kbd>Shift</kbd> + use with an empty hand on the device. You get the cord back.
 
 **The monitor is plugged in apart** from the computer and needs a cord of its own.
 
-The mains feed computers, monitors, printers, radio modems, telephone modems, exchanges, chargers, base stations, repeaters, analysers and jammers. Telephones get theirs from the exchange.
+**The cabinet of a mobile tower** needs a three-phase socket.
+
+Keyboards, mice, antennas, the switch box for 4 computers, poles and boxes are not plugged in. Telephones get their power from the exchange. The page of [each block](items.html) says whether it needs power.
 
 ## When the power fails
 

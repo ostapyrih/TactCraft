@@ -3,24 +3,26 @@ description: "Як скласти перший комп'ютер у TactCraft: �
 ---
 Тут шлях від порожніх рук до DOS на жорсткому диску. Рецепт відкриється, якщо клацнути назву предмета.
 
+**Наперед знадобляться:** село поблизу і 6 смарагдів, бо систему DOS продає селянин. Незнайоме слово? Воно є [тут](words.html).
+
 ## 1. Зроби деталі
 
 | Скільки | Предмет | Для чого |
 |---|---|---|
 | 1 | {% include i.html id="screwdriver" %} | відкрити корпус |
 | 1 | {% include i.html id="pc_case_xt" %} | сюди йде все інше |
-| 1 | {% include i.html id="motherboard_xt" %} | |
-| 1 | {% include i.html id="cpu_8086" %} | |
-| 1 | {% include i.html id="bios_chip" %} | |
+| 1 | {% include i.html id="motherboard_xt" %} | основа для решти деталей |
+| 1 | {% include i.html id="cpu_8086" %} | виконує програми |
+| 1 | {% include i.html id="bios_chip" %} | вмикає комп'ютер |
 | 2 | {% include i.html id="ram_256k" %} | 512 КБ, вистачить для всіх програм |
 | 1 | {% include i.html id="card_mda" %} | зелений текст |
 | 1 | {% include i.html id="card_floppy_xt" %} | без нього дисковод не працює |
-| 1 | {% include i.html id="floppy_drive_360k" %} | |
+| 1 | {% include i.html id="floppy_drive_360k" %} | читає дискети |
 | 1 | {% include i.html id="card_mfm_xt" %} | без нього жорсткий диск не працює |
-| 1 | {% include i.html id="hard_drive_mfm_20mb" %} | |
+| 1 | {% include i.html id="hard_drive_mfm_20mb" %} | тут житимуть DOS і програми |
 | 1 | {% include i.html id="psu_xt_130w" %} | на 63 Вт жорсткий диск не запуститься |
-| 1 | {% include i.html id="monitor_mono" %} | |
-| 1 | {% include i.html id="video_cable" %} | |
+| 1 | {% include i.html id="monitor_mono" %} | екран |
+| 1 | {% include i.html id="video_cable" %} | від комп'ютера до монітора |
 | 1 | {% include i.html id="keyboard_xt" %} | шнур у неї свій |
 
 Хочеш кольоровий екран? Візьми {% include i.html id="card_cga" text="відеокарту CGA" %} і {% include i.html id="monitor_color" text="кольоровий монітор" %} замість зеленої пари. Змішувати їх не можна.
@@ -66,5 +68,7 @@ description: "Як скласти перший комп'ютер у TactCraft: �
 ## Далі
 
 - [Як користуватися DOS](dos.html), якщо бачиш його вперше.
-- [Що купити ще](software.html).
+- [Які програми купити](software.html): почни з редактора `EDIT` на дискеті «Офіс».
+- [Що робити далі](index.html): телефони, радіо, мережа.
+- Щось не так? [Не працює](problems.html).
 - Пастка новачка: дискети з програмами **захищені від запису**. Свої файли зберігай на жорсткому диску або на {% include i.html id="floppy_360k_blank" text="порожній дискеті" %}.
