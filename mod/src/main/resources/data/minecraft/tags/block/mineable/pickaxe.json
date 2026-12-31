@@ -8,6 +8,7 @@
     "tactcraft:kvm_switch",
     "tactcraft:radio_modem",
     "tactcraft:phone_modem",
+    "tactcraft:ender_archive",
     "tactcraft:portable_floppy_drive",
     "tactcraft:antenna_whip",
     "tactcraft:antenna_yagi",

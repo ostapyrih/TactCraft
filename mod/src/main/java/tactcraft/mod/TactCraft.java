@@ -32,6 +32,7 @@ public final class TactCraft {
         bus.addListener(Network::register);
         MainsPower.register(bus);
         ComputerManager.register();
+        tactcraft.mod.archive.Archive.register();
         Seats.register();
         Airwaves.register();
         Repeaters.register();

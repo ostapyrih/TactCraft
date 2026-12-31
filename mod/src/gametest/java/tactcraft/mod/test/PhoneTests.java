@@ -273,7 +273,7 @@ public final class PhoneTests {
         return pc;
     }
 
-    private static PhoneModemBlockEntity modem(ServerPlayer player, BlockPos pos, ExchangeBlockEntity exchange, int line) {
+    static PhoneModemBlockEntity modem(ServerPlayer player, BlockPos pos, ExchangeBlockEntity exchange, int line) {
         player.level().setBlockAndUpdate(pos, Registry.PHONE_MODEM.get().defaultBlockState());
         PhoneModemBlockEntity modem = (PhoneModemBlockEntity) player.level().getBlockEntity(pos);
         hold(player, Registry.PHONE_CABLE);

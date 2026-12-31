@@ -3,7 +3,7 @@
 ;        XFER GET [where] [port 1-4] [/C] [/N]
 ; WHERE is a drive, a directory or a new name for the file. Without it the file keeps its name and goes to the
 ; current directory.
-; /C stops when a telephone modem loses the carrier. /N is for programs that nobody watches: it waits for the other
+; /C stops when a telephone modem loses the carrier it had. /N is for programs that nobody watches: it waits for the other
 ; computer two minutes and never replaces a file.
 ; Esc stops it. Build with emulator/tools/build_dos.sh.
 ;
@@ -11,7 +11,7 @@
 ; program to the other. Each frame holds an AX.25 header and then
 ;     type (1), session (2), number (2), data, CRC (2)
 ; The sender sends up to eight blocks and asks what has arrived. Only missing blocks are sent again.
-;     H  hello      number 0       data: size (4), name (13)
+;     H  hello      number 0       data: size (4), name (13), and perhaps how many files follow (1)
 ;     D  data       number = block data: 128 bytes, fewer in the last block
 ;     P  poll       number = count of this question
 ;     A  answer     number = first missing block   data: bits of the eight blocks from there, count from the poll
@@ -216,6 +216,15 @@ start_port:                 ; the port number at SI, if any
     mov dx, msg_no_port
     jmp fail
 .found:
+    cmp byte [unattended], 0
+    jne .chosen_all
+    mov dx, [base]          ; COMM always asks for /C, but a radio modem has no carrier to lose
+    add dx, 6
+    in al, dx
+    test al, 80h
+    jnz .chosen_all
+    mov byte [needs_carrier], 0
+.chosen_all:
     ret
 
 ; ---- Sending ----
@@ -454,6 +463,12 @@ get_file:
     mov ax, [frame+SESSION]
     mov [session], ax
     mov byte [any_session], 0
+    xor al, al
+    cmp word [length], DATA+17
+    jbe .last
+    mov al, [frame+DATA+17]
+.last:
+    mov [more], al
     mov si, frame+DATA
     mov di, size
     movsw
@@ -564,6 +579,9 @@ get_file:
     cmp byte [unfinished], 0
     jne .timer
     mov ax, 65*SECOND       ; the last answer may be lost, so stay for another question
+    cmp byte [more], 0
+    je .timer
+    mov ax, 30*SECOND
 .timer:
     call set_timer
     call wait_frame
@@ -590,6 +608,16 @@ get_file:
     cmp byte [unfinished], 0
     jne .wait
 .complete:
+    xor ax, ax
+    cmp [more], al
+    je .all_here
+    mov [first], ax
+    mov [have], al
+    mov [hellos], al
+    mov dx, msg_line
+    call print
+    jmp .listen
+.all_here:
     mov dx, msg_done
     jmp success
 .refused:
@@ -1089,6 +1117,7 @@ first       dw 0            ; block that is needed next
 have        db 0            ; which of the eight from there have arrived
 question    db 0
 any_session db 0
+more        db 0            ; files that follow this one
 unfinished  db 0            ; a file that would have to be deleted
 escaped     db 0
 needs_carrier db 0

@@ -1,5 +1,7 @@
 package tactcraft.mod;
 
+import tactcraft.mod.archive.ArchiveBlock;
+import tactcraft.mod.archive.ArchiveBlockEntity;
 import tactcraft.mod.block.ServerRackBlockEntity;
 import tactcraft.mod.block.ServerRackBlock;
 import net.minecraft.world.level.LevelReader;
@@ -194,6 +196,7 @@ public final class Registry {
     /** Holds four servers, a hub and a switch box. */
     public static final DeferredBlock<ServerRackBlock> SERVER_RACK = block("server_rack", () -> new ServerRackBlock(metal()));
     public static final DeferredBlock<TerminalBlock> TERMINAL = block("serial_terminal", () -> new TerminalBlock(plastic()));
+    public static final DeferredBlock<ArchiveBlock> ENDER_ARCHIVE = block("ender_archive", () -> new ArchiveBlock(plastic()));
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
@@ -466,6 +469,8 @@ public final class Registry {
             "server_rack", () -> BlockEntityType.Builder.of(ServerRackBlockEntity::new, SERVER_RACK.get()).build(null));
     public static final Supplier<BlockEntityType<TerminalBlockEntity>> TERMINAL_ENTITY = BLOCK_ENTITIES.register(
             "serial_terminal", () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL.get()).build(null));
+    public static final Supplier<BlockEntityType<ArchiveBlockEntity>> ENDER_ARCHIVE_ENTITY = BLOCK_ENTITIES.register(
+            "ender_archive", () -> BlockEntityType.Builder.of(ArchiveBlockEntity::new, ENDER_ARCHIVE.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(

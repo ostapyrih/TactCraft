@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "tactcraft:block/ender_archive"
+    },
+    "facing=north,on=true": {
+      "model": "tactcraft:block/ender_archive_on"
+    },
+    "facing=east,on=false": {
+      "model": "tactcraft:block/ender_archive",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "tactcraft:block/ender_archive_on",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "tactcraft:block/ender_archive",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "tactcraft:block/ender_archive_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "tactcraft:block/ender_archive",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "tactcraft:block/ender_archive_on",
+      "y": 270
+    }
+  }
+}

@@ -554,7 +554,7 @@ public final class ComputerTests {
     }
 
     /** An ordinary floppy with a copy of the installer on it. */
-    private static ItemStack writableSystemFloppy(GameTestHelper test) {
+    static ItemStack writableSystemFloppy(GameTestHelper test) {
         ItemStack floppy = Registry.FLOPPY_BLANK.toStack();
         UUID id = UUID.randomUUID();
         floppy.set(Registry.DISK_ID.get(), id);

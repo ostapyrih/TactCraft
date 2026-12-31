@@ -99,6 +99,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("archive")) {
+                    server(ClientDemo::buildArchive);
+                    step = 1399;
                 } else if (SHOW.equals("rack")) {
                     server(ClientDemo::buildRack);
                     step = 1299;
@@ -120,6 +123,25 @@ public final class ClientDemo {
                 } else {
                     server(ClientDemo::build);
                 }
+            });
+            case 1400 -> when(true, 60, () -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(60);
+                server(level -> ((tactcraft.mod.block.TerminalBlockEntity) level.getBlockEntity(SERVERS.west(2))).paste("\n"));
+            });
+            case 1401 -> when(true, 80, () -> server(level -> ((tactcraft.mod.block.TerminalBlockEntity) level.getBlockEntity(SERVERS.west(2))).paste("info snake\n")));
+            case 1402 -> when(true, 80, () -> {
+                shoot("archive");
+                server(level -> at(level, SERVERS.getX() - 0.5, -60.6, SERVERS.getZ() + 3.2, 180, 15));
+            });
+            case 1403 -> when(true, 20, () -> {
+                shoot("archive_back");
+                mc.options.hideGui = false;
+                ClientAccess.openTerminal(SERVERS.west(2));
+            });
+            case 1404 -> when(true, 30, () -> {
+                shoot("archive_screen");
+                mc.stop();
             });
             case 1300 -> when(true, 60, () -> {
                 mc.options.hideGui = true;
@@ -964,6 +986,24 @@ public final class ClientDemo {
     }
 
     private static final BlockPos SERVERS = new BlockPos(0, -60, 2);
+
+    /** An archive with a terminal at its cable, and another one with a modem. */
+    private static void buildArchive(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+        ArchiveTests.archive(level, SERVERS);
+        ArchiveTests.archive(level, SERVERS.east(2));
+        level.setBlockAndUpdate(SERVERS.west(2), Registry.TERMINAL.get().defaultBlockState());
+        level.setBlockAndUpdate(SERVERS.east(3), Registry.PHONE_MODEM.get().defaultBlockState());
+        for (int[] ends : new int[][] {{0, -2}, {2, 3}}) {
+            PhoneTests.hold(player, Registry.SERIAL_CABLE);
+            ComputerTests.click(player, SERVERS.east(ends[0]), Direction.SOUTH, 0.2);
+            ComputerTests.click(player, SERVERS.east(ends[1]), Direction.SOUTH, 0.2);
+        }
+        PhoneTests.emptyHand(player);
+        TestPower.connect(level, SERVERS, Direction.NORTH, SERVERS);
+        TestPower.connect(level, SERVERS.west(4), Direction.NORTH, SERVERS.west(2));
+        at(level, SERVERS.getX() + 0.5, -60.2, SERVERS.getZ() - 2.6, 0, 18);
+    }
 
     /** Three servers in a rack with a switch, and a monitor and a hub outside. */
     private static void buildRack(ServerLevel level) {

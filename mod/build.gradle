@@ -11,6 +11,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 evaluationDependsOn(':emulator')
 evaluationDependsOn(':radio')
 evaluationDependsOn(':telephone')
+evaluationDependsOn(':archive')
 
 repositories {
     exclusiveContent {
@@ -35,6 +36,7 @@ neoForge {
             sourceSet project(':emulator').sourceSets.main
             sourceSet project(':radio').sourceSets.main
             sourceSet project(':telephone').sourceSets.main
+            sourceSet project(':archive').sourceSets.main
             sourceSet sourceSets.gametest
         }
     }
@@ -63,9 +65,11 @@ dependencies {
     compileOnly project(':emulator')
     compileOnly project(':radio')
     compileOnly project(':telephone')
+    compileOnly project(':archive')
     gametestCompileOnly project(':emulator')
     gametestCompileOnly project(':radio')
     gametestCompileOnly project(':telephone')
+    gametestCompileOnly project(':archive')
     // Voices over the telephone need Simple Voice Chat, which is optional too. Try it with -PwithVoiceChat.
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.27'
     if (project.hasProperty('withVoiceChat')) {
@@ -102,6 +106,6 @@ processResources {
 }
 
 jar {
-    from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output
+    from project(':emulator').sourceSets.main.output, project(':radio').sourceSets.main.output, project(':telephone').sourceSets.main.output, project(':archive').sourceSets.main.output
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_tactcraft.txt' } }
 }

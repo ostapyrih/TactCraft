@@ -39,7 +39,7 @@ public final class ServerTests {
 
     private static boolean sees(TerminalBlockEntity terminal, String text) { return screen(terminal).contains(text); }
 
-    private static String screen(TerminalBlockEntity terminal) {
+    static String screen(TerminalBlockEntity terminal) {
         byte[] data = terminal.terminal().frame().data();
         StringBuilder screen = new StringBuilder();
         for (int i = 0; i < data.length; i += 2) {
