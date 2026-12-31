@@ -182,8 +182,8 @@ class ArchivePortTest {
     @Test
     void repoWorksInACallAndOnTheAir() {
         try (Catalog catalog = new Catalog(directory.resolve("catalog"), new FakeGitHub(), System::currentTimeMillis,
-                new Catalog.Settings("tactcraft-software", List.of(), List.of(), 1_000_000))) {
-            port = new ArchivePort(library, catalog, () -> 700_000_000_000L, () -> true, null);
+                new Catalog.Settings("tactcraft-software", List.of(), List.of(), 1_000_000, 1_000_000))) {
+            port = new ArchivePort(library, catalog.shelf("port"), () -> 700_000_000_000L, () -> true, null);
             run(ArchivePort.Kind.TELEPHONE, false, 200);
             port.receive("OK\r".getBytes(StandardCharsets.ISO_8859_1));
             run(ArchivePort.Kind.TELEPHONE, true, 100);

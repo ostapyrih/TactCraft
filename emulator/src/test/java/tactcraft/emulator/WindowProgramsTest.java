@@ -72,6 +72,9 @@ class WindowProgramsTest {
             if (i % 4 == 0 && text(c).contains(text)) {
                 return;
             }
+            if (i % 4 == 0) {
+                java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);  // the other threads
+            }
             run(1, c);
             run(1, others);
         }
@@ -149,10 +152,11 @@ class WindowProgramsTest {
     @Test
     void repoInAWindow(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
         var web = new tactcraft.archive.FakeGitHub();
-        try (var catalog = new tactcraft.archive.Catalog(directory, web, System::currentTimeMillis,
-                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000))) {
+        long[] later = {0};
+        try (var catalog = new tactcraft.archive.Catalog(directory, web, () -> System.currentTimeMillis() + later[0],
+                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000, 8_000_000))) {
             var game = new tactcraft.archive.GitHub(web, directory.resolve("key.json"), System::currentTimeMillis, ms -> { });
-            var port = new tactcraft.archive.ArchivePort(new tactcraft.archive.Library(directory.resolve("library"), 4_000_000), catalog,
+            var port = new tactcraft.archive.ArchivePort(new tactcraft.archive.Library(directory.resolve("library"), 4_000_000), catalog.shelf("port"),
                     System::currentTimeMillis, () -> true, web.yes(game, new ArrayList<>()));
             Console c = boot(VideoCard.EGA, "dev.img");
             world = () -> {
@@ -186,6 +190,37 @@ class WindowProgramsTest {
             type(c, "\r");
             see(c, "github.com/Ivan/snake is ready");
             shot(c, "repo");
+            // All programs, more than a screen
+            for (int i = 10; i < 50; i++) {
+                web.push("Olena/game" + i, "x", "GAME.TXT", ("Game " + i).getBytes());
+                web.push("Olena/game" + i, "x", "tactcraft.json", ("{\"name\":\"GAME" + i + "\",\"title\":\"Number " + i + "\",\"files\":[\"GAME.TXT\"]}").getBytes());
+            }
+            later[0] = 3_600_000;
+            run(20, c);  // the command before has to end first
+            alt(c, 0x1E);
+            see(c, " of 4");
+            see(c, "Olena/game10");
+            assertFalse(c.screen().contains("Olena/game49"), c.screen());
+            shot(c, "repo-list");
+            press(c, 0x4F);
+            see(c, "Olena/game49");
+            assertFalse(c.screen().contains("Olena/game10"), c.screen());
+            press(c, 0x47);
+            see(c, "Olena/game10");
+            for (int i = 0; i < 30; i++) {
+                press(c, DOWN);
+            }
+            shot(c, "repo-down");
+            alt(c, 0x21);
+            see(c, "Part of a name");
+            type(c, "number 33\r");
+            see(c, "1 of 1");
+            press(c, ENTER);
+            see(c, "Folder for it");
+            see(c, "B:\\GAME33");
+            press(c, ENTER);
+            see(c, "newest version of Olena/game33");
+            shot(c, "repo-got");
             press(c, ESC);
             see(c, "Editor");
         }

@@ -36,6 +36,10 @@ public final class FakeGitHub implements Http, Web {
     public int hesitates;
     public boolean installed = true;
     private int key, numbers;
+    private boolean stopped;
+
+    /** Whether there is no internet for the readers. */
+    public synchronized void stop(boolean stop) { stopped = stop; }
 
     private String number() { return RepoSession.blob(("number " + ++numbers).getBytes(StandardCharsets.US_ASCII)); }
 
@@ -67,7 +71,10 @@ public final class FakeGitHub implements Http, Web {
     // ---- For readers ----
 
     @Override
-    public synchronized Reply get(URI address, int longest) {
+    public synchronized Reply get(URI address, int longest) throws java.io.IOException {
+        if (stopped) {
+            throw new java.io.IOException("no internet");
+        }
         asked.add("GET " + address);
         if (address.getHost().equals("raw.githubusercontent.com")) {
             String[] parts = address.getPath().substring(1).split("/", 4);

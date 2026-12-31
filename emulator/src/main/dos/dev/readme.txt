@@ -1,21 +1,33 @@
 BORSHLAND PROGRAMMING KIT
 
-This floppy is protected. Copy it first:
+Install it on disk C: go to the floppy and type INSTALL.
 
-    md c:\asm
-    copy b:*.* c:\asm
-    c:
+BASIC IS THE EASY WAY
+
+    cd \basic
+    basic snake         a game. EDIT SNAKE.BAS shows how it is made
+    edit my.bas         write a program of your own
+    basic my            run it
+    basic /c my         make MY.COM, for computers without BASIC
+
+BASIC.TXT has all its words.
+
+THE ASSEMBLER makes the smallest and fastest programs
+
     cd \asm
-
-or make a copy with DISKCOPY and work on that.
-
     edit hello.asm      write a program
     build hello         make hello.com of it
     hello               run it
 
+Without a disk C: this floppy works, too, but it is protected. Make a copy
+with DISKCOPY and work on that.
+
 On the floppy:
 
   EDIT.COM      the editor; F1 shows its keys
+  BASIC.COM     BASIC, by Hayloft Software
+  *.BAS         programs in BASIC: HELLO, GUESS, SNAKE, PICTURE, and SWITCH,
+                which runs a telephone exchange at COM1
   TINYASM.EXE   the assembler, by Oscar Toledo G. (see LICENSE)
   BUILD.BAT     calls it
   HELLO.ASM     the smallest program
@@ -37,4 +49,4 @@ The assembler is a little particular:
   it knows JNB, but not JAE
   a conditional jump reaches 127 bytes, JMP goes everywhere
 
-It takes its time: SWITCH needs MINUTES on an XT.
+It takes its time: SWITCH.ASM needs MINUTES on an XT.

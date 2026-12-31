@@ -3,7 +3,21 @@ HAYLOFT REPO
 Keeps a program on GitHub, where ender archives of all worlds find it.
 You need an ender archive and an account at github.com, which is free.
 
+ALL PROGRAMS
+
+    repo list              what there is, REPO LIST | MORE stops at each page
+    repo list snake        with this word in the name or in the line about it
+    md c:\cave
+    cd \cave
+    repo get cave          its files, into this directory
+
+In MidSoft Vikna VREPO shows them in a window: "All programs".
+
 THE WAY TO THE ARCHIVE
+
+REPO always works through an ender archive, by whatever way there is to it: a
+cable, a telephone, a network, or two radio modems, one at the archive and one
+here. REPO LOGIN says which one it has found.
 
 On a network REPO finds it by itself when NET is running. Without a network
 it takes COM1. If the archive is somewhere else, say where:
@@ -11,6 +25,7 @@ it takes COM1. If the archive is somewhere else, say where:
     set archive=COM2
     set archive=2.250
 
+By radio both modems need the same frequency, speed and mode.
 With a telephone modem call it with COMM first. Leave with Alt+X, the call
 goes on, and start REPO.
 

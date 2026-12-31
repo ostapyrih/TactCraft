@@ -1,6 +1,7 @@
 package tactcraft.archive;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -43,7 +44,10 @@ final class RepoSession {
 
     private final Consumer<byte[]> line;
     private final int id, block, again;
-    private final Catalog catalog;
+    /** Where the archive is, for people. */
+    private final String way;
+    private final Library library;
+    private final Shelf catalog;
     private final Publisher publisher;
     private final Deque<Question> questions = new ArrayDeque<>();
     private int number, waited, silent, idle;
@@ -79,13 +83,16 @@ final class RepoSession {
     /**
      * @param line where frames go
      * @param block bytes that a frame may carry
+     * @param way how the command came
      * @param catalog null without GitHub
      */
-    RepoSession(Consumer<byte[]> line, int id, int block, String command, Catalog catalog, Publisher publisher) {
+    RepoSession(Consumer<byte[]> line, int id, int block, String command, String way, Library library, Shelf catalog, Publisher publisher) {
         this.line = line;
         this.id = id;
         this.block = block;
         again = block < 200 ? 2 * AGAIN : AGAIN;  // the radio
+        this.way = way;
+        this.library = library;
         this.catalog = catalog;
         this.publisher = publisher;
         run(command.strip()).whenComplete((done, problem) -> {
@@ -397,32 +404,60 @@ final class RepoSession {
         String[] words = command.split("\\s+", 2);
         String argument = words.length > 1 ? words[1].strip() : "";
         try {
-            if (catalog == null && !words[0].isEmpty()) {
+            if (catalog == null && !words[0].isEmpty() && !words[0].equalsIgnoreCase("LIST") && !(words[0].equalsIgnoreCase("GET") && argument.indexOf('/') < 0)) {
                 throw no("This archive has no way to GitHub.");
             }
             return switch (words[0].toUpperCase(Locale.ROOT)) {
-                case "LOGIN" -> askPlayer(true).thenCompose(x -> publish(new Publisher.Login())).thenCompose(name -> say("Hello, " + name + "!"));
+                case "LOGIN" -> where().thenCompose(x -> askPlayer(true)).thenCompose(x -> publish(new Publisher.Login())).thenCompose(name -> say("Hello, " + name + "!"));
                 case "LOGOUT" -> askPlayer(false).thenCompose(x -> publish(new Publisher.Logout())).thenCompose(x -> say("The key is deleted."));
                 case "NEW" -> create(argument.toUpperCase(Locale.ROOT));
                 case "STATUS" -> loadExisting().thenCompose(x -> list()).thenCompose(x -> status());
                 case "COMMIT" -> commit(argument.replace("\"", "").strip());
                 case "PULL" -> loadExisting().thenCompose(x -> pull());
                 case "GET" -> get(argument);
+                case "LIST" -> programs(argument.toUpperCase(Locale.ROOT));
                 case "LOG" -> loadExisting().thenCompose(x -> here(catalog.history(address))).thenCompose(lines -> say(String.join("\n", lines)));
-                default -> say("""
+                default -> where().thenCompose(x -> say("""
                         Keeps the program in this directory on GitHub, for all worlds.
                           REPO LOGIN           once, with your account of GitHub
                           REPO NEW NAME        makes a public repository
                           REPO STATUS          what has changed here
                           REPO COMMIT "text"   sends all changes
                           REPO PULL            takes newer files
-                          REPO GET OWNER/NAME  a copy of any program
+                          REPO LIST [word]     programs in the archive
+                          REPO GET NAME        one of them, into this directory
                           REPO LOG             the last commits
-                          REPO LOGOUT""");
+                          REPO LOGOUT"""));
             };
         } catch (Publisher.Problem e) {
             return CompletableFuture.failedFuture(e);
         }
+    }
+
+    /** People should see that everything goes through the archive, and how. */
+    private CompletableFuture<Void> where() { return say("Ender archive: " + way + "."); }
+
+    /** A line for each: what GET wants, and what it is. */
+    private CompletableFuture<Void> programs(String word) {
+        return catalog == null ? listed(word) : here(catalog.refreshed()).thenCompose(x -> listed(word));
+    }
+
+    private CompletableFuture<Void> listed(String word) {
+        TreeMap<String, String> lines = new TreeMap<>();
+        library.programs().stream().filter(p -> p.matches(word)).forEach(p -> lines.put(p.name(), p.title()));
+        if (catalog != null) {
+            catalog.programs().stream().filter(r -> r.program().matches(word) || r.address().toUpperCase(Locale.ROOT).contains(word))
+                    .forEach(r -> lines.put(r.address(), r.program().title()));
+        }
+        if (lines.isEmpty()) {
+            throw no("There are no such programs.");
+        }
+        StringBuilder text = new StringBuilder();
+        lines.forEach((name, title) -> {
+            String line = String.format("%-25s ", name) + title;
+            text.append(line, 0, Math.min(line.length(), 76)).append('\n');
+        });
+        return say(text.toString().stripTrailing());
     }
 
     private CompletableFuture<Void> create(String name) {
@@ -532,18 +567,83 @@ final class RepoSession {
     }
 
     private CompletableFuture<Void> get(String from) {
-        if (!GitHub.isAddress(from)) {
-            throw no("As in REPO GET IVAN/SNAKE. LIST in the archive shows whose programs there are.");
+        Remote one = null;
+        if (from.indexOf('/') < 0) {
+            String name = from.toUpperCase(Locale.ROOT);
+            Program program = library.get(name);
+            if (program != null) {
+                return copy(program);
+            }
+            List<Remote> all = catalog == null ? List.of() : catalog.programs().stream().filter(r -> r.program().name().equals(name)).toList();
+            if (all.size() != 1) {
+                throw no(all.isEmpty() ? "There is no such program. REPO LIST shows all." : "There are several: "
+                        + String.join(", ", all.stream().limit(5).map(Remote::address).toList()));
+            }
+            one = all.getFirst();
+        } else if (!GitHub.isAddress(from)) {
+            throw no("As in REPO GET IVAN/SNAKE. REPO LIST shows all programs.");
         }
+        // The list shows names in capitals, and so does DOS: people may mean the program
+        Remote listed = one != null ? one : catalog.programs().stream().filter(r -> r.owner().equalsIgnoreCase(from.substring(0, from.indexOf('/')))
+                && (r.program().name().equalsIgnoreCase(from.substring(from.indexOf('/') + 1)) || r.address().equalsIgnoreCase(from))).findFirst().orElse(null);
         return load().thenCompose(x -> {
             if (address != null) {
                 throw no("This directory belongs to " + address + " already.");
             }
-            // The list shows names in capitals, and so does DOS: people may mean the program
-            address = catalog.programs().stream().filter(r -> r.owner().equalsIgnoreCase(from.substring(0, from.indexOf('/')))
-                    && r.program().name().equalsIgnoreCase(from.substring(from.indexOf('/') + 1))).map(Remote::address).findFirst().orElse(from);
-            return pull();
+            address = listed == null ? from : listed.address();
+            // The archive keeps it then, for a time without internet
+            return listed == null ? pull() : say("Asking GitHub for " + address + "...").thenCompose(y -> here(catalog.fetch(listed).exceptionally(e -> null)))
+                    .thenCompose(kept -> {
+                        CompletableFuture<Void> done = new CompletableFuture<>();
+                        pull().whenComplete((y, problem) -> {
+                            Throwable cause = problem instanceof CompletionException ? problem.getCause() : problem;
+                            if (problem == null) {
+                                done.complete(null);
+                            } else if (kept == null || commit != null || !known.isEmpty() || cause instanceof Publisher.Problem p && p.getMessage().contains("not show")) {
+                                done.completeExceptionally(cause);
+                            } else {
+                                say("GitHub does not answer, this is the copy that the archive has kept.").thenCompose(z -> copy(kept.files()))
+                                        .whenComplete((z, worse) -> {
+                                            if (worse == null) {
+                                                done.complete(null);
+                                            } else {
+                                                done.completeExceptionally(worse);
+                                            }
+                                        });
+                            }
+                        });
+                        return done;
+                    });
         });
+    }
+
+    /** A program of this world. */
+    private CompletableFuture<Void> copy(Program program) {
+        Map<String, byte[]> files = new TreeMap<>();
+        try {
+            for (String file : program.files().keySet()) {
+                files.put(file, library.read(program, file));
+            }
+        } catch (IOException e) {
+            throw no("The archive cannot read it.");
+        }
+        return copy(files);
+    }
+
+    private CompletableFuture<Void> copy(Map<String, byte[]> files) {
+        return list().thenCompose(x -> copy(files.entrySet().iterator())).thenCompose(x -> say("The files are here."));
+    }
+
+    private CompletableFuture<Void> copy(Iterator<Map.Entry<String, byte[]>> files) {
+        if (!files.hasNext()) {
+            return done();
+        }
+        var next = files.next();
+        Local mine = local.get(next.getKey());
+        CompletableFuture<String> answer = mine == null || mine.size == next.getValue().length && mine.crc == crc(next.getValue())
+                ? CompletableFuture.completedFuture("Y") : question(next.getKey() + " is here already. Replace it (Y/N)? ");
+        return answer.thenCompose(yes -> yes.toUpperCase(Locale.ROOT).startsWith("Y")
+                ? write(next.getKey(), next.getValue()).thenCompose(x -> say("  " + next.getKey())) : done()).thenCompose(x -> copy(files));
     }
 
     private CompletableFuture<Void> pull() {

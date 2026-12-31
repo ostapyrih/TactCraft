@@ -24,9 +24,9 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
 | {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | блокнот, малювалка, калькулятор, годинник, пасьянс, сапер; [лише для Vikna](#програми-для-vikna) |
 | {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | сусідні комп'ютери піктограмами, їхні файли й чат; [лише для Vikna](#програми-для-vikna) |
-| {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `EDIT`, асемблер, приклади, `REPO` |
+| {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `BASIC`, асемблер, приклади, `EDIT`, `REPO` |
 | {% include i.html id="floppy_360k_pbx" %} | Dzvin Systems | 2 | 12 | `PBX` для телефонної станції |
-| {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER` |
+| {% include i.html id="floppy_360k_comm" %} | Hayloft | 2 | 7 | `COMM` для дзвінків модемом, `XFER`, `REPO` |
 | {% include i.html id="floppy_360k_bbs" %} | Hayloft | 3 | 14 | `BBS`, твоя дошка оголошень |
 | {% include i.html id="floppy_360k_operator" %} | Sota Telecom | 2 | 18 | `MSC` і `HLR` для [мобільної мережі](mobile.html) |
 | {% include i.html id="floppy_360k_net" %} | Hayloft | 3 | 10 | [мережа](network.html): спільні файли, чат, міст по радіо |

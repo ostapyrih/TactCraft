@@ -3,21 +3,26 @@ description: "Writing your own programs for the computers and devices of TactCra
 ---
 The computer in this mod is real: it runs the machine code of an 8086. You can write programs of your own and run others that were made for DOS on an XT.
 
-## Your first program
+## Install it
 
-Buy the {% include i.html id="floppy_360k_dev" %} from a programmer of Borshland, insert it into A: and type:
+Buy the {% include i.html id="floppy_360k_dev" text="Programming floppy" %} from the Borshland programmer, put it into A: and type:
 
 ```
-md c:\asm
-copy a:*.* c:\asm
+a:
+install
 c:
-cd \asm
-edit hello.asm
-build hello
-hello
 ```
 
-The floppy also has a game, `GUESS`, a telephone exchange of your own, `SWITCH`, and `PC.TXT` about the ports of the computer.
+It has two languages:
+
+| | {% include p.html id="basic" %} | Assembler, {% include p.html id="build" %} |
+|---|---|---|
+| **For whom** | you have never programmed | you need the fastest and smallest |
+| **Try it** | `cd \basic`, `basic snake` | `cd \asm`, `build hello`, `hello` |
+| **See how it is made** | `edit snake.bas` | `edit hello.asm` |
+| **Finished program** | `basic /c snake` makes `SNAKE.COM` | a `.COM` at once |
+
+The help is next to them: `BASIC.TXT` for the language, `PC.TXT` for the ports of the computer. For windows in Vikna there is only the assembler for now, see `WINDOW`.
 
 ## Share a program
 

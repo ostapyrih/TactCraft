@@ -10,6 +10,6 @@ with: [serial_cable, network_utp_cable, phone_modem, radio_modem, network_hub]
 3. `list` shows what there is, `get snake` takes a program: then press **Alt+R**.
 
 - **On a network:** a {% include i.html id="network_utp_cable" %} to a hub, and `ftp 192.168.1.250` on the computer.
-- **By telephone or radio:** connect a {% include i.html id="phone_modem" %} or a {% include i.html id="radio_modem" %} instead of the computer.
-- Click it with an empty hand: it tells its address and how many programs it has.
-- All archives of a world share one list. Break the block and the programs stay.
+- **By telephone or radio:** connect a {% include i.html id="phone_modem" %} or a {% include i.html id="radio_modem" %} instead of the computer. The computer needs [another one](../archive.html#by-radio).
+- Click it with an empty hand: it tells what is connected, its address and how many programs it has.
+- All archives of a world share one list. Break the block and programs by players stay, but what it kept from GitHub (up to 16 MB) is forgotten.

@@ -249,11 +249,21 @@ class SoftwareTest {
         see("There is no nothing.asm");
         c.type("cls\rbuild switch\r");
         c.await("switch.com is ready", 300);
+        runsAnExchange("switch");
+    }
 
+    /** The same in BASIC, on an XT. */
+    @Test
+    void basicRunsAnExchange() throws Exception {
+        boot("dev.img", Machine.XT_SPEED);
+        runsAnExchange("basic switch");
+    }
+
+    private void runsAnExchange(String program) throws Exception {
         Exchange exchange = new Exchange();
         exchange.start();
-        c.type("switch\r");
-        run(exchange, 40);
+        c.type(program + "\r");
+        run(exchange, 200);
         exchange.hook(0, true);
         run(exchange, 10);
         assertEquals(Tone.DIAL, exchange.tone(0));

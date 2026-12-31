@@ -99,6 +99,26 @@ public final class GitHub {
         Files.deleteIfExists(file);
     }
 
+    /** Whether the key still opens GitHub. The answer is their name, or null when they have to log in again. */
+    public synchronized String check() throws IOException, InterruptedException {
+        try {
+            renew();
+        } catch (Publisher.Problem e) {
+            return null;
+        }
+        Http.Answer answer = send("GET", "/user", null);
+        if (answer.status() == 401) {
+            logout();
+            return null;
+        }
+        String login = text(good(answer, "GitHub does not say who you are"), "login");
+        if (login != null && !login.equals(key.login)) {
+            key.login = login;
+            save();
+        }
+        return login;
+    }
+
     /**
      * Waits until the player has let us in. The answer is their name.
      *

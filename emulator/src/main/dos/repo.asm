@@ -1,4 +1,5 @@
 ; REPO: keeps a program on GitHub, through an ender archive. Usage: REPO command
+;   REPO LIST       REPO GET SNAKE
 ;   REPO LOGIN      REPO NEW SNAKE      REPO COMMIT "Faster snakes"      REPO PULL      REPO without a command shows all
 ; It looks for the archive on the network at number 250 when NET is running, otherwise at COM1. Any other place:
 ;   SET ARCHIVE=COM2      SET ARCHIVE=2.250
@@ -224,6 +225,9 @@ answer:                     ; AL = type, CX bytes at SI. Carry when somebody pre
     lodsb
     mov [result], al
     dec cx
+%ifdef WINDOW
+    call list_ends
+%endif
     call show_text
     mov byte [ends], 1
     jmp .empty
@@ -959,6 +963,10 @@ read_line:                  ; to `typed`. Carry after Esc
 
 show_text:                  ; CX bytes at SI
     jcxz .done
+%ifdef WINDOW
+    cmp byte [listing], 0
+    jne list_text
+%endif
 .next:
     lodsb
     call put

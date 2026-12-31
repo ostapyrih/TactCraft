@@ -4,12 +4,9 @@ description: "Turns a text in assembly language into a program that runs."
 floppies: [dev]
 run: "build hello"
 guides: [programming]
-programs: [edit, term, repo]
+programs: [basic, edit, term, repo]
 ---
 ```
-md c:\asm
-copy a:*.* c:\asm
-c:
 cd \asm
 edit hello.asm
 build hello

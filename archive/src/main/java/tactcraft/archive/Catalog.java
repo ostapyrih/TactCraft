@@ -40,9 +40,10 @@ public final class Catalog implements AutoCloseable {
      * @param topic what authors put on their repositories
      * @param only if not empty, no other owners
      * @param hidden owners, and repositories as owner/name
-     * @param most bytes that fetched programs may take
+     * @param most bytes that all fetched programs may take
+     * @param shelf bytes that those of one archive may take
      */
-    public record Settings(String topic, Collection<String> only, Collection<String> hidden, long most) { }
+    public record Settings(String topic, Collection<String> only, Collection<String> hidden, long most, long shelf) { }
 
     /** The files of a program. @param old whether they are an earlier version, because the new one could not be fetched */
     public record Fetched(Map<String, byte[]> files, boolean old) { }
@@ -52,7 +53,7 @@ public final class Catalog implements AutoCloseable {
     private static final String BLOCKED = RAW + "ostapyrih/TactCraft/main/blocked-software.txt";
     private static final long REFRESH = 15 * 60_000;
     private static final int PAGE = 100, PAGES = 10, LONGEST_PAGE = 4_000_000, MANIFESTS_AT_ONCE = 150;
-    private static final String INDEX = "index.json", MANIFEST = "tactcraft.json", STAMP = ".version";
+    private static final String INDEX = "index.json", SHELVES = "shelves", MANIFEST = "tactcraft.json", STAMP = ".version";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private final Path root;
@@ -107,6 +108,14 @@ public final class Catalog implements AutoCloseable {
 
     public List<Remote> programs() { return programs; }
 
+    /** @param name of the archive, good for a directory */
+    public Shelf shelf(String name) {
+        if (!name.matches("[a-z0-9_-]{1,120}")) {
+            throw new IllegalArgumentException(name);
+        }
+        return new Shelf(this, root.resolve(SHELVES).resolve(name));
+    }
+
     /** Whether GitHub answered the last time. */
     public boolean isReached() { return reached; }
 
@@ -122,6 +131,11 @@ public final class Catalog implements AutoCloseable {
         }
     }
 
+    CompletableFuture<Void> refreshed() {
+        refresh();
+        return later(() -> null);
+    }
+
     private synchronized void notBefore(long time) { next = Math.max(next, time); }
 
     // ---- The list ----
@@ -129,6 +143,12 @@ public final class Catalog implements AutoCloseable {
     private void load() {
         try {
             Files.createDirectories(root);
+            // Up to 0.18 all archives had one shelf
+            try (Stream<Path> old = Files.list(root)) {
+                for (Path directory : (Iterable<Path>) old.filter(d -> d.getFileName().toString().contains("--") && Files.isRegularFile(d.resolve(STAMP)))::iterator) {
+                    delete(directory);
+                }
+            }
             if (Files.exists(root.resolve(INDEX))) {
                 Index index = GSON.fromJson(Files.readString(root.resolve(INDEX)), Index.class);
                 for (Known k : index.repositories) {
@@ -320,8 +340,13 @@ public final class Catalog implements AutoCloseable {
         });
     }
 
-    CompletableFuture<byte[]> content(Snapshot from, Source file) {
+    CompletableFuture<byte[]> content(Snapshot from, Source file, Path shelf) {
         return later(() -> {
+            Map<String, byte[]> kept = kept(place(shelf, from.address.substring(0, from.address.indexOf('/')), from.address.substring(from.address.indexOf('/') + 1)));
+            byte[] same = kept == null ? null : kept.get(file.path.substring(from.folder.length()).toUpperCase(Locale.ROOT));
+            if (same != null && RepoSession.blob(same).equals(file.sha)) {
+                return same;
+            }
             Web.Reply reply = web.get(at(from.address, from.commit, file.path), Library.LARGEST_PROGRAM);
             if (reply.status() != 200 || !RepoSession.blob(reply.body()).equals(file.sha)) {
                 throw new IOException("no " + file.path);
@@ -393,12 +418,29 @@ public final class Catalog implements AutoCloseable {
 
     // ---- Files ----
 
-    /** Fetches a program, or takes it from the disk. Fails without either. */
-    public CompletableFuture<Fetched> fetch(Remote program) { return later(() -> take(program)); }
+    CompletableFuture<Fetched> fetch(Remote program, Path shelf) { return later(() -> take(program, shelf)); }
 
-    private Fetched take(Remote program) throws IOException, InterruptedException {
-        // GitHub does not tell capital letters apart, a disk may
-        Path directory = root.resolve((program.owner() + "--" + program.repository()).toLowerCase(Locale.ROOT));
+    void clear(Path shelf) {
+        run(() -> {
+            if (!Files.isDirectory(shelf)) {
+                return;
+            }
+            try (Stream<Path> programs = Files.list(shelf)) {
+                for (Path directory : (Iterable<Path>) programs::iterator) {
+                    delete(directory);
+                }
+                Files.delete(shelf);
+            } catch (IOException e) {
+                // The oldest go anyway when there is no room
+            }
+        });
+    }
+
+    /** GitHub does not tell capital letters apart, a disk may. */
+    private static Path place(Path shelf, String owner, String repository) { return shelf.resolve((owner + "--" + repository).toLowerCase(Locale.ROOT)); }
+
+    private Fetched take(Remote program, Path shelf) throws IOException, InterruptedException {
+        Path directory = place(shelf, program.owner(), program.repository());
         String stamp = program.pushed() + "\n" + String.join("\n", new TreeMap<>(program.paths()).values());
         Map<String, byte[]> kept = kept(directory);
         if (kept != null && Files.readString(directory.resolve(STAMP)).equals(stamp)) {
@@ -423,7 +465,7 @@ public final class Catalog implements AutoCloseable {
             throw e;
         }
         try {
-            keep(directory, files, stamp);
+            keep(shelf, directory, files, stamp);
         } catch (IOException e) {
             // A full disk is no reason not to give it
         }
@@ -448,10 +490,12 @@ public final class Catalog implements AutoCloseable {
         return files.isEmpty() ? null : files;
     }
 
-    private void keep(Path directory, Map<String, byte[]> files, String stamp) throws IOException {
+    private void keep(Path shelf, Path directory, Map<String, byte[]> files, String stamp) throws IOException {
         long size = files.values().stream().mapToLong(f -> f.length).sum();
         delete(directory);
-        makeRoom(size);
+        Files.createDirectories(shelf);
+        makeRoom(shelf, size, settings.shelf);
+        makeRoom(root.resolve(SHELVES), size, settings.most);
         Files.createDirectories(directory);
         for (var file : files.entrySet()) {
             Files.write(directory.resolve(file.getKey()), file.getValue());
@@ -461,11 +505,11 @@ public final class Catalog implements AutoCloseable {
     }
 
     /** Drops what nobody has asked for the longest. */
-    private void makeRoom(long size) throws IOException {
+    private static void makeRoom(Path where, long size, long most) throws IOException {
         record Old(Path directory, long used, long size) { }
         List<Old> all = new ArrayList<>();
-        try (Stream<Path> directories = Files.list(root)) {
-            for (Path directory : (Iterable<Path>) directories.filter(Files::isDirectory)::iterator) {
+        try (Stream<Path> directories = Files.walk(where, 2)) {
+            for (Path directory : (Iterable<Path>) directories.filter(d -> d.getFileName().toString().contains("--") && Files.isDirectory(d))::iterator) {
                 long bytes = 0;
                 try (Stream<Path> files = Files.list(directory)) {
                     for (Path file : (Iterable<Path>) files::iterator) {
@@ -479,7 +523,7 @@ public final class Catalog implements AutoCloseable {
         all.sort(Comparator.comparingLong(Old::used));
         long total = size + all.stream().mapToLong(Old::size).sum();
         for (Old old : all) {
-            if (total <= settings.most) {
+            if (total <= most) {
                 return;
             }
             delete(old.directory);

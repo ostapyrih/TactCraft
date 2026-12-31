@@ -134,7 +134,7 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play build repo'''.split()
+    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo'''.split()
 FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev'.split()
 
 

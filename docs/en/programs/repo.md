@@ -1,7 +1,7 @@
 ---
 heading: "REPO"
 description: "A small Git: puts your program on GitHub right from a computer in the game, for all worlds."
-floppies: [dev]
+floppies: [dev, comm]
 run: "repo status"
 with: [ender_archive]
 guides: [archive, programming]
@@ -15,7 +15,7 @@ You need an {% include i.html id="ender_archive" %} and a free account on [GitHu
 | Command | What happens |
 |---|---|
 | `md c:\snake`, `cd c:\snake` | each program has a directory of its own, put its files there |
-| `repo login` | once. The game shows a code, and you type it on the page of GitHub |
+| `repo login` | once. The game shows a code, and you type it on the page of GitHub. After that the game knows you, on every computer of the world |
 | `repo new snake` | makes a public repository |
 | `repo commit "First"` | sends all files |
 
@@ -28,7 +28,8 @@ Within half an hour the archives of all worlds show the program.
 | `repo status` | what has changed in the directory |
 | `repo commit "Faster"` | a new version with all changes |
 | `repo pull` | takes what is newer on GitHub, for example from your real computer |
-| `repo get ivan/cave` | a copy of somebody's program, in an empty directory |
+| `repo list`, `repo list snake` | all programs, or those with a word in the name or description. `repo list \| more` stops at each page |
+| `repo get cave` | a copy of a program, in an empty directory. When there are several: `repo get ivan/cave` |
 | `repo log` | the last versions |
 | `repo logout` | deletes the key |
 
@@ -44,12 +45,24 @@ The game itself asks before a login, a new repository and every commit. **You ha
 - **GitHub wants you to install the app TactCraft?** Choose **Only select repositories**: then it sees those and the ones that it made itself. You can take the access back in the settings of GitHub.
 - **Everything is public.** Keep nothing secret in the directory.
 
+## All programs in a window
+
+In Vikna open the icon **GitHub** and click **All programs**.
+
+| Key | What it does |
+|---|---|
+| arrows, <kbd>PgUp</kbd>, <kbd>PgDn</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | move through the list |
+| <kbd>Alt</kbd>+<kbd>F</kbd> | looks for a word |
+| <kbd>Enter</kbd> or a double click | takes it, after asking for a folder |
+
 ## Where the archive is
+
+`REPO` always goes **through an ender archive** and does not work without one. `repo login` says how it got there, for example `Ender archive: by radio.`
 
 | Connected by | What to do |
 |---|---|
 | network, with `NET` running | nothing, `REPO` finds it |
-| a cable or a radio modem at COM1 | nothing |
+| a cable or a radio modem at COM1 | nothing. Radio needs [two modems](../archive.html#by-radio) |
 | anything else | `set archive=COM2` or `set archive=2.250` |
 | telephone | call with `COMM`, leave with <kbd>Alt</kbd>+<kbd>X</kbd>, the call goes on, and start `REPO` |
 

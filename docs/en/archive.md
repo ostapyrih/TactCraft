@@ -16,6 +16,20 @@ The {% include i.html id="ender_archive" %} is a library of programs that player
 
 The serial port has one conversation: while somebody takes a program, others wait. Use the network for big programs, they take long by telephone and radio.
 
+## By radio
+
+You need **two** {% include i.html id="radio_modem" text="radio modems" %}: one at the archive, one at the computer.
+
+{% include chain.html c="ender_archive|serial_cable:12|radio_modem" %}
+{% include chain.html c="radio_modem|serial_cable:12|pc_case_xt" %}
+
+1. Plug both modems and the archive into outlets.
+2. Click each modem and set **the same** frequency, speed and mode.
+3. Click the archive with an empty hand: it has to say that it is connected by a radio modem.
+4. Type `repo login` or `repo list` at the computer. The first line has to be `Ender archive: by radio.`
+
+Commands and files go this way: computer → two modems → archive → GitHub. Only the window for the login is opened by the game itself, because you type your password on the page of GitHub.
+
 ## Commands
 
 | Command | What it does |
@@ -79,4 +93,11 @@ Within half an hour the archives of all worlds show it. For a new version just c
 
 Programs run only inside the computer in the game and cannot reach your real one. But **nobody checks them**: a bad program can damage files on a disk in the game. Look who the author is, and keep copies of what matters.
 
-Without the internet everything that the archive has fetched before still works. Settings for the owner: [for server owners](server.html).
+## What the archive remembers
+
+- **Each archive has 16 MB of its own** for what it took from GitHub. While the version is the same, it gives its copy and does not fetch it again.
+- The copy works without the internet, too.
+- When it is full, what nobody has taken for the longest time goes.
+- Break the archive, and its memory is empty. Programs by players of your world belong to all archives and stay.
+
+ Settings for the owner: [for server owners](server.html).

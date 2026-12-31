@@ -26,11 +26,11 @@ public final class FtpServer {
 
     private final IpHost host;
     private final Library library;
-    private final Catalog catalog;
+    private final Shelf catalog;
     private final List<Session> sessions = new ArrayList<>();
 
     /** @param catalog programs from GitHub, or null */
-    public FtpServer(IpHost host, Library library, Catalog catalog) {
+    public FtpServer(IpHost host, Library library, Shelf catalog) {
         this.host = host;
         this.library = library;
         this.catalog = catalog;

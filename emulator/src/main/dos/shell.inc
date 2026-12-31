@@ -2115,6 +2115,7 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
 ; name of the file, icon, title; 80h: when it is there, the next one is left out
 known:
             db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0, 0
+            db 'BASIC.COM', 0, 0, 0, 0, ICON_PROGRAM, 'BASIC', 0, 0, 0, 0, 0, 0, 0, 0
             db 'TERM.COM', 0, 0, 0, 0, 0, ICON_TERMINAL, 'Terminal', 0, 0, 0, 0, 0
 %ifdef POINTER
             db 'VCOMM.COM', 0, 0, 0, 0, ICON_PHONE+80h, 'Modem calls', 0, 0

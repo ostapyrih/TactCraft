@@ -290,6 +290,15 @@
     },
     "en": "Gives a terminal the same DOS prompt that the screen of the computer has.",
     "uk": "Дає терміналу той самий командний рядок DOS, що й на екрані комп'ютера."
+   },
+   {
+    "id": "repo",
+    "name": {
+     "en": "REPO",
+     "uk": "REPO"
+    },
+    "en": "A small Git: puts your program on GitHub right from a computer in the game, for all worlds.",
+    "uk": "Маленький Git: викладає твою програму на GitHub прямо з комп'ютера в грі, для всіх світів."
    }
   ]
  },
@@ -610,6 +619,15 @@
     },
     "en": "A text editor for letters, notices, settings and programs of your own.",
     "uk": "Текстовий редактор: листи, оголошення, налаштування та власні програми."
+   },
+   {
+    "id": "basic",
+    "name": {
+     "en": "BASIC",
+     "uk": "BASIC"
+    },
+    "en": "The easiest language: you write ordinary words, and the computer does them. Begin with this one.",
+    "uk": "Найпростіша мова: пишеш звичайні слова, і комп'ютер їх виконує. З неї варто почати."
    },
    {
     "id": "build",

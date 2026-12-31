@@ -1,0 +1,79 @@
+HAYLOFT BASIC
+
+    basic                 a prompt: a line works at once, HELP shows more
+    basic snake           runs SNAKE.BAS
+    basic /c snake        makes SNAKE.COM, which runs without BASIC
+
+Write programs in EDIT and end their names with .BAS. Lines need no numbers.
+Where GOTO and GOSUB go to, there is a name with a colon, or a number:
+
+    again:
+    PRINT "Hello"
+    GOTO again
+
+Several statements in one line have a colon between them. What comes after '
+is only for people. Small and capital letters are the same.
+
+NUMBERS AND TEXTS
+Numbers are whole, from -2147483648 to 2147483647: 7 / 2 is 3, 7 MOD 2 is 1.
+&H1F is a number in hex. Names of texts end with $, a text has up to 255
+letters: name$ = "Olena". Signs, the strongest first:
+
+    * /     MOD     + -     = <> < > <= >=     NOT     AND     OR XOR
+
++ joins texts, and = < > compare them. What is true is -1, what is false 0.
+DIM a(100), map(20, 10), n$(5) makes arrays. Up to 10 they need no DIM.
+
+THE SCREEN
+    PRINT a; b, "text"    ; right behind it, comma: the next column. At the
+                          end ; stays in the line
+    INPUT "Age"; n        asks. INPUT "Age: ", n without a question mark
+    LINE INPUT a$         a whole line with its commas
+    CLS    LOCATE row, column    COLOR letters, paper
+    SCREEN 1              4 colours, 320 x 200. 2: fine, 640 x 200
+                          13: 256 colours, VGA only. 0: text again
+    PSET (x, y), colour           POINT(x, y) looks what is there
+    LINE (x, y)-(x, y), colour    and , B for a box, , BF for a full one
+    CIRCLE (x, y), radius, colour
+
+WHERE IT GOES ON
+    IF a = 1 THEN PRINT "one" ELSE PRINT "more"
+    IF a = 1 THEN         or with many lines, ELSEIF b THEN, ELSE
+    END IF
+    FOR i = 1 TO 10 STEP 2 ... NEXT i
+    WHILE a < 5 ... WEND
+    DO ... LOOP UNTIL a = 5       also DO WHILE, DO UNTIL, LOOP WHILE
+    EXIT FOR    EXIT DO    EXIT WHILE
+    GOTO again   GOSUB draw ... RETURN   ON a GOTO one, two   END
+
+NUMBERS
+    RND(6)                1 to 6       ABS(n)  SGN(n)  VAL("12")
+    LEN(a$)  ASC(a$)      INSTR(a$, "x") where it is, 0 when it is not
+    TIMER                 seconds since midnight. TICKS: 18 each second
+
+TEXTS
+    LEFT$(a$, 3)  RIGHT$(a$, 3)  MID$(a$, 2, 3)  UCASE$(a$)  LCASE$(a$)
+    CHR$(65)  STR$(n)  HEX$(n)  SPACE$(5)  STRING$(5, "*")
+    INKEY$                the key that waits, or "". Arrows and F keys are two
+                          letters: CHR$(0) and their scan code
+    TIME$  DATE$  COMMAND$ (what is behind the name of the program)
+
+DATA IN THE PROGRAM
+    DATA 5, apple         READ n, a$        RESTORE name
+
+FILES AND PORTS
+    OPEN "NOTES.TXT" FOR OUTPUT AS #1      also INPUT and APPEND
+    PRINT #1, a$     INPUT #1, a$     LINE INPUT #1, a$     EOF(1)
+    CLOSE #1
+    OPEN "COM1" AS #1     a serial port, 9600 baud: a telephone exchange,
+                          a modem, a radio modem, another computer
+    LOC(1)                how many letters have come
+    INPUT$(1, #1)         waits for one letter and takes it
+SWITCH.BAS runs a telephone exchange that way.
+
+THE REST
+    SOUND 440, 18         440 Hz for a second        BEEP
+    SLEEP 2               two seconds                PAUSE 1   a tick
+    SHELL "DIR"           a command of DOS           RANDOMIZE 5
+    PEEK(segment, address)  POKE segment, address, n  INP(port)  OUT port, n
+Ctrl+C stops a program. The PRINTER is a file, too: OPEN "PRN" FOR OUTPUT AS #1

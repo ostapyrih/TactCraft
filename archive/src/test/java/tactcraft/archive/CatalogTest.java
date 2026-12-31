@@ -50,9 +50,9 @@ class CatalogTest {
         return new Web.Reply(page == null ? 404 : 200, Map.of(), page == null ? new byte[0] : page);
     };
 
-    private void open(List<String> only, List<String> hidden, long most) {
+    private void open(List<String> only, List<String> hidden, long most, long shelf) {
         close();
-        catalog = new Catalog(directory, web, () -> now, new Catalog.Settings("tactcraft-software", only, hidden, most));
+        catalog = new Catalog(directory, web, () -> now, new Catalog.Settings("tactcraft-software", only, hidden, most, shelf));
     }
 
     @AfterEach
@@ -74,7 +74,7 @@ class CatalogTest {
     private void settle() throws Exception {
         Remote nobody = Remote.read("a", "b", "x", 0, 0, "{\"name\":\"X\",\"title\":\"x\",\"files\":[\"X\"]}");
         boolean before = offline;
-        assertThrows(ExecutionException.class, () -> catalog.fetch(nobody).get(10, TimeUnit.SECONDS));
+        assertThrows(ExecutionException.class, () -> catalog.shelf("one").fetch(nobody).get(10, TimeUnit.SECONDS));
         offline = before;
     }
 
@@ -95,21 +95,21 @@ class CatalogTest {
     @Test
     void findsByTopicAndKeepsWhatItHasFetched() throws Exception {
         snake();
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         Remote snake = catalog.programs().getFirst();
         assertEquals("SNAKE by Ivan 1.2 MIT 3", snake.program().name() + " by " + snake.program().author() + " " + snake.version() + " " + snake.licence() + " " + snake.stars());
         assertTrue(asked.getFirst().contains("q=topic:tactcraft-software&"), asked.getFirst());
-        Catalog.Fetched files = catalog.fetch(snake).get(10, TimeUnit.SECONDS);
+        Catalog.Fetched files = catalog.shelf("one").fetch(snake).get(10, TimeUnit.SECONDS);
         assertEquals("code", new String(files.files().get("SNAKE.COM")));
         assertEquals(2, files.files().size());
         // Without the internet and after a restart
         offline = true;
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         assertFalse(catalog.isReached());
         assertEquals("Ivan/Snake.Game", names());
-        files = catalog.fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
+        files = catalog.shelf("one").fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
         assertEquals("text", new String(files.files().get("README.TXT")));
         assertFalse(files.old());
     }
@@ -117,9 +117,9 @@ class CatalogTest {
     @Test
     void asksOnlyForWhatHasChanged() throws Exception {
         snake();
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
-        catalog.fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
+        catalog.shelf("one").fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
         asked.clear();
         catalog.refresh();
         settle();
@@ -130,9 +130,9 @@ class CatalogTest {
         repository("Ivan/Snake.Game", "2026-06-01T10:00:00Z", 4, "{\"name\":\"SNAKE\",\"title\":\"Eats pears\",\"version\":2,\"files\":[\"SNAKE2.COM\"]}");
         search();
         assertEquals("Eats pears", catalog.programs().getFirst().program().title());
-        assertTrue(catalog.fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS).old());
+        assertTrue(catalog.shelf("one").fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS).old());
         pages.put(RAW + "Ivan/Snake.Game/HEAD/SNAKE2.COM", new byte[] {1});
-        Catalog.Fetched files = catalog.fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
+        Catalog.Fetched files = catalog.shelf("one").fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
         assertEquals("[SNAKE2.COM] false", files.files().keySet() + " " + files.old());
         // The author has taken the topic away
         repositories.clear();
@@ -152,7 +152,7 @@ class CatalogTest {
         repository("a/bare", "2026-05-01T10:00:00Z", 0, "");
         pages.remove(RAW + "a/bare/HEAD/tactcraft.json");
         snake();
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         assertEquals("Ivan/Snake.Game", names());
         for (String each : repositories.keySet()) {
@@ -165,14 +165,14 @@ class CatalogTest {
         snake();
         repository("Bad/One", "2026-05-01T10:00:00Z", 0, "{\"name\":\"ONE\",\"title\":\"x\",\"files\":[\"X.COM\"]}");
         repository("Olha/Two", "2026-05-01T10:00:00Z", 0, "{\"name\":\"TWO\",\"title\":\"x\",\"files\":[\"X.COM\"]}");
-        open(List.of(), List.of("bad", "olha/two"), 5_000_000);
+        open(List.of(), List.of("bad", "olha/two"), 5_000_000, 5_000_000);
         search();
         assertEquals("Ivan/Snake.Game", names());
-        open(List.of("olha"), List.of(), 5_000_000);
+        open(List.of("olha"), List.of(), 5_000_000, 5_000_000);
         search();
         assertEquals("Olha/Two", names());
         pages.put(RAW + "ostapyrih/TactCraft/main/blocked-software.txt", "# bad ones\nOLHA/two\n".getBytes(StandardCharsets.UTF_8));
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         assertEquals("Bad/One Ivan/Snake.Game", names());
     }
@@ -180,7 +180,7 @@ class CatalogTest {
     @Test
     void waitsWhenGitHubSaysSo() throws Exception {
         snake();
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         refusal = new Web.Reply(403, Map.of("x-ratelimit-remaining", "0", "x-ratelimit-reset", String.valueOf(now / 1000 + 7200)), new byte[0]);
         search();
@@ -200,17 +200,17 @@ class CatalogTest {
         for (String name : List.of("ONE", "TWO", "THREE")) {
             repository("a/" + name, "2026-05-01T10:00:00Z", 0, "{\"name\":\"" + name + "\",\"title\":\"x\",\"files\":[\"X.COM\"]}", "X.COM", big);
         }
-        open(List.of(), List.of(), 1000);
+        open(List.of(), List.of(), 1000, 1000);
         search();
         for (Remote each : catalog.programs()) {
             now += 1000;
-            catalog.fetch(each).get(10, TimeUnit.SECONDS);
+            catalog.shelf("one").fetch(each).get(10, TimeUnit.SECONDS);
         }
         offline = true;
         int kept = 0;
         for (Remote each : catalog.programs()) {
             try {
-                catalog.fetch(each).get(10, TimeUnit.SECONDS);
+                catalog.shelf("one").fetch(each).get(10, TimeUnit.SECONDS);
                 kept++;
             } catch (ExecutionException e) {
                 assertEquals("ONE", each.program().name());
@@ -220,14 +220,51 @@ class CatalogTest {
     }
 
     @Test
+    void eachArchiveHasAShelfOfItsOwn() throws Exception {
+        String big = "x".repeat(400);
+        for (String name : List.of("ONE", "TWO", "THREE")) {
+            repository("a/" + name, "2026-05-01T10:00:00Z", 0, "{\"name\":\"" + name + "\",\"title\":\"x\",\"files\":[\"X.COM\"]}", "X.COM", big);
+        }
+        java.nio.file.Files.createDirectories(directory.resolve("old--one"));
+        java.nio.file.Files.writeString(directory.resolve("old--one/.version"), "x");
+        open(List.of(), List.of(), 2000, 1000);
+        search();
+        assertFalse(java.nio.file.Files.exists(directory.resolve("old--one")), "the common shelf of earlier versions");
+        Shelf left = catalog.shelf("left"), right = catalog.shelf("right");
+        for (Remote each : catalog.programs()) {
+            now += 1000;
+            left.fetch(each).get(10, TimeUnit.SECONDS);
+        }
+        right.fetch(catalog.programs().getFirst()).get(10, TimeUnit.SECONDS);
+        offline = true;
+        assertEquals(List.of(1, 2), List.of(kept(right), kept(left)));
+        left.clear();
+        settle();
+        assertEquals(List.of(1, 0), List.of(kept(right), kept(left)));
+    }
+
+    private int kept(Shelf shelf) throws Exception {
+        int kept = 0;
+        for (Remote each : catalog.programs()) {
+            try {
+                shelf.fetch(each).get(10, TimeUnit.SECONDS);
+                kept++;
+            } catch (ExecutionException e) {
+                // not there
+            }
+        }
+        return kept;
+    }
+
+    @Test
     void callersSeeThemInTheMenu() throws Exception {
         snake();
         repository("Olha/other", "2026-05-02T10:00:00Z", 9, "{\"name\":\"SNAKE\",\"title\":\"Another one\",\"files\":[\"S.COM\"]}", "S.COM", "olha");
         repository("Olha/broken", "2026-05-02T10:00:00Z", 9, "{}");
-        open(List.of(), List.of(), 5_000_000);
+        open(List.of(), List.of(), 5_000_000, 5_000_000);
         search();
         Library library = new Library(directory.resolve("own"), 4_000_000);
-        ArchivePort port = new ArchivePort(library, catalog, () -> now, () -> true, null);
+        ArchivePort port = new ArchivePort(library, catalog.shelf("port"), () -> now, () -> true, null);
         port.tick(ArchivePort.Kind.COMPUTER, false);  // plugs the cable in
         say(port, "");
         String list = say(port, "list");

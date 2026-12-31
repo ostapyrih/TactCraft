@@ -37,7 +37,7 @@ public final class ArchivePort {
 
     private final Library library;
     /** Programs from GitHub, or null. */
-    private final Catalog catalog;
+    private final Shelf catalog;
     private final LongSupplier clock;
     private final BooleanSupplier takesPrograms;
     private final Publisher publisher;
@@ -72,7 +72,7 @@ public final class ArchivePort {
      * @param clock milliseconds since 1970
      * @param publisher for REPO
      */
-    public ArchivePort(Library library, Catalog catalog, LongSupplier clock, BooleanSupplier takesPrograms, Publisher publisher) {
+    public ArchivePort(Library library, Shelf catalog, LongSupplier clock, BooleanSupplier takesPrograms, Publisher publisher) {
         this.publisher = publisher;
         this.takesPrograms = takesPrograms;
         this.library = library;
@@ -362,7 +362,12 @@ public final class ArchivePort {
         end();
         session = true;
         int block = kind == Kind.RADIO ? 128 : 255;
-        repo = new RepoSession(out::writeBytes, message.session(), block, RepoSession.command(message), catalog, publisher);
+        repo = new RepoSession(out::writeBytes, message.session(), block, RepoSession.command(message),
+                switch (kind) {
+                    case RADIO -> "by radio";
+                    case TELEPHONE -> "by telephone";
+                    default -> "at the other end of the cable";
+                }, library, catalog, publisher);
     }
 
     /** Somebody has said something on the radio. */

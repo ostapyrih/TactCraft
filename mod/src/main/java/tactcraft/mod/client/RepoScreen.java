@@ -1,7 +1,10 @@
 package tactcraft.mod.client;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -23,6 +26,8 @@ final class RepoScreen extends Screen {
     private final Publisher.Task task;
     private Step step = Step.ASK;
     private GitHub.Code code;
+    /** Whether the player wants another account than the saved one. */
+    private volatile boolean other;
     private boolean answered;
     private volatile boolean stopped;
     private final List<FormattedCharSequence> lines = new ArrayList<>();
@@ -49,6 +54,12 @@ final class RepoScreen extends Screen {
             case ASK -> {
                 describe();
                 buttons.add(button(CommonComponents.GUI_YES, this::start));
+                if (task instanceof Publisher.Login && RepoClient.gitHub().login() != null) {
+                    buttons.add(button(Component.translatable("gui.tactcraft.repo_other"), () -> {
+                        other = true;
+                        start();
+                    }));
+                }
                 buttons.add(button(CommonComponents.GUI_NO, this::onClose));
             }
             case WORK -> {
@@ -86,7 +97,14 @@ final class RepoScreen extends Screen {
 
     private void describe() {
         switch (task) {
-            case Publisher.Login x -> line("login");
+            case Publisher.Login x -> {
+                if (RepoClient.gitHub().login() != null) {
+                    line("known", RepoClient.gitHub().login());
+                    line("beware");
+                    return;
+                }
+                line("login");
+            }
             case Publisher.Logout x -> line("logout");
             case Publisher.Create create -> {
                 line("create");
@@ -124,7 +142,7 @@ final class RepoScreen extends Screen {
                 throw new Publisher.Problem("You stopped it.");
             }
             return switch (task) {
-                case Publisher.Login x -> gitHub.login(shown -> minecraft.execute(() -> {
+                case Publisher.Login x -> login(gitHub, shown -> minecraft.execute(() -> {
                     code = shown;
                     if (!answered) {
                         go(Step.CODE);
@@ -147,6 +165,12 @@ final class RepoScreen extends Screen {
                 finish(problem == null, problem == null ? text : problem.getMessage());
             }
         });
+    }
+
+    /** The page of GitHub only when the saved key does not fit any more. */
+    private String login(GitHub gitHub, Consumer<GitHub.Code> show, BooleanSupplier stopped) throws IOException, InterruptedException {
+        String known = other || gitHub.login() == null ? null : gitHub.check();
+        return known != null ? known : gitHub.login(show, stopped);
     }
 
     private void finish(boolean good, String text) {

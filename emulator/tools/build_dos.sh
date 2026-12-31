@@ -69,6 +69,8 @@ assemble comm
 assemble_window comm
 assemble xfer
 assemble remote
+assemble repo          # to take programs from an ender archive
+assemble_window repo
 build_floppy comm HAYLOFTCOMM comm/install.bat remote.asm comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
 assemble bbs
 assemble_window bbs
@@ -77,10 +79,12 @@ build_floppy bbs HAYLOFT_BBS bbs/install.bat bbs.asm bbslines.inc bbswin.inc pan
 assemble edit
 assemble repo
 assemble_window repo
+assemble basic
 cp tools/tinyasm/TINYASM.EXE "$work/disk/"
 # Tinyasm wants numbers like 0x4C00
 sed -E 's/\b([0-9][0-9A-F]*)h\b/0x\1/g; s/$/\r/' src/main/dos/vikna.inc > "$work/disk/VIKNA.INC"
-build_floppy dev BORSHLAND dev/readme.txt dev/repo.txt dev/build.bat dev/hello.asm dev/window.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \
+build_floppy dev BORSHLAND dev/readme.txt dev/install.bat dev/basic/basic.txt dev/basic/hello.bas dev/basic/guess.bas \
+    dev/basic/snake.bas dev/basic/picture.bas dev/basic/switch.bas dev/repo.txt dev/build.bat dev/hello.asm dev/window.asm dev/guess.asm dev/switch.asm dev/comport.inc dev/pc.txt \
     exchange.txt modem.txt ../../../tools/tinyasm/LICENSE
 assemble edit
 build_floppy office MIDSOFT office/readme.txt office/letter.txt office/prices.txt

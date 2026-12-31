@@ -26,6 +26,7 @@ class RepoTest {
     private final FakeGitHub web = new FakeGitHub();
     private final List<Publisher.Task> seen = java.util.Collections.synchronizedList(new ArrayList<>());
     private Catalog catalog;
+    private Library library;
     private ArchivePort port;
     private Console c;
     private int lose, count;
@@ -33,9 +34,10 @@ class RepoTest {
     @BeforeEach
     void boot() throws Exception {
         catalog = new Catalog(directory.resolve("catalog"), web, System::currentTimeMillis,
-                new Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000));
+                new Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000, 8_000_000));
         GitHub game = new GitHub(web, directory.resolve("home/github.json"), System::currentTimeMillis, ms -> { });
-        port = new ArchivePort(new Library(directory.resolve("library"), 4_000_000), catalog, () -> 700_000_000_000L, () -> true, web.yes(game, seen));
+        library = new Library(directory.resolve("library"), 4_000_000);
+        port = new ArchivePort(library, catalog.shelf("port"), () -> 700_000_000_000L, () -> true, web.yes(game, seen));
         c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA,
                 List.of(FloppyType.F360K, FloppyType.F360K), List.of(), List.of(IoPort.COM1), new byte[128],
                 () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
@@ -95,6 +97,7 @@ class RepoTest {
 
     private void create() throws Exception {
         type("..\\repo login\r");
+        await("Ender archive: at the other end of the cable.", 20);
         await("Your name in Minecraft:", 20);
         type("Iv an\r");
         await("no name of a player", 20);
@@ -157,6 +160,36 @@ class RepoTest {
         await("Two", 20);
         type("..\\repo logout\r");
         await("The key is deleted.", 20);
+    }
+
+    @Test
+    void programsFromTheArchive() throws Exception {
+        library.publish("CAVE", "Dark and deep", "Olha", "XT", 0, java.util.Map.of("CAVE.TXT", ascii("Bats\r\n")), "x");
+        web.push("Ivan/snake", "x", "SNAKE.TXT", ascii("Hiss\r\n"));
+        web.push("Ivan/snake", "x", "tactcraft.json", ascii("{\"name\":\"SNAKE\",\"title\":\"Eats apples\",\"files\":[\"SNAKE.TXT\"]}"));
+        type("..\\repo list\r");
+        await("Dark and deep", 20);
+        run(100);
+        type("cls\r..\\repo list ivan\r");
+        await("Ivan/snake", 20);
+        assertFalse(c.screen().contains("CAVE"), c.screen());
+        type("cls\r..\\repo get cave\r");
+        await("The files are here.", 20);
+        type("cls\rtype cave.txt\r");
+        await("Bats", 20);
+        type("cls\recho x>cave.txt\r..\\repo get cave\r");
+        await("Replace it (Y/N)?", 20);
+        type("n\r");
+        await("The files are here.", 20);
+        type("cls\rmd g\rcd g\r..\\..\\repo get snake\r");
+        await("newest version of Ivan/snake", 30);
+        // Without internet from what the archive has kept
+        web.stop(true);
+        type("cls\rcd ..\rmd h\rcd h\r..\\..\\repo get ivan/snake\r");
+        await("copy that the archive has kept", 30);
+        await("The files are here.", 30);
+        type("cls\rtype snake.txt\r");
+        await("Hiss", 20);
     }
 
     @Test

@@ -68,6 +68,7 @@ public final class ArchiveBlock extends FacingBlock implements EntityBlock {
             }
             if (!level.isClientSide) {
                 archive.ethernetSockets().remove();
+                archive.clearShelf();
             }
         }
         super.onRemove(state, level, pos, next, moved);

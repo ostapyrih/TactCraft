@@ -14,6 +14,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue RADIO_FADING;
     public static final ModConfigSpec.BooleanValue TELEPHONES_LOAD_CHUNKS;
     public static final ModConfigSpec.IntValue ARCHIVE_MEGABYTES;
+    public static final ModConfigSpec.IntValue ARCHIVE_CACHE_MEGABYTES;
     public static final ModConfigSpec.BooleanValue ARCHIVE_UPLOADS;
     public static final ModConfigSpec.BooleanValue ARCHIVE_GITHUB;
     public static final ModConfigSpec.ConfigValue<String> ARCHIVE_TOPIC;
@@ -43,9 +44,11 @@ public final class Config {
                 .define("telephonesLoadChunks", true);
         ARCHIVE_MEGABYTES = b.comment("What all programs in the ender archive may take on the disk of the server, MB. One takes 1.44 MB at most.")
                 .worldRestart().defineInRange("archiveMegabytes", 64, 2, 4096);
+        ARCHIVE_CACHE_MEGABYTES = b.comment("What each ender archive may keep of the programs that it has fetched from GitHub, MB. The oldest go first.")
+                .worldRestart().defineInRange("archiveCacheMegabytes", 16, 2, 1024);
         ARCHIVE_UPLOADS = b.comment("Whether players may put programs into the ender archive.")
                 .define("archiveUploads", true);
-        ARCHIVE_GITHUB = b.comment("Whether the ender archive also offers programs from public repositories on GitHub. Fetched ones take as much again on the disk.")
+        ARCHIVE_GITHUB = b.comment("Whether the ender archive also offers programs from public repositories on GitHub. The fetched ones of all archives together take as much again on the disk.")
                 .worldRestart().define("archiveGithub", true);
         ARCHIVE_TOPIC = b.comment("The topic that authors put on such a repository.")
                 .worldRestart().define("archiveTopic", "tactcraft-software", o -> o instanceof String s && s.matches("[a-z0-9][a-z0-9-]{0,49}"));

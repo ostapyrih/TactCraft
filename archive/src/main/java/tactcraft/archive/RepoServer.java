@@ -11,12 +11,12 @@ public final class RepoServer {
     private final List<Session> sessions = new ArrayList<>();
 
     /** @param catalog null without GitHub */
-    public RepoServer(IpHost host, Catalog catalog, Publisher publisher) {
+    public RepoServer(IpHost host, Library library, Shelf catalog, Publisher publisher) {
         host.listen(PORT, connection -> {
             if (sessions.size() >= MOST) {
                 return null;
             }
-            Session session = new Session(connection, catalog, publisher);
+            Session session = new Session(host, connection, library, catalog, publisher);
             sessions.add(session);
             return session;
         });
@@ -29,13 +29,17 @@ public final class RepoServer {
 
     private final class Session implements IpHost.Peer {
         private final IpHost.Connection connection;
-        private final Catalog catalog;
+        private final IpHost host;
+        private final Library library;
+        private final Shelf catalog;
         private final Publisher publisher;
         private final Frames frames = new Frames();
         private RepoSession repo;
         private int silence;
 
-        Session(IpHost.Connection connection, Catalog catalog, Publisher publisher) {
+        Session(IpHost host, IpHost.Connection connection, Library library, Shelf catalog, Publisher publisher) {
+            this.host = host;
+            this.library = library;
             this.connection = connection;
             this.catalog = catalog;
             this.publisher = publisher;
@@ -50,7 +54,7 @@ public final class RepoServer {
                     continue;
                 }
                 if (message.type() == 'G' && repo == null) {
-                    repo = new RepoSession(connection::send, message.session(), BLOCK, RepoSession.command(message), catalog, publisher);
+                    repo = new RepoSession(connection::send, message.session(), BLOCK, RepoSession.command(message), "on the network, number " + host.number(), library, catalog, publisher);
                 } else if (repo != null) {
                     repo.receive(message);
                 }

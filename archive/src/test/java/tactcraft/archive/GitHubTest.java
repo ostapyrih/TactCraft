@@ -43,7 +43,12 @@ class GitHubTest {
         now += 24 * 3_600_000L;
         game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT"));
         assertTrue(Files.readString(file).contains("KEY2"));
+        // A second login needs no page
+        web.asked.clear();
+        assertEquals("Ivan", game.check());
+        assertEquals("[GET https://api.github.com/user]", web.asked.toString());
         game.logout();
+        assertNull(game.check());
         assertFalse(Files.exists(file));
         assertNull(game.login());
         assertEquals("You stopped it.", problem(() -> game.login(code -> { }, () -> true)));

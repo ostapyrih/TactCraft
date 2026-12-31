@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +23,7 @@ import tactcraft.archive.FtpServer;
 import tactcraft.archive.IpHost;
 import tactcraft.archive.Library;
 import tactcraft.archive.RepoServer;
+import tactcraft.archive.Shelf;
 import tactcraft.emulator.SerialEvent;
 import tactcraft.mod.Config;
 import tactcraft.mod.Registry;
@@ -97,13 +99,28 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
             Library library = Archive.library();
             if (library != null) {
                 host = new IpHost(card(), number);
-                server = new FtpServer(host, library, Archive.catalog());
-                repo = new RepoServer(host, Archive.catalog(), Publishing.INSTANCE);
-                port = new ArchivePort(library, Archive.catalog(), System::currentTimeMillis, Config.ARCHIVE_UPLOADS, Publishing.INSTANCE);
+                Shelf shelf = shelf();
+                server = new FtpServer(host, library, shelf);
+                repo = new RepoServer(host, library, shelf, Publishing.INSTANCE);
+                port = new ArchivePort(library, shelf, System::currentTimeMillis, Config.ARCHIVE_UPLOADS, Publishing.INSTANCE);
             }
         }
         if (isWorking()) {
             work();
+        }
+    }
+
+    /** What it keeps of GitHub. It belongs to the place, as the block has nothing in it when somebody carries it away. */
+    private Shelf shelf() {
+        String place = level.dimension().location().toString().replaceAll("[^a-z0-9_-]", "_");
+        return Archive.catalog() == null ? null : Archive.catalog().shelf(place.substring(0, Math.min(place.length(), 60)) + "_" + worldPosition.getX()
+                + "_" + worldPosition.getY() + "_" + worldPosition.getZ());
+    }
+
+    void clearShelf() {
+        Shelf shelf = shelf();
+        if (shelf != null) {
+            shelf.clear();
         }
     }
 
@@ -163,11 +180,17 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     }
 
     Component describe() {
+        SerialPeer peer = isWorking() ? SerialPeer.at(level, cable(0)) : null;
+        String way = peer instanceof RadioModemBlockEntity ? "radio" : peer instanceof PhoneModemBlockEntity || peer instanceof ChargerBlockEntity ? "telephone" : null;
+        return way == null ? describeState() : describeState().append(". ").append(Component.translatable("message.tactcraft.archive_by_" + way));
+    }
+
+    private MutableComponent describeState() {
         String state = !isWorking() ? "off" : cable(0) == null ? "no_cable" : port.isSending() ? "copying" : port.isBusy() ? "busy" : "ready";
         Library library = Archive.library();
         int programs = library == null ? 0 : library.programs().size() + (Archive.catalog() == null ? 0 : Archive.catalog().programs().size());
         if (isWorking() && host.number() > 0) {
-            Component ftp = Component.translatable("message.tactcraft.archive_network", host.number());
+            MutableComponent ftp = Component.translatable("message.tactcraft.archive_network", host.number());
             return state.equals("no_cable") ? ftp : Component.translatable("message.tactcraft.archive_" + state, programs).append(". ").append(ftp);
         }
         return Component.translatable("message.tactcraft.archive_" + state, programs);

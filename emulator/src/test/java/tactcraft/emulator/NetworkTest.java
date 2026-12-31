@@ -551,10 +551,10 @@ class NetworkTest {
         web.push("Olena/cave", "First", "dist/CAVE.COM", code);
         web.push("Olena/cave", "Second", "tactcraft.json", "{\"name\":\"CAVE\",\"title\":\"Dark\",\"version\":\"1\",\"folder\":\"dist\",\"files\":[\"CAVE.COM\"]}".getBytes());
         try (var catalog = new tactcraft.archive.Catalog(directory, web, System::currentTimeMillis,
-                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000))) {
+                new tactcraft.archive.Catalog.Settings("tactcraft-software", List.of(), List.of(), 8_000_000, 8_000_000))) {
             var game = new tactcraft.archive.GitHub(web, directory.resolve("key.json"), System::currentTimeMillis, ms -> { });
             var host = new tactcraft.archive.IpHost(new byte[] {2, 0, 0, 0, 0, 1}, 0);
-            var server = new tactcraft.archive.RepoServer(host, catalog, web.yes(game, new ArrayList<>()));
+            var server = new tactcraft.archive.RepoServer(host, new tactcraft.archive.Library(directory.resolve("library"), 4_000_000), catalog.shelf("net"), web.yes(game, new ArrayList<>()));
             int[] count = new int[1];
             link = () -> {
                 seen.forEach(frame -> host.receive(frame.data()));
