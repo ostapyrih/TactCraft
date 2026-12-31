@@ -56,7 +56,7 @@ jobs:
       - name: Test and build
         if: steps.queue.outputs.stuck
         run: |
-          ~/gradle.sh :emulator:test :radio:test :telephone:test :mod:build :mod:runGameTestServer
+          ~/gradle.sh :emulator:test :radio:test :telephone:test :archive:test :mod:build :mod:runGameTestServer
           ~/gradle.sh :mod:runGameTestServer -PwithoutVoltcraft
       - name: Look for a version to release
         id: release
