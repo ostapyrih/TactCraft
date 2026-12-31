@@ -1,4 +1,6 @@
 ; Translates programs for basrun.inc, and talks with whoever sits at the computer.
+; With GAME defined it is a part of GBASIC, which makes games for the console: numbers have 16 bits there, texts are
+; only behind PRINT, and other words are for the screen, sprites and gamepads. Then runner.asm runs the code.
 ; While it translates, SI is the place in the line `src`. Everything else may change from one routine to the next.
 ; Names are in lists by a small hash. A name of an array ends with "(", one of a label begins with ":".
 
@@ -42,6 +44,11 @@ B_FOR   equ 2
 B_WHILE equ 3
 B_DO    equ 4
 BLOCK   equ 12
+%ifdef GAME
+NUMBER  equ 2               ; bytes
+%else
+NUMBER  equ 4
+%endif
 
 %macro EMIT 1
     mov al, OP_%1
@@ -53,6 +60,7 @@ BLOCK   equ 12
 %%text db %1, '$'
 %endmacro
 
+%ifndef GAME
 ; ---- At the prompt ----
 
 main:
@@ -148,6 +156,7 @@ talk:
     jc .ok
     call run_code
     jmp .ok
+%endif
 
 blanks:                     ; AL = the first letter that is none, at SI
     mov al, [si]
@@ -197,6 +206,7 @@ upper_ah:
 .done:
     ret
 
+%ifndef GAME
 commands:
     dw c_run, do_run, c_list, do_list, c_new, do_new, c_load, do_load, c_save, do_save, c_edit, do_edit
     dw c_files, do_files, c_make, do_make, c_help, do_help, c_system, quit, c_exit, quit, c_bye, quit, 0
@@ -446,7 +456,9 @@ source_number:              ; AX = the number of the line at SI in the source, o
     mov ax, dx
     cmp cx, 1
     ret
+%endif
 
+%ifndef GAME
 read_number:                ; DX = the number at SI, SI behind it. CX = digits
     xor dx, dx
     xor cx, cx
@@ -566,6 +578,7 @@ store_line:                 ; the line at SI, with a number, into the program. C
     call say
     stc
     ret
+%endif
 
 ; ---- Files ----
 
@@ -678,6 +691,7 @@ load:                       ; file_name into the source. Carry after a message
     stc
     ret
 
+%ifndef GAME
 write_com:                  ; the translated program as a .COM next to the other one
     mov si, file_name
     mov di, name
@@ -743,6 +757,7 @@ write_com:                  ; the translated program as a .COM next to the other
     mov dx, msg_full
     call say
     jmp new_line
+%endif
 
 ; ---- Names ----
 
@@ -1160,6 +1175,16 @@ emit_full:
     FAIL 'The program is too long.'
 
 emit_number:                ; DX:AX
+%ifdef GAME
+    push ax
+    push dx
+    mov bx, dx
+    cwd
+    cmp bx, dx
+    pop dx
+    pop ax
+    jne .large
+%endif
     mov bx, ax
     push ax
     cbw
@@ -1177,10 +1202,16 @@ emit_number:                ; DX:AX
 .long:
     EMIT NUM
     pop ax
+%ifdef GAME
+    jmp emit_w
+.large:
+    FAIL 'Numbers go from -32768 to 32767 here.'
+%else
     push dx
     call emit_w
     pop ax
     jmp emit_w
+%endif
 
 emit_op_word:               ; AL, then BX
     push bx
@@ -1337,6 +1368,11 @@ formula:
 levels:                     ; everything that binds as strong as AL or stronger. [type] = 1 for a text
     cmp sp, stack_top-900
     jb .deep
+%ifdef GAME
+    inc byte [nesting]
+    cmp byte [nesting], 24  ; the console has room for 32 numbers
+    ja .deep
+%endif
     push ax
     cmp byte [sym], S_NOT
     jne .first
@@ -1392,6 +1428,9 @@ levels:                     ; everything that binds as strong as AL or stronger.
     call emit_b
     jmp .next
 .done:
+%ifdef GAME
+    dec byte [nesting]
+%endif
     pop ax
     ret
 .numbers:
@@ -1490,6 +1529,10 @@ one:                        ; a number, text, variable, function or something in
     call advance
     pop bx
     mov ax, [bx]            ; operation, type of the result
+%ifdef GAME
+    cmp al, 0FFh
+    je .constant
+%endif
     push ax
     inc bx
     inc bx
@@ -1562,6 +1605,14 @@ one:                        ; a number, text, variable, function or something in
     pop ax
     mov [type], ah
     jmp emit_b
+%ifdef GAME
+.constant:                  ; a word for a number
+    mov al, ah
+    xor ah, ah
+    cwd
+    mov byte [type], 0
+    jmp emit_number
+%endif
 .none:
     FAIL 'This word is no function.'
 
@@ -1595,6 +1646,9 @@ variable:                   ; the name here, and code for its indexes: AX = slot
     xor bh, bh
     cmp byte [token+bx], '$'
     jne .number
+%ifdef GAME
+    FAIL 'Texts are only in quotes here, behind PRINT.'
+%endif
     inc cx
 .number:
     push cx                 ; the type
@@ -1608,7 +1662,7 @@ variable:                   ; the name here, and code for its indexes: AX = slot
     mov byte [bx+E_KIND], K_VAR
     pop cx
     push cx
-    mov ax, 4
+    mov ax, NUMBER
     test cl, cl
     jz .room
     mov ax, 2
@@ -1859,6 +1913,9 @@ statements:                 ; up to the end of the line or ELSE
     call advance
     jmp statements
 .one:
+%ifdef GAME
+    mov byte [nesting], 0
+%endif
     mov al, OP_STMT
     mov bx, [cline]
     call emit_op_word
@@ -1912,6 +1969,7 @@ s_rem:
 
 s_print:
     call advance
+%ifndef GAME
     cmp byte [sym], '#'
     jne .screen
     call file_number
@@ -1921,6 +1979,7 @@ s_print:
     mov al, ','
     call expect
 .screen:
+%endif
     mov byte [newline], 1
 .next:
     call at_end
@@ -1951,6 +2010,7 @@ s_print:
 .done:
     ret
 
+%ifndef GAME
 s_input:
     call advance
     cmp byte [sym], '#'
@@ -2123,6 +2183,7 @@ s_circle:
     call colour_or
     EMIT CIRCLE
     ret
+%endif
 
 s_if:
     call advance
@@ -2280,7 +2341,7 @@ s_for:
     mov al, S_TO
     call expect
     call number
-    mov ax, 8
+    mov ax, 2*NUMBER
     call new_slot
     push ax
     mov bx, ax
@@ -2298,7 +2359,7 @@ s_for:
 .step:
     pop bx
     push bx
-    add bx, 4
+    add bx, NUMBER
     mov al, OP_STN
     call emit_op_word
     mov al, B_FOR
@@ -2483,7 +2544,7 @@ s_return:
 s_on:                       ; ON number GOTO or GOSUB one, two, three
     call advance
     call number
-    mov ax, 4
+    mov ax, NUMBER
     call new_slot
     push ax
     mov bx, ax
@@ -2535,7 +2596,7 @@ s_dim:
     jne .wrong
     mov bl, [token]
     xor bh, bh
-    mov al, 4
+    mov al, NUMBER
     cmp byte [token+bx], '$'
     jne .size
     mov al, 2
@@ -2580,6 +2641,7 @@ s_dim:
 .wrong:
     jmp variable.wrong
 
+%ifndef GAME
 s_data:                     ; raw: SI is right behind the word
     EMIT JMP
     push word [here]
@@ -2677,6 +2739,82 @@ s_read:
     jmp .next
 .done:
     ret
+%else
+s_data:                     ; numbers: how many, two bytes for each
+    EMIT JMP
+    push word [here]
+    xor ax, ax
+    call emit_w
+    push es
+    mov es, [code]
+    mov bx, [data_link]
+    mov ax, [here]
+    mov [es:bx], ax
+    pop es
+    push ax
+    xor al, al
+    mov [on_count], al
+    call emit_b
+.item:
+    call advance
+    mov byte [box], 0
+    cmp byte [sym], '-'
+    jne .number
+    inc byte [box]
+    call advance
+.number:
+    cmp byte [tok], T_NUM
+    jne .wrong
+    mov ax, [num]
+    mov bx, [num+2]
+    cmp byte [box], 0
+    je .plus
+    neg ax
+    not bx
+    cmc
+    adc bx, 0
+.plus:
+    cwd
+    cmp bx, dx
+    jne emit_number.large
+    call emit_w
+    inc byte [on_count]
+    call advance
+    cmp byte [sym], ','
+    je .item
+    mov ax, [here]
+    mov [data_link], ax
+    xor ax, ax
+    call emit_w
+    pop bx
+    mov al, [on_count]
+    push es
+    mov es, [code]
+    mov [es:bx], al
+    pop es
+    pop ax
+    jmp patch
+.wrong:
+    FAIL 'DATA has only numbers here.'
+
+s_read:
+    call advance
+.next:
+    call variable
+    push ax
+    push bx
+    EMIT READ
+    pop bx
+    pop ax
+    call store
+    cmp byte [sym], ','
+    jne .done
+    call advance
+    jmp .next
+.done:
+    ret
+%endif
+
 s_restore:
     call advance
     EMIT RESTORE
@@ -2687,6 +2825,7 @@ s_restore:
     xor ax, ax
     jmp emit_w
 
+%ifndef GAME
 s_open:                     ; OPEN name FOR INPUT, OUTPUT or APPEND AS #1; without FOR for a port
     call advance
     call text
@@ -2730,12 +2869,16 @@ s_close:
     jmp .next
 .done:
     ret
+%endif
 
 s_locate:
     mov cx, OP_LOCATE
     jmp two_or_none
+%ifndef GAME
 s_color:
     mov cx, OP_COLOR
+%endif
+
 two_or_none:                ; two numbers, 0 for one that is left out
     push cx
     call advance
@@ -2766,12 +2909,21 @@ s_%1:
     mov cx, OP_%2+%3*256
     jmp with_numbers
 %endmacro
+%ifdef GAME
+    WITH_NUMBERS tile, TILE, 3
+    WITH_NUMBERS paint, PAINT, 3
+    WITH_NUMBERS palette, PALETTE, 4
+    WITH_NUMBERS background, BACKGROUND, 1
+    WITH_NUMBERS sound, SOUND, 1
+    WITH_NUMBERS record, KEEP, 2
+%else
     WITH_NUMBERS screen, SCREEN, 1
     WITH_NUMBERS sound, SOUND, 2
     WITH_NUMBERS sleep, SLEEP, 1
     WITH_NUMBERS pause, PAUSE, 1
     WITH_NUMBERS out, OUT, 2
     WITH_NUMBERS poke, POKE, 3
+%endif
 with_numbers:
     push cx
     call advance
@@ -2791,6 +2943,7 @@ with_numbers:
 s_cls:
     EMIT CLS
     jmp advance
+%ifndef GAME
 s_beep:
     EMIT BEEP
     jmp advance
@@ -2810,6 +2963,70 @@ s_shell:
     call text
     EMIT SHELL
     ret
+%else
+s_sprite:                   ; which, x, y, picture and, if it is there, look. Only which: away with it
+    call advance
+    call number
+    cmp byte [sym], ','
+    je .show
+    EMIT AWAY
+    ret
+.show:
+    mov byte [on_count], 3
+.next:
+    mov al, ','
+    call expect
+    call number
+    dec byte [on_count]
+    jnz .next
+    cmp byte [sym], ','
+    je .look
+    call zero
+    jmp .emit
+.look:
+    call advance
+    call number
+.emit:
+    EMIT SPRITE
+    ret
+s_wait:
+    call advance
+    call at_end
+    je .one
+    call number
+    jmp .emit
+.one:
+    mov ax, 1
+    cwd
+    call emit_number
+.emit:
+    EMIT WAIT
+    ret
+s_music:                    ; ON, OFF or a number
+    call advance
+    mov ax, 1
+    cmp word [word_at], W_ON
+    je .word
+    dec ax
+    cmp byte [tok], T_NAME
+    jne .number
+    cmp word [token], 'O'*256+3
+    jne .number
+    cmp word [token+2], 'FF'
+    jne .number
+.word:
+    cwd
+    call emit_number
+    call advance
+    jmp .emit
+.number:
+    call number
+.emit:
+    EMIT MUSIC
+    ret
+s_foreign:
+    FAIL 'The console does not know this word. GBASIC.TXT has all that it knows.'
+%endif
 
 ; ---- Words ----
 
@@ -2832,6 +3049,29 @@ s_shell:
     __?SECT?__
 %endmacro
 
+%macro BOTH 4               ; name, statement, operation and arguments of the function
+    db %%end-%%begin
+%%begin:
+    db %1
+%%end:
+    dw %2, %%info
+    [section .functions]
+%%info:
+    db OP_%3, 0, %4, 0
+    __?SECT?__
+%endmacro
+%macro CONSTANT 2           ; name, number up to 255
+    db %%end-%%begin
+%%begin:
+    db %1
+%%end:
+    dw 0, %%info
+    [section .functions]
+%%info:
+    db 0FFh, %2
+    __?SECT?__
+%endmacro
+
 section .functions follows=.text align=1
 section .text
 
@@ -2845,22 +3085,15 @@ words:
     WORD_ 'ELSE', S_ELSE, 0
     WORD_ 'TO', S_TO, 0
     WORD_ 'STEP', S_STEP, 0
-    WORD_ 'AS', S_AS, 0
     WORD_ 'UNTIL', S_UNTIL, 0
     WORD_ 'LET', s_let, 0
     WORD_ 'REM', s_rem, 0
     WORD_ 'PRINT', s_print, 0
-    WORD_ 'INPUT', s_input, 0
-W_INPUT equ $-4
-    WORD_ 'LINE', s_line, 0
-    WORD_ 'PSET', s_pset, 0
-    WORD_ 'CIRCLE', s_circle, 0
     WORD_ 'IF', s_if, 0
 W_IF equ $-4
     WORD_ 'ELSEIF', s_elseif, 0
     WORD_ 'END', s_end, 0
     WORD_ 'STOP', s_end, 0
-    WORD_ 'SYSTEM', s_end, 0
     WORD_ 'FOR', s_for, 0
 W_FOR equ $-4
     WORD_ 'NEXT', s_next, 0
@@ -2877,20 +3110,33 @@ W_GOTO equ $-4
 W_GOSUB equ $-4
     WORD_ 'RETURN', s_return, 0
     WORD_ 'ON', s_on, 0
+W_ON equ $-4
     WORD_ 'DIM', s_dim, 0
     WORD_ 'DATA', s_data, 0
     WORD_ 'READ', s_read, 0
     WORD_ 'RESTORE', s_restore, 0
+    WORD_ 'LOCATE', s_locate, 0
+    WORD_ 'CLS', s_cls, 0
+    FUNCTION 'ABS', ABS, 0, 'N'
+    FUNCTION 'SGN', SGN, 0, 'N'
+    FUNCTION 'RND', RND, 0, 'N'
+    FUNCTION 'TICKS', TICKS, 0, ''
+%ifndef GAME
+    WORD_ 'AS', S_AS, 0
+    WORD_ 'INPUT', s_input, 0
+W_INPUT equ $-4
+    WORD_ 'LINE', s_line, 0
+    WORD_ 'PSET', s_pset, 0
+    WORD_ 'CIRCLE', s_circle, 0
+    WORD_ 'SYSTEM', s_end, 0
     WORD_ 'OPEN', s_open, 0
     WORD_ 'OUTPUT', 0, 0
 W_OUTPUT equ $-4
     WORD_ 'APPEND', 0, 0
 W_APPEND equ $-4
     WORD_ 'CLOSE', s_close, 0
-    WORD_ 'LOCATE', s_locate, 0
     WORD_ 'COLOR', s_color, 0
     WORD_ 'SCREEN', s_screen, 0
-    WORD_ 'CLS', s_cls, 0
     WORD_ 'BEEP', s_beep, 0
     WORD_ 'SOUND', s_sound, 0
     WORD_ 'SLEEP', s_sleep, 0
@@ -2899,9 +3145,6 @@ W_APPEND equ $-4
     WORD_ 'OUT', s_out, 0
     WORD_ 'POKE', s_poke, 0
     WORD_ 'SHELL', s_shell, 0
-    FUNCTION 'ABS', ABS, 0, 'N'
-    FUNCTION 'SGN', SGN, 0, 'N'
-    FUNCTION 'RND', RND, 0, 'N'
     FUNCTION 'LEN', LEN, 0, 'T'
     FUNCTION 'ASC', ASC, 0, 'T'
     FUNCTION 'VAL', VAL, 0, 'T'
@@ -2919,7 +3162,6 @@ W_APPEND equ $-4
     FUNCTION 'INKEY$', INKEY, 1, ''
     FUNCTION 'INPUT$', INPUTS, 1, 'NF'
     FUNCTION 'TIMER', TIMER, 0, ''
-    FUNCTION 'TICKS', TICKS, 0, ''
     FUNCTION 'TIME$', TIMES, 1, ''
     FUNCTION 'DATE$', DATES, 1, ''
     FUNCTION 'COMMAND$', COMMAND, 1, ''
@@ -2928,8 +3170,48 @@ W_APPEND equ $-4
     FUNCTION 'POINT', POINT, 0, 'NN'
     FUNCTION 'EOF', EOF, 0, 'N'
     FUNCTION 'LOC', LOC, 0, 'N'
+%else
+    WORD_ 'INPUT', s_foreign, 0
+    WORD_ 'LINE', s_foreign, 0
+    WORD_ 'PSET', s_foreign, 0
+    WORD_ 'CIRCLE', s_foreign, 0
+    WORD_ 'COLOR', s_foreign, 0
+    WORD_ 'SCREEN', s_foreign, 0
+    WORD_ 'BEEP', s_foreign, 0
+    WORD_ 'SLEEP', s_foreign, 0
+    WORD_ 'PAUSE', s_foreign, 0
+    WORD_ 'RANDOMIZE', s_foreign, 0
+    WORD_ 'OUT', s_foreign, 0
+    WORD_ 'POKE', s_foreign, 0
+    WORD_ 'SHELL', s_foreign, 0
+    WORD_ 'OPEN', s_foreign, 0
+    WORD_ 'CLOSE', s_foreign, 0
+    WORD_ 'SYSTEM', s_foreign, 0
+    WORD_ 'AS', s_foreign, 0
+    WORD_ 'PAINT', s_paint, 0
+    WORD_ 'PALETTE', s_palette, 0
+    WORD_ 'BACKGROUND', s_background, 0
+    WORD_ 'SPRITE', s_sprite, 0
+    WORD_ 'WAIT', s_wait, 0
+    WORD_ 'MUSIC', s_music, 0
+    WORD_ 'SOUND', s_sound, 0
+    BOTH 'TILE', s_tile, LOOK, 'NN'
+    BOTH 'RECORD', s_record, BEST, 'N'
+    FUNCTION 'PAD', PAD, 0, 'N'
+    FUNCTION 'HIT', HIT, 0, 'N'
+    FUNCTION 'TOUCH', TOUCH, 0, 'NN'
+    CONSTANT 'BUTTON_A', 1
+    CONSTANT 'BUTTON_B', 2
+    CONSTANT 'SELECT', 4
+    CONSTANT 'START', 8
+    CONSTANT 'UP', 16
+    CONSTANT 'DOWN', 32
+    CONSTANT 'LEFT', 64
+    CONSTANT 'RIGHT', 128
+%endif
     db 0
 
+%ifndef GAME
 msg_hello   db 'Hayloft BASIC. HELP shows how it works, SYSTEM goes back to DOS.', 13, 10, '$'
 msg_ok      db 'Ok', 13, 10, '$'
 msg_usage   db 'BASIC            at once', 13, 10
@@ -2937,14 +3219,9 @@ msg_usage   db 'BASIC            at once', 13, 10
             db 'BASIC /C GAME    makes GAME.COM, which needs no BASIC', 13, 10, '$'
 msg_which   db 'Which file? Write its name, too.', 13, 10, '$'
 msg_ready   db ' is ready.', 13, 10, '$'
-msg_no_program db 'There is no such program.$'
-msg_too_long db 'The program is too long: 40 KB at most.', 13, 10, '$'
 msg_line_number db 'Lines have numbers up to 65535.', 13, 10, '$'
 msg_more    db '-- any key: more, Esc: enough --$'
 msg_no_more db '                                ', 13, '$'
-msg_should  db 'There should be $'
-msg_here    db ' here.$'
-msg_no_label db 'There is no line or label $'
 msg_help    db 'A line works at once:    PRINT 6*7', 13, 10
             db 'With a number it goes into the program:', 13, 10
             db '                         10 FOR I=1 TO 5', 13, 10
@@ -2956,6 +3233,12 @@ msg_help    db 'A line works at once:    PRINT 6*7', 13, 10
             db 'MAKE GAME                makes GAME.COM for everybody', 13, 10
             db 'SYSTEM  back to DOS      Ctrl+C                  stops a program', 13, 10
             db 'Programs from a file need no numbers in front. All words are in BASIC.TXT.', 13, 10, '$'
+%endif
+msg_no_program db 'There is no such program.$'
+msg_too_long db 'The program is too long: 40 KB at most.', 13, 10, '$'
+msg_should  db 'There should be $'
+msg_here    db ' here.$'
+msg_no_label db 'There is no line or label $'
 
 section .bss
 buckets     resw BUCKETS
@@ -2984,6 +3267,7 @@ ask         resb 1
 box         resb 1
 direct      resb 1
 on_kind     resb 1
+nesting     resb 1
 on_count    resb 1
 on_exits    resw 1
 from        resw 1

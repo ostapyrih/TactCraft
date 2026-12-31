@@ -56,6 +56,10 @@ class ArchivePortTest {
         assertTrue(say("").contains("Programs by players: 1"));
         assertTrue(say("list").contains("SNAKE    A game"), screen.toString());
         assertTrue(say("find gam").contains("SNAKE"));
+        assertTrue(say("games").contains("Nothing."), "a program is no cartridge");
+        library.publish("CAVES", "Coins and a ghost", "Ivan", "The console", 1, java.util.Map.of("CAVES.NES", new byte[16]), "secret");
+        assertTrue(say("games").contains("CAVES    Coins"), screen.toString());
+        assertFalse(screen.toString().contains("SNAKE"));
         assertTrue(say("find zzz").contains("Nothing."));
         assertTrue(say("info snake").contains("By Ivan, version 1"));
         assertTrue(say("info ../x").contains("no such program"));

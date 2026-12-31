@@ -29,6 +29,7 @@ Within half an hour the archives of all worlds show the program.
 | `repo commit "Faster"` | a new version with all changes |
 | `repo pull` | takes what is newer on GitHub, for example from your real computer |
 | `repo list`, `repo list snake` | all programs, or those with a word in the name or description. `repo list \| more` stops at each page |
+| `repo games` | only games for the console |
 | `repo get cave` | a copy of a program, in an empty directory. When there are several: `repo get ivan/cave` |
 | `repo log` | the last versions |
 | `repo logout` | deletes the key |

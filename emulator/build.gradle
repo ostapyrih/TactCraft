@@ -7,6 +7,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 dependencies {
     testImplementation project(':telephone')
     testImplementation project(':radio')
+    testImplementation project(':console')
     testImplementation project(':archive')
     testImplementation testFixtures(project(':archive'))
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

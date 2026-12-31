@@ -4,7 +4,7 @@ description: "Make a game for the Simeiko, write it on cartridges, sell it."
 > The game kit comes with version 0.19.0.
 {: .warn}
 
-You write a game on a PC in Minecraft, try it on the television, and then make as many cartridges as you like.
+You write a game on a PC in Minecraft, in simple BASIC or in assembler, try it on the television, and then make as many cartridges as you like.
 
 ## What you need
 
@@ -25,15 +25,31 @@ You write a game on a PC in Minecraft, try it on the television, and then make a
 ```
 c:
 cd \games
-copy empty.* my.*
-edit my.asm
-build my
-try my
+game
 ```
 
-`EMPTY` is a smile that walks. Change one thing, build it, look at it. `SNAKE.ASM` is the whole Snake, and `GAMES.TXT` explains the rest.
+{:start="3"}
+3. Press `N`, give the game a name, choose `B` for BASIC.
+4. Press `T`. The television shows a ball that the gamepad moves.
+5. Press `E`, change one thing, F2, Esc, and `T` again.
 
 {% include steps.html a="kit_cartridge|The developer cartridge;kit_cable|The LPT cable goes into it;kit_try|A game from the PC on the television" %}
+
+## What a game is made of
+
+{% include steps.html a="kit_game|The menu GAME;kit_tiles|P: pictures;kit_tunes|M: music" %}
+
+| Key in the menu | Program | File |
+|---|---|---|
+| `E` | [EDIT](programs/edit.html): what happens | `MY.BAS` |
+| `P` | [TILES](programs/tiles.html): pictures | `MY.TIL` |
+| `M` | [TUNES](programs/tunes.html): music and sounds | `MY.SNG` |
+
+`CAVES` is a whole game in [BASIC](programs/gbasic.html): collect coins and keep away from the ghost. `H` in the menu explains all words.
+
+{% include steps.html a="kit_caves|CAVES, written in BASIC;kit_sounds|F8 in TUNES: your own sounds" %}
+
+**Assembler** is harder but faster. The Snake from the village is written in it: `build snake`. `GAMES.TXT` explains it, and `N`, then `A` begins such a game.
 
 ## Many cartridges
 
@@ -41,7 +57,7 @@ You need not sit there and write each one.
 
 1. Connect the {% include i.html id="mcu_programmer" text="programmer" %} to another LPT port.
 2. Put in a stack of {% include i.html id="eprom_blank" text="blank chips" %}.
-3. Type `burn my 16` and go away.
+3. Press `W` in the menu, type `16` and go away. Without the menu it is `burn my 16`.
 4. Craft each chip with an {% include i.html id="cartridge_blank" text="empty cartridge" %}.
 
 {% include steps.html a="kit_chips|Blank chips;kit_burn|It writes alone;kit_terminal|How many are ready" %}
@@ -56,10 +72,12 @@ You need not sit there and write each one.
 |---|---|
 | A cartridge | the game, ready to play |
 | Floppy, [network](network.html), [BBS](modem.html) | the file `.NES`, to write themselves |
-| [Ender archive](archive.html): `repo commit` | the file, for players of all worlds |
+| [Ender archive](archive.html): `S` in the menu | the file, for players of all worlds, in the list `repo games` |
 
 The {% include i.html id="uv_eraser" %} erases chips that nobody needs.
 
 ## Games of others
 
 Share and sell only what is yours or what its author allows. The owner of a server can switch writing off: `cartridgeWriting` in the [settings](server.html).
+
+**Files `.nes` from outside** are another thing: the owner of the server puts them into a folder, as written [here](items/cartridge_written.html). This is off at first.

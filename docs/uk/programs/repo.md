@@ -29,6 +29,7 @@ programs: [build, edit, comm, net]
 | `repo commit "Faster"` | нова версія з усіма змінами |
 | `repo pull` | бере новіше з GitHub, наприклад зроблене на справжньому комп'ютері |
 | `repo list`, `repo list snake` | усі програми, або зі словом у назві чи описі. `repo list \| more` зупиняється на кожній сторінці |
+| `repo games` | лише ігри для приставки |
 | `repo get cave` | копія програми, у порожній папці. Якщо таких кілька: `repo get ivan/cave` |
 | `repo log` | останні версії |
 | `repo logout` | стирає ключ |

@@ -54,7 +54,7 @@ public final class Simeiko {
     }
 
     /** For tests: which tile the background has there. */
-    int tile(int x, int y) { return ppu.tile(x, y); }
+    public int tile(int x, int y) { return ppu.tile(x, y); }
 
     private int read(int address) {
         cycles++;

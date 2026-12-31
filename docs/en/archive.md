@@ -35,6 +35,7 @@ Commands and files go this way: computer → two modems → archive → GitHub. 
 | Command | What it does |
 |---|---|
 | `LIST`, `NEW`, `TOP` | all programs, the newest, the most liked on GitHub |
+| `GAMES` | only games for the Simeiko console |
 | `FIND GAME` | looks through names, descriptions and authors |
 | `INFO SNAKE` | author, version, what it needs, files |
 | `GET SNAKE` | takes it, then press **Alt+R** in `COMM` |

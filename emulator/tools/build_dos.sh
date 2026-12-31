@@ -118,13 +118,17 @@ build_floppy sound BLINCHYK sound/readme.txt sound/install.bat sound/song.txt so
     sound/blinchyk.tun play.asm vikna.inc
 games=../../../../console/src/main/games
 nasm -Wall -Werror -i src/main/dos/ -i src/main/resources/tactcraft/emulator/ -f bin src/main/dos/asm65.asm -o "$work/disk/ASM65.COM"
+nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/gbasic.asm -o "$work/disk/GBASIC.COM"
+nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/tiles.asm -o "$work/disk/TILES.COM"
+assemble tunes
+assemble game
 assemble burn
 nasm -Wall -Werror -dTRY -i src/main/dos/ -f bin src/main/dos/burn.asm -o "$work/disk/TRY.COM"
 assemble edit
 assemble repo
 cp ../console/src/main/resources/tactcraft/cartridge/snake.nes "$work/disk/SNAKE.NES"
 build_floppy gamedev PIXELON_KIT gamedev/readme.txt gamedev/games.txt gamedev/install.bat gamedev/build.bat dev/repo.txt \
-    $games/library.inc $games/snake.asm $games/snake.til $games/empty.asm $games/empty.til
+    gamedev/gbasic.txt gamedev/caves.bas gamedev/caves.sng gamedev/hello.bas gamedev/share.bat $games/library.inc $games/hardware.inc $games/snake.asm $games/snake.til $games/empty.asm $games/empty.til
 sizes="1200 720"
 for program in clock calc cards mines paint; do
     assemble $program

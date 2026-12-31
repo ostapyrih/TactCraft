@@ -660,6 +660,42 @@
   ],
   "programs": [
    {
+    "id": "game",
+    "name": {
+     "en": "GAME",
+     "uk": "GAME"
+    },
+    "en": "The menu of a game maker: program, pictures, music, building, trying.",
+    "uk": "Меню того, хто робить ігри: програма, картинки, музика, збірка, спроба."
+   },
+   {
+    "id": "gbasic",
+    "name": {
+     "en": "GBASIC",
+     "uk": "GBASIC"
+    },
+    "en": "BASIC for the Simeiko console: a game without assembler.",
+    "uk": "BASIC для приставки «Сімейко»: гра без асемблера."
+   },
+   {
+    "id": "tiles",
+    "name": {
+     "en": "TILES",
+     "uk": "TILES"
+    },
+    "en": "Draws pictures for games of the console.",
+    "uk": "Редактор картинок для ігор приставки."
+   },
+   {
+    "id": "tunes",
+    "name": {
+     "en": "TUNES",
+     "uk": "TUNES"
+    },
+    "en": "Writes music and sounds for games of the console.",
+    "uk": "Редактор музики й звуків для ігор приставки."
+   },
+   {
     "id": "asm65",
     "name": {
      "en": "ASM65",

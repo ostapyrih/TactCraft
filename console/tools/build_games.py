@@ -31,7 +31,28 @@ def tiles(name):
     return bytes(out)
 
 
+def runner():
+    """What GBASIC puts into its cartridges, and what it has to know about it."""
+    source, target = os.path.join(SOURCE, 'basic/runner'), os.path.join(ROOT, 'emulator/src/main/dos/gamedev')
+    with tempfile.TemporaryDirectory() as folder:
+        part, whole = os.path.join(folder, 'runner.o'), os.path.join(folder, 'runner.bin')
+        subprocess.run(['ca65', '-W1', '-I', SOURCE, '-o', part, source + '.asm'], check=True)
+        subprocess.run(['ld65', '-C', source + '.cfg', '-o', whole, part], check=True)
+        data = open(whole, 'rb').read()
+    program, vectors = data[:-6].rstrip(b'\0'), data[-6:]
+    open(os.path.join(target, 'runner.bin'), 'wb').write(program)
+    text = open(source + '.asm').read()
+    lines = ['; Made by console/tools/build_games.py of console/src/main/games/basic/runner.asm']
+    lines += ['OP_%s equ %d' % (name, i) for i, name in enumerate(re.findall(r'; OP (\w+)$', text, re.M))]
+    lines += ['GAME_%s equ 0%sh' % pair for pair in re.findall(r'^(\w+) += \$(\w+) +; LAYOUT', text, re.M)]
+    lines.append('%define GAME_VECTORS ' + ', '.join(str(b) for b in vectors))
+    open(os.path.join(target, 'runner.inc'), 'w').write('\n'.join(lines) + '\n')
+    print('runner', len(program))
+
+
 os.makedirs(TARGET, exist_ok=True)
+if len(sys.argv) == 1:
+    runner()
 for name in sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SOURCE) if f.endswith('.asm') and f != 'empty.asm'):
     with tempfile.TemporaryDirectory() as folder:
         open(os.path.join(folder, name + '.chr'), 'wb').write(tiles(name))

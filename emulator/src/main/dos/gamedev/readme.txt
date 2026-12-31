@@ -2,23 +2,28 @@ PIXELON GAME KIT: games for the Simeiko console
 
 Install it on disk C: go to the floppy and type INSTALL. Then:
 
+    c:
     cd \games
-    build snake         makes SNAKE.NES from SNAKE.ASM
-    try snake           plays it at once on a developer cartridge
-    burn snake 5        writes five chips in the chip programmer
+    game
+
+GAME shows your games and calls everything else with one key. Press N for a
+new game, give it a name and choose BASIC. T plays it on a developer cartridge.
 
 Without a disk C: make a copy of this floppy with DISKCOPY and work on that.
 
-YOUR OWN GAME
+WITHOUT THE MENU
 
-    copy empty.asm my.asm
-    copy empty.til my.til
-    edit my.asm         what happens
-    edit my.til         the pictures, as rows of . 1 2 3
-    build my
-    try my
+    copy hello.bas my.bas
+    edit my.bas         what happens. GBASIC.TXT explains every word
+    tiles my            the pictures
+    tunes my            the music and the sounds
+    gbasic my           makes the cartridge MY.NES
+    try my              plays it at once
+    burn my 5           writes five chips in the chip programmer
+    share my            puts it on GitHub, for all worlds
 
-GAMES.TXT explains the console and what LIBRARY.INC does for you.
+Assembler is harder, but games in it are fast: BUILD SNAKE makes the snake that
+is sold in the village. GAMES.TXT explains it.
 
 WHAT YOU NEED
 
@@ -28,15 +33,21 @@ WHAT YOU NEED
         A written chip and an empty cartridge make a cartridge.
         BURN MY 16 writes 16 chips one after another: hoppers can bring the
         blank ones and take the others away. BURN /R MY reads a chip.
+  SHARE an ender archive and an account at GitHub: see REPO.TXT
 
 THE FILES
 
-  ASM65.COM     the assembler for the processor of the console
+  GAME.COM      the menu
+  GBASIC.COM    BASIC for the console
+  TILES.COM     draws pictures. Needs a CGA, EGA or VGA card
+  TUNES.COM     writes music and sounds
+  EDIT.COM      the editor
   TRY.COM       sends a game to a developer cartridge
   BURN.COM      writes chips, reads them
-  EDIT.COM      the editor
-  BUILD.BAT     calls ASM65
-  LIBRARY.INC   gamepads, title, scores, music, sounds
-  SNAKE.*       the game that is sold in the village, to learn from
-  EMPTY.*       a smiling face that walks, to begin with
-  REPO.COM      shares your game with all worlds: see REPO.TXT
+  ASM65.COM     the assembler for the processor of the console
+  REPO.COM      shares your game: SHARE.BAT calls it
+  HELLO.BAS     a small game, to begin with
+  CAVES.*       a whole game in BASIC
+  SNAKE.*       a whole game in assembler
+  EMPTY.*       a small one in assembler
+  LIBRARY.INC, HARDWARE.INC   what assembler games use

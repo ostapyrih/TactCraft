@@ -1,4 +1,6 @@
-HOW TO MAKE A GAME FOR THE SIMEIKO CONSOLE
+HOW TO MAKE A GAME FOR THE SIMEIKO CONSOLE IN ASSEMBLER
+
+BASIC is easier: see GBASIC.TXT.
 
 Begin with EMPTY.ASM: a smile that walks. Change one thing, then
 
@@ -48,6 +50,13 @@ WHAT THE LIBRARY HAS FOR YOU
   jsr show_score      A, X: place on the screen, Y: 0, or 5 for player 2
   jsr sound           A: SOUND_CLICK, SOUND_BOUNCE, SOUND_EAT, SOUND_BREAK,
                       SOUND_LOSE, SOUND_WIN, SOUND_CRASH
+
+  jsr sound_at        A, X: address of four numbers, low and high: a sound
+                      from TUNES
+
+Pictures: TILES MY draws those in MY.TIL. Music: TUNES MY writes MY.SNG. Put
+.include "MY.SNG" where the song was, in the segment RODATA. It has
+song_melody, song_bass, and song_effects with eight sounds of four numbers.
 
 An address on the screen is $2000 + row * 32 + column. The best score is kept
 in the cartridge by itself.

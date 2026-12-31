@@ -1,0 +1,83 @@
+GBASIC: GAMES FOR THE SIMEIKO CONSOLE IN BASIC
+
+    game                a menu with everything. N makes a new game
+    gbasic caves        makes CAVES.NES of CAVES.BAS, with the pictures in
+                        CAVES.TIL and the music in CAVES.SNG, if they exist
+    try caves           plays it on a developer cartridge
+
+HELLO.BAS is small, to begin with. CAVES.BAS is a whole game.
+
+A GAME DOES THE SAME THING AGAIN AND AGAIN, 60 TIMES A SECOND
+
+    DO
+      WAIT                          waits for the next picture of the screen
+      IF PAD(1) AND RIGHT THEN x = x + 1
+      SPRITE 1, x, 100, 1
+    LOOP
+
+THE GAMEPADS
+    PAD(1), PAD(2)      what is pressed: UP DOWN LEFT RIGHT START SELECT
+                        BUTTON_A BUTTON_B. Ask with AND, as above
+    HIT(1), HIT(2)      only what was pressed since the last WAIT
+
+WHAT MOVES
+    SPRITE n, x, y, p   the thing n, 1 to 64, has the picture p of the page
+                        "Sprites" in TILES. x is 0 to 255, y is 0 to 239
+    SPRITE n, x, y, p, look
+                        look: 0 to 3 are its colours. Add 4 to mirror it,
+                        8 for upside down, 16 to put it behind the background
+    SPRITE n            takes it away
+    TOUCH(a, b)         is true when the things a and b touch each other
+    More than eight things beside each other flicker or vanish: so it is
+    with this console.
+
+THE BACKGROUND: 32 columns, 30 rows
+    TILE c, r, p        the picture p of the page "Background". Columns are
+                        0 to 31, rows 0 to 29. Letters have 32 to 126
+    TILE(c, r)          which picture is there. This is how to find walls:
+                        TILE(x / 8, y / 8)
+    LOCATE row, column  where PRINT goes on; here both begin with 1
+    PRINT "SCORE "; n   texts are only for PRINT
+    CLS                 clears it
+    WAIT                WAIT 30 is half a second
+
+COLOURS
+    PALETTE n, a, b, c  the colours 1 2 3 of pictures. 0 to 3 are for the
+                        background, 4 to 7 for looks 0 to 3 of what moves
+    PAINT c, r, n       a square of two by two pictures gets the palette n
+    BACKGROUND a        the colour of dots with nothing
+    Colours are 0 to 63. 15 is black, 48 white, 16 grey. Add 16 or 32 to
+    these for light ones:
+    1 blue  3 violet  5 pink  6 red  7 orange  9 green  11 sea  12 sky
+
+MUSIC AND SOUNDS
+    MUSIC ON, MUSIC OFF the song that TUNES has made
+    SOUND n             1 click  2 bounce  3 eat  4 break  5 lose  6 win
+                        7 crash. 8 to 15 are your own from TUNES, F8
+
+WHAT STAYS WHEN THE CONSOLE IS OFF
+    RECORD n, value     n is 1 to 16. The battery of the cartridge keeps it
+    RECORD(n)           what is kept, 0 in the beginning
+
+NUMBERS
+    From -32768 to 32767, whole. 7 / 2 is 3, 7 MOD 2 is 1
+    + - * /  MOD  = <> < > <= >=  NOT AND OR XOR    true is -1, false 0
+    RND(6)              1 to 6, by chance
+    ABS(n)  SGN(n)      without its sign; only its sign: -1, 0 or 1
+    TICKS               counts 60 times a second
+    DIM a(100), m(20, 10)   many numbers. Up to 10 they need no DIM
+
+WHAT COMES NEXT
+    IF a = 1 THEN ... ELSE ...      in one line, or
+    IF a = 1 THEN / ELSEIF a = 2 THEN / ELSE / END IF   in several
+    FOR i = 1 TO 10 STEP 2 ... NEXT i
+    WHILE a < 5 ... WEND
+    DO ... LOOP    DO ... LOOP UNTIL a = 5    EXIT DO, EXIT FOR
+    GOTO name, GOSUB name ... RETURN    name: stands before the line
+    ON n GOTO one, two, three
+    READ a, b    DATA 1, 2, 3    RESTORE name
+    END                 waits for START and begins the game again
+
+After ' a line is only for people. Several statements in one line have a
+colon between them. Your game can have 23 KB. When something goes wrong while
+it plays, the console shows the line and what it is.

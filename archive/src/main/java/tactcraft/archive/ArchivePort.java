@@ -401,6 +401,7 @@ public final class ArchivePort {
 
     private void help() {
         say("LIST, NEW, FIND word     what there is\n"
+                + "GAMES                    cartridges for the console\n"
                 + (catalog == null ? "" : "TOP                      what people like most\n")
                 + "INFO name                about a program\n"
                 + "GET name [file]          take it\n"
@@ -436,6 +437,7 @@ public final class ArchivePort {
             case "NEW" -> list(all().stream().sorted(Comparator.comparingLong((Offer o) -> o.program.changed()).reversed()).toList(), argument, "NEW");
             case "TOP" -> list(all().stream().filter(o -> o.remote != null)
                     .sorted(Comparator.comparingInt((Offer o) -> o.remote.stars()).reversed()).toList(), argument, "TOP");
+            case "GAMES" -> list(all().stream().filter(o -> o.program.isGame()).toList(), argument, "GAMES");
             case "FIND" -> list(argument.isEmpty() ? List.of() : all().stream().filter(o -> o.matches(argument)).toList(), "", "");
             case "INFO" -> info(argument);
             case "GET" -> get(argument, words.length > 2 ? words[2] : null);

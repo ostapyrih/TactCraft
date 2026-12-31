@@ -404,7 +404,7 @@ final class RepoSession {
         String[] words = command.split("\\s+", 2);
         String argument = words.length > 1 ? words[1].strip() : "";
         try {
-            if (catalog == null && !words[0].isEmpty() && !words[0].equalsIgnoreCase("LIST") && !(words[0].equalsIgnoreCase("GET") && argument.indexOf('/') < 0)) {
+            if (catalog == null && !words[0].isEmpty() && !words[0].equalsIgnoreCase("LIST") && !words[0].equalsIgnoreCase("GAMES") && !(words[0].equalsIgnoreCase("GET") && argument.indexOf('/') < 0)) {
                 throw no("This archive has no way to GitHub.");
             }
             return switch (words[0].toUpperCase(Locale.ROOT)) {
@@ -415,7 +415,8 @@ final class RepoSession {
                 case "COMMIT" -> commit(argument.replace("\"", "").strip());
                 case "PULL" -> loadExisting().thenCompose(x -> pull());
                 case "GET" -> get(argument);
-                case "LIST" -> programs(argument.toUpperCase(Locale.ROOT));
+                case "LIST" -> programs(argument.equalsIgnoreCase("GAMES"), argument.equalsIgnoreCase("GAMES") ? "" : argument.toUpperCase(Locale.ROOT));
+                case "GAMES" -> programs(true, argument.toUpperCase(Locale.ROOT));
                 case "LOG" -> loadExisting().thenCompose(x -> here(catalog.history(address))).thenCompose(lines -> say(String.join("\n", lines)));
                 default -> where().thenCompose(x -> say("""
                         Keeps the program in this directory on GitHub, for all worlds.
@@ -425,6 +426,7 @@ final class RepoSession {
                           REPO COMMIT "text"   sends all changes
                           REPO PULL            takes newer files
                           REPO LIST [word]     programs in the archive
+                          REPO GAMES           only cartridges for the console
                           REPO GET NAME        one of them, into this directory
                           REPO LOG             the last commits
                           REPO LOGOUT"""));
@@ -438,15 +440,15 @@ final class RepoSession {
     private CompletableFuture<Void> where() { return say("Ender archive: " + way + "."); }
 
     /** A line for each: what GET wants, and what it is. */
-    private CompletableFuture<Void> programs(String word) {
-        return catalog == null ? listed(word) : here(catalog.refreshed()).thenCompose(x -> listed(word));
+    private CompletableFuture<Void> programs(boolean games, String word) {
+        return catalog == null ? listed(games, word) : here(catalog.refreshed()).thenCompose(x -> listed(games, word));
     }
 
-    private CompletableFuture<Void> listed(String word) {
+    private CompletableFuture<Void> listed(boolean games, String word) {
         TreeMap<String, String> lines = new TreeMap<>();
-        library.programs().stream().filter(p -> p.matches(word)).forEach(p -> lines.put(p.name(), p.title()));
+        library.programs().stream().filter(p -> p.matches(word) && (!games || p.isGame())).forEach(p -> lines.put(p.name(), p.title()));
         if (catalog != null) {
-            catalog.programs().stream().filter(r -> r.program().matches(word) || r.address().toUpperCase(Locale.ROOT).contains(word))
+            catalog.programs().stream().filter(r -> (r.program().matches(word) || r.address().toUpperCase(Locale.ROOT).contains(word)) && (!games || r.program().isGame()))
                     .forEach(r -> lines.put(r.address(), r.program().title()));
         }
         if (lines.isEmpty()) {

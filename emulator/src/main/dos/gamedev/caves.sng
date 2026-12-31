@@ -1,0 +1,24 @@
+; Music and sounds from TUNES. A note, then how long it is, in 1/60 s. 0 is silence.
+; speed 10
+
+song_melody:
+    .byte A3, 20, C4, 10, E4, 20, C4, 10, D4, 20, B3, 20, G3, 20, B3, 20, A3, 20
+    .byte F3, 20, A3, 10, C4, 20, A3, 10, B3, 20, G3+1, 20, E3, 40, 0, 20
+    .byte A3, 20, C4, 10, E4, 20, C4, 10, D4, 20, B3, 20, G3, 20, B3, 20, A3, 20
+    .byte F3, 10, E3, 10, D3, 10, F3, 20, B3, 20, G3+1, 10, A3, 60, 0, 20
+    .byte END
+
+song_bass:
+    .byte A2, 20, E2, 20, A2, 20, G2, 20, D2, 20, G2, 20, A2, 20, E2, 20
+    .byte F2, 20, C2, 20, F2, 20, E2, 20, B2, 20, E2, 20, E2, 20, G2+1, 20
+    .byte END
+
+song_effects:
+    .byte 131, 8, 124, 41
+    .byte 130, 154, 253, 49
+    .byte 68, 146, 169, 73
+    .byte 0, 4, 5, 72
+    .byte 0, 10, 12, 160
+    .byte 2, 8, 201, 48
+    .byte 134, 155, 171, 73
+    .byte 0, 8, 132, 72
