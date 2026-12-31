@@ -72,9 +72,9 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🗄️ | Servers: Novak NetWork, SCSI, network switch, backups on tape, terminals, switch box for monitors | ✅ done |
 | 📚 | Server rack, ender archive with programs by players from GitHub | ✅ done |
 | 📺 | Televisions for computers with a CGA card, with a remote control | in the next release |
-| Sound card and speakers, then game consoles with cartridges | next |
-| FM radio and television stations, cassettes | later |
-| 🎮 | Game consoles and cartridges | later |
+| 🔊 | Sound card and speakers | next |
+| 🎮 | Game consoles and cartridges | next |
+| 📻 | FM radio and television stations, cassettes | later |
 | 🔧 | 8051 microcontrollers | later |
 
 This is how the radio spectrum looks in the simulation: packets, voice, a jammer, towers and WaveLAN share the same frequencies.
