@@ -99,6 +99,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("mobile")) {
                     server(ClientDemo::buildMobile);
                     step = 699;
+                } else if (SHOW.equals("sockets")) {
+                    server(level -> TestComputer.build(level, SERVERS.above(), Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER));
+                    step = 1499;
                 } else if (SHOW.equals("archive")) {
                     server(ClientDemo::buildArchive);
                     step = 1399;
@@ -123,6 +126,23 @@ public final class ClientDemo {
                 } else {
                     server(ClientDemo::build);
                 }
+            });
+            // The cross-hair on each socket and card at the back
+            case 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510 -> when(true, 30, () -> {
+                int place = step - 1500;
+                if (place > 0) {
+                    shoot("socket_" + (place - 1));
+                }
+                server(level -> {
+                    var at = tactcraft.mod.block.CaseBack.socket(level.getBlockState(SERVERS.above()), place)
+                            .add(SERVERS.getX(), SERVERS.getY() + 1, SERVERS.getZ());
+                    // 0.4 pixels behind the wall is its middle
+                    at(level, at.x, SERVERS.getY(), at.z + 3, 180, (float) Math.toDegrees(Math.atan2(SERVERS.getY() + 1.62 - at.y, 3 + 0.4 / 16)));
+                });
+            });
+            case 1511 -> when(true, 30, () -> {
+                shoot("socket_10");
+                mc.stop();
             });
             case 1400 -> when(true, 60, () -> {
                 mc.options.hideGui = true;

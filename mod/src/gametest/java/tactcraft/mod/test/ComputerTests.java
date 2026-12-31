@@ -431,6 +431,17 @@ public final class ComputerTests {
         test.succeed();
     }
 
+    /** The sockets of the motherboard are none, wherever somebody points. */
+    @GameTest(template = "empty")
+    public static void onlyBracketsAreCards(GameTestHelper test) {
+        PcCaseBlockEntity computer = TestComputer.build(test.getLevel(), test.absolutePos(POS), Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER);
+        for (int place : new int[] {-1, CaseBack.KEYBOARD, CaseBack.KEYBOARD_PS2, CaseBack.MOUSE}) {
+            test.assertTrue(computer.card(place) == CaseBack.Card.NONE && (place < 0 || !computer.serial().hasSeveral(place) && !computer.serial().isSmall(place)),
+                    "a card at " + place);
+        }
+        test.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void cablesGoIntoThePortThatIsPointedAt(GameTestHelper test) {
         PcCaseBlockEntity computer = build(test);

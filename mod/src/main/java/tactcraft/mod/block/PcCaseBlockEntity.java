@@ -718,9 +718,12 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
-    /** The card behind a bracket. The client knows nothing else about the parts. */
+    /** The card behind a bracket, NONE for a socket of the motherboard. The client knows nothing else about the parts. */
     @Override
     public CaseBack.Card card(int place) {
+        if (!CaseBack.isCard(place)) {
+            return CaseBack.Card.NONE;
+        }
         int position = CaseBack.cardOf(place);
         return level != null && level.isClientSide ? cards[position]
                 : CaseBack.Card.of(parts.getStackInSlot(CaseInventory.cardSlot(position)));
