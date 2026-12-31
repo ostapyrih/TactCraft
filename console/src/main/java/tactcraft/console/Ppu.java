@@ -81,6 +81,8 @@ final class Ppu {
 
     private boolean draws() { return (mask & 0x18) != 0; }
 
+    int tile(int x, int y) { return tables[table(0x2000 | y << 5 | x)] & 0xFF; }
+
     // Registers
 
     int read(int register) {

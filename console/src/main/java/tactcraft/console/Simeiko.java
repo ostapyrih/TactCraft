@@ -53,6 +53,9 @@ public final class Simeiko {
                 : address >= 0x6000 ? mapper.ram[address & 0x1FFF] : 0) & 0xFF;
     }
 
+    /** For tests: which tile the background has there. */
+    int tile(int x, int y) { return ppu.tile(x, y); }
+
     private int read(int address) {
         cycles++;
         if (address < 0x2000) {
