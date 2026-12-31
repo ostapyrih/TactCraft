@@ -24,6 +24,8 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new PresentOnly<>(new MonitorRenderer()));
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
             event.registerBlockEntityRenderer(Registry.MOUSE_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
+            event.registerBlockEntityRenderer(Registry.KVM_ENTITY.get(), context -> new PresentOnly<>(new KvmRenderer()));
+            event.registerBlockEntityRenderer(Registry.TERMINAL_ENTITY.get(), context -> new PresentOnly<>(new TerminalRenderer()));
             event.registerBlockEntityRenderer(Registry.RADIO_MODEM_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
             event.registerBlockEntityRenderer(Registry.BASE_STATION_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));
             event.registerBlockEntityRenderer(Registry.REPEATER_ENTITY.get(), context -> new PresentOnly<>(new RadioDeviceRenderer<>()));

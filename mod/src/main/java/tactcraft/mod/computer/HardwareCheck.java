@@ -126,6 +126,9 @@ public final class HardwareCheck {
         if (has(parts, Card.READER)) {
             ports.add(IoPort.CARD_READER);
         }
+        if (hasStreamer(parts)) {
+            ports.add(IoPort.TAPE);
+        }
         return ports;
     }
 
@@ -149,6 +152,9 @@ public final class HardwareCheck {
             case SERVER -> Card.SCSI;
         });
     }
+
+    /** A streamer that is connected. */
+    static boolean hasStreamer(CaseInventory parts) { return parts.has(Kind.TAPE) && has(parts, Card.SCSI); }
 
     static boolean hasCardReader(CaseInventory parts) { return has(parts, Card.READER); }
 

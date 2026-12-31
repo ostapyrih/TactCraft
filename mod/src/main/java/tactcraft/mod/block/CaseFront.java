@@ -13,7 +13,12 @@ import tactcraft.mod.computer.CaseType;
 
 /** What one can press or grab at the front of a case. All boxes are in pixels, for a model that faces north. */
 public enum CaseFront {
-    POWER(-1), RESET(-1), EJECT_A(0), EJECT_B(1), SLOT_A(0), SLOT_B(1);
+    POWER(-1), RESET(-1), EJECT_A(0), EJECT_B(1), SLOT_A(0), SLOT_B(1),
+    /** The streamer of a server, with its cassette. */
+    TAPE(-1);
+
+    /** The bay below the floppy drives. */
+    private static final Face STREAMER = Face.of(CaseType.SERVER, 2, null);
 
     /** State of a drive as players see it. */
     public enum Drive {
@@ -48,6 +53,9 @@ public enum CaseFront {
 
     /** Where one can click it. */
     private AABB area(CaseType type, PcCaseBlockEntity computer) {
+        if (this == TAPE) {
+            return STREAMER.plate;
+        }
         if (type != CaseType.XT) {
             if (drive >= 0) {
                 Face face = Face.of(type, drive, computer.driveType(drive));
@@ -62,10 +70,14 @@ public enum CaseFront {
             case EJECT_B -> new AABB(9.4, 1.1, 0, 11.6, 2.1, 0);
             case SLOT_A -> new AABB(1.3, 1.05, 0, 8.65, 3.8, 0);
             case SLOT_B -> new AABB(9.2, 1.05, 0, 14.2, 2.85, 0);
+            case TAPE -> STREAMER.plate;
         };
     }
 
     private AABB outline(CaseType type, PcCaseBlockEntity computer) {
+        if (this == TAPE) {
+            return STREAMER.plate.inflate(0.06);
+        }
         if (type != CaseType.XT && drive >= 0) {
             Face face = Face.of(type, drive, computer.driveType(drive));
             return (isLever() ? face.lever : face.slot).inflate(0.06);
@@ -86,6 +98,7 @@ public enum CaseFront {
             case EJECT_B -> new AABB(9.6, 1.35, -0.05, 11.3, 1.95, 0.4);
             case SLOT_A -> new AABB(1.6, 2.0, -0.05, 8.35, 2.58, 0.4);
             case SLOT_B -> new AABB(9.5, 2.3, -0.05, 14.1, 2.82, 0.4);
+            case TAPE -> STREAMER.plate;
         };
     }
 
@@ -102,6 +115,9 @@ public enum CaseFront {
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
         for (CaseFront part : values()) {
+            if (part == TAPE && !computer.hasStreamer()) {
+                continue;
+            }
             AABB area = part.area(pcCase.type(), computer);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {
                 Drive drive = part.drive < 0 ? null : computer.drive(part.drive);

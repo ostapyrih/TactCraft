@@ -14,7 +14,7 @@ public final class MouseBlockEntity extends PeripheralBlockEntity {
     public Port port() { return Port.MOUSE; }
 
     @Override
-    boolean suits(PcCaseBlockEntity computer) { return computer.type().hasPs2(); }
+    boolean suits(PeripheralHost host) { return !(host instanceof PcCaseBlockEntity computer) || computer.type().hasPs2(); }
 
     @Override
     public int socket() { return CaseBack.MOUSE; }

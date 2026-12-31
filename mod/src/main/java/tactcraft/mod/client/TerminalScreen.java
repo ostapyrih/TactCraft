@@ -15,6 +15,8 @@ import org.lwjgl.glfw.GLFW;
 import tactcraft.emulator.PastedText;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.ComputerHost;
+import tactcraft.mod.block.Desk;
+import tactcraft.mod.block.TerminalBlockEntity;
 import tactcraft.mod.block.Connections;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
@@ -64,8 +66,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         top = (height - pictureHeight) / 2;
         PacketDistributor.sendToServer(new SeatPayload(pcCase, true));
         button("gui.tactcraft.power", 0, () -> press(ButtonPayload.Button.POWER));
-        reset = button("gui.tactcraft.reset", 1, () -> press(ButtonPayload.Button.RESET));
+        reset = terminal() != null ? button("", 1, () -> press(ButtonPayload.Button.SPEED)) : button("gui.tactcraft.reset", 1, () -> press(ButtonPayload.Button.RESET));
         ctrlAltDel = button("Ctrl+Alt+Del", 2, this::restart);
+        ctrlAltDel.visible = terminal() == null;
         paste = button("gui.tactcraft.paste", 3, this::paste);
         eject = palmtop() == null ? null : button("gui.tactcraft.eject_card", 4, () -> press(ButtonPayload.Button.EJECT_CARD));
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
@@ -85,6 +88,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
 
     /** Null for other computers. */
     private PalmtopBlockEntity palmtop() { return minecraft.level.getBlockEntity(pcCase) instanceof PalmtopBlockEntity palmtop ? palmtop : null; }
+
+    /** Null for a computer. */
+    private TerminalBlockEntity terminal() { return minecraft.level.getBlockEntity(pcCase) instanceof TerminalBlockEntity terminal ? terminal : null; }
 
     private void restart() {
         int[] keys = {0x1D, 0x38, 0x53};
@@ -112,8 +118,8 @@ final class TerminalScreen extends Screen implements KeyGrabber {
 
     @Override
     public void tick() {
-        if (minecraft.player == null || !minecraft.player.canInteractWithBlock(pcCase, Cables.REACH)
-                || !(minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost)) {
+        if (minecraft.player == null || !Cables.canReach(minecraft.player, pcCase)
+                || !(minecraft.level.getBlockEntity(pcCase) instanceof Desk)) {
             onClose();
         } else {
             lookAround();
@@ -125,7 +131,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
 
     /** What is missing to work with the computer. */
     private void lookAround() {
-        if (minecraft.level.getBlockEntity(pcCase) instanceof PalmtopBlockEntity) {
+        if (minecraft.level.getBlockEntity(pcCase) instanceof PalmtopBlockEntity || terminal() != null) {
             return;  // all in one
         }
         BlockEntity monitor = Connections.search(minecraft.level, pcCase, Port.VIDEO);
@@ -154,6 +160,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         RemoteScreens.RemoteScreen screen = RemoteScreens.get(pcCase);
         boolean on = screen != null;
         reset.active = on;
+        if (terminal() != null) {
+            reset.setMessage(Component.translatable("gui.tactcraft.baud", terminal().baud()));
+        }
         ctrlAltDel.active = on;
         paste.active = on && problem == null;
         int side = left + pictureWidth + GAP;

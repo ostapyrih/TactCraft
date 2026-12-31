@@ -16,7 +16,7 @@ public final class KeyboardBlockEntity extends PeripheralBlockEntity {
     KeyboardBlock.Kind kind() { return ((KeyboardBlock) getBlockState().getBlock()).kind(); }
 
     @Override
-    boolean suits(PcCaseBlockEntity computer) { return computer.type().takes(kind()); }
+    boolean suits(PeripheralHost host) { return host instanceof PcCaseBlockEntity computer ? computer.type().takes(kind()) : kind() == KeyboardBlock.Kind.PS2; }
 
     @Override
     public int socket() { return kind() == KeyboardBlock.Kind.PS2 ? CaseBack.KEYBOARD_PS2 : CaseBack.KEYBOARD; }

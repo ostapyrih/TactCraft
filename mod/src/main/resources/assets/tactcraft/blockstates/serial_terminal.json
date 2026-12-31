@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/serial_terminal"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/serial_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/serial_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/serial_terminal",
+      "y": 270
+    }
+  }
+}

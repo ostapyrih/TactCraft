@@ -67,6 +67,22 @@ final class SerialCables {
         }
     }
 
+    /** The cable of a device whose other end is not at a computer, which would draw it. */
+    static void drawBetweenDevices(SerialDeviceBlockEntity device, PoseStack pose, MultiBufferSource buffers) {
+        Level level = device.getLevel();
+        BlockPos pos = device.getBlockPos();
+        SerialPeer.End end = device.cable(0);
+        BlockEntity other = end == null ? null : level.getBlockEntity(end.pos());
+        Socket from = Socket.of(device, 0), to = other == null || other instanceof ComputerHost ? null : Socket.of(other, end.port());
+        if (to == null || other.getClass() == device.getClass() && end.pos().compareTo(pos) < 0) {
+            return;
+        }
+        Vec3 at = Vec3.atLowerCornerOf(end.pos().subtract(pos)).add(to.at);
+        CableRenderer.hang(level, pos, pose, buffers, from.at, from.out, at, to.out, 0.026, COLOR);
+        PartModels.plug(from.plug, level, pos, pose, buffers, from.at, from.out, from.lying);
+        PartModels.plug(to.plug, level, pos, pose, buffers, at, to.out, to.lying);
+    }
+
     /** Each cable is drawn once. Between two computers the one that comes first does it, and each draws its own plug. */
     static <T extends BlockEntity & ComputerHost> void draw(T computer, PoseStack pose, MultiBufferSource buffers) {
         Level level = computer.getLevel();

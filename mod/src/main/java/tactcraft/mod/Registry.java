@@ -38,6 +38,8 @@ import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.AntennaBlock;
 import tactcraft.mod.block.KeyboardBlock;
 import tactcraft.mod.block.KeyboardBlockEntity;
+import tactcraft.mod.block.KvmBlock;
+import tactcraft.mod.block.KvmBlockEntity;
 import tactcraft.mod.block.MastBlock;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.MonitorBlockEntity;
@@ -49,6 +51,8 @@ import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.RadioModemBlock;
 import tactcraft.mod.block.RadioModemBlockEntity;
 import tactcraft.mod.block.SoftwareCounterBlock;
+import tactcraft.mod.block.TerminalBlock;
+import tactcraft.mod.block.TerminalBlockEntity;
 import tactcraft.mod.computer.CaseMenu;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.Connector;
@@ -180,6 +184,8 @@ public final class Registry {
 
     public static final DeferredBlock<HubBlock> NETWORK_HUB = block("network_hub", () -> new HubBlock(HubBlock.Kind.HUB, plastic()));
     public static final DeferredBlock<HubBlock> NETWORK_SWITCH = block("network_switch", () -> new HubBlock(HubBlock.Kind.SWITCH, plastic()));
+    public static final DeferredBlock<KvmBlock> KVM = block("kvm_switch", () -> new KvmBlock(metal()));
+    public static final DeferredBlock<TerminalBlock> TERMINAL = block("serial_terminal", () -> new TerminalBlock(plastic()));
     public static final DeferredBlock<PhoneModemBlock> PHONE_MODEM = block("phone_modem", () -> new PhoneModemBlock(plastic()));
     public static final DeferredBlock<RadioModemBlock> RADIO_MODEM = block("radio_modem", () -> new RadioModemBlock(plastic()));
     public static final DeferredBlock<AntennaBlock> ANTENNA_WHIP =
@@ -296,6 +302,9 @@ public final class Registry {
     /** Four COM ports with RJ-45 at the back, as a DigiBoard PC/4. */
     public static final DeferredItem<PartItem> CARD_MULTI_SERIAL = part("card_multi_serial", Connector.ISA_8, PowerUse.constant(5));
     public static final DeferredItem<PartItem> HARD_DRIVE_300MB = part("hard_drive_scsi_300mb", Connector.BAY_SCSI, new PowerUse(12, 17, 35));
+    /** A streamer for cassettes of 150 MB, as a Tandberg TDC 3600. */
+    public static final DeferredItem<PartItem> TAPE_DRIVE = part("tape_drive_scsi", Connector.BAY_TAPE, PowerUse.constant(10));
+    public static final DeferredItem<Item> TAPE_CASSETTE = ITEMS.registerItem("tape_cassette", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<PartItem> PSU_SERVER = supply("psu_server", Connector.PSU_SERVER, 300);
 
     public static final DeferredItem<FloppyItem> FLOPPY_BLANK_1200K = ITEMS.register("floppy_1200k_blank", () -> new FloppyItem(FloppyType.F1200K));
@@ -392,6 +401,8 @@ public final class Registry {
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** Fifteen pins. */
     public static final DeferredItem<Item> VGA_CABLE = ITEMS.registerSimpleItem("vga_cable");
+    /** From a switch box to a computer: VGA and two round plugs at each end. */
+    public static final DeferredItem<Item> KVM_CABLE = ITEMS.registerSimpleItem("kvm_cable");
     /** Between the COM ports with nine pins and plugs with twenty-five, either way. */
     public static final DeferredItem<Item> ADAPTER = ITEMS.registerSimpleItem("adapter_db25_de9");
     /** A short cable that turns the RJ-45 of a card with four COM ports into DB-25. */
@@ -437,6 +448,10 @@ public final class Registry {
 
     public static final Supplier<BlockEntityType<HubBlockEntity>> HUB_ENTITY = BLOCK_ENTITIES.register(
             "network_hub", () -> BlockEntityType.Builder.of(HubBlockEntity::new, NETWORK_HUB.get(), NETWORK_SWITCH.get()).build(null));
+    public static final Supplier<BlockEntityType<KvmBlockEntity>> KVM_ENTITY = BLOCK_ENTITIES.register(
+            "kvm_switch", () -> BlockEntityType.Builder.of(KvmBlockEntity::new, KVM.get()).build(null));
+    public static final Supplier<BlockEntityType<TerminalBlockEntity>> TERMINAL_ENTITY = BLOCK_ENTITIES.register(
+            "serial_terminal", () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL.get()).build(null));
     public static final Supplier<BlockEntityType<PhoneModemBlockEntity>> PHONE_MODEM_ENTITY = BLOCK_ENTITIES.register(
             "phone_modem", () -> BlockEntityType.Builder.of(PhoneModemBlockEntity::new, PHONE_MODEM.get()).build(null));
     public static final Supplier<BlockEntityType<RadioModemBlockEntity>> RADIO_MODEM_ENTITY = BLOCK_ENTITIES.register(

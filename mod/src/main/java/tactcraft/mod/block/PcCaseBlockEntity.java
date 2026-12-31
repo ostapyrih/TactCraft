@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -56,7 +57,7 @@ import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.AntennaUser;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
+public final class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     /** Comes before the codes of the keys that an XT did not have. */
     private static final int PREFIX = 0xE0;
@@ -81,6 +82,8 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
                     floppyChanged(slot);
                 } else if (slot == MEMORY_CARD) {
                     memoryCardChanged();
+                } else if (slot == TAPE) {
+                    tapeChanged();
                 }
                 updateState();
             }
@@ -92,7 +95,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     private final CaseHeat heat = new CaseHeat();
     private final MediumSlot[] floppySlots = {new MediumSlot((machine, disk) -> machine.insertFloppy(0, disk)),
             new MediumSlot((machine, disk) -> machine.insertFloppy(1, disk))};
-    private final MediumSlot cardSlot = new MediumSlot(Machine::insertCard);
+    private final MediumSlot cardSlot = new MediumSlot(Machine::insertCard), tapeSlot = new MediumSlot(Machine::insertTape);
     private final MainsPower mains = MainsPower.of(this, () -> watts() + (isCharging() ? Battery.CHARGING_WATTS : 0),
             switch (type()) {
                 case XT -> new MainsPower.Inlet(13.1, 2.1, 15.4);
@@ -105,12 +108,13 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     private int ticksOn = SPIN_UP_TICKS;
     /** What is connected to the ports. The devices report themselves. */
     private final Map<PeripheralBlockEntity.Port, BlockPos> devices = new EnumMap<>(PeripheralBlockEntity.Port.class);
+    private BlockPos kvm;
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
     /** What kind of drive is in each bay, or null. */
     private final FloppyType[] driveTypes = new FloppyType[CaseInventory.DRIVES];
-    private boolean cardInReader;
+    private boolean cardInReader, streamer, cassette;
     private final CaseBack.Card[] cards = new CaseBack.Card[CaseBack.CARDS];
 
     private final SerialPorts serial = new SerialPorts(this);
@@ -208,6 +212,12 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
             togglePower(player);
         } else if (part == CaseFront.RESET) {
             reset();
+        } else if (part == CaseFront.TAPE) {
+            ItemStack tape = parts.getStackInSlot(CaseInventory.TAPE);
+            if (!tape.isEmpty()) {
+                parts.setStackInSlot(CaseInventory.TAPE, ItemStack.EMPTY);
+                player.getInventory().placeItemBackInInventory(tape);
+            }
         } else if (part == null) {
             player.displayClientMessage(Component.translatable("message.tactcraft.aim"), true);
         } else if (drives[part.drive] == CaseFront.Drive.EJECTED) {
@@ -246,6 +256,31 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         }
     }
 
+    void insertTape(Player player, ItemStack stack) {
+        if (parts.getStackInSlot(CaseInventory.TAPE).isEmpty() && parts.isItemValid(CaseInventory.TAPE, stack)) {
+            parts.setStackInSlot(CaseInventory.TAPE, stack.split(1));
+        } else {
+            player.displayClientMessage(Component.translatable(hasStreamer() ? "message.tactcraft.tape_slot_taken" : "message.tactcraft.no_streamer"), true);
+        }
+    }
+
+    public boolean hasStreamer() {
+        return level != null && level.isClientSide ? streamer : !parts.getStackInSlot(CaseInventory.TAPE_DRIVE).isEmpty();
+    }
+
+    public boolean hasCassette() {
+        return level != null && level.isClientSide ? cassette : !parts.getStackInSlot(CaseInventory.TAPE).isEmpty();
+    }
+
+    private void tapeChanged() {
+        ItemStack stack = parts.getStackInSlot(CaseInventory.TAPE);
+        DiskStore.identify(stack);
+        play(stack.isEmpty() ? Registry.SOUND_FLOPPY_EJECT : Registry.SOUND_FLOPPY_INSERT, worldPosition, 0.5F);
+        if (computer != null) {
+            tapeSlot.put(computer, stack);
+        }
+    }
+
     void takeMemoryCard(Player player) {
         ItemStack card = parts.getStackInSlot(CaseInventory.MEMORY_CARD);
         if (!card.isEmpty()) {
@@ -262,7 +297,7 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     /** A key event from a player. Ignored without a keyboard, as is everything typed at a switched-off computer. */
     @Override
     public void key(int scanCode) {
-        if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
+        if (computer != null && hasKeyboard()) {
             computer.submit(machine -> machine.key(scanCode));
             if (scanCode == PREFIX) {
                 return;
@@ -277,13 +312,20 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
 
     @Override
     public void paste(String text) {
-        if (computer != null && device(PeripheralBlockEntity.Port.KEYBOARD) != null) {
+        if (computer != null && hasKeyboard()) {
             computer.submit(machine -> machine.paste(text));
             play(Registry.SOUND_KEY, worldPosition, 0.3F);
         }
     }
 
-    private boolean hasPs2Mouse() { return device(PeripheralBlockEntity.Port.MOUSE) != null; }
+    /** Behind a switch box only the computer that is selected hears the keys. */
+    private boolean hasKeyboard() {
+        KvmBlockEntity box = kvm();
+        return box == null ? device(PeripheralBlockEntity.Port.KEYBOARD) != null
+                : box.device(PeripheralBlockEntity.Port.KEYBOARD) != null && box.selectedComputer() == this;
+    }
+
+    private boolean hasPs2Mouse() { return (kvm() == null ? this : kvm()).device(PeripheralBlockEntity.Port.MOUSE) != null; }
 
     private SerialMouseBlockEntity serialMouse() {
         for (int i = 0; i < SerialPorts.MAX; i++) {
@@ -363,15 +405,36 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
 
     // ---- Cables ----
 
-    /** Position of the device at a port, or null when it is free. */
-    public BlockPos device(PeripheralBlockEntity.Port port) {
-        BlockPos pos = devices.get(port);
-        return pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PeripheralBlockEntity device
-                && device.port() == port && worldPosition.equals(device.computerPos()) ? pos : null;
+    /** The switch box at the ports for the monitor, the keyboard and the mouse, or null. */
+    public KvmBlockEntity kvm() {
+        return kvm != null && level.isLoaded(kvm) && level.getBlockEntity(kvm) instanceof KvmBlockEntity box
+                && box.indexOf(worldPosition) >= 0 ? box : null;
     }
 
-    /** Returns false when another device is at that port. */
-    boolean attach(PeripheralBlockEntity device) {
+    /** Returns false when something else is at one of the ports. */
+    boolean attach(KvmBlockEntity box) {
+        if (kvm() != null) {
+            return kvm() == box;
+        }
+        for (PeripheralBlockEntity.Port port : PeripheralBlockEntity.Port.values()) {
+            if (device(port) != null) {
+                return false;
+            }
+        }
+        kvm = box.getBlockPos().immutable();
+        cablesChanged();
+        return true;
+    }
+
+    /** The position of the switch box when there is one. */
+    @Override
+    public BlockPos device(PeripheralBlockEntity.Port port) {
+        KvmBlockEntity box = kvm();
+        return box != null ? box.getBlockPos() : PeripheralHost.check(level, worldPosition, devices, port);
+    }
+
+    @Override
+    public boolean attach(PeripheralBlockEntity device) {
         BlockPos other = device(device.port());
         if (other != null && !other.equals(device.getBlockPos())) {
             return false;
@@ -412,7 +475,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
     }
 
     private MonitorBlockEntity monitor() {
-        BlockPos pos = device(PeripheralBlockEntity.Port.VIDEO);
+        KvmBlockEntity box = kvm();
+        if (box != null && box.selectedComputer() != this) {
+            return null;
+        }
+        BlockPos pos = (box == null ? this : box).device(PeripheralBlockEntity.Port.VIDEO);
         return pos == null ? null : (MonitorBlockEntity) level.getBlockEntity(pos);
     }
 
@@ -583,6 +650,11 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
         tag.putIntArray("front", new int[] {drives[0].ordinal(), drives[1].ordinal(),
                 driveTypes[0] == null ? -1 : driveTypes[0].ordinal(), driveTypes[1] == null ? -1 : driveTypes[1].ordinal()});
         tag.putBoolean("memory_card", hasMemoryCard());
+        if (kvm() != null) {
+            tag.put("kvm", NbtUtils.writeBlockPos(kvm));
+        }
+        tag.putBoolean("streamer", hasStreamer());
+        tag.putBoolean("cassette", hasCassette());
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
         serial.save(tag);
         parallel.save(tag);
@@ -656,8 +728,10 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
             changed |= now != cards[i];
             cards[i] = now;
         }
-        changed |= cardInReader != hasMemoryCard();
+        changed |= cardInReader != hasMemoryCard() || streamer != hasStreamer() || cassette != hasCassette();
         cardInReader = hasMemoryCard();
+        streamer = hasStreamer();
+        cassette = hasCassette();
         BlockState state = getBlockState();
         // The model has only the first drive. The client draws the second one and floppies that stick out.
         BlockState next = state.setValue(PcCaseBlock.ON, on).setValue(PcCaseBlock.DISK, drives[0] == CaseFront.Drive.LOADED);
@@ -784,6 +858,9 @@ public final class PcCaseBlockEntity extends BlockEntity implements AntennaUser,
             }
             network.load(tag);
             cardInReader = tag.getBoolean("memory_card");
+            kvm = NbtUtils.readBlockPos(tag, "kvm").orElse(null);
+            streamer = tag.getBoolean("streamer");
+            cassette = tag.getBoolean("cassette");
             int[] back = tag.getIntArray("back");
             for (int i = 0; i < CaseBack.CARDS; i++) {
                 cards[i] = CaseBack.Card.values()[back[i]];

@@ -12,7 +12,10 @@ public final class Connections {
 
     /** Position of the case that a monitor or keyboard is connected to, or null. */
     public static BlockPos findCase(BlockGetter level, BlockPos peripheral) {
-        BlockPos pos = level.getBlockEntity(peripheral) instanceof PeripheralBlockEntity device ? device.computerPos() : null;
+        BlockPos pos = level.getBlockEntity(peripheral) instanceof PeripheralBlockEntity device ? device.hostPos() : null;
+        if (pos != null && level.getBlockEntity(pos) instanceof KvmBlockEntity box) {
+            pos = box.computer(box.selected());
+        }
         return pos != null && level.getBlockState(pos).getBlock() instanceof PcCaseBlock ? pos : null;
     }
 
@@ -21,9 +24,14 @@ public final class Connections {
      * server's case knows its devices.
      */
     public static PeripheralBlockEntity search(Level level, BlockPos pcCase, PeripheralBlockEntity.Port port) {
-        for (BlockPos pos : BlockPos.betweenClosed(pcCase.offset(-RANGE, -RANGE, -RANGE), pcCase.offset(RANGE, RANGE, RANGE))) {
+        KvmBlockEntity box = level.getBlockEntity(pcCase) instanceof PcCaseBlockEntity computer ? computer.kvm() : null;
+        BlockPos host = box == null ? pcCase : box.getBlockPos();
+        if (box != null && !pcCase.equals(box.computer(box.selected()))) {
+            return null;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(host.offset(-RANGE, -RANGE, -RANGE), host.offset(RANGE, RANGE, RANGE))) {
             if (level.getBlockState(pos).hasBlockEntity() && level.getBlockEntity(pos) instanceof PeripheralBlockEntity device
-                    && device.port() == port && pcCase.equals(device.computerPos())) {
+                    && device.port() == port && host.equals(device.hostPos())) {
                 return device;
             }
         }

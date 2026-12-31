@@ -23,7 +23,7 @@ public final class Seats {
     private record Seat(ServerPlayer player, ServerLevel level, BlockPos pos, UUID computer) {
         boolean isStillTaken() {
             return player.isAlive() && !player.hasDisconnected() && player.level() == level && level.isLoaded(pos)
-                    && player.canInteractWithBlock(pos, Cables.REACH)
+                    && Cables.canReach(player, pos)
                     && level.getBlockEntity(pos) instanceof ComputerHost host && host.computerId().equals(computer);
         }
     }

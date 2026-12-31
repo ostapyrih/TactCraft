@@ -4,6 +4,8 @@
     "tactcraft:monitor_mono",
     "tactcraft:monitor_color",
     "tactcraft:keyboard_xt",
+    "tactcraft:serial_terminal",
+    "tactcraft:kvm_switch",
     "tactcraft:radio_modem",
     "tactcraft:phone_modem",
     "tactcraft:portable_floppy_drive",

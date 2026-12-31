@@ -93,12 +93,14 @@ public abstract class SerialDeviceBlockEntity extends BlockEntity implements Ser
     }
 
     /** What arrives at a device: rubbish when the computer talks at another speed. */
-    static byte[] characters(List<SerialEvent> events) {
+    static byte[] characters(List<SerialEvent> events) { return characters(events, DIVISOR); }
+
+    static byte[] characters(List<SerialEvent> events, int divisor) {
         byte[] characters = new byte[events.size()];
         int count = 0;
         for (SerialEvent event : events) {
             if (event.kind() == SerialEvent.Kind.DATA) {
-                boolean clean = event.divisor() == DIVISOR && event.format() == SerialEvent.FORMAT_8N1;
+                boolean clean = event.divisor() == divisor && event.format() == SerialEvent.FORMAT_8N1;
                 characters[count++] = (byte) (clean ? event.value() : event.value() * 37 + event.divisor() | 0x80);
             }
         }

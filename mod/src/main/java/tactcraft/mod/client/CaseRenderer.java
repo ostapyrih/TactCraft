@@ -48,6 +48,10 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
         pose.translate(-0.5, 0, -0.5);
         if (type != CaseType.XT) {
             for (int i = 0; i < type.bays(); i++) {
+                if (i == 2 && computer.hasStreamer()) {
+                    streamer(pose, buffers, computer.hasCassette(), front);
+                    continue;
+                }
                 drive(pose, buffers, type, i, i < 2 ? computer.driveType(i) : null, i < 2 ? computer.drive(i) : Drive.MISSING, front);
             }
         } else if (a == Drive.EJECTED) {
@@ -158,6 +162,19 @@ final class CaseRenderer implements BlockEntityRenderer<PcCaseBlockEntity> {
             AABB slot = face.slot();
             floppy(pose, buffers, slot.minX + 0.1, slot.maxX - 0.1, slot.minY + 0.03, slot.maxY - 0.03, light);
         }
+    }
+
+    /** A streamer: a wide flap with a lamp, and the cassette behind it. */
+    private static void streamer(PoseStack pose, MultiBufferSource buffers, boolean loaded, int light) {
+        AABB plate = CaseFront.Face.of(CaseType.SERVER, 2, null).plate();
+        double x1 = plate.minX + 1.2, x2 = plate.maxX - 1.2, y1 = plate.minY + 0.3, y2 = plate.maxY - 0.2;
+        box(pose, buffers, "tc_dark", plate, light);
+        box(pose, buffers, "tc_black", x1, y1, 0, x2, y2, 0.3, light);
+        if (loaded) {
+            box(pose, buffers, "tc_grey", x1 + 0.3, y1 + 0.1, -0.5, x2 - 0.3, y2 - 0.15, 0.2, light);
+            box(pose, buffers, "tc_silver", x1 + 0.3, y1 + 0.1, -0.52, x2 - 0.3, y1 + 0.25, 0.2, light);
+        }
+        box(pose, buffers, loaded ? "tc_green" : "tc_edge", plate.maxX - 0.8, plate.minY + 0.3, -0.05, plate.maxX - 0.4, plate.minY + 0.5, 0.2, light);
     }
 
     private static void box(PoseStack pose, MultiBufferSource buffers, String texture, AABB box, int light) {

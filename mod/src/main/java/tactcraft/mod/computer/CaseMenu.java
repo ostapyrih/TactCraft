@@ -61,6 +61,9 @@ public final class CaseMenu extends AbstractContainerMenu {
         if (parts.type().hardDisks() > 1) {
             addSlot(new PartSlot(parts, CaseInventory.HARD_DISK_2, 159, 96));
         }
+        if (parts.type().hasTapeBay()) {
+            addSlot(new PartSlot(parts, CaseInventory.TAPE_DRIVE, 94, 107));
+        }
         partSlots = slots.size();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {

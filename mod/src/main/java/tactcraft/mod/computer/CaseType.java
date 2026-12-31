@@ -52,6 +52,7 @@ public enum CaseType {
             case SUPPLY -> supply;
             case FAN -> Connector.FAN;
             case UPS -> Connector.UPS;
+            case TAPE -> Connector.BAY_TAPE;
         };
     }
 
@@ -78,6 +79,8 @@ public enum CaseType {
     public int bays() { return this == SERVER ? 4 : this == TOWER ? 3 : 2; }
 
     public int hardDisks() { return this == SERVER ? 2 : 1; }
+
+    public boolean hasTapeBay() { return this == SERVER; }
 
     static final List<Kind> PLACES = List.of(
             Kind.BOARD, Kind.CPU, Kind.BIOS, Kind.MEMORY, Kind.MEMORY, Kind.MEMORY, Kind.MEMORY,

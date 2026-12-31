@@ -13,6 +13,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
 import tactcraft.mod.block.ComputerHost;
+import tactcraft.mod.block.Desk;
+import tactcraft.mod.block.TerminalBlockEntity;
 import tactcraft.mod.client.ClientAccess;
 import tactcraft.mod.computer.Seats;
 import tactcraft.mod.mobile.Mobiles;
@@ -58,9 +60,9 @@ public final class Network {
             }
         });
         registrar.playToServer(KeyPayload.TYPE, KeyPayload.CODEC, (payload, context) ->
-                withComputer(payload.pos(), context, computer -> computer.key(payload.scanCode() & 0xFF)));
+                withDesk(payload.pos(), context, desk -> desk.key(payload.scanCode() & 0xFF)));
         registrar.playToServer(PastePayload.TYPE, PastePayload.CODEC, (payload, context) ->
-                withComputer(payload.pos(), context, computer -> computer.paste(payload.text())));
+                withDesk(payload.pos(), context, desk -> desk.paste(payload.text())));
         registrar.playToServer(MousePayload.TYPE, MousePayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> computer.mouse(Math.clamp(payload.x(), -MousePayload.LIMIT, MousePayload.LIMIT),
                         Math.clamp(payload.y(), -MousePayload.LIMIT, MousePayload.LIMIT), payload.buttons() & 3)));
@@ -72,11 +74,24 @@ public final class Network {
             }
         });
         registrar.playToServer(ButtonPayload.TYPE, ButtonPayload.CODEC, (payload, context) ->
-                withComputer(payload.pos(), context, computer -> {
+                withDesk(payload.pos(), context, desk -> {
                     switch (payload.button()) {
-                        case POWER -> computer.togglePower(context.player());
-                        case RESET -> computer.reset();
-                        case EJECT_CARD -> computer.ejectCard(context.player());
+                        case POWER -> desk.togglePower(context.player());
+                        case RESET -> {
+                            if (desk instanceof ComputerHost computer) {
+                                computer.reset();
+                            }
+                        }
+                        case EJECT_CARD -> {
+                            if (desk instanceof ComputerHost computer) {
+                                computer.ejectCard(context.player());
+                            }
+                        }
+                        case SPEED -> {
+                            if (desk instanceof TerminalBlockEntity terminal) {
+                                terminal.nextSpeed();
+                            }
+                        }
                     }
                 }));
     }
@@ -88,11 +103,18 @@ public final class Network {
     }
 
     private static void withComputer(BlockPos pos, IPayloadContext context, Consumer<ComputerHost> action) {
+        withDesk(pos, context, desk -> {
+            if (desk instanceof ComputerHost computer) {
+                action.accept(computer);
+            }
+        });
+    }
+
+    private static void withDesk(BlockPos pos, IPayloadContext context, Consumer<Desk> action) {
         Player player = context.player();
         // The distance check comes first: it keeps clients from loading chunks.
-        if (!player.isSpectator() && player.canInteractWithBlock(pos, Cables.REACH)
-                && player.level().getBlockEntity(pos) instanceof ComputerHost computer) {
-            action.accept(computer);
+        if (!player.isSpectator() && Cables.canReach(player, pos) && player.level().getBlockEntity(pos) instanceof Desk desk) {
+            action.accept(desk);
         }
     }
 }

@@ -82,7 +82,7 @@ public final class Cables {
     }
 
     /** Returns what is in the way, or null when the cable is in. */
-    private static String connect(PeripheralBlockEntity device, PcCaseBlockEntity computer) {
+    private static String connect(PeripheralBlockEntity device, PeripheralHost computer) {
         if (!device.reaches(computer.getBlockPos())) {
             return "cable_short";
         }
@@ -120,7 +120,11 @@ public final class Cables {
             say(player, "wrong_plug");
             return;
         }
-        if (clicked instanceof MonitorBlockEntity monitor && monitor.computerPos() != null) {
+        if (clicked instanceof KvmBlockEntity && !vga) {
+            say(player, "wrong_plug");
+            return;
+        }
+        if (clicked instanceof MonitorBlockEntity monitor && monitor.hostPos() != null) {
             say(player, "monitor_connected");
             return;
         }
@@ -130,8 +134,8 @@ public final class Cables {
         }
         BlockEntity first = held(player);
         MonitorBlockEntity monitor = clicked instanceof MonitorBlockEntity m ? m : first instanceof MonitorBlockEntity m ? m : null;
-        PcCaseBlockEntity computer = clicked instanceof PcCaseBlockEntity c ? c : first instanceof PcCaseBlockEntity c ? c : null;
-        if (monitor == null || computer == null || monitor.computerPos() != null) {
+        PeripheralHost computer = clicked instanceof PeripheralHost c ? c : first instanceof PeripheralHost c ? c : null;
+        if (monitor == null || computer == null || monitor.hostPos() != null) {
             hold(player, clicked.getBlockPos());
             click(player.level(), clicked.getBlockPos(), 1);
             say(player, clicked instanceof MonitorBlockEntity ? "cable_to_computer" : "cable_to_monitor");
@@ -145,9 +149,61 @@ public final class Cables {
         say(player, problem == null ? "connected" : problem);
     }
 
+    /** A click with the cable of a switch box on one or on a case. */
+    static void useKvmCable(Player player, ItemStack cable, BlockEntity clicked) {
+        BlockEntity first = held(player);
+        KvmBlockEntity box = clicked instanceof KvmBlockEntity k ? k : first instanceof KvmBlockEntity k ? k : null;
+        PcCaseBlockEntity computer = clicked instanceof PcCaseBlockEntity c ? c : first instanceof PcCaseBlockEntity c ? c : null;
+        if (clicked == computer && !KvmBlockEntity.suits(computer)) {
+            say(player, "kvm_needs");
+        } else if (clicked == box && box.free() < 0) {
+            say(player, "port_taken");
+        } else if (box == null || computer == null) {
+            hold(player, clicked.getBlockPos());
+            click(player.level(), clicked.getBlockPos(), 1);
+            say(player, clicked == box ? "cable_to_computer" : "cable_to_kvm");
+        } else if (!box.getBlockPos().closerThan(computer.getBlockPos(), KvmBlockEntity.CABLE_LENGTH + 0.5)) {
+            say(player, "cable_short");
+        } else if (box.free() < 0 || computer.device(PeripheralBlockEntity.Port.VIDEO) != null
+                || computer.device(PeripheralBlockEntity.Port.KEYBOARD) != null || computer.device(PeripheralBlockEntity.Port.MOUSE) != null) {
+            say(player, "kvm_taken");
+        } else {
+            int index = box.free();
+            box.link(index, computer);
+            HELD.remove(player);
+            cable.consume(1, player);
+            click(player.level(), clicked.getBlockPos(), 1.2F);
+            player.displayClientMessage(Component.translatable("message.tactcraft.kvm_connected", index + 1), true);
+        }
+    }
+
+    /** A screwdriver on a switch box takes off the cable of the computer that is selected, or else of the last one. */
+    static void unscrew(Player player, KvmBlockEntity box) {
+        int index = box.computer(box.selected()) != null ? box.selected() : KvmBlockEntity.COMPUTERS - 1;
+        while (index >= 0 && box.computer(index) == null) {
+            index--;
+        }
+        if (index >= 0) {
+            unscrew(player, box, index);
+        }
+    }
+
+    private static void unscrew(Player player, KvmBlockEntity box, int index) {
+        box.link(index, null);
+        click(player.level(), box.getBlockPos(), 0.8F);
+        player.getInventory().placeItemBackInInventory(Registry.KVM_CABLE.toStack());
+    }
+
+    /** Whether somebody is near enough to use a computer. Behind a switch box that box counts. Never loads a chunk. */
+    public static boolean canReach(Player player, BlockPos computer) {
+        return player.canInteractWithBlock(computer, REACH) || player.level().isLoaded(computer)
+                && player.level().getBlockEntity(computer) instanceof PcCaseBlockEntity c && c.kvm() != null
+                && player.canInteractWithBlock(c.kvm().getBlockPos(), REACH);
+    }
+
     /** The plugs of a video cable are screwed on, so it takes a screwdriver. */
     static void unscrew(Player player, MonitorBlockEntity monitor) {
-        if (monitor.computerPos() != null) {
+        if (monitor.hostPos() != null) {
             monitor.connect(null);
             click(player.level(), monitor.getBlockPos(), 0.8F);
             player.getInventory().placeItemBackInInventory(monitor.block().cable().toStack());
@@ -216,7 +272,7 @@ public final class Cables {
         click(player.level(), computer.getBlockPos(), 1.2F);
     }
 
-    /** Whether this cable makes sense between the two. One of them has to be a computer. */
+    /** Whether this cable makes sense between the two. One of them has to be a computer or a terminal. */
     private static boolean fits(ItemStack cable, SerialPeer a, SerialPeer b) {
         if (a.cableItem() != null && b.cableItem() != null) {
             return false;
@@ -251,9 +307,10 @@ public final class Cables {
             HELD.remove(player);
             cable.consume(1, player);
             click(player.level(), clicked.getBlockPos(), 1.2F);
+            int number = Math.max(first.number(from), peer.number(to));
             boolean two = first instanceof SerialPorts && peer instanceof SerialPorts;
             player.displayClientMessage(two ? Component.translatable("message.tactcraft.serial_connected", first.number(from), peer.number(to))
-                    : Component.translatable("message.tactcraft.device_connected", Math.max(first.number(from), peer.number(to))), true);
+                    : number == 0 ? Component.translatable("message.tactcraft.connected") : Component.translatable("message.tactcraft.device_connected", number), true);
         }
     }
 
@@ -363,6 +420,10 @@ public final class Cables {
         if (computer.serial().number(port) > 0) {
             return unscrewSerial(player, computer, port);
         }
+        if (port == computer.videoCard() && computer.kvm() != null) {
+            unscrew(player, computer.kvm(), computer.kvm().indexOf(computer.getBlockPos()));
+            return true;
+        }
         BlockPos monitor = port == computer.videoCard() ? computer.device(PeripheralBlockEntity.Port.VIDEO) : null;
         if (monitor != null) {
             unscrew(player, (MonitorBlockEntity) player.level().getBlockEntity(monitor));
@@ -402,14 +463,14 @@ public final class Cables {
 
     /** Plugs a new keyboard or mouse into the nearest computer where it fits. */
     static void plugIntoNearest(BlockEntity device, Player player) {
-        PcCaseBlockEntity nearest = null;
+        BlockEntity nearest = null;
         BlockPos at = device.getBlockPos();
         int range = SerialMouseBlockEntity.CABLE_LENGTH;
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-range, -range, -range), at.offset(range, range, range))) {
             if (at.closerThan(pos, range + 0.5) && (nearest == null || at.distSqr(pos) < at.distSqr(nearest.getBlockPos()))
-                    && device.getLevel().getBlockState(pos).getBlock() instanceof PcCaseBlock
-                    && device.getLevel().getBlockEntity(pos) instanceof PcCaseBlockEntity computer && hasRoom(computer, device)) {
-                nearest = computer;
+                    && device.getLevel().getBlockState(pos).hasBlockEntity()
+                    && device.getLevel().getBlockEntity(pos) instanceof PeripheralHost host && hasRoom(host, device)) {
+                nearest = (BlockEntity) host;
             }
         }
         if (nearest == null || !plug(player, device, nearest, -1)) {
@@ -417,9 +478,9 @@ public final class Cables {
         }
     }
 
-    private static boolean hasRoom(PcCaseBlockEntity computer, BlockEntity device) {
+    private static boolean hasRoom(PeripheralHost computer, BlockEntity device) {
         return device instanceof PeripheralBlockEntity peripheral
-                ? peripheral.suits(computer) && computer.device(peripheral.port()) == null : freeSmall(computer) >= 0;
+                ? peripheral.suits(computer) && computer.device(peripheral.port()) == null : computer instanceof PcCaseBlockEntity pcCase && freeSmall(pcCase) >= 0;
     }
 
     /** The first free COM port with nine pins, or -1. */
@@ -445,10 +506,10 @@ public final class Cables {
     }
 
     /** Puts the plug of a keyboard or mouse that the player holds into a computer. Returns false when they hold none. */
-    static boolean plugIn(Player player, PcCaseBlockEntity computer, int port) {
+    static boolean plugIn(Player player, BlockEntity computer, int port) {
         BlockEntity device = held(player);
         boolean loose = device instanceof SerialMouseBlockEntity mouse ? mouse.computerPos() == null
-                : device instanceof PeripheralBlockEntity peripheral && peripheral.socket() >= 0 && peripheral.computerPos() == null;
+                : device instanceof PeripheralBlockEntity peripheral && peripheral.socket() >= 0 && peripheral.hostPos() == null;
         if (loose && plug(player, device, computer, port)) {
             HELD.remove(player);
         }
@@ -456,11 +517,15 @@ public final class Cables {
     }
 
     /** Returns false, and says why, when it does not work. */
-    private static boolean plug(Player player, BlockEntity device, PcCaseBlockEntity computer, int port) {
+    private static boolean plug(Player player, BlockEntity device, BlockEntity host, int port) {
         if (device instanceof PeripheralBlockEntity peripheral) {
-            String problem = connect(peripheral, computer);
+            String problem = connect(peripheral, (PeripheralHost) host);
             say(player, problem == null ? "connected" : problem);
             return problem == null;
+        }
+        if (!(host instanceof PcCaseBlockEntity computer)) {
+            say(player, "no_mouse_port");
+            return false;
         }
         SerialMouseBlockEntity mouse = (SerialMouseBlockEntity) device;
         int nine = freeSmall(computer);

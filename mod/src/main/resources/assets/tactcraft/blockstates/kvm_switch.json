@@ -1,0 +1,195 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "selected": "1"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_1"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "selected": "2"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_2"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "selected": "3"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_3"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "selected": "4"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_4"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "selected": "1"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "selected": "2"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "selected": "3"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "selected": "4"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_4",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "selected": "1"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "selected": "2"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "selected": "3"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "selected": "4"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_4",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "selected": "1"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "selected": "2"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "selected": "3"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "selected": "4"
+   },
+   "apply": {
+    "model": "tactcraft:block/kvm_switch_lamp_4",
+    "y": 270
+   }
+  }
+ ]
+}

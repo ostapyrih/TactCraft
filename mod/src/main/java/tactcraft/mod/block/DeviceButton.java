@@ -28,6 +28,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box) {
             ANALYZER = new AABB(11.45, 2.55, 0.7, 12.35, 3.42, 1.05), JAMMER = new AABB(3.6, 2, 1.6, 5.1, 3.6, 1.85),
             REPEATER = new AABB(10, 9.05, 1.05, 10.65, 9.7, 1.3), STATION_DISPLAY = new AABB(1.3, 2.5, 1.3, 8.8, 4.4, 1.5),
             STATION_KNOB = new AABB(11.5, 1.6, 0.9, 13.9, 3.9, 1.5);
+    private static final List<AABB> KVM = java.util.stream.IntStream.range(0, 4).mapToObj(i -> new AABB(12.1 - 3.25 * i, 1.4, 1.6, 13.7 - 3.25 * i, 2.6, 2)).toList();
     /** One need not hit it exactly. */
     private static final double MARGIN = 0.25;
 
@@ -44,6 +45,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box) {
             case BaseStationBlock station -> List.of(STATION_DISPLAY, STATION_KNOB);
             case MonitorBlock monitor -> List.of((monitor.signal() == VideoCard.MDA ? MONO : COLOUR)
                     .move(0, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP : 0, 0));
+            case KvmBlock box -> KVM;
             default -> List.of();
         };
         if (boxes.isEmpty() || hit.getDirection() != state.getValue(HorizontalDirectionalBlock.FACING)) {
@@ -52,7 +54,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box) {
         Direction left = hit.getDirection().getClockWise();
         Vec3 at = hit.getLocation().subtract(Vec3.atBottomCenterOf(pos));
         double x = 8 + 16 * (at.x * left.getStepX() + at.z * left.getStepZ()), y = 16 * at.y;
-        String label = state.getBlock() instanceof BaseStationBlock ? "gui.tactcraft.settings" : "gui.tactcraft.power";
+        String label = state.getBlock() instanceof KvmBlock ? "gui.tactcraft.kvm_button" : state.getBlock() instanceof BaseStationBlock ? "gui.tactcraft.settings" : "gui.tactcraft.power";
         for (AABB box : boxes) {
             AABB area = box.inflate(MARGIN);
             if (x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY) {

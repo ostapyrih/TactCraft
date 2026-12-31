@@ -73,6 +73,9 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         }
         panel(g, 117, 21, 179, 52, METAL_DARK, METAL, 0xFF2E302F);
         panel(g, 117, 54, 179, 119, METAL_DARK, METAL, 0xFF2E302F);
+        if (menu.parts().type().hasTapeBay()) {
+            panel(g, 91, 104, 113, 126, METAL_DARK, METAL, 0xFF2E302F);
+        }
         label(g, "gui.tactcraft.cards", 14, 23);
         label(g, "gui.tactcraft.cpu", 14, 70);
         label(g, "gui.tactcraft.bios", 50, 70);
@@ -140,6 +143,7 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
             case BAY_FLOPPY_525 -> Registry.FLOPPY_DRIVE_360K.toStack();
             case BAY_MFM -> Registry.HARD_DRIVE_20MB.toStack();
             case PSU_XT -> Registry.PSU_XT_130W.toStack();
+            case BAY_TAPE -> Registry.TAPE_DRIVE.toStack();
             case FAN -> Registry.CASE_FAN.toStack();
             case UPS -> Registry.UPS.toStack();
         };
@@ -203,6 +207,9 @@ final class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         }
         if (parts.has(Connector.Kind.HARD_DISK) && !HardwareCheck.hasHardDiskController(parts)) {
             notes.add(new Note(Component.translatable("gui.tactcraft.no_disk_card"), AMBER));
+        }
+        if (parts.has(Connector.Kind.TAPE) && !HardwareCheck.hasHardDiskController(parts)) {
+            notes.add(new Note(Component.translatable("gui.tactcraft.no_tape_card"), AMBER));
         }
         if (menu.isOn()) {
             notes.add(new Note(Component.translatable("gui.tactcraft.locked"), TEXT));

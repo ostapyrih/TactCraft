@@ -29,7 +29,7 @@ public final class DiskStore {
     /** Gives a disk item its identity the first time it is used. Call on the server thread. */
     public static void identify(ItemStack stack) {
         boolean storesData = hardDisk(stack) != null || stack.getItem() instanceof FloppyItem floppy && floppy.image() == null
-                || stack.is(Registry.PALMTOP_ITEM.get()) || stack.getItem() instanceof MemoryCardItem;
+                || stack.is(Registry.PALMTOP_ITEM.get()) || stack.getItem() instanceof MemoryCardItem || stack.is(Registry.TAPE_CASSETTE.get());
         if (storesData && !stack.has(Registry.DISK_ID.get())) {
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
         }
@@ -51,6 +51,9 @@ public final class DiskStore {
         if (stack.getItem() instanceof MemoryCardItem card) {
             fillNew(stack, () -> MemoryCards.formatted(card.geometry()));
             return open(stack, card.geometry());
+        }
+        if (stack.is(Registry.TAPE_CASSETTE.get())) {
+            return open(stack, DiskGeometry.TAPE_150MB);
         }
         DiskGeometry geometry = hardDisk(stack);
         return geometry == null ? null : open(stack, geometry);

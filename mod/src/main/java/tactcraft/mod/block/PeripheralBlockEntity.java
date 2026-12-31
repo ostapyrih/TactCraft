@@ -34,7 +34,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     public abstract int cableLength();
 
     /** Whether its plug fits that computer, and the computer understands it. */
-    boolean suits(PcCaseBlockEntity computer) { return true; }
+    boolean suits(PeripheralHost host) { return true; }
 
     /** Which socket of {@link CaseBack} its cord goes to, or -1 for a card. */
     public int socket() { return -1; }
@@ -42,12 +42,17 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     /** The cable was pulled because the computer or its card is gone. */
     void onCableLoose() { }
 
-    /** Position of the computer at the other end of the cable, or null. */
-    public BlockPos computerPos() { return computer; }
+    /** Position of the computer or the switch box at the other end of the cable, or null. */
+    public BlockPos hostPos() { return computer; }
 
-    /** The computer at the other end, or null while there is none or its chunk is not loaded. */
+    private PeripheralHost host() {
+        return computer != null && level.isLoaded(computer) && level.getBlockEntity(computer) instanceof PeripheralHost host ? host : null;
+    }
+
+    /** The computer it works for, also behind a switch box. Null while there is none or its chunk is not loaded. */
     public PcCaseBlockEntity computer() {
-        return computer != null && level.isLoaded(computer) && level.getBlockEntity(computer) instanceof PcCaseBlockEntity c ? c : null;
+        PeripheralHost host = host();
+        return host instanceof KvmBlockEntity box ? box.selectedComputer() : (PcCaseBlockEntity) host;
     }
 
     public boolean reaches(BlockPos pos) {
@@ -59,7 +64,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
     public void connect(BlockPos pos) {
         computer = pos == null ? null : pos.immutable();
         knowsCables = true;
-        PcCaseBlockEntity other = computer();
+        PeripheralHost other = host();
         if (other != null) {
             other.attach(this);
         }
@@ -83,7 +88,7 @@ public abstract class PeripheralBlockEntity extends BlockEntity {
             }
         }
         if (computer != null && level.isLoaded(computer)) {
-            PcCaseBlockEntity other = computer();
+            PeripheralHost other = host();
             if (other == null || !suits(other) || !other.attach(this)) {
                 connect(null);
                 onCableLoose();

@@ -8,6 +8,7 @@ if errorlevel 1 goto failed
 echo.
 echo Installed in %TO%. Type C: and take out this floppy. Then
 echo   DOS:   type COMM
+echo   Terminal on COM1: type REMOTE COM1, and both have the prompt
 echo   Vikna: open the icon "Modem calls", which is VCOMM with windows
 goto end
 :where

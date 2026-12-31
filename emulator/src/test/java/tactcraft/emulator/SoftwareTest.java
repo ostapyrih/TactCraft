@@ -56,6 +56,59 @@ class SoftwareTest {
 
     private String row(int row) { return c.screen().split("\n", -1)[row]; }
 
+    /** A terminal at the end of a serial cable shares the prompt. CTTY of FreeDOS never hears its keys. */
+    @Test
+    void terminalHasThePrompt() throws Exception {
+        boot("comm.img", Machine.XT_SPEED);
+        Terminal terminal = new Terminal();
+        c.machine.receiveSerial(IoPort.COM1, List.of(SerialEvent.lines(0, SerialEvent.CTS | SerialEvent.DSR)));
+        c.type("remote com1\r");
+        talk(terminal, 40);
+        assertTrue(text(terminal).contains("shares this prompt") && text(terminal).contains("B:\\>"), text(terminal));
+        type(terminal, 0x12, 0x2E, 0x23, 0x18, 0x39, 0x18, 0x18, 0x0E, 0x25, 0x1C);  // "echo oo", backspace, "k"
+        talk(terminal, 20);
+        assertTrue(text(terminal).contains("\nok  "), text(terminal));
+        type(terminal, 0x48, 0x1C);  // the last command again
+        talk(terminal, 20);
+        assertTrue(text(terminal).split("\nok  ").length == 3, text(terminal));
+        assertTrue(c.screen().contains("ok"), "the computer shows it too");
+        c.type("cls\r");
+        talk(terminal, 40);
+        assertTrue(text(terminal).strip().equals("B:\\>"), text(terminal));
+        c.type("remote\r");
+        talk(terminal, 20);
+        assertTrue(text(terminal).contains("on already"), text(terminal));
+    }
+
+    private void type(Terminal terminal, int... keys) {
+        for (int key : keys) {
+            for (byte character : terminal.key(key)) {
+                c.machine.receiveSerial(IoPort.COM1, List.of(SerialEvent.data(0, character, 12, SerialEvent.FORMAT_8N1)));
+            }
+            talk(terminal, 2);
+        }
+    }
+
+    private void talk(Terminal terminal, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            c.run(1);
+            for (SerialEvent event : c.machine.takeSerial(IoPort.COM1)) {
+                if (event.kind() == SerialEvent.Kind.DATA) {
+                    assertEquals(12, event.divisor());
+                    terminal.receive(new byte[] {(byte) event.value()});
+                }
+            }
+        }
+    }
+
+    private static String text(Terminal terminal) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 4000; i += 2) {
+            text.append((char) (terminal.frame().data()[i] & 0xFF));
+        }
+        return text.toString().replaceAll("(.{80})", "$1\n").replaceAll(" +\n", "  \n");
+    }
+
     @Test
     void editorWritesAndPrints() throws Exception {
         boot("office.img", Machine.XT_SPEED);

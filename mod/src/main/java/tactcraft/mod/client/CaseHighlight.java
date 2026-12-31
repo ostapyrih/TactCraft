@@ -120,6 +120,9 @@ final class CaseHighlight {
         if (part == CaseFront.RESET) {
             return "gui.tactcraft.reset";
         }
+        if (part == CaseFront.TAPE) {
+            return computer.hasCassette() ? "gui.tactcraft.take_tape" : "gui.tactcraft.streamer";
+        }
         Drive drive = computer.drive(part.drive);
         return drive == Drive.EJECTED ? "gui.tactcraft.take_floppy"
                 : drive == Drive.EMPTY ? part.drive == 0 ? "gui.tactcraft.drive_a" : "gui.tactcraft.drive_b"

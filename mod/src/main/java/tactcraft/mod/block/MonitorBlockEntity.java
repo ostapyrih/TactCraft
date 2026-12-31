@@ -38,7 +38,10 @@ public final class MonitorBlockEntity extends PeripheralBlockEntity implements M
 
     /** The plug has to fit; a picture appears only when the signal is right, too. */
     @Override
-    boolean suits(PcCaseBlockEntity computer) {
+    boolean suits(PeripheralHost host) {
+        if (!(host instanceof PcCaseBlockEntity computer)) {
+            return block().signal() == VideoCard.VGA;
+        }
         int card = computer.videoCard();
         return card >= 0 && (computer.card(card).signal() == VideoCard.VGA) == (block().signal() == VideoCard.VGA);
     }

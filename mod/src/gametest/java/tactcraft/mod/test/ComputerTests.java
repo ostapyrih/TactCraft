@@ -305,7 +305,7 @@ public final class ComputerTests {
                     test.assertTrue(computer.device(Port.KEYBOARD) != null, "also the keyboard");
                     player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
                     click(player, top, Direction.WEST, 0.1);
-                    test.assertTrue(monitor(test).computerPos() == null, "the screwdriver should take the cable off");
+                    test.assertTrue(monitor(test).hostPos() == null, "the screwdriver should take the cable off");
                     test.assertTrue(player.getInventory().contains(Registry.VIDEO_CABLE.toStack()), "no cable");
                 })
                 .thenWaitUntil(() -> test.assertFalse(monitor(test).isLit(), "a picture without a cable"))
@@ -314,7 +314,7 @@ public final class ComputerTests {
                     player.setItemInHand(InteractionHand.MAIN_HAND, Registry.VIDEO_CABLE.toStack());
                     click(player, pos, Direction.WEST, 0.2);
                     click(player, top, Direction.WEST, 0.1);
-                    test.assertTrue(pos.equals(monitor(test).computerPos()), "the cable should connect them");
+                    test.assertTrue(pos.equals(monitor(test).hostPos()), "the cable should connect them");
                     test.assertTrue(player.getMainHandItem().isEmpty(), "the cable is used up");
                     player.setShiftKeyDown(true);
                     click(player, keys, Direction.UP, 0.1);
@@ -447,16 +447,16 @@ public final class ComputerTests {
         clickPort(player, pos, 4);
         test.assertTrue(player.getMainHandItem().isEmpty() && ports.cable(4) != null && ports.cable(3) == null, "wrong port");
         test.runAfterDelay(8, () -> {
-            test.assertTrue(pos.equals(monitor(test).computerPos()), "the old monitor has its cable");
+            test.assertTrue(pos.equals(monitor(test).hostPos()), "the old monitor has its cable");
             player.setItemInHand(InteractionHand.MAIN_HAND, Registry.SCREWDRIVER.toStack());
             clickPort(player, pos, 0);
-            test.assertTrue(monitor(test).computerPos() == null, "the video cable should come off here too");
+            test.assertTrue(monitor(test).hostPos() == null, "the video cable should come off here too");
             player.setItemInHand(InteractionHand.MAIN_HAND, Registry.VIDEO_CABLE.toStack());
             click(player, pos.above(), Direction.WEST, 0.1);
             clickPort(player, pos, 3);
-            test.assertTrue(monitor(test).computerPos() == null, "that is a COM port");
+            test.assertTrue(monitor(test).hostPos() == null, "that is a COM port");
             clickPort(player, pos, 0);
-            test.assertTrue(pos.equals(monitor(test).computerPos()), "should fit");
+            test.assertTrue(pos.equals(monitor(test).hostPos()), "should fit");
             computer.parts().setStackInSlot(10, ItemStack.EMPTY);
             test.assertTrue(ports.number(4) == 1 && ports.cable(4) != null, "the other card is COM1 now and keeps its cable");
             computer.parts().setStackInSlot(11, ItemStack.EMPTY);
@@ -464,7 +464,7 @@ public final class ComputerTests {
             leave(test, player);
         });
         test.runAfterDelay(40, () -> {
-            test.assertTrue(ports.cable(4) == null && monitor(test).computerPos() == null, "no card, no cable");
+            test.assertTrue(ports.cable(4) == null && monitor(test).hostPos() == null, "no card, no cable");
             test.succeed();
         });
     }

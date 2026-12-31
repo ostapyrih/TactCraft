@@ -148,6 +148,9 @@ public final class ComputerManager {
             if (HardwareCheck.hasCardReader(parts)) {
                 machine.insertCard(disks.open(parts.getStackInSlot(CaseInventory.MEMORY_CARD)));
             }
+            if (HardwareCheck.hasStreamer(parts)) {
+                machine.resumeTape(disks.open(parts.getStackInSlot(CaseInventory.TAPE)));
+            }
             active.add(owner);
             return new RunningComputer(machine, cmos, workers);
         } catch (IOException | RuntimeException e) {
@@ -233,6 +236,7 @@ public final class ComputerManager {
                     media.add(machine.insertFloppy(i, null));
                 }
                 media.add(machine.insertCard(null));
+                media.add(machine.insertTape(null));
                 closeAll(media);
             }
         });

@@ -104,7 +104,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean screwdriver = stack.is(Registry.SCREWDRIVER.get());
-        boolean cable = stack.is(Registry.VIDEO_CABLE.get()) || stack.is(Registry.VGA_CABLE.get());
+        boolean kvm = stack.is(Registry.KVM_CABLE.get()), cable = kvm || stack.is(Registry.VIDEO_CABLE.get()) || stack.is(Registry.VGA_CABLE.get());
         if (hitsMonitor(pos, hit)) {
             // As if the monitor had been clicked.
             return level.getBlockState(pos.above()).useItemOn(stack, level, player, hand, hit.withPosition(pos.above()));
@@ -114,7 +114,7 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
         boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get());
-        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !(stack.getItem() instanceof FloppyItem)) {
+        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !stack.is(Registry.TAPE_CASSETTE.get()) && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -143,8 +143,12 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 } else {
                     Cables.say(player, "no_antenna_port");
                 }
+            } else if (stack.is(Registry.TAPE_CASSETTE.get())) {
+                computer.insertTape(player, stack);
             } else if (card) {
                 computer.insertMemoryCard(player, stack);
+            } else if (kvm) {
+                Cables.useKvmCable(player, stack, computer);
             } else if (cable) {
                 Cables.useVideoCable(player, stack, computer, port);
             } else {

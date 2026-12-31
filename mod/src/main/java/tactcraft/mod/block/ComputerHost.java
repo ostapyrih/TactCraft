@@ -11,7 +11,7 @@ import tactcraft.emulator.RunningComputer;
 import tactcraft.emulator.ScreenFrame;
 
 /** A block entity with a computer in it. */
-public interface ComputerHost {
+public interface ComputerHost extends Desk {
     Level getLevel();
 
     BlockPos getBlockPos();
@@ -41,19 +41,11 @@ public interface ComputerHost {
 
     void cablesChanged();
 
-    /** A key event from a player, as an XT scan code. */
-    void key(int scanCode);
-
-    /** Types a text that a player brought from elsewhere. */
-    void paste(String text);
-
     /** Whether a mouse is connected, also for clients. */
     default boolean hasMouse() { return false; }
 
     /** @param x to the right @param y down @param buttons bit 0 left, bit 1 right */
     default void mouse(int x, int y, int buttons) { }
-
-    void togglePower(Player player);
 
     /** Gives the memory card out of a slot in the computer itself. */
     default void ejectCard(Player player) { }

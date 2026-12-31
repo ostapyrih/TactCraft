@@ -119,7 +119,7 @@ public final class MonitorBlock extends FacingBlock implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof MonitorBlockEntity monitor
-                && monitor.computerPos() != null) {
+                && monitor.hostPos() != null) {
             Cables.drop(level, pos, cable());
         }
         super.onRemove(state, level, pos, next, moved);

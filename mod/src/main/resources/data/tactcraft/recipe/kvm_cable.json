@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CVC"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:strings"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "V": {
+      "item": "tactcraft:vga_cable"
+    }
+  },
+  "result": {
+    "id": "tactcraft:kvm_cable",
+    "count": 1
+  }
+}

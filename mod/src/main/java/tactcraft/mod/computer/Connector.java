@@ -16,11 +16,13 @@ public enum Connector {
     BAY_FLOPPY_HD(Kind.FLOPPY_DRIVE),
     BAY_MFM(Kind.HARD_DISK), BAY_IDE(Kind.HARD_DISK), BAY_SCSI(Kind.HARD_DISK),
     PSU_XT(Kind.SUPPLY), PSU_AT(Kind.SUPPLY), PSU_SERVER(Kind.SUPPLY),
+    /** A bay for a streamer, on the cable of the SCSI card. */
+    BAY_TAPE(Kind.TAPE),
     FAN(Kind.FAN),
     UPS(Kind.UPS);
 
     /** What a part is for, in any era. */
-    public enum Kind { BOARD, CPU, BIOS, MEMORY, CARD, FLOPPY_DRIVE, HARD_DISK, SUPPLY, FAN, UPS }
+    public enum Kind { BOARD, CPU, BIOS, MEMORY, CARD, FLOPPY_DRIVE, HARD_DISK, SUPPLY, FAN, UPS, TAPE }
 
     public final Kind kind;
 

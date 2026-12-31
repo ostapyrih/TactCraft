@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.VideoCard;
 import tactcraft.mod.block.CaseBack;
-import tactcraft.mod.block.Connections;
+import tactcraft.mod.block.KvmBlockEntity;
 import tactcraft.mod.block.MonitorBlock;
 import tactcraft.mod.block.PcCaseBlock;
 import tactcraft.mod.block.PcCaseBlockEntity;
@@ -36,8 +36,9 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
 
     @Override
     public void render(T device, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        BlockPos pcCase = Connections.findCase(device.getLevel(), device.getBlockPos());
-        if (pcCase == null) {
+        BlockPos pcCase = device.hostPos();
+        KvmBlockEntity box = pcCase != null && device.getLevel().getBlockEntity(pcCase) instanceof KvmBlockEntity k ? k : null;
+        if (pcCase == null || box == null && !(device.getLevel().getBlockState(pcCase).getBlock() instanceof PcCaseBlock)) {
             return;
         }
         BlockState state = device.getBlockState();
@@ -51,18 +52,21 @@ class CableRenderer<T extends PeripheralBlockEntity> implements BlockEntityRende
             double drop = state.getValue(MonitorBlock.ON_CASE) ? MonitorBlock.DROP : 0;
             from = new Vec3(0.5, (5 - drop) * PIXEL, 0.5).add(step(back, 7 * PIXEL));
             int card = device.getLevel().getBlockEntity(pcCase) instanceof PcCaseBlockEntity computer ? computer.videoCard() : -1;
-            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(CaseBack.socket(caseState, Math.max(card, 0)));
+            to = box != null ? null : Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(CaseBack.socket(caseState, Math.max(card, 0)));
         } else {
             from = new Vec3(0.5, PIXEL, 0.5).add(step(back, (device.port() == PeripheralBlockEntity.Port.MOUSE ? 3 : 4.5) * PIXEL));
-            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos()))
+            to = box != null ? null : Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos()))
                     .add(CaseBack.socket(caseState, device.socket()));
+        }
+        if (box != null) {
+            to = Vec3.atLowerCornerOf(pcCase.subtract(device.getBlockPos())).add(box.socket(device.port()));
         }
         if (video) {
             hang(device.getLevel(), device.getBlockPos(), pose, buffers, from, back, to, caseBack, 0.02, VIDEO_COLOR);
             Plug plug = state.getBlock() instanceof MonitorBlock monitor && monitor.signal() == VideoCard.VGA ? Plug.DE15 : Plug.DE9;
             PartModels.plug(plug, device.getLevel(), device.getBlockPos(), pose, buffers, from, back, true);
             PartModels.plug(plug, device.getLevel(), device.getBlockPos(), pose, buffers, to, caseBack,
-                    caseState.getBlock() instanceof PcCaseBlock block && CaseBack.isLying(block.type()));
+                    box != null || caseState.getBlock() instanceof PcCaseBlock block && CaseBack.isLying(block.type()));
         } else {
             around(device, pose, buffers, from, to, other, caseBack);
         }

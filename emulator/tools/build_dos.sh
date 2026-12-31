@@ -68,7 +68,8 @@ build_floppy operator SOTATELECOM operator/install.bat operator/readme.txt opera
 assemble comm
 assemble_window comm
 assemble xfer
-build_floppy comm HAYLOFTCOMM comm/install.bat comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
+assemble remote
+build_floppy comm HAYLOFTCOMM comm/install.bat remote.asm comm.asm commwin.inc pane.inc settings.inc vikna.inc xfer.asm serial.inc modem.inc modem.txt mobile.txt
 assemble bbs
 assemble_window bbs
 assemble xfer

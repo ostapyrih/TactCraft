@@ -26,7 +26,9 @@ public class CaseInventory extends ItemStackHandler {
     /** What is in the slot of a memory card reader, since 0.12. It is not for the window: one puts it in from behind. */
     public static final int MEMORY_CARD = MORE_CARDS + 3;
     /** The second disk of a server, since 0.16. */
-    public static final int HARD_DISK_2 = MEMORY_CARD + 1, SIZE = HARD_DISK_2 + 1;
+    public static final int HARD_DISK_2 = MEMORY_CARD + 1;
+    /** The streamer of a server and the cassette in it, since 0.17. The cassette goes in at the front. */
+    public static final int TAPE_DRIVE = HARD_DISK_2 + 1, TAPE = TAPE_DRIVE + 1, SIZE = TAPE + 1;
     private static final int LAST_ON_BOARD = CaseType.PLACES.lastIndexOf(Kind.CARD);
 
     /** Drives whose floppy sticks out: it is still in this inventory, but the machine cannot read it. */
@@ -41,9 +43,9 @@ public class CaseInventory extends ItemStackHandler {
 
     public CaseType type() { return type; }
 
-    /** Not for the slots of floppies and the memory card. */
+    /** Not for the slots of floppies, the memory card and the cassette. */
     static Kind kind(int slot) {
-        return slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot == HARD_DISK_2 ? Kind.HARD_DISK : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
+        return slot == TAPE_DRIVE ? Kind.TAPE : slot == FAN ? Kind.FAN : slot == UPS ? Kind.UPS : slot == HARD_DISK_2 ? Kind.HARD_DISK : slot >= MORE_CARDS ? Kind.CARD : CaseType.PLACES.get(slot);
     }
 
     /** Which of the eight cards is in a slot, or -1. */
@@ -123,6 +125,12 @@ public class CaseInventory extends ItemStackHandler {
         if (slot == MEMORY_CARD) {
             return stack.getItem() instanceof MemoryCardItem && HardwareCheck.hasCardReader(this);
         }
+        if (slot == TAPE) {
+            return stack.is(Registry.TAPE_CASSETTE.get()) && !getStackInSlot(TAPE_DRIVE).isEmpty();
+        }
+        if (slot == TAPE_DRIVE && !type.hasTapeBay()) {
+            return false;
+        }
         if (slot == HARD_DISK_2 && type.hardDisks() < 2) {
             return false;
         }
@@ -137,6 +145,9 @@ public class CaseInventory extends ItemStackHandler {
         }
         if (slot >= FIRST_DRIVE && slot < FIRST_DRIVE + DRIVES) {
             return getStackInSlot(slot - FIRST_DRIVE + FIRST_FLOPPY).isEmpty();
+        }
+        if (slot == TAPE_DRIVE) {
+            return getStackInSlot(TAPE).isEmpty();
         }
         return !getStackInSlot(slot).is(Registry.CARD_MEMORY_READER.get()) || getStackInSlot(MEMORY_CARD).isEmpty();
     }

@@ -8,8 +8,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Client to server: somebody pressed a button on a computer. */
 public record ButtonPayload(BlockPos pos, Button button) implements CustomPacketPayload {
-    /** EJECT_CARD is for the slot of a palmtop. */
-    public enum Button { POWER, RESET, EJECT_CARD }
+    /** EJECT_CARD is for the slot of a palmtop, SPEED for a terminal. */
+    public enum Button { POWER, RESET, EJECT_CARD, SPEED }
 
     public static final Type<ButtonPayload> TYPE = new Type<>(tactcraft.mod.TactCraft.id("button"));
     public static final StreamCodec<ByteBuf, ButtonPayload> CODEC = StreamCodec.composite(
