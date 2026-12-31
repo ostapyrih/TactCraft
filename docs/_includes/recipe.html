@@ -3,8 +3,8 @@
 <div class="grid">
 {%- for cell in recipe.grid -%}
 {%- if cell == '' -%}<span></span>{%- else -%}{%- assign item = site.data.items[cell] -%}
-{%- if item.own -%}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if item.software %}software{% else %}items/{{ cell }}{% endif %}.html" title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></a>
-{%- else -%}<span title="{{ item[page.lang] }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] }}" width="40" height="40"></span>{%- endif -%}
+{%- if item.own -%}<a href="{{ site.baseurl }}/{{ page.lang }}/{% if item.software %}software{% else %}items/{{ cell }}{% endif %}.html" title="{{ item[page.lang] | escape }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] | escape }}" width="40" height="40"></a>
+{%- else -%}<span title="{{ item[page.lang] | escape }}"><img src="{{ site.baseurl }}/images/items/{{ cell }}.png" alt="{{ item[page.lang] | escape }}" width="40" height="40"></span>{%- endif -%}
 {%- endif -%}
 {%- endfor -%}
 </div>

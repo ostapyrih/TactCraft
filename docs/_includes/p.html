@@ -2,3 +2,4 @@
 {%- assign text = include.id -%}
 {%- for f in site.data.programs -%}{%- for p in f.programs -%}{%- if p.id == include.id -%}{%- assign text = p.name[page.lang] -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
 <a href="{{ site.baseurl }}/{{ page.lang }}/programs/{{ include.id }}.html"><code>{{ text }}</code></a>
+{%- comment -%} No line may end here: that would break a table. {%- endcomment -%}
