@@ -1,0 +1,6821 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "kvm_switch",
+  "model_identifier": "kvm_switch",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "case",
+      "uuid": "4f1788c5-13d0-52e3-9520-0bddf0a38dd2",
+      "type": "cube",
+      "from": [
+        0.5,
+        0.4,
+        2
+      ],
+      "to": [
+        15.5,
+        4.4,
+        14
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "face",
+      "uuid": "39f36c09-b0c8-5bc1-87cd-b0e2a6986040",
+      "type": "cube",
+      "from": [
+        0.7,
+        0.6,
+        1.8
+      ],
+      "to": [
+        15.3,
+        4.2,
+        2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "foot",
+      "uuid": "9395fae9-fb4d-5ef5-8324-89dc69905606",
+      "type": "cube",
+      "from": [
+        1.2,
+        0,
+        3
+      ],
+      "to": [
+        2.5999999999999996,
+        0.4,
+        4.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "foot",
+      "uuid": "32bb0b71-0d18-51b4-bd4f-192c551853af",
+      "type": "cube",
+      "from": [
+        13.4,
+        0,
+        3
+      ],
+      "to": [
+        14.8,
+        0.4,
+        4.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "foot",
+      "uuid": "eddf6512-4aed-5f21-849b-f5995028133d",
+      "type": "cube",
+      "from": [
+        1.2,
+        0,
+        11.6
+      ],
+      "to": [
+        2.5999999999999996,
+        0.4,
+        13.0
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "foot",
+      "uuid": "e7e4f321-5f4c-56bd-be50-e370c608ce32",
+      "type": "cube",
+      "from": [
+        13.4,
+        0,
+        11.6
+      ],
+      "to": [
+        14.8,
+        0.4,
+        13.0
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "button 1",
+      "uuid": "e8944060-787e-5ca2-a1f6-549b664caa51",
+      "type": "cube",
+      "from": [
+        12.1,
+        1.4,
+        1.6
+      ],
+      "to": [
+        13.7,
+        2.6,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "lamp 1",
+      "uuid": "de04eff7-974b-5da9-b3e5-267f0c4916ac",
+      "type": "cube",
+      "from": [
+        12.65,
+        3.1,
+        1.7
+      ],
+      "to": [
+        13.15,
+        3.5,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "button 2",
+      "uuid": "db9e68bd-d48f-53ca-8622-04a1a06dbdac",
+      "type": "cube",
+      "from": [
+        8.85,
+        1.4,
+        1.6
+      ],
+      "to": [
+        10.45,
+        2.6,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "lamp 2",
+      "uuid": "66823d7e-4c37-512b-aa9c-1064bbb0cf02",
+      "type": "cube",
+      "from": [
+        9.4,
+        3.1,
+        1.7
+      ],
+      "to": [
+        9.9,
+        3.5,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "button 3",
+      "uuid": "2a5511a8-5647-52b0-8e37-a9cb578f40cc",
+      "type": "cube",
+      "from": [
+        5.6,
+        1.4,
+        1.6
+      ],
+      "to": [
+        7.199999999999999,
+        2.6,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "lamp 3",
+      "uuid": "1627ee68-ff7a-5c3d-8d80-ae27b821c0fe",
+      "type": "cube",
+      "from": [
+        6.1499999999999995,
+        3.1,
+        1.7
+      ],
+      "to": [
+        6.6499999999999995,
+        3.5,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "button 4",
+      "uuid": "662d73dc-1a07-5c5c-ac5b-042d6d490bd6",
+      "type": "cube",
+      "from": [
+        2.3499999999999996,
+        1.4,
+        1.6
+      ],
+      "to": [
+        3.9499999999999997,
+        2.6,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "lamp 4",
+      "uuid": "f38ed6c5-4391-590a-a1ce-9c99b6efb36a",
+      "type": "cube",
+      "from": [
+        2.8999999999999995,
+        3.1,
+        1.7
+      ],
+      "to": [
+        3.3999999999999995,
+        3.5,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 VGA",
+      "uuid": "3a430610-4c72-5300-8d1b-4f32895be7cd",
+      "type": "cube",
+      "from": [
+        1.4500000000000002,
+        1.15,
+        14
+      ],
+      "to": [
+        2.95,
+        1.85,
+        14.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "computer 1 keyboard",
+      "uuid": "3b564cad-b129-5967-a668-9fb0fd2d2c72",
+      "type": "cube",
+      "from": [
+        1.1500000000000001,
+        2.85,
+        14
+      ],
+      "to": [
+        1.9000000000000001,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 8
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 mouse",
+      "uuid": "8be27701-0af1-5f01-82c3-738bea454238",
+      "type": "cube",
+      "from": [
+        2.5,
+        2.85,
+        14
+      ],
+      "to": [
+        3.25,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 2 VGA",
+      "uuid": "e09749ed-233a-5d52-9b50-d6857ebc9ba4",
+      "type": "cube",
+      "from": [
+        4.15,
+        1.15,
+        14
+      ],
+      "to": [
+        5.65,
+        1.85,
+        14.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "computer 2 keyboard",
+      "uuid": "246497d4-2b77-59be-af8a-d37f8edc921b",
+      "type": "cube",
+      "from": [
+        3.8500000000000005,
+        2.85,
+        14
+      ],
+      "to": [
+        4.6000000000000005,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 8
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 2 mouse",
+      "uuid": "923357be-c169-50ed-b4f4-a4391bad2bf3",
+      "type": "cube",
+      "from": [
+        5.2,
+        2.85,
+        14
+      ],
+      "to": [
+        5.95,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 3 VGA",
+      "uuid": "37f0ffa9-36a9-59de-afd3-f2cb0ded6e80",
+      "type": "cube",
+      "from": [
+        6.8500000000000005,
+        1.15,
+        14
+      ],
+      "to": [
+        8.350000000000001,
+        1.85,
+        14.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "computer 3 keyboard",
+      "uuid": "4e1a339c-d583-58b9-9739-165cc1bc38f9",
+      "type": "cube",
+      "from": [
+        6.550000000000001,
+        2.85,
+        14
+      ],
+      "to": [
+        7.300000000000001,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 8
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 3 mouse",
+      "uuid": "3655314e-7cde-5c17-af26-154e3b9a7f2c",
+      "type": "cube",
+      "from": [
+        7.9,
+        2.85,
+        14
+      ],
+      "to": [
+        8.65,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 4 VGA",
+      "uuid": "b4a04c77-f5a1-5538-8160-4d29da96a2e2",
+      "type": "cube",
+      "from": [
+        9.55,
+        1.15,
+        14
+      ],
+      "to": [
+        11.05,
+        1.85,
+        14.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "computer 4 keyboard",
+      "uuid": "6bb04137-1f67-56e0-8349-62ae9c5346b3",
+      "type": "cube",
+      "from": [
+        9.25,
+        2.85,
+        14
+      ],
+      "to": [
+        10.0,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 8
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 4 mouse",
+      "uuid": "b1f11807-6623-5a1c-917c-7e1f910d75ff",
+      "type": "cube",
+      "from": [
+        10.600000000000001,
+        2.85,
+        14
+      ],
+      "to": [
+        11.350000000000001,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "console VGA",
+      "uuid": "214040ee-8228-5a10-af4a-a52aaf5e9ecf",
+      "type": "cube",
+      "from": [
+        12.65,
+        1.15,
+        14
+      ],
+      "to": [
+        14.15,
+        1.85,
+        14.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "console keyboard",
+      "uuid": "30a91e35-7b09-5b79-a622-18f7f4ab98fc",
+      "type": "cube",
+      "from": [
+        12.35,
+        2.85,
+        14
+      ],
+      "to": [
+        13.1,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 8
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "console mouse",
+      "uuid": "0a8f536a-02c3-5ee6-81df-a6ecbfa6cfb3",
+      "type": "cube",
+      "from": [
+        13.700000000000001,
+        2.85,
+        14
+      ],
+      "to": [
+        14.450000000000001,
+        3.55,
+        14.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 VGA insert",
+      "uuid": "db63d8b4-cbd8-519a-9efe-759e2ccf3d96",
+      "type": "cube",
+      "from": [
+        1.675,
+        1.248,
+        14.2
+      ],
+      "to": [
+        2.725,
+        1.752,
+        14.22
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 VGA pin 0",
+      "uuid": "bec7ad59-3312-5717-a328-633f21bdcb6d",
+      "type": "cube",
+      "from": [
+        1.795,
+        1.395,
+        14.22
+      ],
+      "to": [
+        1.9,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 1 VGA pin 1",
+      "uuid": "ae6c3a2e-464b-5b67-9bf1-0e1010871961",
+      "type": "cube",
+      "from": [
+        2.14,
+        1.395,
+        14.22
+      ],
+      "to": [
+        2.245,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 1 VGA pin 2",
+      "uuid": "710a7ac6-e345-54ad-a562-55d5e5f87678",
+      "type": "cube",
+      "from": [
+        2.485,
+        1.395,
+        14.22
+      ],
+      "to": [
+        2.59,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 1 keyboard insert",
+      "uuid": "0e00b2e0-6797-53cf-a77d-cac8e0d3e4e2",
+      "type": "cube",
+      "from": [
+        1.2625,
+        2.948,
+        14.1
+      ],
+      "to": [
+        1.7875,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 keyboard key",
+      "uuid": "27a8e1ec-123a-5f99-abae-25e56573ef5e",
+      "type": "cube",
+      "from": [
+        1.4875,
+        2.997,
+        14.12
+      ],
+      "to": [
+        1.5625,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 1 mouse insert",
+      "uuid": "895fe91b-812a-5ab0-8bc9-d4b157b25f6e",
+      "type": "cube",
+      "from": [
+        2.6125,
+        2.948,
+        14.1
+      ],
+      "to": [
+        3.1375,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 1 mouse key",
+      "uuid": "bc686470-f066-538c-9994-90e441c71e7b",
+      "type": "cube",
+      "from": [
+        2.8375,
+        2.997,
+        14.12
+      ],
+      "to": [
+        2.9125,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 2 VGA insert",
+      "uuid": "0bfe63c7-17bc-5271-9c5a-04cb2586335b",
+      "type": "cube",
+      "from": [
+        4.375,
+        1.248,
+        14.2
+      ],
+      "to": [
+        5.425,
+        1.752,
+        14.22
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 2 VGA pin 0",
+      "uuid": "e1a258bb-1faf-5574-ac9a-173530ba5db8",
+      "type": "cube",
+      "from": [
+        4.495,
+        1.395,
+        14.22
+      ],
+      "to": [
+        4.6,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 2 VGA pin 1",
+      "uuid": "7546ae34-870c-516f-8a3a-a42bf200cbb9",
+      "type": "cube",
+      "from": [
+        4.84,
+        1.395,
+        14.22
+      ],
+      "to": [
+        4.945,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 2 VGA pin 2",
+      "uuid": "5e018cf7-650d-5114-822e-f33e883235f0",
+      "type": "cube",
+      "from": [
+        5.185,
+        1.395,
+        14.22
+      ],
+      "to": [
+        5.29,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 2 keyboard insert",
+      "uuid": "74b2df2c-15ee-52d1-9d00-274f3defbbff",
+      "type": "cube",
+      "from": [
+        3.9625,
+        2.948,
+        14.1
+      ],
+      "to": [
+        4.4875,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 2 keyboard key",
+      "uuid": "8a7bb1a4-3da9-575d-bffa-dca7dad200f6",
+      "type": "cube",
+      "from": [
+        4.1875,
+        2.997,
+        14.12
+      ],
+      "to": [
+        4.2625,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 2 mouse insert",
+      "uuid": "a0c4f86e-9b0c-57b7-94b9-1a3c7a05d900",
+      "type": "cube",
+      "from": [
+        5.3125,
+        2.948,
+        14.1
+      ],
+      "to": [
+        5.8375,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 2 mouse key",
+      "uuid": "2593a708-d898-5505-b44a-d5ebff6b6d3e",
+      "type": "cube",
+      "from": [
+        5.5375,
+        2.997,
+        14.12
+      ],
+      "to": [
+        5.6125,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 3 VGA insert",
+      "uuid": "909667d1-2732-5186-96bc-b75481d8d466",
+      "type": "cube",
+      "from": [
+        7.075,
+        1.248,
+        14.2
+      ],
+      "to": [
+        8.125,
+        1.752,
+        14.22
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 3 VGA pin 0",
+      "uuid": "9332ce0e-e58d-53b3-b4a7-7af82c6e3cf4",
+      "type": "cube",
+      "from": [
+        7.195,
+        1.395,
+        14.22
+      ],
+      "to": [
+        7.3,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 3 VGA pin 1",
+      "uuid": "97d792fd-1cc9-5cc0-9731-c69d9b6c6888",
+      "type": "cube",
+      "from": [
+        7.54,
+        1.395,
+        14.22
+      ],
+      "to": [
+        7.645,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 3 VGA pin 2",
+      "uuid": "4345cb2e-bd83-58b4-a430-e6bbb85808be",
+      "type": "cube",
+      "from": [
+        7.885,
+        1.395,
+        14.22
+      ],
+      "to": [
+        7.99,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 3 keyboard insert",
+      "uuid": "394d941a-8e59-555c-bfad-c34368f0c850",
+      "type": "cube",
+      "from": [
+        6.6625,
+        2.948,
+        14.1
+      ],
+      "to": [
+        7.1875,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 3 keyboard key",
+      "uuid": "34b19a8d-c1e0-521c-af9a-f8f3e000557e",
+      "type": "cube",
+      "from": [
+        6.8875,
+        2.997,
+        14.12
+      ],
+      "to": [
+        6.9625,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 3 mouse insert",
+      "uuid": "a6c959eb-4fe5-5d0e-b519-07f75024ab24",
+      "type": "cube",
+      "from": [
+        8.0125,
+        2.948,
+        14.1
+      ],
+      "to": [
+        8.5375,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 3 mouse key",
+      "uuid": "689018d9-c35b-525f-8d27-f8c0a7095de1",
+      "type": "cube",
+      "from": [
+        8.2375,
+        2.997,
+        14.12
+      ],
+      "to": [
+        8.3125,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 4 VGA insert",
+      "uuid": "67fe624d-6242-5b76-91b1-25dcc290f2f8",
+      "type": "cube",
+      "from": [
+        9.775,
+        1.248,
+        14.2
+      ],
+      "to": [
+        10.825,
+        1.752,
+        14.22
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 4 VGA pin 0",
+      "uuid": "6dbfcc2c-c7c2-5f47-b9b0-9fda2a0bf0c9",
+      "type": "cube",
+      "from": [
+        9.895,
+        1.395,
+        14.22
+      ],
+      "to": [
+        10.0,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 4 VGA pin 1",
+      "uuid": "71c2d2a3-2fcf-5858-9cbf-1e8ccefb7202",
+      "type": "cube",
+      "from": [
+        10.24,
+        1.395,
+        14.22
+      ],
+      "to": [
+        10.345,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 4 VGA pin 2",
+      "uuid": "dcf9d027-bfb3-50c3-ab2a-fc96eafeb1fe",
+      "type": "cube",
+      "from": [
+        10.585,
+        1.395,
+        14.22
+      ],
+      "to": [
+        10.69,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 4 keyboard insert",
+      "uuid": "1a52b2d5-8298-5c0e-b67b-cdec0b88bf27",
+      "type": "cube",
+      "from": [
+        9.3625,
+        2.948,
+        14.1
+      ],
+      "to": [
+        9.8875,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 4 keyboard key",
+      "uuid": "1eec5c02-d76b-5b38-9518-11578379dfe5",
+      "type": "cube",
+      "from": [
+        9.5875,
+        2.997,
+        14.12
+      ],
+      "to": [
+        9.6625,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "computer 4 mouse insert",
+      "uuid": "2dd0e863-d2bb-5e83-9cb0-47de0a06a5e4",
+      "type": "cube",
+      "from": [
+        10.7125,
+        2.948,
+        14.1
+      ],
+      "to": [
+        11.2375,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "computer 4 mouse key",
+      "uuid": "46ebe13f-83b1-58bf-b251-c20b8ec5c563",
+      "type": "cube",
+      "from": [
+        10.9375,
+        2.997,
+        14.12
+      ],
+      "to": [
+        11.0125,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "console VGA insert",
+      "uuid": "23023286-9bce-59fa-8ab8-015de0330ce2",
+      "type": "cube",
+      "from": [
+        12.875,
+        1.248,
+        14.2
+      ],
+      "to": [
+        13.925,
+        1.752,
+        14.22
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "console VGA pin 0",
+      "uuid": "d95b0137-3996-52f6-ae7b-4232d047f2be",
+      "type": "cube",
+      "from": [
+        12.995,
+        1.395,
+        14.22
+      ],
+      "to": [
+        13.1,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "console VGA pin 1",
+      "uuid": "11707a19-817b-555d-b40a-6182f357b8bb",
+      "type": "cube",
+      "from": [
+        13.34,
+        1.395,
+        14.22
+      ],
+      "to": [
+        13.445,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "console VGA pin 2",
+      "uuid": "f9946258-0d53-5244-9d64-ab0391df5d20",
+      "type": "cube",
+      "from": [
+        13.685,
+        1.395,
+        14.22
+      ],
+      "to": [
+        13.79,
+        1.591,
+        14.23
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "console keyboard insert",
+      "uuid": "456468c2-a53e-5365-b89d-2b88db365946",
+      "type": "cube",
+      "from": [
+        12.4625,
+        2.948,
+        14.1
+      ],
+      "to": [
+        12.9875,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "console keyboard key",
+      "uuid": "224a2c21-0eeb-5139-a49f-207b91c65b79",
+      "type": "cube",
+      "from": [
+        12.6875,
+        2.997,
+        14.12
+      ],
+      "to": [
+        12.7625,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "console mouse insert",
+      "uuid": "d711a676-bf64-5d2c-8de7-cc4c85121055",
+      "type": "cube",
+      "from": [
+        13.8125,
+        2.948,
+        14.1
+      ],
+      "to": [
+        14.3375,
+        3.452,
+        14.12
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "console mouse key",
+      "uuid": "9c82fb46-d6a6-5eda-8fe7-676f79c16c79",
+      "type": "cube",
+      "from": [
+        14.0375,
+        2.997,
+        14.12
+      ],
+      "to": [
+        14.1125,
+        3.13,
+        14.13
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 10
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "uuid": "cbf35909-f28f-5de2-b939-3ca59b8d532a",
+      "type": "cube",
+      "from": [
+        0.95,
+        0.7,
+        1.77
+      ],
+      "to": [
+        1.25,
+        1.0,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "uuid": "7c80c3a1-c540-5a5c-8a5d-98249bd99814",
+      "type": "cube",
+      "from": [
+        0.95,
+        3.75,
+        1.77
+      ],
+      "to": [
+        1.25,
+        4.05,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "uuid": "6e43c1f5-4922-5bf8-a41d-55c4b669a14c",
+      "type": "cube",
+      "from": [
+        14.75,
+        0.7,
+        1.77
+      ],
+      "to": [
+        15.05,
+        1.0,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "mounting screw",
+      "uuid": "5c7a232d-b12d-5a2e-ba66-23751b6956bc",
+      "type": "cube",
+      "from": [
+        14.75,
+        3.75,
+        1.77
+      ],
+      "to": [
+        15.05,
+        4.05,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        }
+      }
+    },
+    {
+      "name": "channel 1",
+      "uuid": "c6b17ef8-8562-56df-bf35-8cf7f25028a9",
+      "type": "cube",
+      "from": [
+        12.65,
+        0.75,
+        1.76
+      ],
+      "to": [
+        13.15,
+        1.21,
+        1.78
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            5
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "channel 2",
+      "uuid": "bdbbfe8a-625f-5712-b92b-1489d4eaf51a",
+      "type": "cube",
+      "from": [
+        9.4,
+        0.75,
+        1.76
+      ],
+      "to": [
+        9.9,
+        1.21,
+        1.78
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            7,
+            5
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "channel 3",
+      "uuid": "01f8456f-6251-55ce-b70c-c84e692e72b6",
+      "type": "cube",
+      "from": [
+        6.15,
+        0.75,
+        1.76
+      ],
+      "to": [
+        6.65,
+        1.21,
+        1.78
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            11,
+            5
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "channel 4",
+      "uuid": "087aff26-2db9-5f79-a01c-bb052f4de32a",
+      "type": "cube",
+      "from": [
+        2.9,
+        0.75,
+        1.76
+      ],
+      "to": [
+        3.4,
+        1.21,
+        1.78
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            15,
+            5
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "4f1788c5-13d0-52e3-9520-0bddf0a38dd2",
+    "39f36c09-b0c8-5bc1-87cd-b0e2a6986040",
+    "9395fae9-fb4d-5ef5-8324-89dc69905606",
+    "32bb0b71-0d18-51b4-bd4f-192c551853af",
+    "eddf6512-4aed-5f21-849b-f5995028133d",
+    "e7e4f321-5f4c-56bd-be50-e370c608ce32",
+    "e8944060-787e-5ca2-a1f6-549b664caa51",
+    "de04eff7-974b-5da9-b3e5-267f0c4916ac",
+    "db9e68bd-d48f-53ca-8622-04a1a06dbdac",
+    "66823d7e-4c37-512b-aa9c-1064bbb0cf02",
+    "2a5511a8-5647-52b0-8e37-a9cb578f40cc",
+    "1627ee68-ff7a-5c3d-8d80-ae27b821c0fe",
+    "662d73dc-1a07-5c5c-ac5b-042d6d490bd6",
+    "f38ed6c5-4391-590a-a1ce-9c99b6efb36a",
+    "3a430610-4c72-5300-8d1b-4f32895be7cd",
+    "3b564cad-b129-5967-a668-9fb0fd2d2c72",
+    "8be27701-0af1-5f01-82c3-738bea454238",
+    "e09749ed-233a-5d52-9b50-d6857ebc9ba4",
+    "246497d4-2b77-59be-af8a-d37f8edc921b",
+    "923357be-c169-50ed-b4f4-a4391bad2bf3",
+    "37f0ffa9-36a9-59de-afd3-f2cb0ded6e80",
+    "4e1a339c-d583-58b9-9739-165cc1bc38f9",
+    "3655314e-7cde-5c17-af26-154e3b9a7f2c",
+    "b4a04c77-f5a1-5538-8160-4d29da96a2e2",
+    "6bb04137-1f67-56e0-8349-62ae9c5346b3",
+    "b1f11807-6623-5a1c-917c-7e1f910d75ff",
+    "214040ee-8228-5a10-af4a-a52aaf5e9ecf",
+    "30a91e35-7b09-5b79-a622-18f7f4ab98fc",
+    "0a8f536a-02c3-5ee6-81df-a6ecbfa6cfb3",
+    "db63d8b4-cbd8-519a-9efe-759e2ccf3d96",
+    "bec7ad59-3312-5717-a328-633f21bdcb6d",
+    "ae6c3a2e-464b-5b67-9bf1-0e1010871961",
+    "710a7ac6-e345-54ad-a562-55d5e5f87678",
+    "0e00b2e0-6797-53cf-a77d-cac8e0d3e4e2",
+    "27a8e1ec-123a-5f99-abae-25e56573ef5e",
+    "895fe91b-812a-5ab0-8bc9-d4b157b25f6e",
+    "bc686470-f066-538c-9994-90e441c71e7b",
+    "0bfe63c7-17bc-5271-9c5a-04cb2586335b",
+    "e1a258bb-1faf-5574-ac9a-173530ba5db8",
+    "7546ae34-870c-516f-8a3a-a42bf200cbb9",
+    "5e018cf7-650d-5114-822e-f33e883235f0",
+    "74b2df2c-15ee-52d1-9d00-274f3defbbff",
+    "8a7bb1a4-3da9-575d-bffa-dca7dad200f6",
+    "a0c4f86e-9b0c-57b7-94b9-1a3c7a05d900",
+    "2593a708-d898-5505-b44a-d5ebff6b6d3e",
+    "909667d1-2732-5186-96bc-b75481d8d466",
+    "9332ce0e-e58d-53b3-b4a7-7af82c6e3cf4",
+    "97d792fd-1cc9-5cc0-9731-c69d9b6c6888",
+    "4345cb2e-bd83-58b4-a430-e6bbb85808be",
+    "394d941a-8e59-555c-bfad-c34368f0c850",
+    "34b19a8d-c1e0-521c-af9a-f8f3e000557e",
+    "a6c959eb-4fe5-5d0e-b519-07f75024ab24",
+    "689018d9-c35b-525f-8d27-f8c0a7095de1",
+    "67fe624d-6242-5b76-91b1-25dcc290f2f8",
+    "6dbfcc2c-c7c2-5f47-b9b0-9fda2a0bf0c9",
+    "71c2d2a3-2fcf-5858-9cbf-1e8ccefb7202",
+    "dcf9d027-bfb3-50c3-ab2a-fc96eafeb1fe",
+    "1a52b2d5-8298-5c0e-b67b-cdec0b88bf27",
+    "1eec5c02-d76b-5b38-9518-11578379dfe5",
+    "2dd0e863-d2bb-5e83-9cb0-47de0a06a5e4",
+    "46ebe13f-83b1-58bf-b251-c20b8ec5c563",
+    "23023286-9bce-59fa-8ab8-015de0330ce2",
+    "d95b0137-3996-52f6-ae7b-4232d047f2be",
+    "11707a19-817b-555d-b40a-6182f357b8bb",
+    "f9946258-0d53-5244-9d64-ab0391df5d20",
+    "456468c2-a53e-5365-b89d-2b88db365946",
+    "224a2c21-0eeb-5139-a49f-207b91c65b79",
+    "d711a676-bf64-5d2c-8de7-cc4c85121055",
+    "9c82fb46-d6a6-5eda-8fe7-676f79c16c79",
+    "cbf35909-f28f-5de2-b939-3ca59b8d532a",
+    "7c80c3a1-c540-5a5c-8a5d-98249bd99814",
+    "6e43c1f5-4922-5bf8-a41d-55c4b669a14c",
+    "5c7a232d-b12d-5a2e-ba66-23751b6956bc",
+    "c6b17ef8-8562-56df-bf35-8cf7f25028a9",
+    "bdbbfe8a-625f-5712-b92b-1489d4eaf51a",
+    "01f8456f-6251-55ce-b70c-c84e692e72b6",
+    "087aff26-2db9-5f79-a01c-bb052f4de32a"
+  ],
+  "textures": [
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_grey.png",
+      "name": "tc_grey.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "0",
+      "uuid": "87d148a0-a22a-5111-95d2-d47e25a5d2a0",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nKWSyxKAIAhFiSn/tWXT3+OiVjBKSKB3pwyHy2M77+uBBeFKsgCOUgAAoBLNATiRQVqjfwH8qRIN3YVnoF3wOzXEFsKOPgCvX6sN1IHsJro1Rqu22r2gB+4cZKpraPqUNVQAEbsWCPVHVFOHZOkFQ5gpXaWrLY4AAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/rack_chassis_cover.png",
+      "name": "rack_chassis_cover.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "1",
+      "uuid": "fa5ca03c-a6b1-5b8e-9787-1b3ce978861c",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALUlEQVR42mNIyMz8Ty5W1dL+zwBimNjYkoUHmQEgDil41AujXhhkBpAaeOgYAMjvrcio90GqAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/kvm_desktop_face.png",
+      "name": "kvm_desktop_face.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "2",
+      "uuid": "b759d19e-ae79-5d57-80a9-da0f856c5a62",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAN0lEQVR42mNo7G77Ty5W1dH7zwBiOHp4koVRDEA3nf4GgDgwTJYXKA6DUQNGnAHUzUzISZgcDAAfDONKOvHdFAAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_dark.png",
+      "name": "tc_dark.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "3",
+      "uuid": "d88dc817-e269-5a21-a006-fde3575dc958",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR4nKWSXRoAEQhFm8yC5sX+VxbzVB+Jwn0TnduP58u5woXwJlkAmBIAABSiMwAnMmh4NIkLwFMhmlYXnoGugs9bQ2wh0rbn1MpqA/XF7ia6NUZdW71L+gLcVbDjPmzDtXCgAoiUa4FQB6I6+kiWfnNNKLMdHqL2AAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_rubber.png",
+      "name": "tc_rubber.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "4",
+      "uuid": "04bcc567-102c-55af-8090-344c0384ae15",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR4nKWSSw6AMAhEETyTMd7/WkRXkJZShHZ2LeExfI7ruV/YEO4kK4CIAACAmdcAkiggq9m/Av7EzFN36RlYF/IuDbGFiKMBEPXrtYE2UN1Et8Zs1VZnFIzAnYNKdQstn7KFKiBj1wOh/chq6ZA8fatyKMCWnV9+AAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_silver.png",
+      "name": "tc_silver.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "5",
+      "uuid": "6007bd04-f6c9-518f-b022-4b656fb84b9d",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nKWSOxKAMAhEkbHi/vfR2gPRagWTEIKQbJcwPJbPcT33CxvCnWQFEBEAADDzGkASBWQ1+1fAn5h56i49A+tC3qUhthBxNACifr020Aaqm+jWmK3a6oyCEbhzUKluoeVTtlAFZOx6ILQfWS0dkqcPOXUqTHZYdXwAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_black.png",
+      "name": "tc_black.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "6",
+      "uuid": "a2eb2513-c329-5404-825b-63b0f5b0001d",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGOUlpP7z0ABYKJE86gBowaMGjCYDAAArg4BdoTBOogAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_blue.png",
+      "name": "tc_blue.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "7",
+      "uuid": "1dd4e30c-85b5-54e0-8449-aeffda729b51",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR4nKWSSw7AIAhEKTFNz9bj9Fa9oTEm7QqiFCno7JTwGD7bed0PLAhXkhmQ9gMAAGrJcwBKJJDU6J8Bf6olD925ZyBd0Ds0xBZCjj4Aq1+tDZSB6Ca6NXqrtkpm0AB3DiLVJTR8yhLKAI9dDYTyw6upQ9L0AqPzKXQGNnOpAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_purple.png",
+      "name": "tc_purple.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "8",
+      "uuid": "ce61c4d7-b515-5dc4-ad74-ae0932b50db0",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR4nKWSSw7AIAhEKTHtBXuU3qFn1pi0K4hSpKCzU8Jj+GzXeT+wIFxJZsCeDgAAKDXPASiRQFKjfwb8qdQ8dOeegXRB79AQWwg5+gCsfrU2UAaim+jW6K3aKllBC9w5iFSX0PApSygDPHY1EMoPr6YOSdMLS6kpX9rqoBkAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_green.png",
+      "name": "tc_green.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "9",
+      "uuid": "d9a1b680-2c82-56c7-aadd-1b3bbb263e3f",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGP025L+n4ECwESJ5lEDRg0YNWAwGQAABT8CiCGD7IAAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_metal.png",
+      "name": "tc_metal.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "10",
+      "uuid": "e2d597dd-f640-5f37-89a0-d841af56d5de",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdUlEQVR4nKWSuw6AMAhFkZjY73dz8D/ppBOkRYrQ3q0lHC6P7byvBxaEK8kCOEoBAIBKNAfgRAZpjf4F8KdKNHQXnoF2we/UEFsIO/oAvH6tNlAHspvo1hit2mr3gh64c5CprqHpU9ZQAUTsWiDUH1FNHZKlFzKrKdJJIckCAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/rack_channel_digits.png",
+      "name": "rack_channel_digits.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "11",
+      "uuid": "2bbc728d-b7cb-599b-9095-1e727e5bde46",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQElEQVR42mOwdnL6f+Puxf8gmgEIQGxCfJgeBmwKQDSyAnQ+hgHoLiDEh1mI0wAYm1gXYZiIi4/LwFEwCoYJAAB/DaFpftCJBgAAAABJRU5ErkJggg=="
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

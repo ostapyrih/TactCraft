@@ -1,1 +1,77 @@
-{"textures": {"green": "tactcraft:block/tc_green", "particle": "tactcraft:block/tc_green"}, "elements": [{"name": "lamp", "from": [2.8499999999999996, 3.05, 1.62], "to": [3.4499999999999997, 3.55, 1.75], "faces": {"north": {"texture": "#green", "uv": [0, 0, 16, 16]}, "south": {"texture": "#green", "uv": [0, 0, 16, 16]}, "east": {"texture": "#green", "uv": [0, 0, 16, 16]}, "west": {"texture": "#green", "uv": [0, 0, 16, 16]}, "up": {"texture": "#green", "uv": [0, 0, 16, 16]}, "down": {"texture": "#green", "uv": [0, 0, 16, 16]}}}]}
+{
+  "textures": {
+    "green": "tactcraft:block/tc_green",
+    "particle": "tactcraft:block/tc_green"
+  },
+  "elements": [
+    {
+      "name": "lamp",
+      "from": [
+        2.8499999999999996,
+        3.05,
+        1.62
+      ],
+      "to": [
+        3.4499999999999997,
+        3.55,
+        1.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#green",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
