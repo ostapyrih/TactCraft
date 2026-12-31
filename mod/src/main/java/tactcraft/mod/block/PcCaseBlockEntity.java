@@ -57,11 +57,14 @@ import tactcraft.mod.computer.HardwareCheck;
 import tactcraft.mod.ethernet.Coax;
 import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.network.SoundPayload;
+import tactcraft.mod.tv.AvSource;
+import tactcraft.mod.tv.TvBlockEntity;
+import tactcraft.mod.tv.TvInput;
 import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.radio.AntennaUser;
 
 /** A computer in the world: its parts, whether it is on, and who is watching its screen. */
-public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, MenuProvider, MainsPower.Appliance {
+public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, AntennaUser, ComputerHost, AvSource, MenuProvider, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128;
     /** Comes before the codes of the keys that an XT did not have. */
     private static final int PREFIX = 0xE0;
@@ -108,6 +111,8 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
     /** What is connected to the ports. The devices report themselves. */
     private final Map<PeripheralBlockEntity.Port, BlockPos> devices = new EnumMap<>(PeripheralBlockEntity.Port.class);
     private BlockPos kvm;
+    /** At the round socket of a CGA. */
+    private BlockPos television;
     private boolean lookedAround;
     private final CaseFront.Drive[] drives = {CaseFront.Drive.MISSING, CaseFront.Drive.MISSING};
 
@@ -705,6 +710,9 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
         if (kvm() != null) {
             tag.put("kvm", NbtUtils.writeBlockPos(kvm));
         }
+        if (television() != null) {
+            tag.put("television", NbtUtils.writeBlockPos(television));
+        }
         tag.putBoolean("streamer", hasStreamer());
         tag.putBoolean("cassette", hasCassette());
         tag.putIntArray("back", Arrays.stream(cards).mapToInt(Enum::ordinal).toArray());
@@ -717,6 +725,29 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+
+    /** A CGA has a second socket for a television, and serves both. */
+    @Override
+    public boolean hasSocket(TvInput kind) { return kind == TvInput.RCA && !isMounted() && videoCard() >= 0 && card(videoCard()) == CaseBack.Card.CGA; }
+
+    @Override
+    public BlockPos television() {
+        return television != null && level.isLoaded(television) && level.getBlockEntity(television) instanceof TvBlockEntity tv
+                && worldPosition.equals(tv.source(TvInput.RCA)) ? television : null;
+    }
+
+    @Override
+    public boolean attachTelevision(BlockPos pos) {
+        BlockPos other = television();
+        if (other != null && !other.equals(pos)) {
+            return false;
+        }
+        if (!pos.equals(television)) {
+            television = pos.immutable();
+            tellClients();
+        }
+        return true;
+    }
 
     /** The card behind a bracket, NONE for a socket of the motherboard. The client knows nothing else about the parts. */
     @Override
@@ -953,6 +984,7 @@ public class PcCaseBlockEntity extends BlockEntity implements PeripheralHost, An
             network.load(tag);
             cardInReader = tag.getBoolean("memory_card");
             kvm = NbtUtils.readBlockPos(tag, "kvm").orElse(null);
+            television = NbtUtils.readBlockPos(tag, "television").orElse(null);
             streamer = tag.getBoolean("streamer");
             cassette = tag.getBoolean("cassette");
             int[] back = tag.getIntArray("back");

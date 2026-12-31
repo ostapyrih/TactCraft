@@ -102,6 +102,9 @@ import tactcraft.mod.radio.JammerBlockEntity;
 import tactcraft.mod.radio.RepeaterBlockEntity;
 import tactcraft.mod.radio.SwitchedRadioBlock;
 import tactcraft.mod.telephone.ExchangeBlock;
+import tactcraft.mod.tv.TvBlock;
+import tactcraft.mod.tv.TvBlockEntity;
+import tactcraft.mod.tv.TvRemoteItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.ChargerBlock;
 import tactcraft.mod.walkie.ChargerBlockEntity;
@@ -185,6 +188,9 @@ public final class Registry {
             block("monitor_ega", () -> new MonitorBlock(plastic(), VideoCard.EGA));
     public static final DeferredBlock<MonitorBlock> MONITOR_VGA =
             block("monitor_vga", () -> new MonitorBlock(plastic(), VideoCard.VGA));
+    public static final DeferredBlock<TvBlock> TV_WOODEN = block("tv_wooden",
+            () -> new TvBlock(plastic().mapColor(MapColor.WOOD).sound(SoundType.WOOD), TvBlock.Model.WOODEN));
+    public static final DeferredBlock<TvBlock> TV_COLOR = block("tv_color", () -> new TvBlock(plastic().mapColor(MapColor.COLOR_BLACK), TvBlock.Model.COLOUR));
     public static final DeferredBlock<MouseBlock> MOUSE_PS2 = block("mouse_ps2", () -> new MouseBlock(plastic(), false));
     public static final DeferredBlock<MouseBlock> MOUSE_SERIAL = BLOCKS.register("mouse_serial", () -> new MouseBlock(plastic(), true));
     public static final DeferredItem<Item> MOUSE_SERIAL_ITEM = ITEMS.register("mouse_serial",
@@ -409,6 +415,9 @@ public final class Registry {
     /** Eight channels for a tower. */
     public static final DeferredItem<Item> BTS_CARRIER_MODULE = ITEMS.registerSimpleItem("bts_carrier_module");
     /** For the nine-pin DE-9 port that MDA, CGA and EGA cards share. */
+    public static final DeferredItem<TvRemoteItem> TV_REMOTE = ITEMS.register("tv_remote", MainsPower::tvRemote);
+    /** Yellow, white and red, for the sockets of a television. */
+    public static final DeferredItem<Item> AV_CABLE = ITEMS.registerSimpleItem("av_cable");
     public static final DeferredItem<Item> VIDEO_CABLE = ITEMS.registerSimpleItem("video_cable");
     /** Fifteen pins. */
     public static final DeferredItem<Item> VGA_CABLE = ITEMS.registerSimpleItem("vga_cable");
@@ -450,6 +459,8 @@ public final class Registry {
 
     public static final Supplier<BlockEntityType<PcCaseBlockEntity>> PC_CASE_ENTITY = BLOCK_ENTITIES.register(
             "pc_case", () -> BlockEntityType.Builder.of(PcCaseBlockEntity::new, PC_CASE_XT.get(), PC_CASE_AT.get(), PC_CASE_TOWER.get(), SERVER_TOWER.get()).build(null));
+    public static final Supplier<BlockEntityType<TvBlockEntity>> TV_ENTITY = BLOCK_ENTITIES.register(
+            "television", () -> BlockEntityType.Builder.of(TvBlockEntity::new, TV_WOODEN.get(), TV_COLOR.get()).build(null));
     public static final Supplier<BlockEntityType<MonitorBlockEntity>> MONITOR_ENTITY = BLOCK_ENTITIES.register(
             "monitor", () -> BlockEntityType.Builder.of(MonitorBlockEntity::new, MONITOR_MONO.get(), MONITOR_COLOR.get(), MONITOR_EGA.get(), MONITOR_VGA.get())
                     .build(null));

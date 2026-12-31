@@ -20,6 +20,8 @@ final class RemoteScreens {
     private static final Map<BlockPos, RemoteScreen> SCREENS = new HashMap<>();
     private static int[] pixels = new int[720 * 400];
     private static final int[] GREYS = {0xFFA3B08A, 0xFF76836A, 0xFF4C584A, 0xFF1C2622};
+    /** Of the mode register of a CGA: a picture without colour for a television. */
+    private static final int NO_BURST = 4;
     private static int nextTexture;
 
     private RemoteScreens() { }
@@ -61,6 +63,11 @@ final class RemoteScreens {
         private boolean drawnBlink;
         private DynamicTexture texture;
         private ResourceLocation location;
+        /** For a television at the round socket of a CGA. */
+        private DynamicTexture composite;
+        private ResourceLocation compositeLocation;
+        private ScreenFrame compositeDrawn;
+        private boolean compositeBlink;
 
         private RemoteScreen(boolean crystals) { this.crystals = crystals; }
 
@@ -109,6 +116,33 @@ final class RemoteScreens {
             return location;
         }
 
+        /** The picture as a television shows it. */
+        ResourceLocation composite() {
+            boolean blink = Util.getMillis() / BLINK_MILLIS % 2 == 0;
+            int width = 640, height = 200;
+            if (composite == null) {
+                composite = new DynamicTexture(width, height, false);
+                composite.setFilter(true, false);
+                compositeLocation = TactCraft.id("screen/" + nextTexture++);
+                Minecraft.getInstance().getTextureManager().register(compositeLocation, composite);
+            }
+            if (compositeDrawn != frame || compositeBlink != blink) {
+                ScreenRenderer.render(frame, blink, pixels);
+                NativeImage image = composite.getPixels();
+                for (int y = 0; y < height; y++) {
+                    Composite.line(pixels, y * width, width, (frame.mode() & NO_BURST) == 0);
+                    for (int x = 0; x < width; x++) {
+                        int argb = pixels[y * width + x];
+                        image.setPixelRGBA(x, y, argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF);
+                    }
+                }
+                composite.upload();
+                compositeDrawn = frame;
+                compositeBlink = blink;
+            }
+            return compositeLocation;
+        }
+
         /** Blends pixels when the picture is drawn at a size that does not match them; otherwise strokes vary. */
         void smooth() {
             texture();
@@ -118,6 +152,11 @@ final class RemoteScreens {
         private void close() {
             if (texture != null) {
                 Minecraft.getInstance().getTextureManager().release(location);
+            }
+            if (composite != null) {
+                Minecraft.getInstance().getTextureManager().release(compositeLocation);
+                composite = null;
+                compositeDrawn = null;
             }
         }
     }

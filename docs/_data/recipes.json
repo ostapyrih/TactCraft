@@ -1031,6 +1031,81 @@
   ]
  },
  {
+  "id": "tv",
+  "en": "Televisions",
+  "uk": "Телевізори",
+  "recipes": [
+   {
+    "id": "tv_color",
+    "count": 1,
+    "grid": [
+     "iron_ingot",
+     "iron_ingot",
+     "iron_ingot",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "iron_ingot",
+     "quartz",
+     "iron_ingot"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "tv_wooden",
+    "count": 1,
+    "grid": [
+     "oak_planks",
+     "oak_planks",
+     "oak_planks",
+     "glass_pane",
+     "glowstone_dust",
+     "redstone",
+     "oak_planks",
+     "copper_ingot",
+     "oak_planks"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "tv_remote",
+    "count": 1,
+    "grid": [
+     "stone_button",
+     "",
+     "",
+     "redstone",
+     "",
+     "",
+     "iron_nugget",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "av_cable",
+    "count": 1,
+    "grid": [
+     "yellow_dye",
+     "white_dye",
+     "red_dye",
+     "copper_ingot",
+     "copper_ingot",
+     "copper_ingot",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": false
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",

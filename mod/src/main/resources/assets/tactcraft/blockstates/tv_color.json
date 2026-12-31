@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tactcraft:block/tv_color"
+    },
+    "facing=east": {
+      "model": "tactcraft:block/tv_color",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tactcraft:block/tv_color",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tactcraft:block/tv_color",
+      "y": 270
+    }
+  }
+}

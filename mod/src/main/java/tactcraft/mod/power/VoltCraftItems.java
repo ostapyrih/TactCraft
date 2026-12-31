@@ -13,6 +13,7 @@ import tactcraft.mod.Registry;
 import tactcraft.mod.mobile.MobileItem;
 import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.palmtop.PortableDriveItem;
+import tactcraft.mod.tv.TvRemoteItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
 
@@ -52,6 +53,28 @@ final class VoltCraftItems {
 
         @Override
         public BuiltInBattery builtInBattery() { return battery; }
+    }
+
+    static TvRemoteItem tvRemote() { return new Remote(); }
+
+    /** Two AAA cells, as in most of them. */
+    static final class Remote extends TvRemoteItem implements BatteryPowered {
+        private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AAA, 2, WATTS, 1.8);
+
+        @Override
+        public BatteryBaySpec batteryBay() { return BAY; }
+
+        @Override
+        public boolean hasCells() { return true; }
+
+        @Override
+        public boolean hasPower(ItemStack stack) { return batteryStatus(stack, 1) == BatteryBaySpec.Status.READY; }
+
+        @Override
+        protected void drain(ItemStack stack, double watts, int ticks) { drainBattery(stack, watts / VoltcraftApi.TIME_SCALE, ticks); }
+
+        @Override
+        protected void openCells(Player player, InteractionHand hand) { openBatteryBay(player, hand); }
     }
 
     static PortableDriveItem portableDrive() { return new Drive(); }

@@ -29,7 +29,7 @@ OTHERS = {
     'book': ('Book', 'Книга'), 'dried_kelp': ('Dried kelp', 'Сушена ламінарія'), 'sugar': ('Sugar', 'Цукор'),
     'string': ('String', 'Нитка'), 'stick': ('Stick', 'Палиця'), 'brick': ('Brick', 'Цеглина'), 'oak_log': ('Any log', 'Будь-яка колода'),
     'oak_planks': ('Any planks', 'Будь-які дошки'), 'emerald': ('Emerald', 'Смарагд'),
-    'black_dye': ('Black dye', 'Чорний барвник'), 'blue_dye': ('Blue dye', 'Синій барвник'),
+    'yellow_dye': ('Yellow dye', 'Жовтий барвник'), 'black_dye': ('Black dye', 'Чорний барвник'), 'blue_dye': ('Blue dye', 'Синій барвник'),
     'green_dye': ('Green dye', 'Зелений барвник'), 'lime_dye': ('Lime dye', 'Лаймовий барвник'),
     'gray_dye': ('Gray dye', 'Сірий барвник'), 'white_dye': ('White dye', 'Білий барвник'), 'red_dye': ('Red dye', 'Червоний барвник'),
     'amethyst_shard': ('Amethyst shard', 'Аметистовий уламок'), 'chest': ('Chest', 'Скриня'), 'leather': ('Leather', 'Шкіра'),
@@ -50,6 +50,7 @@ GROUPS = [
     ('386', '386 computer', "Комп'ютер 386", '''pc_case_tower motherboard_386 cpu_386 ram_simm_1mb ram_simm_4mb psu_at_250w card_vga card_ide
         floppy_drive_1440k hard_drive_ide_100mb monitor_vga keyboard_ps2 mouse_ps2'''),
     ('server', 'Server', 'Сервер', 'server_tower server_rack card_scsi hard_drive_scsi_300mb psu_server tape_drive_scsi tape_cassette serial_terminal kvm_switch kvm_cable ender_archive'),
+    ('tv', 'Televisions', 'Телевізори', 'tv_color tv_wooden tv_remote av_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),

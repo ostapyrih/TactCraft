@@ -22,6 +22,9 @@ import tactcraft.mod.ethernet.NetworkPorts;
 import tactcraft.mod.printer.PrinterBlockEntity;
 import tactcraft.mod.radio.AntennaUser;
 import tactcraft.mod.radio.RadioDeviceBlockEntity;
+import tactcraft.mod.tv.AvCables;
+import tactcraft.mod.tv.TvBlockEntity;
+import tactcraft.mod.tv.TvInput;
 
 /** What players do with the cables between a computer and its devices. Everything here runs on the server. */
 public final class Cables {
@@ -73,7 +76,7 @@ public final class Cables {
     }
 
     /** Whether somebody points at the port of a card where this plug does not fit. Other places mean "find the right one". */
-    static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
+    public static boolean isWrongPort(BlockEntity clicked, int port, CaseBack.Card... fits) {
         if (port >= 0 && !CaseBack.isCard(CaseBack.onShelf(port))) {
             return true;
         }
@@ -443,6 +446,9 @@ public final class Cables {
         if (monitor != null) {
             unscrew(player, (MonitorBlockEntity) player.level().getBlockEntity(monitor));
             return true;
+        }
+        if (port == computer.videoCard() && computer.television() != null) {
+            return AvCables.pull(player, (TvBlockEntity) player.level().getBlockEntity(computer.television()), TvInput.RCA);
         }
         if (computer.parallel().cable(port) != null) {
             computer.parallel().disconnect(port);

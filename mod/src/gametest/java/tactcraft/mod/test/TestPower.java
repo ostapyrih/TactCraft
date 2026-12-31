@@ -43,7 +43,7 @@ final class TestPower {
         }
     }
 
-    /** Puts four cells into a device that runs on them, for example "zinc_carbon". */
+    /** Puts all cells into a device that runs on them, for example "zinc_carbon". */
     static ItemStack cells(ItemStack device, String kind, double charge) {
         if (exists()) {
             Outlet.cells(device, kind, charge);
@@ -192,7 +192,7 @@ final class TestPower {
 
         static void cells(ItemStack device, String kind, double charge) {
             java.util.List<ItemStack> cells = new java.util.ArrayList<>();
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < com.ostapyrih.voltcraft.item.tool.BatteryBay.spec(device).cells(); i++) {
                 ItemStack cell = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("voltcraft:battery_cell_" + kind)));
                 if (!com.ostapyrih.voltcraft.item.tool.BatteryBay.accepts(com.ostapyrih.voltcraft.item.tool.BatteryBay.spec(device), cell, cells)) {
                     throw new IllegalStateException(kind + " does not fit");

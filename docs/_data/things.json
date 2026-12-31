@@ -323,6 +323,33 @@
   ]
  },
  {
+  "id": "tv",
+  "en": "Televisions",
+  "uk": "Телевізори",
+  "things": [
+   {
+    "id": "tv_color",
+    "en": "A colour television of the late 1980s: shows the picture of a computer and obeys a remote control.",
+    "uk": "Кольоровий телевізор кінця 1980-х: показує картинку з комп'ютера й слухається пульта."
+   },
+   {
+    "id": "tv_wooden",
+    "en": "An old television of the 1970s: eight channel buttons and only an aerial socket.",
+    "uk": "Старий телевізор 1970-х: вісім кнопок каналів і лише антенне гніздо."
+   },
+   {
+    "id": "tv_remote",
+    "en": "A remote control for the colour television, up to 10 blocks.",
+    "uk": "Пульт до кольорового телевізора, до 10 блоків."
+   },
+   {
+    "id": "av_cable",
+    "en": "Yellow, white and red RCA plugs: a picture for a television, up to 8 blocks.",
+    "uk": "Жовтий, білий і червоний тюльпани (RCA): картинка до телевізора, до 8 блоків."
+   }
+  ]
+ },
+ {
   "id": "ports",
   "en": "Ports, cables, printer",
   "uk": "Порти, кабелі, принтер",

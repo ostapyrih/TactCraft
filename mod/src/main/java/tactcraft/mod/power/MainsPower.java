@@ -9,6 +9,7 @@ import tactcraft.mod.TactCraft;
 import tactcraft.mod.mobile.MobileItem;
 import tactcraft.mod.palmtop.PalmtopItem;
 import tactcraft.mod.palmtop.PortableDriveItem;
+import tactcraft.mod.tv.TvRemoteItem;
 import tactcraft.mod.walkie.Band;
 import tactcraft.mod.walkie.WalkieItem;
 
@@ -72,6 +73,8 @@ public interface MainsPower {
     static MobileItem mobile(MobileItem.Model model) { return ELECTRICITY ? VoltCraftItems.mobile(model) : new MobileItem(model); }
 
     static PalmtopItem palmtop() { return ELECTRICITY ? VoltCraftItems.palmtop() : new PalmtopItem(); }
+
+    static TvRemoteItem tvRemote() { return ELECTRICITY ? VoltCraftItems.tvRemote() : new TvRemoteItem(); }
 
     static PortableDriveItem portableDrive() { return ELECTRICITY ? VoltCraftItems.portableDrive() : new PortableDriveItem(); }
 

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YWR",
+    "CCC"
+  ],
+  "key": {
+    "Y": {
+      "tag": "c:dyes/yellow"
+    },
+    "W": {
+      "tag": "c:dyes/white"
+    },
+    "R": {
+      "tag": "c:dyes/red"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "tactcraft:av_cable",
+    "count": 1
+  }
+}

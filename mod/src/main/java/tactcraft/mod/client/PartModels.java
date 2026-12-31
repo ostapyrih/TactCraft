@@ -29,7 +29,7 @@ final class PartModels {
 
     /** Drawn upright, with the middle of the mating face in the middle of the block and the cable to the south. */
     enum Plug {
-        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS,
+        DE9, DB25, DE15, DIN5, PS2, BNC, RJ11, RJ45, CENTRONICS, RCA,
         /** Not a plug, but it sits in its slot like one. */
         MEMORY_CARD;
 

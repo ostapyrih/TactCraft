@@ -41,6 +41,10 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 
 {% include chain.html c="pc_case_xt|serial_cable:12|msc_rack|trunk_cable:64|bts_cabinet|coax_cable:32|cell_antenna_omni" %}
 
+**[Телевізор](tv.html)**
+
+{% include chain.html c="tv_color|av_cable:8|pc_case_xt" %}
+
 **Принтер**
 
 {% include chain.html c="pc_case_xt|parallel_cable:4|printer_dot_matrix" %}
@@ -51,6 +55,7 @@ description: "Усі порти, кабелі та довжини в TactCraft: 
 |---|---|---|---|
 | {% include i.html id="monitor_mono" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_mda" %} |
 | {% include i.html id="monitor_color" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_cga" %} |
+| {% include i.html id="tv_color" %} | {% include i.html id="av_cable" %} | 8 | {% include i.html id="card_cga" %} |
 | {% include i.html id="monitor_ega" %} | {% include i.html id="video_cable" %} | 4 | {% include i.html id="card_ega" %} |
 | {% include i.html id="monitor_vga" %} | {% include i.html id="vga_cable" %} | 4 | {% include i.html id="card_vga" %} |
 | {% include i.html id="keyboard_xt" %}, {% include i.html id="keyboard_at" %}, {% include i.html id="keyboard_ps2" %} | свій шнур, сама | 3 | нічого |

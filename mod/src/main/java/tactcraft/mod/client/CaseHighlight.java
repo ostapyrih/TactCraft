@@ -76,7 +76,7 @@ final class CaseHighlight {
             return;
         }
         DeviceButton button = DeviceButton.at(mc.level, hit);
-        Component text = button != null ? Component.translatable(button.label())
+        Component text = button != null ? Component.translatable(button.label(), button.index() + 1)
                 : mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof BaseStationBlock ? Component.translatable("gui.tactcraft.hold_to_talk")
                 : label(mc.level, hit, CaseBack.at(mc.level, hit));
         if (text != null) {

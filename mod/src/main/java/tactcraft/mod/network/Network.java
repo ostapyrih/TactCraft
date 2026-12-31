@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import tactcraft.mod.tv.TvRemoteItem;
 import tactcraft.mod.Registry;
 import tactcraft.mod.archive.Publishing;
 import tactcraft.mod.block.Cables;
@@ -61,6 +62,12 @@ public final class Network {
             ItemStack stack = context.player().getItemInHand(payload.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             if (stack.getItem() instanceof WalkieItem walkie && !context.player().isSpectator()) {
                 stack.set(Registry.WALKIE.get(), payload.settings().within(walkie.band()));
+            }
+        });
+        registrar.playToServer(TvKeyPayload.TYPE, TvKeyPayload.CODEC, (payload, context) -> {
+            ItemStack stack = context.player().getItemInHand(payload.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+            if (stack.getItem() instanceof TvRemoteItem remote && !context.player().isSpectator()) {
+                remote.press(context.player(), stack, payload.key());
             }
         });
         registrar.playToServer(KeyPayload.TYPE, KeyPayload.CODEC, (payload, context) ->

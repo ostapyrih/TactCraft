@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import tactcraft.mod.tv.AvCables;
 import tactcraft.mod.Registry;
 import tactcraft.mod.computer.CaseType;
 import tactcraft.mod.computer.FloppyItem;
@@ -114,8 +115,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
         boolean adapter = stack.is(Registry.ADAPTER.get()) || stack.is(Registry.SERIAL_RJ45_CABLE.get());
         boolean parallel = stack.is(Registry.PARALLEL_CABLE.get());
         boolean network = NetworkCabling.isPart(stack);
-        boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get());
-        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !stack.is(Registry.TAPE_CASSETTE.get()) && !(stack.getItem() instanceof FloppyItem)) {
+        boolean card = stack.getItem() instanceof MemoryCardItem, coax = stack.is(Registry.COAX_CABLE.get()), av = stack.is(Registry.AV_CABLE.get());
+        if (!screwdriver && !cable && !adapter && !serial && !parallel && !network && !card && !coax && !av && !stack.is(Registry.TAPE_CASSETTE.get()) && !(stack.getItem() instanceof FloppyItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PcCaseBlockEntity computer) {
@@ -139,6 +140,8 @@ public final class PcCaseBlock extends FacingBlock implements EntityBlock {
                 } else {
                     NetworkCabling.use(player, stack, computer.network(), port);
                 }
+            } else if (av) {
+                AvCables.use(player, stack, computer, port);
             } else if (coax) {
                 if (Cables.isWrongPort(computer, port, CaseBack.Card.WAVELAN)) {
                     Cables.say(player, "wrong_port");

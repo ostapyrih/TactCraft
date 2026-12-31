@@ -23,6 +23,11 @@
   "uk": "Напрямлена антена",
   "own": true
  },
+ "av_cable": {
+  "en": "AV Cable (RCA)",
+  "uk": "Кабель із тюльпанами (RCA)",
+  "own": true
+ },
  "battery_cabinet": {
   "en": "48 V Battery Cabinet",
   "uk": "Батарейна шафа 48 В",
@@ -973,6 +978,21 @@
   "uk": "Магістральний кабель",
   "own": true
  },
+ "tv_color": {
+  "en": "Colour Television",
+  "uk": "Кольоровий телевізор",
+  "own": true
+ },
+ "tv_remote": {
+  "en": "Television Remote Control",
+  "uk": "Пульт до телевізора",
+  "own": true
+ },
+ "tv_wooden": {
+  "en": "Wooden Television",
+  "uk": "Телевізор у дерев'яному корпусі",
+  "own": true
+ },
  "ups": {
   "en": "Internal UPS",
   "uk": "Вбудований ДБЖ",
@@ -1006,5 +1026,9 @@
  "white_dye": {
   "en": "White dye",
   "uk": "Білий барвник"
+ },
+ "yellow_dye": {
+  "en": "Yellow dye",
+  "uk": "Жовтий барвник"
  }
 }

@@ -1,5 +1,9 @@
 package tactcraft.mod.client;
 
+import tactcraft.emulator.VideoCard;
+import tactcraft.mod.tv.TvBlockEntity;
+import tactcraft.mod.tv.TvInput;
+import tactcraft.mod.block.PcCaseBlockEntity;
 import tactcraft.mod.block.ServerRackBlock;
 import java.util.List;
 import java.util.TreeSet;
@@ -40,6 +44,8 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     private final TreeSet<Integer> held = new TreeSet<>();
     private int left, top, pictureWidth, pictureHeight;
     private boolean showsPicture = true;
+    /** A television is all there is to look at. */
+    private boolean onTelevision;
     private String problem;
     private Button reset, ctrlAltDel, paste, eject;
     /** Ctrl+V is still down: what it repeats is not for the computer. */
@@ -142,7 +148,13 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         BlockEntity monitor = Connections.search(minecraft.level, pcCase, Port.VIDEO);
         RemoteScreens.RemoteScreen screen = RemoteScreens.get(pcCase);
         showsPicture = false;
-        if (monitor == null) {
+        BlockPos television = minecraft.level.getBlockEntity(pcCase) instanceof PcCaseBlockEntity computer ? computer.television() : null;
+        onTelevision = (monitor == null || !monitor.getBlockState().getValue(MonitorBlock.LIT)) && television != null
+                && minecraft.level.getBlockEntity(television) instanceof TvBlockEntity tv && tv.isLit() && tv.input() == TvInput.RCA;
+        if (onTelevision) {
+            showsPicture = true;
+            problem = Connections.search(minecraft.level, pcCase, Port.KEYBOARD) == null ? "message.tactcraft.no_keyboard" : null;
+        } else if (monitor == null) {
             problem = "message.tactcraft.no_monitor";
         } else if (!monitor.getBlockState().getValue(MonitorBlock.LIT)) {
             problem = monitor instanceof MonitorBlockEntity own && own.isSwitchedOff() ? "message.tactcraft.monitor_switched_off" : "message.tactcraft.monitor_unplugged";
@@ -193,7 +205,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
         graphics.drawString(font, "Shift+Esc", side, top + pictureHeight - 29, 0xFFA0A0A0);
         if (on && showsPicture) {
             screen.smooth();
-            graphics.blit(screen.texture(), left, top, pictureWidth, pictureHeight, 0, 0, 640, 200, 640, 200);
+            graphics.blit(onTelevision && screen.frame().card() == VideoCard.CGA ? screen.composite() : screen.texture(), left, top, pictureWidth, pictureHeight, 0, 0, 640, 200, 640, 200);
         }
         if (notice != null && System.currentTimeMillis() < noticeEnd) {
             var lines = font.split(notice, pictureWidth - 12);

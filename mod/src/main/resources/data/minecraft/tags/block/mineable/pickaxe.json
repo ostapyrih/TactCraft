@@ -46,6 +46,7 @@
     "tactcraft:mouse_serial",
     "tactcraft:network_hub",
     "tactcraft:network_switch",
-    "tactcraft:server_rack"
+    "tactcraft:server_rack",
+    "tactcraft:tv_color"
   ]
 }

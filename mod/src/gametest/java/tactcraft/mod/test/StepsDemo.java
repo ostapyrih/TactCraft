@@ -429,6 +429,59 @@ final class StepsDemo {
             photo("net_test"),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    private static final BlockPos SET = CASE.west(2), OLD = CASE.west(4);
+
+    private static final List<Step> TV = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                PcCaseBlockEntity computer = TestComputer.build(level, CASE, Direction.NORTH, true);
+                level.removeBlock(MONITOR, false);
+                level.setBlockAndUpdate(SET, Registry.TV_COLOR.get().defaultBlockState());
+                level.setBlockAndUpdate(OLD, Registry.TV_WOODEN.get().defaultBlockState());
+                TestPower.connect(level, OLD, Direction.NORTH, OLD);
+                TestPower.plugIn(level, OLD, Direction.NORTH, 1, SET);
+                hold(player, Registry.AV_CABLE.toStack());
+                look(level, player, BACK, at(SET, new Vec3(0.5, 0.2, 0.95)));
+            })),
+            new Step(40, () -> server((level, player) -> computer(level).togglePower(player))),
+            new Step(5, () -> shoot("tv_cable_set")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, BACK, back(level, 7)))),
+            new Step(5, () -> shoot("tv_cable_case")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                look(level, player, new Vec3(-0.4, -58.7, 3.0), at(SET, new Vec3(1.3, 0.2, 0.95)));
+            })),
+            new Step(5, () -> shoot("tv_back")),
+            new Step(20, () -> server((level, player) -> look(level, player, at(SET, new Vec3(0.7, 0.9, -0.9)), at(SET, new Vec3(13 / 16.0, 2.2 / 16, 0.05))))),
+            new Step(5, () -> shoot("tv_power")),
+            new Step(60, StepsDemo::click),
+            new Step(5, () -> shoot("tv_snow")),
+            new Step(20, () -> server((level, player) -> look(level, player, at(SET, new Vec3(0.7, 0.9, -0.9)), at(SET, new Vec3(4 / 16.0, 2.2 / 16, 0.05))))),
+            new Step(8, StepsDemo::click),
+            new Step(5, () -> shoot("tv_input")),
+            whenShown("Hard disk", () -> server((level, player) -> {
+                ((tactcraft.mod.tv.TvBlockEntity) level.getBlockEntity(OLD)).press(tactcraft.mod.tv.TvKey.POWER, player);
+                look(level, player, at(SET, new Vec3(0.2, 1.5, -2.6)), at(SET, new Vec3(0.1, 0.45, 0)));
+            })),
+            new Step(40, () -> { }),
+            new Step(5, () -> shoot("tv_both")),
+            new Step(20, () -> server((level, player) -> {
+                hold(player, TestPower.cells(Registry.TV_REMOTE.toStack(), "alkaline_aaa", 1));
+                look(level, player, at(SET, new Vec3(0.3, 0.9, -1.7)), at(SET, new Vec3(0.3, 0.5, 0)));
+            })),
+            new Step(20, () -> {
+                ClientAccess.openTvRemote(false);
+                moveMouse(1165, 562);
+            }),
+            new Step(10, () -> server((level, player) ->
+                    ((tactcraft.mod.tv.TvRemoteItem) player.getMainHandItem().getItem()).press(player, player.getMainHandItem(), tactcraft.mod.tv.TvKey.VOLUME_UP))),
+            new Step(5, () -> shoot("tv_remote")),
+            new Step(20, () -> ClientAccess.openTerminal(CASE)),
+            new Step(5, () -> shoot("tv_terminal")),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
     private static Vec3 at(BlockPos pos, Vec3 inside) { return Vec3.atLowerCornerOf(pos).add(inside); }
 
     /** Turns to a hole of the dial. */
@@ -442,6 +495,7 @@ final class StepsDemo {
             case "steps_phones" -> PHONES;
             case "steps_radio" -> RADIO;
             case "steps_network" -> NETWORK;
+            case "steps_tv" -> TV;
             default -> STEPS;
         };
         if (step == 0) {

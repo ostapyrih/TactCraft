@@ -22,6 +22,7 @@ public final class ClientSetup {
     public static void register(IEventBus bus) {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Registry.MONITOR_ENTITY.get(), context -> new PresentOnly<>(new MonitorRenderer()));
+            event.registerBlockEntityRenderer(Registry.TV_ENTITY.get(), context -> new PresentOnly<>(new TvRenderer()));
             event.registerBlockEntityRenderer(Registry.KEYBOARD_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
             event.registerBlockEntityRenderer(Registry.MOUSE_ENTITY.get(), context -> new PresentOnly<>(new CableRenderer<>()));
             event.registerBlockEntityRenderer(Registry.KVM_ENTITY.get(), context -> new PresentOnly<>(new KvmRenderer()));
