@@ -425,6 +425,11 @@
     "uk": "Кишенькова ігрова приставка з малими картриджами, на чотирьох батарейках AA."
    },
    {
+    "id": "console_handheld_color",
+    "en": "A pocket game console with a colour screen, on two AA cells.",
+    "uk": "Кишенькова приставка з кольоровим екраном, на двох батарейках AA."
+   },
+   {
     "id": "link_cable",
     "en": "Connects two pocket consoles for a game for two.",
     "uk": "З'єднує дві кишенькові приставки для гри вдвох."

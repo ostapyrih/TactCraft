@@ -463,7 +463,8 @@ public final class Registry {
     public static final DeferredItem<tactcraft.mod.console.ChipItem> EPROM_WRITTEN = ITEMS.register("eprom_written", tactcraft.mod.console.ChipItem::new);
     /** With the game of a player, or a file of the owner of the server: see {@link tactcraft.mod.console.Cartridges}. */
     public static final DeferredItem<CartridgeItem> CARTRIDGE_WRITTEN = ITEMS.register("cartridge_written", () -> new CartridgeItem(null));
-    public static final DeferredItem<PocketItem> POCKET = ITEMS.register("console_handheld", MainsPower::pocket);
+    public static final DeferredItem<PocketItem> POCKET = ITEMS.register("console_handheld", () -> MainsPower.pocket(false));
+    public static final DeferredItem<PocketItem> POCKET_COLOUR = ITEMS.register("console_handheld_color", () -> MainsPower.pocket(true));
     /** Between two pocket consoles. */
     public static final DeferredItem<LinkCableItem> LINK_CABLE = ITEMS.register("link_cable", LinkCableItem::new);
     public static final DeferredItem<PocketCartridgeItem> POCKET_CARTRIDGE_SNAKE =
@@ -596,6 +597,7 @@ public final class Registry {
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TactCraft.ID);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<tactcraft.mod.console.CartridgeRecipe>> CARTRIDGE_RECIPE = RECIPES.register(
             "cartridge", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(tactcraft.mod.console.CartridgeRecipe::new));
+    public static final Supplier<tactcraft.mod.pocket.ColourRecipe.Serializer> COLOUR_RECIPE = RECIPES.register("pocket_color", tactcraft.mod.pocket.ColourRecipe.Serializer::new);
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
             MENUS.register("pc_case", () -> IMenuTypeExtension.create(CaseMenu::new));

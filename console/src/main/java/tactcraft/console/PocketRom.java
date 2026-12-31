@@ -6,9 +6,11 @@ import java.util.zip.CRC32;
  * What is on a small cartridge: a file as homebrew tools make it (.gb).
  * @param bankChip which chip switches the banks: 0 for none, 1, 2, 3 or 5
  * @param ram bytes
+ * @param colours whether it can use the console with colours
+ * @param onlyColours whether it needs that one
  * @param battery whether the cartridge remembers records
  */
-public record PocketRom(byte[] program, int bankChip, int ram, boolean battery, boolean clock, long id) {
+public record PocketRom(byte[] program, int bankChip, int ram, boolean battery, boolean clock, boolean colours, boolean onlyColours, long id) {
     public static final int LARGEST = 1 << 20;
     /** So that a state always fits into what a player's computer may send. */
     private static final int MOST_RAM = 0x8000;
@@ -27,9 +29,6 @@ public record PocketRom(byte[] program, int bankChip, int ram, boolean battery, 
         }
         if (file.length > LARGEST || Integer.bitCount(file.length) != 1) {
             throw new IllegalArgumentException("size");
-        }
-        if ((file[0x143] & 0xFF) == 0xC0) {
-            throw new IllegalArgumentException("colour");  // only for the later one with colours
         }
         int type = file[0x147] & 0xFF;
         int chip = switch (type) {
@@ -56,7 +55,7 @@ public record PocketRom(byte[] program, int bankChip, int ram, boolean battery, 
         };
         CRC32 crc = new CRC32();
         crc.update(file);
-        return new PocketRom(file, chip, ram, battery, type == 0x0F || type == 0x10, crc.getValue() << 24 | file.length);
+        return new PocketRom(file, chip, ram, battery, type == 0x0F || type == 0x10, (file[0x143] & 0x80) != 0, (file[0x143] & 0xC0) == 0xC0, crc.getValue() << 24 | file.length);
     }
 
     /** Whether a file is meant for this console and not for the one at the television. */

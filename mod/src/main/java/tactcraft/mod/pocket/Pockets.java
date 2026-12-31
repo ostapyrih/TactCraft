@@ -49,6 +49,7 @@ public final class Pockets {
     /** A player who looks at the screen of a console. */
     private static final class Session {
         final UUID device, cartridgeId;
+        final boolean coloured;
         final String cartridge;
         final byte[] file;
         final PocketRom rom;
@@ -58,8 +59,9 @@ public final class Pockets {
         final ByteArrayOutputStream incoming = new ByteArrayOutputStream();
         long keptAt = Long.MIN_VALUE / 2;
 
-        Session(UUID device, UUID cartridgeId, String cartridge, byte[] file) {
+        Session(UUID device, boolean coloured, UUID cartridgeId, String cartridge, byte[] file) {
             this.device = device;
+            this.coloured = coloured;
             this.cartridgeId = cartridgeId;
             this.cartridge = cartridge;
             this.file = file;
@@ -188,7 +190,8 @@ public final class Pockets {
         String contents = ((PocketCartridgeItem) cartridge.getItem()).contents(cartridge);
         Session session;
         try {
-            session = new Session(identify(stack), cartridgeId, contents, Cartridges.loadPocket(server, contents));
+            boolean coloured = ((PocketItem) stack.getItem()).isColoured();
+            session = new Session(identify(stack), coloured, cartridgeId, contents, Cartridges.loadPocket(server, contents, coloured));
         } catch (IOException e) {
             Cables.say(player, "cartridge_lost");
             return;
@@ -197,7 +200,7 @@ public final class Pockets {
             return;
         }
         byte[] battery = session.rom.battery() && cartridgeId != null ? Cartridges.pack(Cartridges.battery(server, cartridgeId)) : new byte[0];
-        if (send(player, new PocketPayloads.Open(session.device, contents, session.rom.id(), state(server, session.device), battery))) {
+        if (send(player, new PocketPayloads.Open(session.device, session.coloured, contents, session.rom.id(), state(server, session.device), battery))) {
             SESSIONS.put(player.getUUID(), session);
             arrange(linkOf(player));
         }
@@ -212,7 +215,12 @@ public final class Pockets {
             return;
         }
         try {
-            Cartridges.loadPocket(player.getServer(), contents);
+            if (PocketRom.of(Cartridges.loadPocket(player.getServer(), contents, true)).onlyColours()) {
+                console = find(player, each -> each.getItem() instanceof PocketItem item && item.isColoured());
+                if (console.isEmpty()) {
+                    throw new IllegalArgumentException("colour");
+                }
+            }
         } catch (IOException e) {
             Cables.say(player, "cartridge_lost");
             return;
@@ -278,7 +286,7 @@ public final class Pockets {
             session.keptAt = now;
             byte[] state = Cartridges.unpack(packed);
             PocketKhlop console = state == null ? null : PocketKhlop.load(session.rom, state);
-            if (console != null) {
+            if (console != null && console.isColoured() == session.coloured) {
                 keep(player.getServer(), session.device, packed);
                 if (session.rom.battery() && session.cartridgeId != null) {
                     Cartridges.keep(player.getServer(), session.cartridgeId, console.battery());
@@ -415,7 +423,7 @@ public final class Pockets {
         ItemStack stack = player == null ? ItemStack.EMPTY : device(player, session.device);
         boolean works = stack.getItem() instanceof PocketItem item && item.hasPower(stack);
         if (works) {
-            ((PocketItem) stack.getItem()).drain(stack, PocketItem.WATTS, SECOND);
+            ((PocketItem) stack.getItem()).drain(stack, ((PocketItem) stack.getItem()).watts(), SECOND);
         } else if (player != null) {
             if (!stack.isEmpty()) {
                 Cables.say(player, "pocket_no_cells");

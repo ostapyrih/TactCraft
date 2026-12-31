@@ -735,7 +735,7 @@ final class StepsDemo {
         return new Step(ticks, () -> Minecraft.getInstance().screen.keyReleased(key, 0, 0));
     }
 
-    private static final int ENTER = 257, DOWN = 264, UP = 265;
+    private static final int ENTER = 257, DOWN = 264, UP = 265, KEY_X = 88;
 
     private static final List<Step> POCKET = List.of(
             new Step(40, () -> server((level, player) -> {
@@ -787,6 +787,43 @@ final class StepsDemo {
                     tactcraft.mod.pocket.Pockets.isPlayingTogether(player)))),
             new Step(40, () -> server((level, player) -> friend.close())),
             new Step(5, () -> shoot("pocket_wait_again")));
+
+    private static final List<Step> COLOUR = List.of(
+            new Step(40, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                ItemStack console = Registry.POCKET_COLOUR.toStack();
+                if (TestPower.exists()) {
+                    TestPower.cells(console, "alkaline", 1);
+                }
+                hold(player, Registry.POCKET_CARTRIDGE_MINES.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                look(level, player, new Vec3(0.5, -58.4, 0.9), new Vec3(0.5, -59.2, 3.5));
+            })),
+            new Step(20, StepsDemo::useItem),
+            new Step(24, StepsDemo::useItem),
+            new Step(5, () -> shoot("colour_boot")),
+            new Step(100, () -> { }),
+            hold(ENTER, 5), release(ENTER, 5), hold(ENTER, 5), release(ENTER, 25), hold(DOWN, 5), release(DOWN, 12), hold(KEY_X, 5), release(KEY_X, 20),
+            new Step(5, () -> shoot("colour_mines")),
+            new Step(20, () -> Minecraft.getInstance().screen.onClose()),
+            new Step(20, () -> server((level, player) -> {
+                ItemStack console = player.getOffhandItem();
+                hold(player, Registry.POCKET_CARTRIDGE_TENNIS.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
+                hold(player, Registry.LINK_CABLE.toStack());
+                player.setItemInHand(InteractionHand.OFF_HAND, console);
+                callFriend(level);
+                look(level, player, new Vec3(0.5, -58.4, 0.9), new Vec3(0.5, -59.2, 3.5));
+            })),
+            new Step(20, StepsDemo::useItem),
+            new Step(20, () -> server((level, player) -> player.getOffhandItem().use(level, player, InteractionHand.OFF_HAND))),
+            new Step(5, () -> shoot("colour_waiting")),
+            new Step(130, () -> server((level, player) -> PocketTests.play(friend.player))),
+            hold(ENTER, 5), release(ENTER, 5), hold(DOWN, 4), release(DOWN, 5), hold(DOWN, 4), release(DOWN, 5),
+            hold(ENTER, 5), release(ENTER, 40),
+            hold(UP, 12), release(UP, 5),
+            new Step(5, () -> shoot("colour_two")));
 
     private static final BlockPos SPEAKERS = CASE.west();
 
@@ -876,6 +913,7 @@ final class StepsDemo {
             case "steps_sound" -> SOUND;
             case "steps_kit" -> KIT;
             case "steps_pocket" -> POCKET;
+            case "steps_colour" -> COLOUR;
             default -> STEPS;
         };
         if (step == 0) {

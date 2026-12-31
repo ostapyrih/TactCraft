@@ -55,6 +55,12 @@ next:   ld      a, (hl+)
         ld      e, a
         ld      a, (hl+)
         ld      d, a
+        ld      a, #1                   ; how it looks, in the other bank of a console with colours
+        ldh     (0x4F), a
+        ld      a, (hl+)
+        ld      (de), a
+        xor     a, a
+        ldh     (0x4F), a
         ld      a, (hl+)
         ld      (de), a
         dec     b

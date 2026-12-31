@@ -5,7 +5,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Plays two pocket consoles with a cable by a script: java PocketShot game.gb folder 120 A:3 2A+LEFT:5 !name ... Buttons of the second one begin with 2. */
+/** Plays two pocket consoles with a cable by a script, the second one with colours: java PocketShot game.gb folder 120 A:3 2A+LEFT:5 !name ... Buttons of the second one begin with 2. */
 final class PocketShot {
     private PocketShot() { }
 
@@ -23,7 +23,7 @@ final class PocketShot {
 
     public static void main(String[] arguments) throws Exception {
         PocketRom rom = PocketRom.of(Files.readAllBytes(Path.of(arguments[0])));
-        PocketKhlop[] consoles = {new PocketKhlop(rom, 1), new PocketKhlop(rom, 1)};
+        PocketKhlop[] consoles = {new PocketKhlop(rom, 1), new PocketKhlop(rom, 1, true)};
         for (int i = 2; i < arguments.length; i++) {
             String step = arguments[i];
             if (step.startsWith("!")) {

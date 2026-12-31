@@ -247,6 +247,11 @@
   "uk": "Приставка «Покет Хлоп»",
   "own": true
  },
+ "console_handheld_color": {
+  "en": "Pocket Khlop Barvystyi",
+  "uk": "Приставка «Покет Хлоп Барвистий»",
+  "own": true
+ },
  "copper_block": {
   "en": "Block of copper",
   "uk": "Блок міді"

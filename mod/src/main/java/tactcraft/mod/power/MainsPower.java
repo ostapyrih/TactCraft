@@ -77,7 +77,7 @@ public interface MainsPower {
 
     static TvRemoteItem tvRemote() { return ELECTRICITY ? VoltCraftItems.tvRemote() : new TvRemoteItem(); }
 
-    static PocketItem pocket() { return ELECTRICITY ? VoltCraftItems.pocket() : new PocketItem(); }
+    static PocketItem pocket(boolean coloured) { return ELECTRICITY ? VoltCraftItems.pocket(coloured) : new PocketItem(coloured); }
 
     static PortableDriveItem portableDrive() { return ELECTRICITY ? VoltCraftItems.portableDrive() : new PortableDriveItem(); }
 

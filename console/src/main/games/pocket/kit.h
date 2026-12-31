@@ -24,6 +24,11 @@ extern u8 me, pads[2], hits[2];
 struct sprite { u8 y, x, tile, flags; };
 #define SPRITES ((struct sprite *) 0xC000)
 
+/** Of each tile of the game, and 16 palettes: the console without colours ignores them. Made from the .til file. */
+extern const u8 paints[], colours[];
+/** The palette for letters. */
+extern u8 ink;
+
 void setup(const u8 *tiles, u8 count);
 /** Waits for the next picture and reads the buttons. */
 void wait(void);

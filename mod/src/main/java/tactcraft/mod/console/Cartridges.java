@@ -58,7 +58,7 @@ public final class Cartridges {
         }
     }
 
-    private static boolean isPocket(String file) { return file.toLowerCase(java.util.Locale.ROOT).endsWith(".gb"); }
+    private static boolean isPocket(String file) { return file.toLowerCase(java.util.Locale.ROOT).matches(".*\\.gbc?"); }
 
     private static int give(CommandSourceStack source, String file) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         if (!Config.CARTRIDGE_FILES.get()) {
@@ -67,7 +67,7 @@ public final class Cartridges {
         }
         try {
             if (isPocket(file)) {
-                loadPocket(source.getServer(), FILE + file);
+                loadPocket(source.getServer(), FILE + file, true);
             } else {
                 load(source.getServer(), FILE + file);
             }
@@ -91,10 +91,12 @@ public final class Cartridges {
         return file;
     }
 
-    /** The same for a small cartridge. "colour" can be wrong with it, too. */
-    public static byte[] loadPocket(MinecraftServer server, String cartridge) throws IOException {
+    /** The same for a small cartridge. Without a console with colours, "colour" can be wrong with it, too. */
+    public static byte[] loadPocket(MinecraftServer server, String cartridge, boolean coloured) throws IOException {
         byte[] file = read(server, cartridge);
-        PocketRom.of(file);
+        if (PocketRom.of(file).onlyColours() && !coloured) {
+            throw new IllegalArgumentException("colour");
+        }
         return file;
     }
 

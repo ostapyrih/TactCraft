@@ -127,6 +127,8 @@ final class PocketGame {
 
     // ---- For the screen ----
 
+    boolean isColoured() { return open.coloured(); }
+
     java.util.UUID device() { return open.device(); }
 
     /** Whether it stands still until the other player is there, too. */
@@ -199,8 +201,8 @@ final class PocketGame {
             PocketRom rom = this.rom.get(PATIENCE_SECONDS, TimeUnit.SECONDS);
             byte[] state = Cartridges.unpack(open.state());
             PocketKhlop console = state == null || state.length == 0 ? null : PocketKhlop.load(rom, state);
-            if (console == null) {
-                console = new PocketKhlop(rom, ThreadLocalRandom.current().nextInt(1 << 14));
+            if (console == null || console.isColoured() != open.coloured()) {  // it may have got its colours since then
+                console = new PocketKhlop(rom, ThreadLocalRandom.current().nextInt(1 << 14), open.coloured());
                 byte[] battery = Cartridges.unpack(open.battery());
                 if (battery != null) {
                     console.insertBattery(battery);

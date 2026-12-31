@@ -1264,6 +1264,23 @@
     "shapeless": false
    },
    {
+    "id": "console_handheld_color",
+    "count": 1,
+    "grid": [
+     "console_handheld",
+     "red_dye",
+     "green_dye",
+     "blue_dye",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": true
+   },
+   {
     "id": "link_cable",
     "count": 1,
     "grid": [

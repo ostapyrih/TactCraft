@@ -54,6 +54,7 @@ class PocketKhlopTest {
             run(a, 0, b, 0, 3);
         }
         run(a, PocketKhlop.A, b, 0, 3);
+        run(a, 0, b, 0, 5);  // until the screen has been cleared
         assertTrue(text(a).contains("Waiting"));
         for (int i = 0; i < down; i++) {
             run(a, 0, b, PocketKhlop.DOWN, 3);
@@ -150,13 +151,17 @@ class PocketKhlopTest {
         assertEquals("format", assertThrows(IllegalArgumentException.class, () -> PocketRom.of(damaged)).getMessage());
         byte[] colour = file.clone();
         colour[0x143] = (byte) 0xC0;
-        colour[0x14D] -= (byte) 0xC0;
-        assertEquals("colour", assertThrows(IllegalArgumentException.class, () -> PocketRom.of(colour)).getMessage());
+        colour[0x14D] -= (byte) 0x40;
+        assertTrue(PocketRom.of(colour).onlyColours() && !PocketRom.of(file).onlyColours());
     }
 
     @Test
     void damagedStatesDoNoHarm() throws IOException {
-        PocketKhlop console = console("tennis", 0);
+        damage(console("tennis", 0));
+        damage(new PocketKhlop(PocketRom.of(file("tennis")), 0, true));
+    }
+
+    private static void damage(PocketKhlop console) throws IOException {
         run(console, 0, 200);
         byte[] state = console.save();
         PocketRom rom = PocketRom.of(file("tennis"));

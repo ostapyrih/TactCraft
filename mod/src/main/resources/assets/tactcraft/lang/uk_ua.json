@@ -709,5 +709,8 @@
   "message.tactcraft.pocket_other_needed": "У цього гравця немає «Покет Хлопа»",
   "message.tactcraft.pocket_connected": "Приставки з'єднано: відкрийте гру обоє",
   "message.tactcraft.pocket_disconnected": "Кабель між приставками від'єднано",
-  "message.tactcraft.cartridge_colour": "Ця гра лише для кольорової приставки"
+  "message.tactcraft.cartridge_colour": "Ця гра лише для «Покет Хлопа Барвистого»",
+  "item.tactcraft.console_handheld_color": "Приставка «Покет Хлоп Барвистий»",
+  "tooltip.tactcraft.pocket_color_cells": "Shift і клацнути: дві батарейки AA",
+  "tooltip.tactcraft.pocket_color": "Кольоровий екран. Старі ігри теж підходять"
 }

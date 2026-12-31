@@ -27,14 +27,16 @@ static u8 around(u8 cx, u8 cy) {
 }
 
 static void show(u8 cx, u8 cy) {
-    u8 cell = cells[cy][cx], tile = T_CLOSED, count;
+    u8 cell = cells[cy][cx], tile = T_CLOSED, count = 0;
     if (cell & FLAG) {
         tile = T_FLAG;
     } else if (cell & OPEN) {
         count = around(cx, cy);
         tile = cell & MINE ? T_MINE : count ? '0' + count : T_FREE;
     }
+    ink = count > 3 ? 7 : count + 3;  /* only digits need it */
     put(cx + LEFT_EDGE - 1, cy + TOP_EDGE - 1, tile);
+    ink = 0;
 }
 
 static void bury(void) {

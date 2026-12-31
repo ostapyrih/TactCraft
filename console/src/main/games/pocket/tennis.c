@@ -19,11 +19,13 @@ static void draw(void) {
             s->y = bat[i] + j * 8 + 16;
             s->x = i ? 160 : 8;
             s->tile = i ? T_RIGHT : T_LEFT;
+            s->flags = i;
         }
     }
     s->y = (u8) (y >> 4) + 16;
     s->x = (u8) (x >> 4) + 8;
     s->tile = T_BALL;
+    s->flags = 2;
 }
 
 static void scores(void) {

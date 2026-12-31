@@ -15,18 +15,29 @@ def array(name, data):
 
 
 def tiles(name):
-    """Names of pictures, each with eight rows below it."""
-    out, data, rows, count = '', bytearray(), [], 0
-    for line in open(os.path.join(SOURCE, name + '.til')).read().split():
-        if re.fullmatch('[.123]{8}', line):
+    """Palettes for the console with colours, as BACK or FRONT, a number and four colours from light to dark. Then names of
+    pictures, each with its palette, if not 0, and eight rows below it."""
+    out, data, paints, count, colours = '', bytearray(), [], 0, bytearray(128)
+    for line in open(os.path.join(SOURCE, name + '.til')).read().split('\n'):
+        if not line:
+            continue
+        if re.match('(BACK|FRONT) ', line):
+            kind, number, *shades = line.split()
+            for i, shade in enumerate(shades):
+                red, green, blue = (int(shade[k:k + 2], 16) >> 3 for k in (0, 2, 4))
+                at = (64 if kind == 'FRONT' else 0) + int(number) * 8 + i * 2
+                colours[at:at + 2] = (red | green << 5 | blue << 10).to_bytes(2, 'little')
+        elif re.fullmatch('[.123]{8}', line):
             row = line.replace('.', '0')
             data += bytes([int(''.join(str(int(c) & 1) for c in row), 2), int(''.join(str(int(c) >> 1) for c in row), 2)])
         else:
             assert len(data) == count * 16, (name, line)
+            line, _, paint = line.partition(' ')
+            paints.append(int(paint or 0))
             out += '#define T_%s %d\n' % (line, FIRST + count)
             count += 1
     assert len(data) == count * 16, name
-    return out + array('tiles', data)
+    return out + array('tiles', data) + (array('paints', paints) + array('colours', colours)).replace('static ', '')
 
 
 def cartridge(name, ihx):
@@ -37,6 +48,7 @@ def cartridge(name, ihx):
             rom[at:at + size] = bytes.fromhex(line[9:9 + size * 2])
     title = ('KHLOP ' + name.upper()).encode()
     rom[0x134:0x134 + len(title)] = title
+    rom[0x143] = 0x80  # for both consoles
     rom[0x147], rom[0x149] = (9, 2) if name in KEEPS_RECORDS else (0, 0)
     rom[0x14D] = -sum(rom[0x134:0x14D]) - 25 & 0xFF
     total = sum(rom) & 0xFFFF

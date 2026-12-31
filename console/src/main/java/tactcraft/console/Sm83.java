@@ -10,6 +10,9 @@ final class Sm83 {
         /** Four clocks without the bus. */
         void idle();
 
+        /** The instruction STOP. */
+        void stop();
+
         /** Interrupts that are both wanted and allowed, as bits. */
         int pending();
 
@@ -26,6 +29,11 @@ final class Sm83 {
     private boolean enabled, enableSoon, halted, stuck, repeats;
 
     Sm83(Bus bus) { this.bus = bus; }
+
+    boolean isHalted() { return halted; }
+
+    /** What the start of the console leaves in B, C, D, E, H, L, F and A. */
+    void begin(int... values) { System.arraycopy(values, 0, r, 0, r.length); }
 
     int register(int number) { return r[number]; }
 
@@ -181,9 +189,9 @@ final class Sm83 {
                         bus.write(to, sp & 0xFF);
                         bus.write(to + 1 & 0xFFFF, sp >> 8);
                     }
-                    case 2 -> {  // STOP: until a button is pressed, which the games that use it do not mind
+                    case 2 -> {  // STOP
                         fetch();
-                        bus.write(0xFF04, 0);
+                        bus.stop();
                     }
                     default -> {
                         int way = (byte) fetch();

@@ -18,6 +18,17 @@ The keys are the same as for the [Simeiko](console.html), and are written at the
 
 **Close the window and the game waits** right there, without using the cells. **Switch off** starts the game over, **Take cartridge out** puts it into your inventory.
 
+## With colours
+
+{% include i.html id="console_handheld_color" %}: a colour screen, the same cartridges.
+
+{% include steps.html a="colour_boot|It is on;colour_mines|Mines in colour;colour_two|Tennis over the cable" %}
+
+- **How to make it:** an ordinary Pocket Khlop and three dyes: red, green and blue. The cartridge stays inside, the cells come back to you, and the game starts over.
+- **It takes two cells**, not four.
+- **The cable** works with another one like it and with the ordinary one.
+- **Older games without colours** get some. Hold an arrow while its name is shown to get other colours.
+
 ## Two players
 
 You need two consoles, two equal cartridges and one {% include i.html id="link_cable" text="cable" %}.
@@ -41,7 +52,7 @@ The programmer villager of **Pixelon** sells them.
 | {% include i.html id="pocket_cartridge_tennis" text="Tennis" %} | 1–2 | 2 |
 | {% include i.html id="pocket_cartridge_mines" text="Mines" %} | 1 | 3 |
 
-**Your own game:** the [programmer](gamedev.html) writes a finished `.GB` file: `burn my.gb`. Put the chip into an {% include i.html id="pocket_cartridge_blank" text="empty small cartridge" %}. You cannot write such a game inside Minecraft yet.
+**Your own game:** the [programmer](gamedev.html) writes a finished `.GB` or `.GBC` file of up to 1 MB: `burn my.gb`. Put the chip into an {% include i.html id="pocket_cartridge_blank" text="empty small cartridge" %}. You cannot write such a game inside Minecraft yet.
 
 ## Does it not work?
 
@@ -51,4 +62,4 @@ The programmer villager of **Pixelon** sells them.
 | "The cells are empty or missing" | <kbd>Shift</kbd>+use the console |
 | "Waiting for the other player…" | the other one has to open the console too, or unplug the cable |
 | The cable does not connect | both need a Pocket Khlop |
-| "This game is only for the colour model" | it does not run on the Pocket Khlop |
+| "This game is only for the Pocket Khlop Barvystyi" | the ordinary one cannot run it |

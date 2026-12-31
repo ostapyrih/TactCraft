@@ -709,5 +709,8 @@
   "message.tactcraft.pocket_other_needed": "This player has no Pocket Khlop",
   "message.tactcraft.pocket_connected": "The consoles are connected: open the game, both of you",
   "message.tactcraft.pocket_disconnected": "The cable between the consoles is unplugged",
-  "message.tactcraft.cartridge_colour": "This game is only for the colour model"
+  "message.tactcraft.cartridge_colour": "This game is only for the Pocket Khlop Barvystyi",
+  "item.tactcraft.console_handheld_color": "Pocket Khlop Barvystyi",
+  "tooltip.tactcraft.pocket_color_cells": "Shift+use: two AA cells",
+  "tooltip.tactcraft.pocket_color": "With a colour screen. Plays the older games, too"
 }

@@ -1,0 +1,22 @@
+{
+  "type": "tactcraft:pocket_color",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tactcraft:console_handheld"
+    },
+    {
+      "tag": "c:dyes/red"
+    },
+    {
+      "tag": "c:dyes/green"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "result": {
+    "id": "tactcraft:console_handheld_color",
+    "count": 1
+  }
+}

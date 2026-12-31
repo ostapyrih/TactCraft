@@ -18,7 +18,7 @@ import tactcraft.mod.network.PocketPayloads.Action;
 
 /** The pocket console in the hands of the player. While the window is closed, the game waits. */
 final class PocketScreen extends Screen {
-    private static final ResourceLocation BODY = TactCraft.id("textures/gui/gui_pocket_khlop.png");
+    private static final ResourceLocation BODY = TactCraft.id("textures/gui/gui_pocket_khlop.png"), COLOUR_BODY = TactCraft.id("textures/gui/gui_pocket_khlop_color.png");
     private static final int WIDTH = 184, HEIGHT = 240, LCD_X = 12, LCD_Y = 18, GAP = 12, PANEL = 112, GREY = 0xFFA0A0A0;
 
     /** The buttons of the picture, to light them up. */
@@ -37,7 +37,7 @@ final class PocketScreen extends Screen {
     private float scale;
 
     PocketScreen(PocketGame game) {
-        super(Component.translatable("item.tactcraft.console_handheld"));
+        super(Component.translatable(game.isColoured() ? "item.tactcraft.console_handheld_color" : "item.tactcraft.console_handheld"));
         this.game = game;
     }
 
@@ -79,16 +79,16 @@ final class PocketScreen extends Screen {
         pose.pushPose();
         pose.translate(left, top, 0);
         pose.scale(scale, scale, 1);
-        graphics.blit(BODY, 0, 0, 0, 0, WIDTH, HEIGHT);
+        graphics.blit(game.isColoured() ? COLOUR_BODY : BODY, 0, 0, 0, 0, WIDTH, HEIGHT);
         ResourceLocation picture = game.texture();
         if (picture != null) {
             graphics.blit(picture, LCD_X, LCD_Y, 0, 0, PocketKhlop.WIDTH, PocketKhlop.HEIGHT, PocketKhlop.WIDTH, PocketKhlop.HEIGHT);
         }
         if (game.isWaiting()) {
             int y = LCD_Y + PocketKhlop.HEIGHT / 2 - 12;
-            graphics.fill(LCD_X, y - 6, LCD_X + PocketKhlop.WIDTH, y + 26, 0xE00F380F);
+            graphics.fill(LCD_X, y - 6, LCD_X + PocketKhlop.WIDTH, y + 26, game.isColoured() ? 0xE0202038 : 0xE00F380F);
             for (var line : font.split(Component.translatable("gui.tactcraft.pocket_waiting"), PocketKhlop.WIDTH - 12)) {
-                graphics.drawCenteredString(font, line, LCD_X + PocketKhlop.WIDTH / 2, y, 0xFFB8D060);
+                graphics.drawCenteredString(font, line, LCD_X + PocketKhlop.WIDTH / 2, y, game.isColoured() ? 0xFFFFFFFF : 0xFFB8D060);
                 y += 10;
             }
         }

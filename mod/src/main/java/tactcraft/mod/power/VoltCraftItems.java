@@ -104,13 +104,22 @@ final class VoltCraftItems {
         protected void openCells(Player player, InteractionHand hand) { openBatteryBay(player, hand); }
     }
 
-    static PocketItem pocket() { return new Pocket(); }
+    static PocketItem pocket(boolean coloured) { return new Pocket(coloured); }
 
     static final class Pocket extends PocketItem implements BatteryPowered {
-        private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AA, 4, WATTS, 3.6);
+        private static final BatteryBaySpec FOUR = new BatteryBaySpec(CellSize.AA, 4, WATTS, 3.6), TWO = new BatteryBaySpec(CellSize.AA, 2, COLOUR_WATTS, 1.8);
+
+        Pocket(boolean coloured) { super(coloured); }
 
         @Override
-        public BatteryBaySpec batteryBay() { return BAY; }
+        public BatteryBaySpec batteryBay() { return isColoured() ? TWO : FOUR; }
+
+        /** The interface of VoltCraft has no way to ask for them. */
+        @Override
+        public java.util.List<ItemStack> cells(ItemStack stack) {
+            var type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.get(net.minecraft.resources.ResourceLocation.parse("voltcraft:battery_bay"));
+            return type != null && stack.get(type) instanceof net.minecraft.world.item.component.ItemContainerContents cells ? cells.nonEmptyStream().toList() : java.util.List.of();
+        }
 
         @Override
         public boolean hasCells() { return true; }
@@ -121,7 +130,7 @@ final class VoltCraftItems {
         @Override
         public int percent(ItemStack stack) { return (int) Math.ceil(100 * batteryCharge(stack)); }
 
-        /** In the time of the player: about fifteen hours on new cells. */
+        /** In the time of the player: fourteen hours on new cells, twelve with colours. */
         @Override
         public void drain(ItemStack stack, double watts, int ticks) { drainBattery(stack, watts / VoltcraftApi.TIME_SCALE, ticks); }
 

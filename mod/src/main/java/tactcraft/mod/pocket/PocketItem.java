@@ -14,11 +14,20 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
-/** The pocket console. Its cartridge and the four AA cells of VoltCraft stay with the item. {@link Pockets} does the rest. */
+/** The pocket console, also the one with colours. Its cartridge and the AA cells of VoltCraft, four or two, stay with the item. {@link Pockets} does the rest. */
 public class PocketItem extends Item {
-    public static final double WATTS = 0.7;
+    public static final double WATTS = 0.7, COLOUR_WATTS = 0.4;
 
-    public PocketItem() { super(new Properties().stacksTo(1)); }
+    private final boolean coloured;
+
+    public PocketItem(boolean coloured) {
+        super(new Properties().stacksTo(1));
+        this.coloured = coloured;
+    }
+
+    public boolean isColoured() { return coloured; }
+
+    public double watts() { return coloured ? COLOUR_WATTS : WATTS; }
 
     // Without VoltCraft there are no cells and it just runs.
 
@@ -31,6 +40,9 @@ public class PocketItem extends Item {
 
     /** @param ticks during which it took them */
     public void drain(ItemStack stack, double watts, int ticks) { }
+
+    /** What is in it. */
+    public List<ItemStack> cells(ItemStack stack) { return List.of(); }
 
     protected void openCells(Player player, InteractionHand hand) { }
 
@@ -66,10 +78,13 @@ public class PocketItem extends Item {
         ItemStack cartridge = cartridge(stack);
         lines.add((cartridge.isEmpty() ? Component.translatable("tooltip.tactcraft.pocket_empty") : cartridge.getHoverName().copy()).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.tactcraft.pocket").withStyle(ChatFormatting.DARK_GRAY));
+        if (coloured) {
+            lines.add(Component.translatable("tooltip.tactcraft.pocket_color").withStyle(ChatFormatting.DARK_GRAY));
+        }
         if (hasCells()) {
             lines.add((percent(stack) > 0 ? Component.translatable("tooltip.tactcraft.walkie_battery", percent(stack))
                     : Component.translatable("tooltip.tactcraft.no_cells")).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("tooltip.tactcraft.pocket_cells").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable(coloured ? "tooltip.tactcraft.pocket_color_cells" : "tooltip.tactcraft.pocket_cells").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 

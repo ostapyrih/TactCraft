@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -79,7 +80,8 @@ public final class PocketTests {
             switch (payload) {
                 case PocketPayloads.Open begun -> {
                     open = begun;
-                    mine = begun.state().length > 0 ? PocketKhlop.load(rom(begun.cartridge()), Cartridges.unpack(begun.state())) : new PocketKhlop(rom(begun.cartridge()), 5);
+                    mine = begun.state().length > 0 ? PocketKhlop.load(rom(begun.cartridge()), Cartridges.unpack(begun.state())) : null;
+                    mine = mine != null && mine.isColoured() == begun.coloured() ? mine : new PocketKhlop(rom(begun.cartridge()), 5, begun.coloured());
                     if (begun.state().length == 0 && begun.battery().length > 0) {
                         mine.insertBattery(Cartridges.unpack(begun.battery()));
                     }
@@ -148,8 +150,10 @@ public final class PocketTests {
     private static void use(ServerPlayer player) { player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND); }
 
     /** With this cartridge and with cells, in the second hand. */
-    private static ItemStack ready(ServerPlayer player, ItemStack cartridge) {
-        ItemStack console = console("alkaline");
+    private static ItemStack ready(ServerPlayer player, ItemStack cartridge) { return ready(player, cartridge, Registry.POCKET.toStack()); }
+
+    private static ItemStack ready(ServerPlayer player, ItemStack cartridge, ItemStack console) {
+        TestPower.cells(console, "alkaline", 1);
         player.setItemInHand(InteractionHand.OFF_HAND, console);
         use(player, cartridge);
         return console;
@@ -237,7 +241,7 @@ public final class PocketTests {
         one.receive();
         test.assertFalse(one.holding, "the friend has no console, so no cable");
         one.frames(0, 150);
-        ready(friend, Registry.POCKET_CARTRIDGE_SNAKE.toStack());
+        ready(friend, Registry.POCKET_CARTRIDGE_SNAKE.toStack(), Registry.POCKET_COLOUR.toStack());  // colours do not matter to the cable
         player.getMainHandItem().interactLivingEntity(player, friend, InteractionHand.MAIN_HAND);
         test.startSequence()
                 .thenIdle(5)
@@ -249,6 +253,7 @@ public final class PocketTests {
                 .thenExecute(() -> {
                     test.assertTrue(Pockets.isPlayingTogether(friend) && one.ticks > 20 && one.ticks == two.ticks && one.cables > 1, "both play: " + one.ticks + ", " + two.ticks);
                     test.assertTrue(!one.second && two.second && one.first() == two.first(), "both computers have the same");
+                    test.assertTrue(!one.mine.isColoured() && two.mine.isColoured() && one.other.isColoured() && !two.other.isColoured(), "one of them has colours");
                     Pockets.buttons(player, (byte) PocketKhlop.START);
                     Pockets.buttons(friend, (byte) PocketKhlop.DOWN);
                 })
@@ -287,6 +292,52 @@ public final class PocketTests {
         chip.set(Registry.GAME.get(), new tactcraft.mod.console.WrittenGame("0".repeat(40), "MINE", false));
         test.assertTrue(craft(test, chip, Registry.POCKET_CARTRIDGE_BLANK.toStack()).isEmpty(), "a large game in a small cartridge");
         test.assertTrue(craft(test, chip, Registry.CARTRIDGE_BLANK.toStack()).is(Registry.CARTRIDGE_WRITTEN.get()), "as before");
+        test.succeed();
+    }
+
+    /** An ordinary console gets its colours: the cartridge stays, the game starts anew, and four cells come back. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aConsoleGetsColours(GameTestHelper test) {
+        ServerPlayer player = ComputerTests.enter(test);
+        Client client = new Client(player);
+        ItemStack console = ready(player, Registry.POCKET_CARTRIDGE_MINES.toStack());
+        play(player);
+        client.receive();
+        test.assertFalse(client.mine.isColoured(), "still green");
+        client.frames(0, 150);
+        client.close();
+        ItemStack[] grid = {new ItemStack(Items.RED_DYE), new ItemStack(Items.BLUE_DYE), console, new ItemStack(Items.GREEN_DYE)};
+        ItemStack coloured = craft(test, grid);
+        test.assertTrue(coloured.is(Registry.POCKET_COLOUR.get()) && PocketItem.cartridge(coloured).is(Registry.POCKET_CARTRIDGE_MINES.get()), "with the cartridge");
+        CraftingInput input = CraftingInput.of(2, 2, List.of(grid));
+        var recipe = test.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, test.getLevel()).orElseThrow().value();
+        test.assertTrue(recipe.getRemainingItems(input).stream().filter(s -> !s.isEmpty()).count() == (TestPower.exists() ? 4 : 0), "the cells come back");
+        test.assertTrue(craft(test, coloured, grid[0], grid[1], grid[3]).isEmpty(), "it has colours already");
+        player.setItemInHand(InteractionHand.OFF_HAND, coloured);
+        if (TestPower.exists()) {
+            play(player);
+            client.receive();
+            test.assertTrue(client.mine == null, "no cells yet");
+            TestPower.cells(coloured, "nimh", 1);
+        }
+        play(player);
+        client.receive();
+        test.assertTrue(client.open.coloured() && client.mine.isColoured(), "it starts with colours");
+        client.frames(0, 150);
+        long before = client.mine.checksum();
+        client.close();
+        play(player);
+        client.receive();
+        test.assertTrue(client.mine.isColoured() && client.mine.checksum() == before, "it goes on where it was");
+        // Nobody can make it a green one again
+        Client green = new Client(player);
+        green.mine = new PocketKhlop(Client.rom(client.open.cartridge()), 1);
+        green.save(Reason.CLOSED);
+        play(player);
+        client.receive();
+        test.assertTrue(client.mine.isColoured() && client.mine.checksum() == before, "such a state is not kept");
+        client.close();
+        ComputerTests.leave(test, player);
         test.succeed();
     }
 

@@ -6,9 +6,9 @@
 #define SILENCE 0xFF
 #define PATIENCE 90
 
-u8 pad, hit, me, pads[2], hits[2];
+u8 ink, pad, hit, me, pads[2], hits[2];
 volatile u8 frames, shown, queued, linked;
-u8 queue[48];
+u8 queue[64];
 static u16 chance;
 static u8 on;
 
@@ -30,6 +30,12 @@ void setup(const u8 *tiles, u8 count) {
         *to++ = font[i];
     }
     load((volatile u8 *) 0x8800, tiles, (u16) count << 4);
+    /* Without colours nothing hears any of this */
+    REG(0x68) = REG(0x6A) = 0x80;
+    for (i = 0; i < 64; i++) {
+        REG(0x69) = colours[i];
+        REG(0x6B) = colours[64 + i];
+    }
     REG(0x47) = 0xE4;
     REG(0x48) = 0xE4;
     REG(0x49) = 0xE4;
@@ -93,6 +99,9 @@ void clear(void) {
     u8 was = on;
     screen_off();
     for (i = 0; i < 1024; i++) {
+        REG(0x4F) = 1;
+        MAP[i] = 0;
+        REG(0x4F) = 0;
         MAP[i] = ' ';
     }
     for (i = 0; i < 160; i++) {
@@ -105,17 +114,22 @@ void clear(void) {
 
 void put(u8 x, u8 y, u8 tile) {
     u16 at = 0x9800 + ((u16) y << 5) + x;
-    u8 *to;
+    u8 *to, look = tile & 0x80 ? paints[tile & 0x7F] : ink;
     if (!on) {
+        /* First how it looks, in the other bank: without one, the tile covers it */
+        REG(0x4F) = 1;
+        *(volatile u8 *) at = look;
+        REG(0x4F) = 0;
         *(volatile u8 *) at = tile;
         return;
     }
     while (queued == 16) { }
     REG(0xFF) = 8;
-    to = queue + queued * 3;
+    to = queue + queued * 4;
     to[0] = (u8) at;
     to[1] = at >> 8;
-    to[2] = tile;
+    to[2] = look;
+    to[3] = tile;
     queued++;
     REG(0xFF) = 9;
 }

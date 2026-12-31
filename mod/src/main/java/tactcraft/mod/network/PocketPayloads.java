@@ -25,19 +25,21 @@ public final class PocketPayloads {
     /**
      * To the client: play.
      *
+     * @param coloured whether it is the console with colours
      * @param cartridge see {@link tactcraft.mod.console.Cartridges}
      * @param state packed, from the last time; empty when it has just been switched on
      * @param battery packed memory of the cartridge, or empty
      */
-    public record Open(UUID device, String cartridge, long romId, byte[] state, byte[] battery) implements CustomPacketPayload {
+    public record Open(UUID device, boolean coloured, String cartridge, long romId, byte[] state, byte[] battery) implements CustomPacketPayload {
         public static final Type<Open> TYPE = PocketPayloads.type("open");
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.ofMember((open, out) -> {
             UUIDUtil.STREAM_CODEC.encode(out, open.device);
+            out.writeBoolean(open.coloured);
             out.writeUtf(open.cartridge, 256);
             out.writeLong(open.romId);
             out.writeByteArray(open.state);
             out.writeByteArray(open.battery);
-        }, in -> new Open(UUIDUtil.STREAM_CODEC.decode(in), in.readUtf(256), in.readLong(), in.readByteArray(MAX_STATE), in.readByteArray(MAX_STATE)));
+        }, in -> new Open(UUIDUtil.STREAM_CODEC.decode(in), in.readBoolean(), in.readUtf(256), in.readLong(), in.readByteArray(MAX_STATE), in.readByteArray(MAX_STATE)));
 
         @Override
         public Type<Open> type() { return TYPE; }
