@@ -1,0 +1,7429 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "ender_archive",
+  "model_identifier": "ender_archive",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "case",
+      "uuid": "bbe5dcbc-4784-5fc6-bbb0-fcf9e6a44f6b",
+      "type": "cube",
+      "from": [
+        2,
+        0.5,
+        3
+      ],
+      "to": [
+        14,
+        9.5,
+        14.9
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "front",
+      "uuid": "f259bb12-0be2-5ece-9f43-49dc1d286dcf",
+      "type": "cube",
+      "from": [
+        1.8,
+        0.4,
+        2.4
+      ],
+      "to": [
+        14.2,
+        9.6,
+        3
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 2
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "foot left",
+      "uuid": "97c01ddf-ee2c-5aa8-b3a0-3d7c40e1c21f",
+      "type": "cube",
+      "from": [
+        2.6,
+        0,
+        4
+      ],
+      "to": [
+        4,
+        0.5,
+        13.5
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "foot right",
+      "uuid": "f95c53ea-59d5-5b95-8deb-42d072721fac",
+      "type": "cube",
+      "from": [
+        12,
+        0,
+        4
+      ],
+      "to": [
+        13.4,
+        0.5,
+        13.5
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "tray 0",
+      "uuid": "9d16b1e5-16d2-5f52-b23f-4909bf8aa122",
+      "type": "cube",
+      "from": [
+        2.6,
+        1.2,
+        2.2
+      ],
+      "to": [
+        8.2,
+        2.7,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "handle 0",
+      "uuid": "7e9fcbb3-11d3-5e67-9db3-f6718d19d1bc",
+      "type": "cube",
+      "from": [
+        4.4,
+        1.75,
+        2.0
+      ],
+      "to": [
+        6.4,
+        2.1,
+        2.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "tray 1",
+      "uuid": "05b0c2ac-e59c-5a1f-86ad-31aa85a28644",
+      "type": "cube",
+      "from": [
+        2.6,
+        3.0999999999999996,
+        2.2
+      ],
+      "to": [
+        8.2,
+        4.6,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "handle 1",
+      "uuid": "37040f7f-ddbd-598d-b395-e342c376372b",
+      "type": "cube",
+      "from": [
+        4.4,
+        3.65,
+        2.0
+      ],
+      "to": [
+        6.4,
+        4.0,
+        2.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "tray 2",
+      "uuid": "11aa9d80-48f8-5f8d-823c-db68e946e532",
+      "type": "cube",
+      "from": [
+        2.6,
+        5.0,
+        2.2
+      ],
+      "to": [
+        8.2,
+        6.5,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "handle 2",
+      "uuid": "68f4e889-58cd-564a-acfe-345857852213",
+      "type": "cube",
+      "from": [
+        4.4,
+        5.55,
+        2.0
+      ],
+      "to": [
+        6.4,
+        5.9,
+        2.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "tray 3",
+      "uuid": "7fa8af6b-adba-52f2-add0-8ffc91edb3ae",
+      "type": "cube",
+      "from": [
+        2.6,
+        6.8999999999999995,
+        2.2
+      ],
+      "to": [
+        8.2,
+        8.399999999999999,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 5
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    },
+    {
+      "name": "handle 3",
+      "uuid": "bfd6ce8f-a2a9-540c-bd08-d1a91159dcb5",
+      "type": "cube",
+      "from": [
+        4.4,
+        7.449999999999999,
+        2.0
+      ],
+      "to": [
+        6.4,
+        7.799999999999999,
+        2.2
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "eye rim 0",
+      "uuid": "4df338ab-33de-5d90-a315-1bc5f892e122",
+      "type": "cube",
+      "from": [
+        10.25,
+        3.6,
+        2.1
+      ],
+      "to": [
+        12.15,
+        4.075,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            14.0,
+            12.0,
+            16
+          ],
+          "texture": 8
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "eye rim 1",
+      "uuid": "0082466b-ca2b-5d35-bdbc-bba95534e79c",
+      "type": "cube",
+      "from": [
+        9.775,
+        4.075,
+        2.1
+      ],
+      "to": [
+        12.625,
+        4.55,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            14.0
+          ],
+          "texture": 8
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "eye rim 2",
+      "uuid": "e46a6e1f-6a8e-5951-8381-547db1234f71",
+      "type": "cube",
+      "from": [
+        9.3,
+        4.55,
+        2.1
+      ],
+      "to": [
+        13.1,
+        6.45,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.0,
+            16,
+            12.0
+          ],
+          "texture": 8
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "eye rim 3",
+      "uuid": "c815cf3f-1ed5-58bd-8153-79d9f3095d35",
+      "type": "cube",
+      "from": [
+        9.775,
+        6.45,
+        2.1
+      ],
+      "to": [
+        12.625,
+        6.925,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ],
+          "texture": 8
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "eye rim 4",
+      "uuid": "0a7b647e-bb1b-5af1-855d-820a2263c7c6",
+      "type": "cube",
+      "from": [
+        10.25,
+        6.925,
+        2.1
+      ],
+      "to": [
+        12.15,
+        7.4,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0,
+            12.0,
+            2.0
+          ],
+          "texture": 8
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "eye 0",
+      "uuid": "ec44421a-1730-5354-80c6-7ea1ba265983",
+      "type": "cube",
+      "from": [
+        10.5,
+        4.1,
+        1.8
+      ],
+      "to": [
+        11.9,
+        4.45,
+        2.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            14.0,
+            12.0,
+            16
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "eye 1",
+      "uuid": "d2fecf9c-c859-5f89-8ca1-b8f3359bbf42",
+      "type": "cube",
+      "from": [
+        10.15,
+        4.45,
+        1.8
+      ],
+      "to": [
+        12.25,
+        4.8,
+        2.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            14.0
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "eye 2",
+      "uuid": "1f1664be-61ad-595c-bcdb-9f3450217025",
+      "type": "cube",
+      "from": [
+        9.8,
+        4.8,
+        1.8
+      ],
+      "to": [
+        12.6,
+        6.2,
+        2.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.0,
+            16,
+            12.0
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "eye 3",
+      "uuid": "2603dc6c-3ce6-5659-98f0-55d1ba2ed722",
+      "type": "cube",
+      "from": [
+        10.15,
+        6.2,
+        1.8
+      ],
+      "to": [
+        12.25,
+        6.55,
+        2.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "eye 4",
+      "uuid": "06b227ac-ccc8-59fd-b4de-4bf878b84ddf",
+      "type": "cube",
+      "from": [
+        10.5,
+        6.55,
+        1.8
+      ],
+      "to": [
+        11.9,
+        6.9,
+        2.1
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0,
+            12.0,
+            2.0
+          ],
+          "texture": 10
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "pupil",
+      "uuid": "4eaee3e8-b2a1-5153-bcd6-3f48f1084d70",
+      "type": "cube",
+      "from": [
+        10.85,
+        4.3,
+        1.6
+      ],
+      "to": [
+        11.55,
+        6.7,
+        1.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "lamp",
+      "uuid": "dc5682e7-bc72-53f0-a007-01071dc49e0d",
+      "type": "cube",
+      "from": [
+        10.9,
+        1.6,
+        2.2
+      ],
+      "to": [
+        11.5,
+        2.2,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 12
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "vent 0",
+      "uuid": "04006f12-6714-5199-8a11-6fa7eb1c0d73",
+      "type": "cube",
+      "from": [
+        4,
+        9.5,
+        5.0
+      ],
+      "to": [
+        12,
+        9.56,
+        5.6
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "vent 1",
+      "uuid": "3cec95d5-2926-57ec-ba1e-ef59516d5ba7",
+      "type": "cube",
+      "from": [
+        4,
+        9.5,
+        6.6
+      ],
+      "to": [
+        12,
+        9.56,
+        7.199999999999999
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "vent 2",
+      "uuid": "f625f291-1f42-5be4-b6b6-388e2574456d",
+      "type": "cube",
+      "from": [
+        4,
+        9.5,
+        8.2
+      ],
+      "to": [
+        12,
+        9.56,
+        8.8
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "vent 3",
+      "uuid": "27f6d079-5558-55f6-8a14-5a01f698321e",
+      "type": "cube",
+      "from": [
+        4,
+        9.5,
+        9.8
+      ],
+      "to": [
+        12,
+        9.56,
+        10.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "vent 4",
+      "uuid": "ee9c0c66-7fe8-53e5-b87e-f7166f67ec99",
+      "type": "cube",
+      "from": [
+        4,
+        9.5,
+        11.4
+      ],
+      "to": [
+        12,
+        9.56,
+        12.0
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 mount",
+      "uuid": "044863e7-19e4-51bf-8bd8-34be76569bd7",
+      "type": "cube",
+      "from": [
+        6.9,
+        6.55,
+        14.9
+      ],
+      "to": [
+        9.1,
+        7.45,
+        15.008
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 shell 1",
+      "uuid": "366bd363-9090-5b90-a534-d7edfaa8e6d2",
+      "type": "cube",
+      "from": [
+        7.31052,
+        6.667,
+        15.008
+      ],
+      "to": [
+        8.68948,
+        6.81352,
+        15.225
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 shell 2",
+      "uuid": "7b8be740-03ec-5b0a-94d3-3f0f1ff89a49",
+      "type": "cube",
+      "from": [
+        7.164,
+        6.81352,
+        15.008
+      ],
+      "to": [
+        8.836,
+        7.18648,
+        15.225
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 shell 3",
+      "uuid": "a89688b3-43c6-52fe-8357-198bf2f8c84a",
+      "type": "cube",
+      "from": [
+        7.31052,
+        7.18648,
+        15.008
+      ],
+      "to": [
+        8.68948,
+        7.333,
+        15.225
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 insulator 1",
+      "uuid": "976c2c55-1b97-506f-bb36-3da7bf54f2e2",
+      "type": "cube",
+      "from": [
+        7.39302,
+        6.7795,
+        15.1268
+      ],
+      "to": [
+        8.60698,
+        6.87652,
+        15.242
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 insulator 2",
+      "uuid": "47782120-781d-573d-87b8-b4bcbb48a290",
+      "type": "cube",
+      "from": [
+        7.296,
+        6.87652,
+        15.1268
+      ],
+      "to": [
+        8.704,
+        7.12348,
+        15.242
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 insulator 3",
+      "uuid": "6b730c2c-5cd1-54ee-a8f7-4765277a0930",
+      "type": "cube",
+      "from": [
+        7.39302,
+        7.12348,
+        15.1268
+      ],
+      "to": [
+        8.60698,
+        7.2205,
+        15.242
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 11
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 0",
+      "uuid": "0adbad50-5095-5331-8ec5-31496982b60a",
+      "type": "cube",
+      "from": [
+        7.46692,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.538,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 1",
+      "uuid": "8b62b7b7-58ef-5df9-a050-6bfc31e4d0f5",
+      "type": "cube",
+      "from": [
+        7.54985,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.62092,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 2",
+      "uuid": "6937137f-c72a-52c3-9ecf-42ad6e3ca3d3",
+      "type": "cube",
+      "from": [
+        7.63277,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.70385,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 3",
+      "uuid": "14597f41-7cef-53dd-89bf-1f4aec2f6993",
+      "type": "cube",
+      "from": [
+        7.71569,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.78677,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 4",
+      "uuid": "6ea0f284-2595-5032-a0c1-63384d820eb3",
+      "type": "cube",
+      "from": [
+        7.79862,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.86969,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 5",
+      "uuid": "f9cac7da-dee2-56a4-8f95-dcb6c484bb68",
+      "type": "cube",
+      "from": [
+        7.88154,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        7.95262,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 6",
+      "uuid": "3b6aa4bc-90c0-5b99-b74c-0b0b7bdfae86",
+      "type": "cube",
+      "from": [
+        7.96446,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.03554,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 7",
+      "uuid": "673ef977-435b-534d-9a9d-58672ad0a251",
+      "type": "cube",
+      "from": [
+        8.04738,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.11846,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 8",
+      "uuid": "f917c476-3f2c-50da-8fc0-dfd41573d588",
+      "type": "cube",
+      "from": [
+        8.13031,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.20138,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 9",
+      "uuid": "bc5ca134-7bca-5e22-beaf-a2a07b013d69",
+      "type": "cube",
+      "from": [
+        8.21323,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.28431,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 10",
+      "uuid": "6e37e444-2ace-507a-af18-6714c31b61b4",
+      "type": "cube",
+      "from": [
+        8.29615,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.36723,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 11",
+      "uuid": "134e9179-1043-57c2-a6bf-a7a70ed824c0",
+      "type": "cube",
+      "from": [
+        8.37908,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.45015,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 0 12",
+      "uuid": "5c63147b-e22d-5ca5-8105-a99f176f8b00",
+      "type": "cube",
+      "from": [
+        8.462,
+        6.84925,
+        15.242
+      ],
+      "to": [
+        8.53308,
+        6.92575,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 0",
+      "uuid": "bf78639a-55e5-5f0f-bf27-8dc8fe1c4a8c",
+      "type": "cube",
+      "from": [
+        7.50838,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.57946,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 1",
+      "uuid": "e01b402b-d6e7-5e3c-80f9-582928506835",
+      "type": "cube",
+      "from": [
+        7.59131,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.66238,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 2",
+      "uuid": "01d56a1b-7822-54f5-a538-166d96c863d1",
+      "type": "cube",
+      "from": [
+        7.67423,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.74531,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 3",
+      "uuid": "437b84bc-d3b2-5450-a1f5-6354c811b8a2",
+      "type": "cube",
+      "from": [
+        7.75715,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.82823,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 4",
+      "uuid": "868b4756-111b-5ed0-a4f8-594efc0010a9",
+      "type": "cube",
+      "from": [
+        7.84008,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.91115,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 5",
+      "uuid": "87806eb9-2664-52da-ae92-dae5770539fb",
+      "type": "cube",
+      "from": [
+        7.923,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        7.99408,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 6",
+      "uuid": "918deefe-15e3-5768-baba-ab0240adc3bd",
+      "type": "cube",
+      "from": [
+        8.00592,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.077,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 7",
+      "uuid": "024124b8-e5a8-5c3f-a05d-5aa06889144b",
+      "type": "cube",
+      "from": [
+        8.08885,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.15992,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 8",
+      "uuid": "1bbbec48-2db3-55a2-9c44-50efda6c61d8",
+      "type": "cube",
+      "from": [
+        8.17177,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.24285,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 9",
+      "uuid": "66047b77-0f20-5ac5-b069-a4bce9b309fc",
+      "type": "cube",
+      "from": [
+        8.25469,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.32577,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 10",
+      "uuid": "b1f113a0-8251-5d52-b4e9-81ebed2195da",
+      "type": "cube",
+      "from": [
+        8.33762,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.40869,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 hole 1 11",
+      "uuid": "b25cb019-e527-5a0e-82a8-dfa0c47e971b",
+      "type": "cube",
+      "from": [
+        8.42054,
+        7.07425,
+        15.242
+      ],
+      "to": [
+        8.49162,
+        7.15075,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 1",
+      "uuid": "2c32ffe8-6fa7-552e-b556-bddb12cf5b7b",
+      "type": "cube",
+      "from": [
+        7.0034,
+        6.874,
+        15.008
+      ],
+      "to": [
+        7.1266,
+        6.9224,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 2",
+      "uuid": "b2fbef35-e253-500e-bbe9-b5514bd59520",
+      "type": "cube",
+      "from": [
+        6.955,
+        6.9224,
+        15.008
+      ],
+      "to": [
+        7.175,
+        7.0776,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 3",
+      "uuid": "4a8c424c-380b-5f97-9264-0c94ad5603f2",
+      "type": "cube",
+      "from": [
+        7.0034,
+        7.0776,
+        15.008
+      ],
+      "to": [
+        7.1266,
+        7.126,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 screw slot",
+      "uuid": "ad6b948c-a351-537c-85f5-4bf8f131200d",
+      "type": "cube",
+      "from": [
+        7.0375,
+        6.919,
+        15.251
+      ],
+      "to": [
+        7.0925,
+        7.081,
+        15.256
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 1",
+      "uuid": "8d1b75f4-b030-5c40-b6fc-3ed22e2f467e",
+      "type": "cube",
+      "from": [
+        8.8734,
+        6.874,
+        15.008
+      ],
+      "to": [
+        8.9966,
+        6.9224,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 2",
+      "uuid": "a8be76c0-de34-575c-9067-ca37db25be93",
+      "type": "cube",
+      "from": [
+        8.825,
+        6.9224,
+        15.008
+      ],
+      "to": [
+        9.045,
+        7.0776,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 retaining screw 3",
+      "uuid": "b0bf20c7-4140-5851-abd1-2a799b06494c",
+      "type": "cube",
+      "from": [
+        8.8734,
+        7.0776,
+        15.008
+      ],
+      "to": [
+        8.9966,
+        7.126,
+        15.251
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear DB-25 screw slot",
+      "uuid": "a70817e0-f431-5d4d-bdfd-1ad49385e6ec",
+      "type": "cube",
+      "from": [
+        8.9075,
+        6.919,
+        15.251
+      ],
+      "to": [
+        8.9625,
+        7.081,
+        15.256
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC frame 1",
+      "uuid": "43e29afa-3c4c-5852-88a1-f900e24d5b70",
+      "type": "cube",
+      "from": [
+        3.275,
+        6.25,
+        14.9
+      ],
+      "to": [
+        4.725,
+        6.475,
+        15.205
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC frame 2",
+      "uuid": "7f07f3c8-cbb5-548c-9e73-6b9d2a3cbf0e",
+      "type": "cube",
+      "from": [
+        3.05,
+        6.475,
+        14.9
+      ],
+      "to": [
+        4.95,
+        7.525,
+        15.205
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC frame 3",
+      "uuid": "23765d32-f191-538a-8d5f-75e6812076b4",
+      "type": "cube",
+      "from": [
+        3.275,
+        7.525,
+        14.9
+      ],
+      "to": [
+        4.725,
+        7.75,
+        15.205
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 4
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC recessed well 1",
+      "uuid": "92990f15-e64a-5be0-8447-75cb6eec2a6b",
+      "type": "cube",
+      "from": [
+        3.4724,
+        6.46,
+        14.99
+      ],
+      "to": [
+        4.5276,
+        6.6544,
+        15.215
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC recessed well 2",
+      "uuid": "9952d808-dd93-573e-954b-4f3140cef58c",
+      "type": "cube",
+      "from": [
+        3.278,
+        6.6544,
+        14.99
+      ],
+      "to": [
+        4.722,
+        7.3456,
+        15.215
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet IEC recessed well 3",
+      "uuid": "e2d61c72-2261-57be-81d5-e27dccb61171",
+      "type": "cube",
+      "from": [
+        3.4724,
+        7.3456,
+        14.99
+      ],
+      "to": [
+        4.5276,
+        7.54,
+        15.215
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 3
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet blade",
+      "uuid": "cab371b6-9932-5fc2-8bb8-66abf9e4334a",
+      "type": "cube",
+      "from": [
+        3.48605,
+        6.625,
+        15.215
+      ],
+      "to": [
+        3.67795,
+        6.985,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet blade",
+      "uuid": "e99eae1c-996d-538b-982f-119dbce0e3b9",
+      "type": "cube",
+      "from": [
+        4.32205,
+        6.625,
+        15.215
+      ],
+      "to": [
+        4.51395,
+        6.985,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 4,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "rear IEC inlet blade",
+      "uuid": "aaea67f5-e4b3-5168-8d43-af08a240a9a5",
+      "type": "cube",
+      "from": [
+        3.90405,
+        7.15,
+        15.215
+      ],
+      "to": [
+        4.09595,
+        7.51,
+        15.26
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 5,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "front screw",
+      "uuid": "5ad650d9-5653-5f31-ab4a-c78b154ea372",
+      "type": "cube",
+      "from": [
+        2.0,
+        0.68,
+        2.38
+      ],
+      "to": [
+        2.24,
+        0.92,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 6,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "front screw",
+      "uuid": "256f12db-2637-5061-87aa-53b815237340",
+      "type": "cube",
+      "from": [
+        2.0,
+        9.05,
+        2.38
+      ],
+      "to": [
+        2.24,
+        9.29,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "front screw",
+      "uuid": "c4673fbb-0f09-5fa2-8fdc-ee04b08f3434",
+      "type": "cube",
+      "from": [
+        13.76,
+        0.68,
+        2.38
+      ],
+      "to": [
+        14.0,
+        0.92,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 0,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "front screw",
+      "uuid": "9b533e28-6089-5603-9f64-b9f14378fabb",
+      "type": "cube",
+      "from": [
+        13.76,
+        9.05,
+        2.38
+      ],
+      "to": [
+        14.0,
+        9.29,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 1,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 7
+        }
+      }
+    },
+    {
+      "name": "archive badge",
+      "uuid": "e0311361-091d-5108-af98-c197548ae73b",
+      "type": "cube",
+      "from": [
+        3.0,
+        8.75,
+        2.38
+      ],
+      "to": [
+        5.3,
+        9.05,
+        2.4
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 2,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 9
+        }
+      }
+    },
+    {
+      "name": "badge inlay",
+      "uuid": "d2716cb6-b245-57a4-bc18-7c1943a2fba6",
+      "type": "cube",
+      "from": [
+        3.2,
+        8.81,
+        2.36
+      ],
+      "to": [
+        5.1,
+        8.99,
+        2.38
+      ],
+      "autouv": 0,
+      "box_uv": false,
+      "color": 3,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 6
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "bbe5dcbc-4784-5fc6-bbb0-fcf9e6a44f6b",
+    "f259bb12-0be2-5ece-9f43-49dc1d286dcf",
+    "97c01ddf-ee2c-5aa8-b3a0-3d7c40e1c21f",
+    "f95c53ea-59d5-5b95-8deb-42d072721fac",
+    "9d16b1e5-16d2-5f52-b23f-4909bf8aa122",
+    "7e9fcbb3-11d3-5e67-9db3-f6718d19d1bc",
+    "05b0c2ac-e59c-5a1f-86ad-31aa85a28644",
+    "37040f7f-ddbd-598d-b395-e342c376372b",
+    "11aa9d80-48f8-5f8d-823c-db68e946e532",
+    "68f4e889-58cd-564a-acfe-345857852213",
+    "7fa8af6b-adba-52f2-add0-8ffc91edb3ae",
+    "bfd6ce8f-a2a9-540c-bd08-d1a91159dcb5",
+    "4df338ab-33de-5d90-a315-1bc5f892e122",
+    "0082466b-ca2b-5d35-bdbc-bba95534e79c",
+    "e46a6e1f-6a8e-5951-8381-547db1234f71",
+    "c815cf3f-1ed5-58bd-8153-79d9f3095d35",
+    "0a7b647e-bb1b-5af1-855d-820a2263c7c6",
+    "ec44421a-1730-5354-80c6-7ea1ba265983",
+    "d2fecf9c-c859-5f89-8ca1-b8f3359bbf42",
+    "1f1664be-61ad-595c-bcdb-9f3450217025",
+    "2603dc6c-3ce6-5659-98f0-55d1ba2ed722",
+    "06b227ac-ccc8-59fd-b4de-4bf878b84ddf",
+    "4eaee3e8-b2a1-5153-bcd6-3f48f1084d70",
+    "dc5682e7-bc72-53f0-a007-01071dc49e0d",
+    "04006f12-6714-5199-8a11-6fa7eb1c0d73",
+    "3cec95d5-2926-57ec-ba1e-ef59516d5ba7",
+    "f625f291-1f42-5be4-b6b6-388e2574456d",
+    "27f6d079-5558-55f6-8a14-5a01f698321e",
+    "ee9c0c66-7fe8-53e5-b87e-f7166f67ec99",
+    "044863e7-19e4-51bf-8bd8-34be76569bd7",
+    "366bd363-9090-5b90-a534-d7edfaa8e6d2",
+    "7b8be740-03ec-5b0a-94d3-3f0f1ff89a49",
+    "a89688b3-43c6-52fe-8357-198bf2f8c84a",
+    "976c2c55-1b97-506f-bb36-3da7bf54f2e2",
+    "47782120-781d-573d-87b8-b4bcbb48a290",
+    "6b730c2c-5cd1-54ee-a8f7-4765277a0930",
+    "0adbad50-5095-5331-8ec5-31496982b60a",
+    "8b62b7b7-58ef-5df9-a050-6bfc31e4d0f5",
+    "6937137f-c72a-52c3-9ecf-42ad6e3ca3d3",
+    "14597f41-7cef-53dd-89bf-1f4aec2f6993",
+    "6ea0f284-2595-5032-a0c1-63384d820eb3",
+    "f9cac7da-dee2-56a4-8f95-dcb6c484bb68",
+    "3b6aa4bc-90c0-5b99-b74c-0b0b7bdfae86",
+    "673ef977-435b-534d-9a9d-58672ad0a251",
+    "f917c476-3f2c-50da-8fc0-dfd41573d588",
+    "bc5ca134-7bca-5e22-beaf-a2a07b013d69",
+    "6e37e444-2ace-507a-af18-6714c31b61b4",
+    "134e9179-1043-57c2-a6bf-a7a70ed824c0",
+    "5c63147b-e22d-5ca5-8105-a99f176f8b00",
+    "bf78639a-55e5-5f0f-bf27-8dc8fe1c4a8c",
+    "e01b402b-d6e7-5e3c-80f9-582928506835",
+    "01d56a1b-7822-54f5-a538-166d96c863d1",
+    "437b84bc-d3b2-5450-a1f5-6354c811b8a2",
+    "868b4756-111b-5ed0-a4f8-594efc0010a9",
+    "87806eb9-2664-52da-ae92-dae5770539fb",
+    "918deefe-15e3-5768-baba-ab0240adc3bd",
+    "024124b8-e5a8-5c3f-a05d-5aa06889144b",
+    "1bbbec48-2db3-55a2-9c44-50efda6c61d8",
+    "66047b77-0f20-5ac5-b069-a4bce9b309fc",
+    "b1f113a0-8251-5d52-b4e9-81ebed2195da",
+    "b25cb019-e527-5a0e-82a8-dfa0c47e971b",
+    "2c32ffe8-6fa7-552e-b556-bddb12cf5b7b",
+    "b2fbef35-e253-500e-bbe9-b5514bd59520",
+    "4a8c424c-380b-5f97-9264-0c94ad5603f2",
+    "ad6b948c-a351-537c-85f5-4bf8f131200d",
+    "8d1b75f4-b030-5c40-b6fc-3ed22e2f467e",
+    "a8be76c0-de34-575c-9067-ca37db25be93",
+    "b0bf20c7-4140-5851-abd1-2a799b06494c",
+    "a70817e0-f431-5d4d-bdfd-1ad49385e6ec",
+    "43e29afa-3c4c-5852-88a1-f900e24d5b70",
+    "7f07f3c8-cbb5-548c-9e73-6b9d2a3cbf0e",
+    "23765d32-f191-538a-8d5f-75e6812076b4",
+    "92990f15-e64a-5be0-8447-75cb6eec2a6b",
+    "9952d808-dd93-573e-954b-4f3140cef58c",
+    "e2d61c72-2261-57be-81d5-e27dccb61171",
+    "cab371b6-9932-5fc2-8bb8-66abf9e4334a",
+    "e99eae1c-996d-538b-982f-119dbce0e3b9",
+    "aaea67f5-e4b3-5168-8d43-af08a240a9a5",
+    "5ad650d9-5653-5f31-ab4a-c78b154ea372",
+    "256f12db-2637-5061-87aa-53b815237340",
+    "c4673fbb-0f09-5fa2-8fdc-ee04b08f3434",
+    "9b533e28-6089-5603-9f64-b9f14378fabb",
+    "e0311361-091d-5108-af98-c197548ae73b",
+    "d2716cb6-b245-57a4-bc18-7c1943a2fba6"
+  ],
+  "textures": [
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_dark.png",
+      "name": "tc_dark.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "0",
+      "uuid": "e2f32aa0-1eea-5f85-83d7-03a0b03b04c6",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR4nKWSXRoAEQhFm8yC5sX+VxbzVB+Jwn0TnduP58u5woXwJlkAmBIAABSiMwAnMmh4NIkLwFMhmlYXnoGugs9bQ2wh0rbn1MpqA/XF7ia6NUZdW71L+gLcVbDjPmzDtXCgAoiUa4FQB6I6+kiWfnNNKLMdHqL2AAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_case.png",
+      "name": "archive_case.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "1",
+      "uuid": "d63fce2f-27d3-50a0-b9a9-bfc64f9516ba",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAP0lEQVR42mNIzcn8Ty5WUFX7zwDjmFrbkIzhBsA4pGAMAyh2AVUNwOfsURfQywUDYwCpGYliF8BzI6mZCB0DAMYGs21mnXVgAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_front.png",
+      "name": "archive_front.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "2",
+      "uuid": "ad23c458-711a-54eb-9d18-6c896bad6cdd",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVR42mMICon7Ty4Wk5T7zwBiaGgbkoWJMgCkCJeaUQNGDRhuBoAY5GIGSjSDMABT6YtR8dhbyAAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_black.png",
+      "name": "tc_black.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "3",
+      "uuid": "c0bc1575-8d15-57b5-90dd-7fd8211bc6a5",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGOUlpP7z0ABYKJE86gBowaMGjCYDAAArg4BdoTBOogAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_rubber.png",
+      "name": "tc_rubber.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "4",
+      "uuid": "b11a538b-c3c4-510f-9b92-efebbdfbb7c6",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR4nKWSSw6AMAhEETyTMd7/WkRXkJZShHZ2LeExfI7ruV/YEO4kK4CIAACAmdcAkiggq9m/Av7EzFN36RlYF/IuDbGFiKMBEPXrtYE2UN1Et8Zs1VZnFIzAnYNKdQstn7KFKiBj1wOh/chq6ZA8fatyKMCWnV9+AAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_drawer.png",
+      "name": "archive_drawer.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "5",
+      "uuid": "b17cf240-9a35-5302-b909-4e306878929a",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQUlEQVR42mOoaar9Ty7WNjD+zwBiBIRFkYWpawCpzqe+C0AcGCbbgJ6JrWA8kg2gKBCpGo3EYOq7gGwDSHU6OgYATq4ASEWuKXQAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_edge.png",
+      "name": "tc_edge.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "6",
+      "uuid": "a8c5b27c-0709-581d-9d6c-a89cf5be8235",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nKWSSw7AIAhEKakn7B268/4LTNoVRClU0NmJ4TF8jnpfD2wId5IFUMoJAABEbQ3AiQzS8uICmImoue7CM9Au+J0aYg9hRx/AX79WG6g/spsY1hit2svPnIAHB5nqGpo+ZQ0VQMSuBUIdiGrpkCy9p2opOXEJ00QAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_silver.png",
+      "name": "tc_silver.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "7",
+      "uuid": "e091bc81-ecad-5951-94fd-1eb09cab5c8b",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nKWSOxKAMAhEkbHi/vfR2gPRagWTEIKQbJcwPJbPcT33CxvCnWQFEBEAADDzGkASBWQ1+1fAn5h56i49A+tC3qUhthBxNACifr020Aaqm+jWmK3a6oyCEbhzUKluoeVTtlAFZOx6ILQfWS0dkqcPOXUqTHZYdXwAAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_eye_rim.png",
+      "name": "archive_eye_rim.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "8",
+      "uuid": "d3a91039-e3e1-5038-8a1f-ef672d7ef72f",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgklEQVR42mNQ0zb4TwlmQBfYsnMdXozXAJiigtoqrBgkl5STjd0AdM26pmYoGCYOMgDZEAZ0zegasRmEbAjcAFw243MJhgGENKO7groG2Ht5Em0ASC1tDCDGEJg6DAOIdQVMM4oBIAwTxOUSZJsxEhIuQ9AxumasmQmmCBcmmBtJxQBWhNk6T3E/cwAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_metal.png",
+      "name": "tc_metal.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "9",
+      "uuid": "dc16f4fc-d0e3-508b-8171-cd70657e0f2c",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdUlEQVR4nKWSuw6AMAhFkZjY73dz8D/ppBOkRYrQ3q0lHC6P7byvBxaEK8kCOEoBAIBKNAfgRAZpjf4F8KdKNHQXnoF2we/UEFsIO/oAvH6tNlAHspvo1hit2mr3gh64c5CprqHpU9ZQAUTsWiDUH1FNHZKlFzKrKdJJIckCAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_eye_off.png",
+      "name": "archive_eye_off.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "10",
+      "uuid": "0f19342f-4e5e-5f2a-a6b4-49814f16caff",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR42q2TsQ6DMAxE/TNdK6GqOx2gUzc2mLpX6sI38BEsnfuTqQ7ppJNjggQdTg7B9xwcY6dzlY7I/Ebb90UVAZp4fdxTPXSpez/TaxpXIebNMFEwAgQIo4eYmmGYv59FWPMEMPMZa4WYrw4zkqBLc1sE8ybAV6FZIXqaDEAzojdHkAzAF4CsAVgAMQNowyIIr5N5YRM1SSHYp3QmigC9ezaWp8sACvGDw++mwkGKRplV2fnNUf7Lz7RHP2U617lzfaloAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/tc_grey.png",
+      "name": "tc_grey.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "11",
+      "uuid": "0b49b343-af72-5754-ba47-51bbb0365c62",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nKWSyxKAIAhFiSn/tWXT3+OiVjBKSKB3pwyHy2M77+uBBeFKsgCOUgAAoBLNATiRQVqjfwH8qRIN3YVnoF3wOzXEFsKOPgCvX6sN1IHsJro1Rqu22r2gB+4cZKpraPqUNVQAEbsWCPVHVFOHZOkFQ5gpXaWrLY4AAAAASUVORK5CYII="
+    },
+    {
+      "path": "../../mod/src/main/resources/assets/tactcraft/textures/block/archive_lamp_off.png",
+      "name": "archive_lamp_off.png",
+      "folder": "block",
+      "namespace": "tactcraft",
+      "id": "12",
+      "uuid": "a7a021b6-0bc1-5976-a99a-4ab3ef3bda67",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPklEQVR42mNQU9b5TwlmoJoBrq5eJGGsBiQlpBGF8RpQWV6FF9PeAIq9MAwM8PcJxItpbwBFXqAoKQ9YbgQAshzKsFzCATAAAAAASUVORK5CYII="
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}
