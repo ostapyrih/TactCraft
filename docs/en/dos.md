@@ -53,6 +53,6 @@ Copy text in a browser or anywhere else, sit down at the computer and press <kbd
 
 ## Starting something by itself
 
-The commands in `C:\FDAUTO.BAT` run at every start. Open it with `edit c:\fdauto.bat` and add a line at the end, such as `pbx`.
+The commands in `C:\FDAUTO.BAT` run at every start. Open it with `edit c:\fdauto.bat` and add a line at the end, such as `pbx`. If there is a line `vikna`, write **above** it: what is below waits until you leave Vikna.
 
 **The keys <kbd>F1</kbd> to <kbd>F12</kbd>** belong to the computer while you sit at it; Minecraft does not see them. A screenshot from there: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F2</kbd>, full screen: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd>.

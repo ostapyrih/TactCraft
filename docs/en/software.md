@@ -79,13 +79,13 @@ A shell shows your files on the screen, so that you do not have to type commands
 | 286 | **Vikna 2.1** | mouse or keys | `VIKNA` |
 | 386 with VGA | **Vikna 3.1** | mouse or keys | `VIKNA` |
 
-`INSTALL` on its floppy copies it to the disk, `INSTALL AUTO` also starts it with the computer.
+`INSTALL` on its floppy copies it to the disk. Vikna then opens together with the computer; Otaman does after `INSTALL AUTO`.
 
 **Otaman Commander:** two folders side by side. <kbd>Tab</kbd> goes to the other one, <kbd>Enter</kbd> opens, <kbd>F5</kbd> copies to the other side, <kbd>Ins</kbd> marks files, <kbd>F2</kbd> shows programs and the network. The bottom line names all the keys, and what you type is a command for DOS.
 
 ![Otaman Commander](../images/otaman.png)
 
-**Vikna:** two clicks open, menus are at the top, <kbd>F1</kbd> helps. For the mouse start `MOUSE` from the same floppy first; `INSTALL AUTO` does it for you. Without a mouse use the arrows, <kbd>Enter</kbd> and <kbd>F10</kbd>.
+**Vikna:** two clicks open, menus are at the top, <kbd>F1</kbd> helps. For the mouse start `MOUSE` from the same floppy first; after `INSTALL` the computer does it for you. Without a mouse use the arrows, <kbd>Enter</kbd> and <kbd>F10</kbd>.
 
 ![Vikna 3.1 starts](../images/vikna3-start.png)
 

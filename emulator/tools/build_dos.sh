@@ -12,6 +12,11 @@ for program in term xfer diskcopy; do
     mcopy -o -i "$image" "$work/$program.COM" ::
 done
 
+for name in fdconfig.sys fdauto.bat fdconfig.hd fdauto.hd fddone.hd; do
+    sed 's/$/\r/' "src/main/freedos/$name" > "$work/$name"
+    mcopy -o -i "$image" "$work/$name" ::
+done
+
 software=../mod/src/main/resources/tactcraft/software
 mkdir -p "$software"
 

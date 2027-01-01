@@ -67,7 +67,7 @@ class PalmtopCardTest {
         try (FileDisk disk = start(Files.readAllBytes(FREEDOS.resolveSibling("palmtop.img")))) {
             c.machine.insertFloppy(0, null);
             c.await("C:\\>", 90);
-            c.type("echo my own text> my.txt\rdel command.com\rdel fdauto.bat\rdel fdconfig.sys\rdel \\freedos\\x*.*\r");
+            c.type("echo my own text> my.txt\recho x> \\freedos\\vikna.aut\rdel command.com\rdel fdauto.bat\rdel fdconfig.sys\rdel \\freedos\\x*.*\r");
             c.run(100);
             c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K, Files.readAllBytes(FREEDOS.resolveSibling("fdcard.img")), true));
             c.machine.reset();
@@ -76,6 +76,9 @@ class PalmtopCardTest {
             c.press(ENTER);
             finish();
             isLikeNew();
+            // The new FDAUTO.BAT starts no shell, and installing one again has to change that
+            c.type("cls\rdir \\freedos\\*.aut\r");
+            c.await("File not found", 20);
             c.type("cls\rtype my.txt\r");
             c.await("my own text", 20);
         }

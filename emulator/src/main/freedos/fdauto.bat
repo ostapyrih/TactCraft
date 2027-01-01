@@ -46,6 +46,8 @@ copy /Y A:\*.COM C:\FREEDOS
 copy /Y A:\FDISK.INI C:\FREEDOS
 copy /Y A:\FDCONFIG.HD C:\FDCONFIG.SYS
 copy /Y A:\FDAUTO.HD C:\FDAUTO.BAT
+rem The new FDAUTO.BAT starts no shell. Their INSTALL looks at these files.
+if exist C:\FREEDOS\*.AUT del C:\FREEDOS\*.AUT
 copy /Y A:\FDDONE.HD C:\FREEDOS\FDDONE.BAT
 if not exist C:\FREEDOS\COMMAND.COM goto failed
 rem From here on nothing may read the floppy: the user is about to take it out.

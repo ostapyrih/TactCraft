@@ -122,7 +122,7 @@ class FreeDosTest {
                     Files.readAllBytes(Path.of(System.getProperty("software"), small ? "vikna3.img" : processor.isAt() ? "vikna2.img" : "otaman.img")), true));
             c.type("cls\ra:\r");
             c.await("A:\\>", 20);
-            c.type("install auto\r");
+            c.type(processor == Processor.I8086 ? "install auto\r" : "install\r");
             c.await("is installed", 60);
             c.run(100);
             c.restart();

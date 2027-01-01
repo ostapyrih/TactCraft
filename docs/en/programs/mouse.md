@@ -7,7 +7,7 @@ with: [mouse_ps2, mouse_serial]
 guides: [newer-computers]
 programs: [vikna]
 ---
-- `INSTALL AUTO` on the Vikna floppy starts it together with the computer.
+- After `INSTALL` from the Vikna floppy it starts together with the computer.
 - It finds a PS/2 mouse, or else one at COM1 or COM2.
 - It takes the port for itself: do not use a modem at the same COM port.
 - To start it without Vikna, add `mouse` to `C:\FDAUTO.BAT`.

@@ -2,10 +2,11 @@ MidSoft Vikna 2.1, a graphical shell for DOS
 ============================================
 
 VIKNA         starts it right from this floppy
-INSTALL       copies it to the hard disk, so that VIKNA works everywhere
-INSTALL AUTO  the same, and it starts together with the computer
+INSTALL       copies it to the hard disk. From then on it starts together
+              with the computer
+INSTALL MANUAL  the same, but it starts only when you type VIKNA
 MOUSE         the driver for a mouse. Start it once, before VIKNA.
-              INSTALL AUTO does it for you
+              After INSTALL the computer does it for you
 
 It needs a 286. An EGA or VGA card shows 16 colours, a CGA card two, and
 a green screen shows the same with characters. For an XT there is Otaman
@@ -39,6 +40,9 @@ desktop, choose it in its folder and take "Add to desktop" from the
 File menu. The list is kept in VIKNA.INI next to VIKNA.COM.
 
 After changing a floppy press F9.
+
+What you add to C:\FDAUTO.BAT yourself, such as CALL NET, belongs above the
+line VIKNA. What is below waits until you leave Vikna.
 
 If you no longer want Vikna to start by itself, take the last line out
 of C:\FDAUTO.BAT with EDIT and delete C:\FREEDOS\VIKNA.AUT.

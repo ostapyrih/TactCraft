@@ -44,6 +44,8 @@ if not exist C:\FREEDOS\NUL mkdir C:\FREEDOS
 copy /Y A:\FREEDOS\*.* C:\FREEDOS
 copy /Y A:\FDCONFIG.HD C:\FDCONFIG.SYS
 copy /Y A:\FDAUTO.HD C:\FDAUTO.BAT
+rem The new FDAUTO.BAT starts no shell. Their INSTALL looks at these files.
+if exist C:\FREEDOS\*.AUT del C:\FREEDOS\*.AUT
 if not exist C:\FREEDOS\COMMAND.COM goto failed
 rem From here on nothing may read the card: the user is about to take it out.
 C:\FREEDOS\FDDONE.BAT

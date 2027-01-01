@@ -959,7 +959,7 @@ class NovakTest {
             loss = 0;
             again.machine.insertFloppy(0, new MemoryDisk(FloppyType.F1440K.geometry(),
                     Files.readAllBytes(Path.of(System.getProperty("software"), "vikna3.img")), true));
-            type(again, "cls\ra:\rinstall\r");
+            type(again, "cls\ra:\rinstall manual\r");
             await(again, "Vikna is installed", 90);
             again.machine.insertFloppy(0, null);
             again.restart();

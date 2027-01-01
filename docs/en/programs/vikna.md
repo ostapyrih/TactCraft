@@ -14,7 +14,7 @@ programs: [mouse, notepad, paint, workgrp, oc]
 | **2.1** | 286 | EGA or VGA with 16 colours, CGA with two |
 | **3.1** | 386 | VGA only |
 
-1. Insert the floppy and type `install auto`. It installs the driver for the mouse, too.
+1. Insert the floppy and type `install`. It installs the driver for the mouse, too, and from then on Vikna opens together with the computer. To avoid that, type `install manual`.
 2. Two clicks open an icon, the menu is at the top.
 
 | Key | What it does |
@@ -28,3 +28,4 @@ programs: [mouse, notepad, paint, workgrp, oc]
 - It **only starts** other programs; they are sold separately. After `INSTALL` their icons appear by themselves.
 - `Add to desktop` in the File menu adds any other program.
 - One program runs at a time.
+- Put your own lines in `C:\FDAUTO.BAT`, such as `CALL NET`, **above** `vikna`, or they wait until you leave it.
