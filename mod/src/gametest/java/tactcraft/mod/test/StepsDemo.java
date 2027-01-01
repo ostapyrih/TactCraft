@@ -732,6 +732,30 @@ final class StepsDemo {
             new Step(10, () -> shoot("palmtop_jack")),
             new Step(5, () -> Minecraft.getInstance().stop()));
 
+    /** A click with the real mouse on the display of the palmtop, at a character. */
+    private static void tap(int column, int row) {
+        var screen = Minecraft.getInstance().screen;
+        int height = Math.min(screen.height - 16, (screen.width - 16 - 12 - 76) * 3 / 4), width = height * 4 / 3;
+        double x = (screen.width - width - 12 - 76) / 2 + (column + 0.5) * width / 80, y = (screen.height - height) / 2 + (row + 0.5) * height / 25;
+        screen.mouseClicked(x, y, 0);
+        screen.mouseReleased(x, y, 0);
+    }
+
+    private static final List<Step> NOTEBOOK_WINDOWS = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                tactcraft.mod.palmtop.PalmtopBlockEntity palmtop = MobileTests.place(level, NOTEBOOK, Registry.PALMTOP, Direction.NORTH);
+                palmtop.togglePower(player);
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(NOTEBOOK, new Vec3(0.5, 0.75, -0.5)), at(NOTEBOOK, new Vec3(0.5, 0.25, 0.6)));
+            })),
+            new Step(500, () -> shoot("notebook")),
+            new Step(20, () -> ClientAccess.openTerminal(NOTEBOOK)),
+            new Step(20, () -> shoot("notebook_desktop")),
+            new Step(20, () -> tap(73, 4)),
+            new Step(60, () -> shoot("notebook_dates")),
+            new Step(5, () -> Minecraft.getInstance().stop()));
+
     private static final List<Step> LABELS = List.of(
             new Step(60, () -> server((level, player) -> {
                 level.setDayTime(6000);
@@ -1033,6 +1057,7 @@ final class StepsDemo {
             case "steps_colour" -> COLOUR;
             case "steps_labels" -> LABELS;
             case "steps_charge" -> CHARGE;
+            case "steps_notebook" -> NOTEBOOK_WINDOWS;
             default -> STEPS;
         };
         if (step == 0) {

@@ -22,6 +22,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | a [shell](#shells) for an XT, without a mouse |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | a [shell](#shells) for a 286 and the mouse driver |
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | a [shell](#shells) for a 386 and the mouse driver |
+| {% include i.html id="memory_card_pocket" %} | MidSoft | 2 | 8 | [windows](palmtop.html#pocket-vikna) for an older palmtop; new ones have them |
 | {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | notepad, painting, calculator, clock, solitaire, minesweeper; [only for Vikna](#programs-for-vikna) |
 | {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | the other computers as icons, their files and chat; [only for Vikna](#programs-for-vikna) |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `BASIC`, an assembler, examples, `EDIT`, `REPO` |

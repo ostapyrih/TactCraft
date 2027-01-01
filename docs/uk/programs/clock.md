@@ -1,7 +1,7 @@
 ---
 heading: "Clock"
 description: "Годинник із датою у вікні Vikna."
-floppies: [fun]
+floppies: [fun, pocket]
 run: "clock"
 guides: [software]
 programs: [vikna, calc]

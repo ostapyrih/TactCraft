@@ -29,7 +29,8 @@ public final class DiskStore {
     /** Gives a disk item its identity the first time it is used. Call on the server thread. */
     public static void identify(ItemStack stack) {
         boolean storesData = hardDisk(stack) != null || stack.getItem() instanceof FloppyItem floppy && floppy.image() == null
-                || stack.is(Registry.PALMTOP_ITEM.get()) || stack.getItem() instanceof MemoryCardItem || stack.is(Registry.TAPE_CASSETTE.get());
+                || stack.is(Registry.PALMTOP_ITEM.get()) || stack.getItem() instanceof MemoryCardItem card && card.image() == null
+                || stack.is(Registry.TAPE_CASSETTE.get());
         if (storesData && !stack.has(Registry.DISK_ID.get())) {
             stack.set(Registry.DISK_ID.get(), UUID.randomUUID());
         }
@@ -42,13 +43,16 @@ public final class DiskStore {
      */
     public Disk open(ItemStack stack) throws IOException {
         if (stack.getItem() instanceof FloppyItem floppy) {
-            return floppy.image() != null ? software(floppy) : open(stack, floppy.type().geometry());
+            return floppy.image() != null ? software(floppy.type().geometry(), floppy.image()) : open(stack, floppy.type().geometry());
         }
         if (stack.is(Registry.PALMTOP_ITEM.get())) {
             fillNew(stack, DiskStore::palmtopSystem);
             return open(stack, DiskGeometry.PALMTOP_2MB);
         }
         if (stack.getItem() instanceof MemoryCardItem card) {
+            if (card.image() != null) {
+                return software(card.geometry(), card.image());
+            }
             fillNew(stack, () -> MemoryCards.formatted(card.geometry()));
             return open(stack, card.geometry());
         }
@@ -114,13 +118,13 @@ public final class DiskStore {
         }
     }
 
-    private static Disk software(FloppyItem floppy) throws IOException {
-        try (InputStream in = DiskStore.class.getResourceAsStream(floppy.image())) {
+    private static Disk software(DiskGeometry geometry, String image) throws IOException {
+        try (InputStream in = DiskStore.class.getResourceAsStream(image)) {
             if (in == null) {
-                TactCraft.LOG.error("This build has no disk image {}", floppy.image());
+                TactCraft.LOG.error("This build has no disk image {}", image);
                 return null;
             }
-            return new MemoryDisk(floppy.type().geometry(), in.readAllBytes(), true);
+            return new MemoryDisk(geometry, in.readAllBytes(), true);
         }
     }
 

@@ -32,6 +32,7 @@ import tactcraft.mod.network.ButtonPayload;
 import tactcraft.mod.network.KeyPayload;
 import tactcraft.mod.network.MousePayload;
 import tactcraft.mod.network.PastePayload;
+import tactcraft.mod.network.PenPayload;
 import tactcraft.mod.network.SeatPayload;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 
@@ -57,6 +58,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     private boolean captured;
     private double lastX = Double.NaN, lastY = Double.NaN, moveX, moveY;
     private int buttons;
+    /** The pen touches the display of a palmtop, here. */
+    private boolean penDown, penMoved;
+    private int penX, penY;
 
     TerminalScreen(BlockPos pcCase) {
         super(Minecraft.getInstance().level.getBlockState(pcCase).getBlock().getName());
@@ -134,6 +138,9 @@ final class TerminalScreen extends Screen implements KeyGrabber {
             onClose();
         } else {
             lookAround();
+            if (penMoved) {
+                sendPen();
+            }
             if (captured) {
                 sendMouse(false);
             }
@@ -305,7 +312,34 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) { return captured || super.mouseDragged(x, y, button, dx, dy); }
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (penDown) {
+            movePen(x, y);
+            return true;
+        }
+        return captured || super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    private void movePen(double x, double y) {
+        penX = Math.clamp((int) ((x - left) * 640 / pictureWidth), 0, 639);
+        penY = Math.clamp((int) ((y - top) * 200 / pictureHeight), 0, 199);
+        penMoved = true;  // told with the next tick
+    }
+
+    private void sendPen() {
+        penMoved = false;
+        PacketDistributor.sendToServer(new PenPayload(pcCase, (short) penX, (short) penY, penDown));
+    }
+
+    private void liftPen() {
+        if (penDown) {
+            if (penMoved) {
+                sendPen();
+            }
+            penDown = false;
+            sendPen();
+        }
+    }
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
@@ -318,6 +352,12 @@ final class TerminalScreen extends Screen implements KeyGrabber {
             }
             return true;
         }
+        if (palmtop() != null && button == 0 && x >= left && x < left + pictureWidth && y >= top && y < top + pictureHeight) {
+            penDown = true;
+            movePen(x, y);
+            sendPen();
+            return true;
+        }
         if (showsPicture && button == 0 && x >= left && x < left + pictureWidth && y >= top && y < top + pictureHeight
                 && minecraft.level.getBlockEntity(pcCase) instanceof ComputerHost computer && computer.hasMouse()) {
             capture(true);
@@ -328,6 +368,10 @@ final class TerminalScreen extends Screen implements KeyGrabber {
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
+        if (penDown && button == 0) {
+            liftPen();
+            return true;
+        }
         if (captured) {
             if (button < 2 && (buttons >> button & 1) != 0) {
                 buttons &= ~(1 << button);
@@ -351,6 +395,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     public void removed() {
         capture(false);
         releaseAll();
+        liftPen();
         if (minecraft.getConnection() != null) {
             PacketDistributor.sendToServer(new SeatPayload(pcCase, false));
         }
@@ -360,6 +405,7 @@ final class TerminalScreen extends Screen implements KeyGrabber {
     void coverWith(Screen window) {
         capture(false);
         releaseAll();
+        liftPen();
         minecraft.pushGuiLayer(window);
     }
 

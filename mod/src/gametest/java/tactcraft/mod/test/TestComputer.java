@@ -86,6 +86,11 @@ final class TestComputer {
         computer.parts().setStackInSlot(slot, item.toStack());
     }
 
+    static boolean isGraphics(ComputerHost computer) {
+        ScreenFrame frame = computer.frame();
+        return frame != null && frame.isGraphics() && frame.isValid() && !frame.isBlank();
+    }
+
     static String text(ComputerHost computer) {
         ScreenFrame frame = computer.frame();
         if (frame == null || frame.isBlank() || frame.isGraphics()) {

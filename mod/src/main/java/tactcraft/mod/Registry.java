@@ -441,6 +441,9 @@ public final class Registry {
     public static final DeferredItem<PortableDriveItem> PORTABLE_DRIVE_ITEM = ITEMS.register("portable_floppy_drive", MainsPower::portableDrive);
     public static final DeferredItem<MemoryCardItem> MEMORY_CARD_512K = ITEMS.register("memory_card_512k", () -> new MemoryCardItem(DiskGeometry.CARD_512K));
     public static final DeferredItem<MemoryCardItem> MEMORY_CARD_1MB = ITEMS.register("memory_card_1mb", () -> new MemoryCardItem(DiskGeometry.CARD_1MB));
+    /** Windows for a palmtop that has none yet. */
+    public static final DeferredItem<MemoryCardItem> MEMORY_CARD_POCKET =
+            ITEMS.register("memory_card_pocket", () -> new MemoryCardItem(DiskGeometry.CARD_512K, "software/pocket", Firm.MIDSOFT));
     public static final DeferredItem<WalkieItem> WALKIE_CB = ITEMS.register("walkie_cb", () -> MainsPower.walkie(Band.CB));
     public static final DeferredItem<WalkieItem> WALKIE_VHF = ITEMS.register("walkie_vhf", () -> MainsPower.walkie(Band.VHF));
     public static final DeferredItem<WalkieItem> WALKIE_UHF = ITEMS.register("walkie_uhf", () -> MainsPower.walkie(Band.UHF));

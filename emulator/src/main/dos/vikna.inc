@@ -51,8 +51,8 @@ vk_start:
     mov ax, 4C01h
     int 21h
 vk_text:    db "This program requires MidSoft Vikna. Start it there.", 13, 10, "$"
-vk_version: db 0            ; 2 or 3
-vk_kind:    db 0            ; 0 green screen, 1 CGA, 2 EGA, 3 VGA. Pictures and colours need 2 or more.
+vk_version: db 0            ; 1 on a palmtop, 2 or 3
+vk_kind:    db 0            ; 0 green screen, 1 CGA, 2 EGA, 3 VGA. Colours need 2 or more.
 vk_last_row: db 0            ; 24, or 29 with VGA
 vk_height:  dw 0            ; lines in a character
 

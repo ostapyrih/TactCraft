@@ -44,8 +44,8 @@ class WorkgroupsTest {
             c.machine.setNetworkCable(NET, true);
             c.await("C:\\>", 90);
             c.machine.insertFloppy(0, floppy(FloppyType.F1200K, "vikna2.img"));
-            command(c, "copy a:\\vikna.com c:\\freedos");
-            c.run(100);
+            command(c, "copy /y a:\\vikna.com c:\\freedos");
+            c.await("vikna.com\nC:", 60);
             c.machine.insertFloppy(0, floppy(FloppyType.F360K, "net.img"));
             command(c, "a:");
             command(c, "install");

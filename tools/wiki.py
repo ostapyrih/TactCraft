@@ -91,7 +91,7 @@ def recipes():
         kind, *rest = key.split('.')
         if kind in ('item', 'block') and len(rest) == 2:
             items[rest[1]] = {'en': en, 'uk': names['uk'][key], 'own': True}
-            if rest[1].startswith('floppy_') and 'drive_' not in rest[1] and not rest[1].endswith('blank'):
+            if rest[1] == 'memory_card_pocket' or rest[1].startswith('floppy_') and 'drive_' not in rest[1] and not rest[1].endswith('blank'):
                 items[rest[1]]['software'] = True  # bought, and described with the programs
 
     found = {}
@@ -140,9 +140,9 @@ def things(items):
 
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
-PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
+PROGRAMS = '''freedos term xfer diskcopy edit oc vikna pocket_vikna datebook phones mouse notepad paint calc clock cards mines workgrp
     pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo game gbasic tiles tunes asm65 try burn label'''.split()
-FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev gamedev'.split()
+FLOPPIES = 'freedos office otaman vikna2 vikna3 pocket fun workgroups pbx comm bbs operator net novakdos novak drives sound dev gamedev'.split()
 
 
 def programs(items):
@@ -150,7 +150,7 @@ def programs(items):
     source = (ROOT / 'mod/src/main/java/tactcraft/mod/software/Product.java').read_text(encoding='utf-8')
     firms = {'MIDSOFT': 'MidSoft', 'OTAMAN': 'Otaman Computing', 'BORSHLAND': 'Borshland', 'DZVIN': 'Dzvin Systems', 'HAYLOFT': 'Hayloft', 'SOTA': 'Sota Telecom', 'NOVAK': 'Novak', 'BLINCHYK': 'Blinchyk Labs', 'PIXELON': 'Pixelon'}
     sold = {name.lower(): (firms.get(firm[5:]), int(level), int(price)) for name, firm, level, price in
-            re.findall(r'new Product\(Registry\.FLOPPY_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
+            re.findall(r'new Product\(Registry\.(?:FLOPPY|MEMORY_CARD)_(\w+), ([\w.]+), (\d+), (\d+)\)', source) if not name.endswith('_720K')}
     if set(sold) != set(FLOPPIES):
         sys.exit('Compare FLOPPIES with Product.java')
     for lang in ('en', 'uk'):

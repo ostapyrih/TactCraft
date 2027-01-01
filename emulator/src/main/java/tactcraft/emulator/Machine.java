@@ -108,6 +108,7 @@ public final class Machine {
     private Activity activity = Activity.IDLE;
     private List<HeadMove> headMoves = List.of();
     private BatteryGauge battery;
+    private final Pen pen = new Pen();
 
     public Machine(Config config) {
         speed = config.instructionsPerSecond();
@@ -345,6 +346,9 @@ public final class Machine {
 
     /** Tells programs about the battery; null when there is none. */
     public void setBattery(BatteryGauge gauge) { battery = gauge; }
+
+    /** The pen on the display of a portable computer, in points of 640 x 200. */
+    public void pen(int x, int y, boolean touches) { pen.move(x, y, touches); }
 
     // ---- Ports ----
 
@@ -659,6 +663,9 @@ public final class Machine {
             }
             if (battery != null && port >= BatteryGauge.BASE && port < BatteryGauge.BASE + BatteryGauge.SIZE) {
                 return battery.read(port - BatteryGauge.BASE);
+            }
+            if (battery != null && port >= Pen.BASE && port < Pen.BASE + Pen.SIZE) {
+                return pen.read(port - Pen.BASE);
             }
             if (DmaController.owns(port)) {
                 if (sound != null) {

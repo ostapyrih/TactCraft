@@ -350,7 +350,19 @@ api_event:                  ; 6: waits for a key or a click, up to CX ticks, or 
     jae api_carry
 .wait:
     hlt
-    jmp .look
+    call .clock
+    sub ax, [last_look]
+    cmp ax, 90
+    jb .look
+    add [last_look], ax
+    call look_for_dates
+    jc .look
+    call remind             ; over the window of the program, which has to draw itself again
+    mov bp, [guest_frame]
+    mov word [bp+G_.ax], CLICK_NONE
+    mov word [bp+G_.bx], 1
+    mov word [bp+G_.dx], 0
+    ret
 .click:
     mov bp, [guest_frame]
     mov [bp+G_.ax], ax
@@ -476,6 +488,17 @@ api_mouse:                  ; 16: CX, DX = where it is, BL = buttons that are do
     xor bx, bx
     cmp byte [mouse], 0
     je .none
+%if VERSION = 1
+.none:
+    mov dx, PEN+5
+    in al, dx
+    and al, 1
+    mov [bp+G_.bx], al
+    call pen_at
+    mov [bp+G_.cx], cx
+    mov [bp+G_.dx], dx
+    ret
+%else
     mov ax, 3
     int 33h
     mov [bp+G_.cx], cx
@@ -483,6 +506,7 @@ api_mouse:                  ; 16: CX, DX = where it is, BL = buttons that are do
 .none:
     mov [bp+G_.bx], bx
     ret
+%endif
 
 api_cells:                  ; 17: characters and styles from DS:SI, for BH rows and BL columns at DH, DL
     mov ds, [bp+G_.ds]

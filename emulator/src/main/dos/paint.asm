@@ -27,13 +27,7 @@ BLOCK       equ 4096
 
 start:
 main:
-    cmp byte [vk_kind], 2
-    jae .card
-    call vk_desk
-    mov si, text_card
-    call vk_message
-    jmp leave_now
-.card:
+    call canvas_measure
     mov bx, 1000h           ; keep 64 KB, ask for twice as many
     mov ah, 4Ah
     int 21h
@@ -60,7 +54,7 @@ main:
     add ax, 4*256+3
     mov [canvas_at], ax
     mov ax, LINES
-    div byte [vk_height]
+    div byte [canvas_lines]
     mov [canvas_rows], al
     call wipe
     call keep
@@ -265,8 +259,12 @@ mouse_point:                ; CX, DX = place in the picture, but never outside. 
     mul byte [vk_height]
     pop dx
     sub dx, ax
-    jns .top
+    jns .inside
     xor dx, dx
+.inside:
+    cmp byte [vk_kind], 2
+    jae .top
+    shl dx, 1               ; only every second line is there
 .top:
     cmp dx, LINES
     jb .bottom
@@ -312,10 +310,10 @@ show_line:                  ; the cells between [x0], [y0] and CX, DX are new. K
     dec ax
 .first_row:
     inc dx
-    div byte [vk_height]
+    div byte [canvas_lines]
     mov ch, al
     mov ax, dx
-    div byte [vk_height]
+    div byte [canvas_lines]
     mov cl, al
     cmp cl, [canvas_rows]
     jb .last_row
@@ -1093,7 +1091,6 @@ buttons     dw 131h
 tools       db ' Pencil ', 0, ' Brush ', 0, ' Eraser ', 0, ' Line ', 0, ' Box ', 0, ' Fill ', 0
 text_title  db 'Paint - ', 0
 text_untitled db '(untitled)', 0
-text_card   db 'Paint needs an EGA or VGA card.', 0
 text_memory db 'Not enough memory for Paint.', 0
 text_save   db 'Save the picture first?', 0
 text_open   db 'Open which picture?', 0

@@ -388,6 +388,10 @@ draw_place:                 ; DI, at DX
     test bl, OPEN
     jnz .open
     mov ah, VK_GREY+50h
+    cmp byte [vk_kind], 2
+    jae .edges
+    mov al, 0FAh            ; without colours it has no edges
+.edges:
     test bl, FLAG
     jz .no_flag
     mov al, 10h             ; a pennant

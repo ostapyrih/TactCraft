@@ -20,7 +20,11 @@ I_SIZE      equ 16
 I_DATE      equ 20
 I_REF       equ 22          ; desktop: address of the path, or the letter of a drive
 ITEM        equ 24
+%ifdef POINTER
+MAX_ITEMS   equ 265         ; the pictures need their room
+%else
 MAX_ITEMS   equ 400
+%endif
 
 T_UP        equ 0           ; in the order in which they are shown
 T_FOLDER    equ 1
@@ -1087,7 +1091,21 @@ run:                        ; DX = program; its command line is in `tail`
     mov ax, 4C01h
     int 21h
 .memory:
+%ifdef KEEP_ITEMS
+    cmp byte [painter+3], 0FFh
+    jne .forget
+    cmp byte [keep_items], 1
+    jne .forget
+    inc byte [keep_items]   ; the desktop is as it was
+    jmp .kept
+.forget:
+    mov byte [keep_items], 0
+%endif
     mov word [count], 0     ; the caller reads the folder again
+%ifndef POINTER
+    mov word [other_panel+count-panel], 0 ; the other program was where both lists are
+%endif
+.kept:
     popf
     pushf
     jc .no_wait
@@ -2083,6 +2101,8 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
     pop ds
     cmp di, [room]
     je .next
+    call .is_home           ; PATH often has it, too, and looking twice takes time
+    je .next
     push ax
     push si
     cmp byte [di-1], '\'
@@ -2102,6 +2122,32 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
 .missing:
     stc
 .done:
+    ret
+.is_home:                   ; zero flag when the folder before DI is that of this program. Keeps the registers.
+    push ax
+    push bx
+    push si
+    push di
+    mov si, home
+    mov bx, di
+    mov di, [room]
+.letter_of_home:
+    cmp di, bx
+    jae .all
+    lodsb
+    scasb
+    je .letter_of_home
+    jmp .compared
+.all:
+    lodsb                   ; home ends with \
+    cmp al, '\'
+    jne .compared
+    cmp byte [si], 0
+.compared:
+    pop di
+    pop si
+    pop bx
+    pop ax
     ret
 .try:
     mov byte [di], 0
@@ -2158,6 +2204,8 @@ known:
             db 'NET.BAT', 0, 0, 0, 0, 0, 0, ICON_NETWORK, 'Network', 0, 0, 0, 0, 0, 0
 %ifdef POINTER
             db 'WORKGRP.COM', 0, 0, ICON_GROUP, 'Workgroups', 0, 0, 0
+            db 'DATEBOOK.COM', 0, ICON_DATES, 'Date book', 0, 0, 0, 0
+            db 'PHONES.COM', 0, 0, 0, ICON_ADDRESS, 'Phone book', 0, 0, 0
             db 'NOTEPAD.COM', 0, 0, ICON_NOTEPAD, 'Notepad', 0, 0, 0, 0, 0, 0
             db 'PAINT.COM', 0, 0, 0, 0, ICON_PAINT, 'Paintbrush', 0, 0, 0
             db 'CALC.COM', 0, 0, 0, 0, 0, ICON_CALC, 'Calculator', 0, 0, 0
@@ -2317,8 +2365,8 @@ shell_path  resb 130
 real_source resb 130
 real_target resb 130
 %ifdef POINTER
-found       resb 14*PATH_SIZE+50
+found       resb 24*PATH_SIZE+50   ; all of `known`, without the sisters of window programs
 %else
-found       resb 7*PATH_SIZE+50
+found       resb 14*PATH_SIZE+50
 %endif
 %endmacro

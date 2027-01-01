@@ -45,10 +45,10 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     /** A notebook without a disk that turns. Its battery lasts for two hours of play. */
     public static final double WATTS = 5, EFFICIENCY = 0.85;
     /**
-     * VoltCraft charges as if an hour of play were a day, while this computer uses its battery in the time of the player. The
-     * charger has to be slower, or minutes at the socket would do for the whole evening.
+     * VoltCraft charges as if an hour of play were a day, while this computer uses its battery in the time of the player. So
+     * the charger works in that time, too: what goes in is what comes out, less the losses, and that takes two hours.
      */
-    public static final int SLOWER = 4;
+    public static final int SLOWER = 24;
 
     private final MainsPower mains = MainsPower.of(this, () -> ((isOn() ? WATTS : 0) + wanted()) / EFFICIENCY,
             new MainsPower.Inlet(15.05, 0.65, 11.3, MainsPower.Plug.LOW_VOLTAGE));
@@ -168,6 +168,13 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
         }
     }
 
+    /** Somebody touches the display, at a point of 640 x 200. */
+    public void pen(int x, int y, boolean down) {
+        if (computer != null) {
+            computer.submit(machine -> machine.pen(x, y, down));
+        }
+    }
+
     @Override
     public void paste(String text) {
         if (computer != null) {
@@ -209,8 +216,8 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
 
     private void useBattery() {
         if (mains.isPresent()) {
-            if (wanted() > 0) {
-                ((Rechargeable) item.getItem()).fill(item, wanted(), SECOND / SLOWER);
+            if (wanted() > 0 && level.getGameTime() / SECOND % SLOWER == 0) {
+                ((Rechargeable) item.getItem()).fill(item, wanted(), SECOND);
                 setChanged();
             }
         } else if (on) {

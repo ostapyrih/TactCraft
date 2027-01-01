@@ -110,6 +110,20 @@ for version in 2 3; do
         build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
     fi
 done
+# Pocket Vikna for the palmtop comes on a memory card of 512 KB, and is on the disk of new ones, see PalmtopDisk.java.
+nasm -Wall -Werror -dVERSION=1 -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o "$work/disk/VIKNA.COM"
+nasm -Wall -Werror -dWINDOW -i src/main/dos/ -f bin src/main/dos/edit.asm -o "$work/disk/NOTEPAD.COM"
+for program in datebook phones calc clock battery; do
+    assemble $program
+done
+for text in pocket/readme.txt pocket/install.bat datebook.asm phones.asm; do
+    sed 's/$/\r/' "src/main/dos/$text" > "$work/disk/$(basename "$text" | tr a-z A-Z)"
+done
+touch -d '1991-09-02 12:00' "$work"/disk/*
+rm -f "$software/pocket.img"
+mformat -C -t 32 -h 2 -n 16 -c 2 -N 19910902 -v POCKETVIKNA -i "$software/pocket.img" ::
+mcopy -m -i "$software/pocket.img" "$work"/disk/* ::
+rm "$work"/disk/*
 sizes="360 720"
 assemble play
 assemble_window play

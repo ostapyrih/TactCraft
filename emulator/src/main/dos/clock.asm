@@ -14,6 +14,7 @@ main:
     mov cx, bss_end-bss_start
     xor al, al
     rep stosb
+    call canvas_measure
     mov si, canvas_painter
     call vk_painter
     mov byte [second], 0FFh
@@ -38,10 +39,10 @@ main:
 draw:
     call vk_desk
     mov bh, 5               ; the size of the window
-    cmp byte [vk_kind], 2
+    cmp byte [vk_kind], 1
     jb .size
     mov ax, LINES
-    div byte [vk_height]
+    div byte [canvas_lines]
     mov bh, al
     mov [canvas_rows], al
     add bh, 4
@@ -90,7 +91,7 @@ draw:
     mov al, VK_PAPER
     call vk_print
     pop dx
-    cmp byte [vk_kind], 2
+    cmp byte [vk_kind], 1
     jae .face
     ret
 .face:
@@ -174,7 +175,7 @@ hand_end:                   ; BX = step of 60, AX = length. CX, DX = where it en
     neg ax
     cmp byte [vk_kind], 3
     je .square
-    mov cx, 3               ; the points of an EGA card are higher than wide
+    mov cx, 3               ; the points of EGA and CGA cards are higher than wide
     imul cx
     inc cx
     idiv cx

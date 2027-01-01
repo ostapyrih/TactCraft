@@ -35,8 +35,8 @@ class InstallTest {
                 () -> LocalDateTime.of(1992, 12, 24, 10, 30, 15))));
         c.await("C:\\>", 90);
         c.machine.insertFloppy(0, floppy(FloppyType.F1200K, "vikna2.img"));
-        command(c, "copy a:\\vikna.com c:\\freedos", "=>>");
-        c.run(200);  // the floppy stays in until all of it is read
+        command(c, "copy /y a:\\vikna.com c:\\freedos", "=>>");
+        c.await("vikna.com\nC:", 60);  // the floppy stays in until all of it is read
 
         c.machine.insertFloppy(0, floppy(FloppyType.F360K, "pbx.img"));
         command(c, "a:install", "Go to the drive");

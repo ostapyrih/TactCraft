@@ -1,7 +1,7 @@
 ---
 heading: "Notepad"
 description: "Блокнот у вікні Vikna для текстів до 60 КБ."
-floppies: [fun]
+floppies: [fun, pocket]
 run: "notepad"
 guides: [software]
 programs: [edit, vikna]

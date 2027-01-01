@@ -118,6 +118,11 @@ public final class Network {
         registrar.playToServer(MousePayload.TYPE, MousePayload.CODEC, (payload, context) ->
                 withComputer(payload.pos(), context, computer -> computer.mouse(Math.clamp(payload.x(), -MousePayload.LIMIT, MousePayload.LIMIT),
                         Math.clamp(payload.y(), -MousePayload.LIMIT, MousePayload.LIMIT), payload.buttons() & 3)));
+        registrar.playToServer(PenPayload.TYPE, PenPayload.CODEC, (payload, context) -> withComputer(payload.pos(), context, computer -> {
+            if (computer instanceof tactcraft.mod.palmtop.PalmtopBlockEntity palmtop) {
+                palmtop.pen(payload.x(), payload.y(), payload.down());
+            }
+        }));
         registrar.playToServer(SeatPayload.TYPE, SeatPayload.CODEC, (payload, context) -> {
             if (payload.seated()) {
                 withComputer(payload.pos(), context, computer -> Seats.sit((ServerPlayer) context.player(), computer));

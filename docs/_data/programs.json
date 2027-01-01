@@ -147,6 +147,71 @@
   ]
  },
  {
+  "id": "pocket",
+  "firm": "MidSoft",
+  "level": 2,
+  "emeralds": 8,
+  "sizes": [
+   "memory_card_pocket"
+  ],
+  "programs": [
+   {
+    "id": "pocket_vikna",
+    "name": {
+     "en": "Pocket Vikna 1.0",
+     "uk": "Pocket Vikna 1.0"
+    },
+    "en": "Windows for a palmtop: large icons, a clock, the battery and a pen.",
+    "uk": "Вікна для кишенькового комп'ютера: великі піктограми, годинник, заряд батареї й перо."
+   },
+   {
+    "id": "datebook",
+    "name": {
+     "en": "Date book",
+     "uk": "Date book"
+    },
+    "en": "A calendar that reminds you with a sound and a window.",
+    "uk": "Календар, який нагадує про справи звуком і вікном."
+   },
+   {
+    "id": "phones",
+    "name": {
+     "en": "Phone book",
+     "uk": "Phone book"
+    },
+    "en": "Names and numbers. Sends and reads text messages and calls computers with a telephone in its cradle.",
+    "uk": "Імена й номери. Шле й читає SMS і дзвонить на комп'ютери через телефон у підставці."
+   },
+   {
+    "id": "notepad",
+    "name": {
+     "en": "Notepad",
+     "uk": "Notepad"
+    },
+    "en": "A text editor in a window of Vikna, for texts up to 60 KB.",
+    "uk": "Блокнот у вікні Vikna для текстів до 60 КБ."
+   },
+   {
+    "id": "calc",
+    "name": {
+     "en": "Calculator",
+     "uk": "Calculator"
+    },
+    "en": "A calculator in a window of Vikna.",
+    "uk": "Калькулятор у вікні Vikna."
+   },
+   {
+    "id": "clock",
+    "name": {
+     "en": "Clock",
+     "uk": "Clock"
+    },
+    "en": "A clock with the date in a window of Vikna.",
+    "uk": "Годинник із датою у вікні Vikna."
+   }
+  ]
+ },
+ {
   "id": "fun",
   "firm": "MidSoft",
   "level": 3,

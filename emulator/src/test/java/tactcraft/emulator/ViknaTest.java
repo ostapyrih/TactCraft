@@ -482,7 +482,7 @@ class ViknaTest {
         c.await("ouse", 20);
         c.run(20);
         c.type("copy vikna.com a:\r");
-        c.run(100);
+        c.await("=>> a:vikna.com\nB:", 60);  // the floppy stays in until all of it is read
         c.machine.insertFloppy(1, disk("software", fun.contains("720") ? FloppyType.F720K : drive, fun));
         c.type("set path=b:\\\r");
         c.run(20);

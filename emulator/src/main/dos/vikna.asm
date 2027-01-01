@@ -1,5 +1,5 @@
 ; VIKNA: a graphical shell for DOS. "Vikna" is Ukrainian for "windows".
-; There are two versions of it. Vikna 2.1 is for a 286: 16 colours with an EGA or VGA card, two with a CGA card, and
+; There are three versions of it. Pocket Vikna 1.0 is for a palmtop: two colours, and a pen in place of a mouse. Vikna 2.1 is for a 286: 16 colours with an EGA or VGA card, two with a CGA card, and
 ; characters on a green screen. Vikna 3.1 is for a 386 with a VGA card.
 ; Usage: VIKNA    F1 shows the keys. For a mouse start MOUSE before it.
 ;
@@ -14,7 +14,12 @@ org 100h
 %ifndef VERSION
 %define VERSION 2
 %endif
+%if VERSION = 1
+%define KEEP_ITEMS
+%define SELF 'Pocket Vikna'
+%else
 %define SELF 'Vikna'
+%endif
 %define SELF_NAME 'VIKNA'
 %define LEAVING 'This will end your Vikna session. Go to DOS?'
 %define PICTURES
@@ -46,10 +51,14 @@ ON_CGA      equ 1
 ON_EGA      equ 2
 ON_VGA      equ 3
 
+GAUGE       equ 2D0h        ; the battery of a palmtop, see BATTERY.ASM
+PEN         equ 2D8h        ; and its pen: always 9Eh, taps since the last look, x (2 bytes), y, 1 while it touches
+
 ZONES       equ 48
 CLICK_LINE  equ 200h        ; what a click means, besides keys
 CLICK_ITEM  equ 300h
 CLICK_NONE  equ 1FFh
+REMINDER    equ 1FEh        ; no click: something in DATEBOOK.TXT is due
 
 start:
     cld
@@ -68,7 +77,11 @@ start:
     mov byte [guest], 0
     mov byte [painter+3], 0
     mov byte [mouse], 0
+    mov byte [at_home], 0
     mov byte [zones], 0
+    call time_now
+    mov si, due_now
+    call set_checked
     call find_home
     call load_settings
     call open_screen
@@ -78,8 +91,15 @@ start:
 main:
     call draw_all
     call flush
+    mov byte [at_home], 1
     call get_key
+    mov byte [at_home], 0
+    cmp ax, REMINDER
+    je .remind
     call obey
+    jmp main
+.remind:
+    call remind
     jmp main
 
 ; ---- The first picture. A key or three seconds end it. ----
@@ -105,9 +125,11 @@ splash:
     jmp .line
 .written:
     call flush
+%if VERSION > 1
     cmp byte [kind], ON_EGA
     jb .wait
     call draw_window
+%endif
 .wait:
     push ds
     mov ax, 40h
@@ -134,6 +156,7 @@ splash:
 .done:
     jmp forget_screen
 
+%if VERSION > 1
 draw_window:                 ; a window with four coloured panes
     push es
     mov es, [screen]
@@ -187,7 +210,17 @@ panes:                      ; colour, line, byte, width, height
     dw 7, 112, 38, 1, 16, 7, 112, 41, 1, 16         ; handles
     dw 0FFFFh
 
+%endif
+
 check_computer:
+%if VERSION = 1
+    mov dx, GAUGE
+    in al, dx
+    cmp al, 0B7h
+    mov dx, text_old
+    jne refuse
+    ret
+%else
     pushf
     pop ax
     and ax, 0FFFh
@@ -216,6 +249,7 @@ check_computer:
     jne refuse
 %endif
     ret
+%endif
 refuse:
     mov ah, 9
     int 21h
@@ -242,9 +276,17 @@ get_key:                    ; AX = the character, or 100h + the number of a key 
     add [last_look], ax
     cmp byte [guest], 0     ; that is no place for a clock
     jne get_key
+%if VERSION = 1
+    call draw_battery
+%endif
     call draw_clock
     call flush
-    jmp get_key
+    cmp byte [at_home], 0   ; not in the middle of something else
+    je get_key
+    call look_for_dates
+    jc get_key
+    mov ax, REMINDER
+    ret
 .key:
     xor ah, ah
     int 16h
@@ -302,6 +344,16 @@ go_down:
     jmp go
 click_item:                 ; the second click opens it
     sub ax, CLICK_ITEM
+%if VERSION = 1             ; the first one on the desktop, and in a folder any on what is chosen
+    cmp ax, [chosen]
+    je .tapped
+    call choose
+    cmp byte [in_folder], 0
+    je .tapped
+    ret
+.tapped:
+    jmp open_item
+%else
     mov bx, [last_click]
     push ds
     mov dx, 40h
@@ -322,6 +374,7 @@ click_item:                 ; the second click opens it
 .open:
     sub word [last_click], 10
     jmp open_item
+%endif
 
 ; ---- Menus ----
 
@@ -525,6 +578,9 @@ draw_all:
     cmp bx, menus.end-menus
     jb .menu
     mov byte [style], MENU
+%if VERSION = 1
+    call draw_battery
+%endif
     call draw_clock
     mov byte [style], PAPER
     cmp byte [in_folder], 0
@@ -583,8 +639,34 @@ draw_all:
     mov ax, STATUS*256+' '
     rep stosw
     pop di
+%if VERSION = 1             ; buttons for the pen
+    mov dh, [last_row]
+    mov dl, 1
+.tool:
+    mov cx, [si]
+    jcxz .tools_done
+    inc si
+    inc si
+    call locate
+    push di
+    mov ah, INK
+    call put
+    mov bx, di
+    pop di
+    push dx
+    sub bx, di
+    shr bx, 1
+    mov bh, 1
+    call zone
+    pop dx
+    add dl, bl
+    inc dx
+    jmp .tool
+.tools_done:
+%else
     mov ah, STATUS
     call put
+%endif
     mov ax, COLUMNS
     mul word [rows]
     mov [items_left], ax
@@ -628,7 +710,7 @@ draw_item:                  ; AX = number, DX = where
     cmp ax, [chosen]
     jne .plain
     mov ch, INK
-%if VERSION = 2
+%if VERSION < 3
     mov cl, TILE+INK
 %endif
 .plain:
@@ -808,6 +890,18 @@ open_screen:
     mov byte [last_row], 24
     mov word [rows], 4
     mov word [cell_count], 80*25
+%if VERSION = 1
+    mov byte [kind], ON_CGA
+    mov word [screen], 0B800h
+    mov word [draw_cell], flush_pixels
+    mov word [colours], colours_cga
+    mov word [height], 8
+    mov ax, 6
+    int 10h
+    mov dx, 3D9h
+    mov al, 0Fh
+    out dx, al
+%else
 %if VERSION = 2
     mov byte [kind], ON_TEXT
     mov word [screen], 0B000h
@@ -865,10 +959,14 @@ open_screen:
     mov [letters], ax
     mov [letters+2], es
     pop es
+%endif
 .cleared:
     mov ah, 1               ; no cursor
     mov cx, 2000h
     int 10h
+%if VERSION = 1
+    jmp forget_screen
+%else
     mov ax, 3533h           ; is there a driver for a mouse?
     push es
     int 21h
@@ -894,6 +992,7 @@ open_screen:
     mov [pointer_y], dx
 .forget:
     jmp forget_screen
+%endif
 
 close_screen:               ; back to a clean text screen
     mov byte [pointing], 0
@@ -906,8 +1005,18 @@ close_screen:               ; back to a clean text screen
     int 10h
     ret
 
-%if VERSION = 2
+%if VERSION < 3
 flush_pixels:
+    mov cl, ah
+    and cl, 15
+    cmp cl, CANVAS
+    jne .ours
+    push ds                 ; the program draws this one
+    call far [painter]
+    pop ds
+    cld
+    ret
+.ours:
     push ax
     mov ax, bx              ; row * 320 + column
     mov bl, 80
@@ -979,6 +1088,7 @@ flush_pixels:
     ret
 %endif
 
+%if VERSION > 1
 flush_planes:               ; AX = cell, BX = its number
     mov [cell], ax
     test ah, TILE
@@ -1243,6 +1353,8 @@ draw_edges:                 ; AH: 10h light above, 20h light at the left, 40h da
     out dx, ax
     ret
 
+%endif
+
 ; ---- The mouse ----
 
 no_zones:
@@ -1297,6 +1409,16 @@ button_done:                ; a button was drawn from DI to BX, at DX. It means 
     ret
 
 look_at_mouse:              ; AX = what a click means. Carry when there was none.
+%if VERSION = 1
+    cmp word [button], 0    ; a pen has only one
+    jne .none
+    mov dx, PEN+1
+    in al, dx
+    mov [clicks], al
+    test al, al
+    jz .none
+    call pen_at
+%else
     cmp byte [mouse], 0
     je .none
     mov ax, 3
@@ -1319,6 +1441,7 @@ look_at_mouse:              ; AX = what a click means. Carry when there was none
     mov [clicks], bl
     test bx, bx
     jz .none
+%endif
     mov ax, dx
     div byte [height]
     mov dh, al
@@ -1358,6 +1481,9 @@ look_at_mouse:              ; AX = what a click means. Carry when there was none
     ret
 
 pointer_off:                ; draws what was there
+%if VERSION = 1
+    ret
+%else
     cmp byte [pointing], 0
     je look_at_mouse.none
     mov byte [pointing], 0
@@ -1390,6 +1516,76 @@ pointer_off:                ; draws what was there
     pop es
     ret
 
+%endif
+
+%if VERSION = 1
+pointer_on:
+    ret
+
+pen_at:                     ; CX, DX = where the pen is or was
+    mov dx, PEN+2
+    in al, dx
+    mov cl, al
+    inc dx
+    in al, dx
+    mov ch, al
+    inc dx
+    in al, dx
+    xor ah, ah
+    mov dx, ax
+    ret
+
+draw_battery:               ; five blocks and the percentage, in the menu bar. Keeps nothing.
+    mov dx, 47
+    call locate
+    mov dx, GAUGE+1
+    in al, dx
+    mov [percent], al
+    inc dx
+    in al, dx
+    mov ah, al              ; bit 0 mains, 1 charging
+    push ax
+    mov al, [percent]
+    xor ah, ah
+    add ax, 10
+    mov bl, 20
+    div bl
+    mov bl, al
+    mov cx, 5
+.block:
+    mov ax, MENU*256+0DBh
+    test bl, bl
+    jz .empty
+    dec bx
+    jmp .store
+.empty:
+    mov al, 0B0h
+.store:
+    stosw
+    loop .block
+    inc di
+    inc di
+    mov al, [percent]
+    xor ah, ah
+    xor dx, dx
+    call put_number
+    mov ax, MENU*256+'%'
+    stosw
+    pop bx
+    mov al, ' '
+    test bh, 1
+    jz .plug
+    mov al, 0F0h            ; connected
+    test bh, 2
+    jz .plug
+    mov al, 18h             ; it fills up
+.plug:
+    stosw
+    mov al, ' '
+    stosw
+    stosw
+    ret
+%else
 pointer_cells:              ; BX = the first cell, CL = how many beside each other, CH = rows
     mov ax, [pointer_y]
     div byte [height]
@@ -1531,6 +1727,179 @@ pointer_on:
 
 arrow_black dw 8000h, 0C000h, 0A000h, 9000h, 8800h, 8400h, 8200h, 8100h, 8080h, 87C0h, 9200h, 0A900h, 0C900h, 0480h, 0480h, 0300h
 arrow_white dw 0, 0, 4000h, 6000h, 7000h, 7800h, 7C00h, 7E00h, 7F00h, 7800h, 6C00h, 4600h, 0600h, 0300h, 0300h, 0
+%endif
+
+; ---- Reminders: DATEBOOK.TXT next to Vikna has lines like "1993-05-14 12:30 Bread", see DATEBOOK.ASM ----
+
+DATE_SIZE   equ 16          ; "1993-05-14 12:30"
+
+time_now:                   ; `due_now` = the time as it is in that file
+    mov ah, 2Ah
+    int 21h
+    push dx
+    mov ax, cx
+    xor dx, dx
+    mov cx, 100
+    div cx
+    mov di, due_now
+    push dx
+    call .two
+    pop ax
+    call .two
+    inc di
+    pop dx
+    mov al, dh
+    call .two
+    inc di
+    mov al, dl
+    call .two
+    inc di
+    mov ah, 2Ch
+    int 21h
+    mov al, ch
+    call .two
+    inc di
+    mov al, cl
+.two:
+    aam
+    xchg al, ah
+    add ax, 3030h
+    stosw
+    ret
+
+set_checked:                ; the time at SI is the last one that was looked for, with all its lines
+    mov byte [due_shown], 255
+    mov di, due_checked
+    mov cx, DATE_SIZE/2
+    rep movsw
+    ret
+
+look_for_dates:             ; once a minute. No carry when something is due; its line is then in `due_text`.
+    push bx
+    push dx
+    push si
+    push di
+    push bp
+    call time_now
+    mov si, due_now
+    mov di, due_checked
+    mov cx, DATE_SIZE/2
+    repe cmpsw
+    jne .look
+    cmp byte [due_shown], 255
+    stc
+    je .done
+.look:
+    mov byte [due_same], 0
+    mov si, home
+    mov di, due_text
+    call add_text
+    mov si, name_dates
+    call add_text
+    mov byte [di], 0
+    mov dx, due_text
+    mov ax, 3D00h
+    int 21h
+    jc .none
+    mov bx, ax
+    xor bp, bp              ; letters in the line so far
+.read:
+    mov dx, due_letters
+    mov cx, DUE_LETTERS
+    mov ah, 3Fh
+    int 21h
+    jc .close
+    test ax, ax
+    jz .close
+    mov cx, ax
+    mov si, due_letters
+.letter:
+    lodsb
+    cmp al, 10
+    je .line
+    cmp al, ' '
+    jb .next
+    cmp bp, DUE_SIZE-1
+    jae .next
+    mov [ds:due_text+bp], al
+    inc bp
+.next:
+    loop .letter
+    jmp .read
+.line:
+    mov byte [ds:due_text+bp], 0
+    push cx
+    push si
+    cmp bp, DATE_SIZE
+    jbe .other
+    mov si, due_text        ; after the last look, and not after now
+    mov di, due_checked
+    mov cx, DATE_SIZE
+    repe cmpsb
+    jb .other
+    ja .later
+    mov al, [due_same]
+    inc byte [due_same]
+    cmp al, [due_shown]
+    jb .other
+.later:
+    mov si, due_text
+    mov di, due_now
+    mov cx, DATE_SIZE
+    repe cmpsb
+    ja .other
+    pop si
+    pop cx
+    mov ah, 3Eh
+    int 21h
+    mov si, due_text        ; more lines of this minute come next time
+    mov di, due_checked
+    mov cx, DATE_SIZE
+    repe cmpsb
+    je .same
+    mov si, due_text
+    call set_checked
+    mov byte [due_shown], 0
+.same:
+    inc byte [due_shown]
+    clc
+    jmp .done
+.other:
+    pop si
+    pop cx
+    xor bp, bp
+    jmp .next
+.close:
+    mov ah, 3Eh
+    int 21h
+.none:
+    mov si, due_now
+    call set_checked
+    stc
+.done:
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop bx
+    ret
+
+remind:                     ; beeps and shows `due_text`
+    mov cx, 3
+.beep:
+    push cx
+    mov ax, 0E07h
+    xor bx, bx
+    int 10h
+    pop cx
+    loop .beep
+    mov byte [due_text+DATE_SIZE+38], 0
+    mov si, due_text
+    mov di, due_letters
+    call add_text
+    mov byte [di], 0
+    mov si, due_letters
+    jmp message
 
 %include "vikapi.inc"
 
@@ -1563,7 +1932,21 @@ open_special:               ; BX = an entry of the desktop, AL = its type
     je .run
     mov al, 1
 .run:
+%ifdef KEEP_ITEMS
+    cmp byte [bx+I_ICON], ICON_NETWORK  ; REPO has this one, and may bring new programs
+    mov byte [keep_items], 1
+    jne .run_it
+    mov byte [keep_items], 0
+.run_it:
     call run_file
+    cmp byte [keep_items], 2
+    mov byte [keep_items], 0
+    jne .reload
+    ret
+.reload:
+%else
+    call run_file
+%endif
     call load_settings      ; REPO adds programs to the desktop
 .stay:
     jmp load_desktop
@@ -1831,7 +2214,11 @@ settings_name:              ; `program` = the path of VIKNA.INI
 
 load_settings:
     mov word [links_end], links
+%if VERSION = 1
+    mov byte [pattern], ' '
+%else
     mov byte [pattern], 0B1h
+%endif
     call settings_name
     mov dx, program
     mov ax, 3D00h
@@ -1929,7 +2316,7 @@ MENUS       equ (menus.end-menus)/2
             db 'Copy a floppy...', 0, 0
             dw format_floppy
             db 'Format floppy...', 0, 0
-%if VERSION = 3
+%if VERSION <> 2
 .programs   db 15, ' Desktop ', 0, 2
 %else
 .programs   db 15, ' Desktop ', 0, 3
@@ -1976,6 +2363,8 @@ text_added  db 'It is on the desktop now.', 0
 title_desktop db 'Program Manager', 0
 title_folder db 'File Manager - ', 0
 title_help  db 'MidSoft Vikna 3.1', 0
+%elif VERSION = 1
+title_help  db 'MidSoft Pocket Vikna 1.0', 0
 %else
 title_help  db 'MidSoft Vikna 2.1', 0
 %endif
@@ -1983,6 +2372,11 @@ title_help  db 'MidSoft Vikna 2.1', 0
 splash_text db 33, 'MidSoft Vikna', 0
             db 34, 'Version 3.1', 0
             db 13, 'Copyright (C) 1990 MidSoft. Close them when it rains.', 0, 0
+%elif VERSION = 1
+title_folder db 'Files - ', 0
+splash_text db 30, 'MidSoft Pocket Vikna', 0
+            db 34, 'Version 1.0', 0
+            db 11, 'Copyright (C) 1991 MidSoft. Please do not lean out of the pocket.', 0, 0
 %else
 title_folder db 'MID-DOS Executive - ', 0
 splash_text db 33, 'MidSoft Vikna', 0
@@ -1990,15 +2384,46 @@ splash_text db 33, 'MidSoft Vikna', 0
             db 14, 'Copyright (C) 1988 MidSoft. No windows were broken.', 0, 0
 %endif
 text_close  db ' ', 0FEh, ' ', 0
+%if VERSION = 1
+hint_desktop dw 13Bh
+            db ' F1 Help ', 0
+            dw 13Ch
+            db ' F2 Run ', 0
+            dw 143h
+            db ' F9 Look again ', 0
+            dw 144h
+            db ' F10 Menu ', 0
+            dw 12Dh
+            db ' Alt+X DOS ', 0, 0, 0
+hint_folder dw 27
+            db ' Esc Desktop ', 0
+            dw 8
+            db ' <- Out ', 0
+            dw ' '
+            db ' Mark ', 0
+            dw 13Fh
+            db ' F5 Copy ', 0
+            dw 140h
+            db ' F6 Move ', 0
+            dw 142h
+            db ' F8 Delete ', 0
+            dw 144h
+            db ' F10 Menu ', 0, 0, 0
+%else
 hint_desktop db ' F1 Help   F10 Menu   Enter or two clicks: open', 0
 hint_folder db ' F1 Help  F5 Copy  F6 Move  F8 Delete  F10 Menu  Backspace Out  Esc Desktop', 0
+%endif
 text_little db 'Vikna needs more memory.', 13, 10, '$'
 %if VERSION = 3
 text_old    db 'Vikna 3.1 needs a 386. A 286 is happy with Vikna 2.1, and an XT with Otaman', 13, 10
             db 'Commander.', 13, 10, '$'
 text_no_vga db 'Vikna 3.1 needs a VGA card.', 13, 10, '$'
+%elif VERSION = 1
+text_old    db 'Pocket Vikna is for palmtops. This computer is happier with Vikna 2.1 or, when', 13, 10
+            db 'it is an XT, with Otaman Commander.', 13, 10, '$'
 %else
-text_old    db 'Vikna 2.1 needs a 286. For this computer there is Otaman Commander.', 13, 10, '$'
+text_old    db 'Vikna 2.1 needs a 286. For an XT there is Otaman Commander, for a palmtop', 13, 10
+            db 'Pocket Vikna.', 13, 10, '$'
 %endif
 help_text   db 'Arrows, PgUp, PgDn, Home, End   choose', 10
             db 'A letter                        next name that begins with it', 10
@@ -2013,8 +2438,19 @@ help_text   db 'Arrows, PgUp, PgDn, Home, End   choose', 10
             db 'F10 menu                        Alt+X  exit to DOS', 10, 10
             db 'Programs that Vikna finds next to itself or in PATH are on', 10
             db 'the desktop. File, "Add to desktop" puts others there.', 10
+%if VERSION = 1
+            db 'A click of your mouse on the display is a tap with the pen.', 0
+%else
             db 'For a mouse start MOUSE before Vikna.', 0
-%if VERSION = 3
+%endif
+%if VERSION = 1
+about_text  db 'MidSoft Pocket Vikna 1.0', 10, 10
+            db 'All the windows that fit into a jacket.', 10, 10
+            db 'Programs for Vikna run here as they are: the display has', 10
+            db 'two colours, the pen is the mouse. What you write into', 10
+            db 'the date book beeps when it is time.', 10, 10
+            db 'The source is on the floppy of Vikna 2.1.', 0
+%elif VERSION = 3
 about_text  db 'MidSoft Vikna 3.1', 10, 10
             db 'This product is licensed to:', 10
             db '    whoever has the floppy', 10, 10
@@ -2035,14 +2471,21 @@ about_text  db 'MidSoft Vikna 2.1', 10, 10
 colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 31h, 0F0h, 70h, 70h, 0, 0, 0, 0, 0FCh, 0F2h, 0, 0F9h
 %else
 colours_planes db 0F0h, 1Fh, 0F0h, 1Fh, 37h, 0F0h, 0F0h, 0B0h, 0, 0, 0, 0, 0FCh, 0F2h, 0, 0F9h
+%if VERSION = 1
+colours_cga db 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0FFh
+%else
 colours_cga db 0FFh, 0, 0FFh, 0, 0, 0FFh, 0FFh, 0, 0FFh, 0, 0FFh, 0, 0FFh, 0FFh, 0FFh, 0FFh
+%endif
 colours_text db 7, 70h, 7, 70h, 7, 7, 7, 70h, 7, 70h, 7, 70h, 7, 7, 7, 7
 %endif
 
 %include "shell.inc"
 %include "vikna.icn"
+%if VERSION > 1
 %include "vikna16.icn"
-%if VERSION = 2
+%endif
+name_dates  db 'DATEBOOK.TXT', 0
+%if VERSION < 3
 font:
     incbin "font_8x8.bin"
 %endif
@@ -2054,6 +2497,15 @@ button      dw 0            ; of the mouse
 click_at    dw 0
 clicks      db 0
 last_click  dw 0
+%ifdef KEEP_ITEMS
+keep_items  db 0
+%endif
+at_home     db 0            ; the desktop or a folder waits for a key
+percent     db 0
+due_now     db '2000-01-01 00:00'
+due_checked times DATE_SIZE db '0'
+due_shown   db 0            ; lines of the time `due_checked` that have been shown, 255 all
+due_same    db 0
 text_end:
 
 section .bss
@@ -2092,14 +2544,23 @@ zones       resb 1
 zone_list   resb ZONES*6
 title_buffer resb 13
 links       resb MAX_LINKS*PATH_SIZE
+DUE_SIZE    equ 96
+DUE_LETTERS equ 128
+due_text    resb DUE_SIZE+DATE_SIZE
+due_letters resb DUE_LETTERS
             resb 2048
 stack_top:
 ; From here on the memory belongs to other programs while they run.
 cells       resw MAX_CELLS
 shown       resw MAX_CELLS
+%ifndef KEEP_ITEMS
 guest_end:                  ; programs with windows leave the screen to us
+%endif
 order       resw MAX_ITEMS+1
 items       resb MAX_ITEMS*ITEM
+%ifdef KEEP_ITEMS
+guest_end:                  ; a palmtop has memory enough, but is slow to look for its programs again
+%endif
 copy_buffer resb COPY_SIZE
 memory_end:
             resb 0FF00h-(text_end-start)-(memory_end-bss_start) ; an error here: it got larger than 64 KB

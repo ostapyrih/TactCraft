@@ -49,7 +49,7 @@ class WindowProgramsTest {
         c.type("b:\rcls\r");
         c.await("B:\\>", 10);
         c.type("copy vikna.com a:\r");
-        c.run(100);
+        c.await("=>> a:vikna.com\nB:", 60);  // the floppy stays in until all of it is read
         c.machine.insertFloppy(1, floppy(FloppyType.F360K, software));
         c.type("set path=b:\\\r");
         c.run(20);
@@ -232,6 +232,7 @@ class WindowProgramsTest {
             press(c, ENTER);
             see(c, "It is in B:\\GAME10.");
             shot(c, "repo-installed");
+            run(40, c);  // Esc before the end of a command only stops the command
             press(c, ESC);
             see(c, "Editor");
         }

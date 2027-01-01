@@ -104,7 +104,7 @@ final class RemoteScreens {
                 NativeImage image = texture.getPixels();
                 for (int y = 0; y < height * repeat; y++) {
                     for (int x = 0; x < width; x++) {
-                        int dot = pixels[y / repeat * width + x], argb = crystals ? crystal(dot) : dot;
+                        int dot = pixels[y / repeat * width + x], argb = !crystals ? dot : crystal(frame.isGraphics() ? ~dot : dot);  // white paper stays light
                         int abgr = argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF;
                         image.setPixelRGBA(x, y, abgr);
                     }

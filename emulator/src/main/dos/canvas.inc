@@ -1,14 +1,106 @@
 ; A picture of 16 colours in a window of Vikna: COLUMNS bytes wide, LINES high, at `canvas`: four planes, blue first.
-; Needs an EGA or VGA card. Include it between code and data, after COLUMNS and LINES.
+; A CGA card shows it in black, white and dots between, and only every second line, because its points are that high.
+; Call canvas_measure first. Include it between code and data, after COLUMNS and LINES.
 ; Characters below CANVAS_CELL in the style VK_CANVAS are cells in that colour.
 
 CANVAS_CELL equ 80h
 PLANE       equ COLUMNS*LINES
 
+canvas_measure:             ; sets `canvas_lines`, the lines of the picture in one row of characters
+    mov ax, [vk_height]
+    cmp byte [vk_kind], 2
+    jae .set
+    shl ax, 1
+.set:
+    mov [canvas_lines], ax
+    ret
+canvas_lines dw 16
+
+canvas_cga:                 ; as below, for two colours
+    mov cx, bx
+    mov ch, al
+    mov ax, bx
+    mov cl, 80
+    div cl                  ; AL = row, AH = column
+    mov bl, ah
+    xor bh, bh
+    mov cl, al
+    xor ah, ah
+    push cx
+    mov cx, 320
+    mul cx
+    pop cx
+    add ax, bx
+    mov di, ax
+    cmp ch, CANVAS_CELL
+    jb .colour
+    mov al, cl
+    sub al, [canvas_at+1]
+    mul byte [canvas_lines]
+    mov dx, COLUMNS
+    mul dx
+    sub bl, [canvas_at]
+    add ax, bx
+    add ax, canvas
+    mov si, ax
+    mov cx, 8
+.line:                      ; the darker one of two lines
+    mov ah, [si+PLANE]
+    mov al, [si+PLANE*3]
+    call .shade
+    mov dl, al
+    mov ah, [si+COLUMNS+PLANE]
+    mov al, [si+COLUMNS+PLANE*3]
+    call .shade
+    and al, dl
+    call .store
+    add si, COLUMNS*2
+    loop .line
+    retf
+.colour:
+    mov bl, ch
+    mov cx, 8
+.fill:
+    xor ax, ax
+    test bl, 8              ; bright
+    jz .dark
+    dec al
+.dark:
+    test bl, 2              ; green
+    jz .shown
+    dec ah
+.shown:
+    call .shade
+    call .store
+    loop .fill
+    retf
+.store:                     ; AL to the next line of the screen
+    mov [es:di], al
+    xor di, 2000h
+    test di, 2000h
+    jnz .same
+    add di, 80
+.same:
+    ret
+.shade:                     ; AL = points that are bright, AH = green: both white, one of them every second point
+    mov dh, al
+    xor dh, ah
+    and al, ah
+    mov ah, 55h
+    test cl, 1
+    jz .dots
+    mov ah, 0AAh
+.dots:
+    and dh, ah
+    or al, dh
+    ret
+
 canvas_painter:             ; called by Vikna
     push cs
     pop ds
     cld
+    cmp byte [vk_kind], 2
+    jb canvas_cga
     mov ch, al
     mov ax, bx
     mov cl, 80

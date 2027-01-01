@@ -36,6 +36,25 @@ public final class PalmtopTests {
         return (PalmtopBlockEntity) test.getLevel().getBlockEntity(pos);
     }
 
+    /** When these palmtops were first seen with windows. */
+    private static final java.util.Map<PalmtopBlockEntity, Long> WINDOWS = new java.util.WeakHashMap<>();
+
+    /** Waits for DOS: new palmtops begin with windows, and Alt+X leaves them. */
+    static void seeDos(GameTestHelper test, PalmtopBlockEntity... palmtops) {
+        for (PalmtopBlockEntity palmtop : palmtops) {
+            if (TestComputer.isGraphics(palmtop)) {
+                switch ((int) ((test.getTick() - WINDOWS.computeIfAbsent(palmtop, p -> test.getTick())) % 600)) {
+                    case 240 -> ComputerTests.type(palmtop, 0x38, 0x2D, 0xAD, 0xB8);  // the desktop is complete
+                    case 300 -> ComputerTests.type(palmtop, "y");
+                    default -> { }
+                }
+            }
+        }
+        for (PalmtopBlockEntity palmtop : palmtops) {
+            see(test, palmtop, "C:\\>");
+        }
+    }
+
     private static void click(GameTestHelper test, Player player, PalmtopBlockEntity palmtop) {
         BlockPos pos = palmtop.getBlockPos();
         var state = test.getLevel().getBlockState(pos);
@@ -60,7 +79,13 @@ public final class PalmtopTests {
                     test.assertTrue(first.isOn(), "off");
                     test.assertBlockProperty(FIRST, PalmtopBlock.OPEN, true);
                 })
-                .thenWaitUntil(() -> see(test, first, "C:\\>"))
+                .thenWaitUntil(() -> test.assertTrue(TestComputer.isGraphics(first), "no windows"))
+                .thenIdle(200)
+                .thenExecute(() -> {  // "DOS prompt" on the desktop
+                    first.pen(264, 36, true);
+                    first.pen(264, 36, false);
+                })
+                .thenWaitUntil(() -> see(test, first, ">"))
                 .thenExecute(() -> type(first, "echo pocket"))
                 .thenWaitUntil(() -> see(test, first, "echo pocket"))
                 .thenExecute(() -> {
@@ -103,10 +128,7 @@ public final class PalmtopTests {
         click(test, player, both[1]);
         test.assertTrue(both[0].serial().cable(0) != null && player.getMainHandItem().isEmpty(), "no cable");
         test.startSequence()
-                .thenWaitUntil(() -> {
-                    see(test, both[0], "C:\\>");
-                    see(test, both[1], "C:\\>");
-                })
+                .thenWaitUntil(() -> seeDos(test, both))
                 .thenExecute(() -> {
                     type(both[0], "term\r");
                     type(both[1], "term\r");
@@ -125,7 +147,7 @@ public final class PalmtopTests {
                 .thenSucceed();
     }
 
-    /** About two hours of play on the battery and half an hour at an adapter for 12 V. */
+    /** About two hours of play on the battery and as long at an adapter for 12 V. */
     @GameTest(template = "empty", timeoutTicks = 400, batch = "palmtopPower")
     public static void batteryLastsForTwoHours(GameTestHelper test) {
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
@@ -143,7 +165,7 @@ public final class PalmtopTests {
                 battery.fill(item, battery.wantedWatts(item), 1200 / PalmtopBlockEntity.SLOWER);
             }
             tactcraft.mod.TactCraft.LOG.info("The palmtop runs for {} minutes and charges in {}", minutes, charging);
-            test.assertTrue(charging > 15 && charging < 45, "it charges in " + charging + " minutes");
+            test.assertTrue(charging > 90 && charging < 150, "it charges in " + charging + " minutes");
             Rechargeable.drain(item, Rechargeable.charge(item) / 2, 72_000);
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, item);

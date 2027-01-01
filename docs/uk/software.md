@@ -22,6 +22,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | [оболонка](#оболонки) для XT, без миші |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |
 | {% include i.html id="floppy_1440k_vikna3" %} | MidSoft | 4 | 16 | [оболонка](#оболонки) для 386 і драйвер миші |
+| {% include i.html id="memory_card_pocket" %} | MidSoft | 2 | 8 | [вікна](palmtop.html#кишенькова-vikna) для старого кишенькового комп'ютера; на новому вже є |
 | {% include i.html id="floppy_1200k_fun" %} | MidSoft | 3 | 8 | блокнот, малювалка, калькулятор, годинник, пасьянс, сапер; [лише для Vikna](#програми-для-vikna) |
 | {% include i.html id="floppy_1200k_workgroups" %} | MidSoft | 4 | 13 | сусідні комп'ютери піктограмами, їхні файли й чат; [лише для Vikna](#програми-для-vikna) |
 | {% include i.html id="floppy_360k_dev" %} | Borshland | 2 | 9 | `BASIC`, асемблер, приклади, `EDIT`, `REPO` |

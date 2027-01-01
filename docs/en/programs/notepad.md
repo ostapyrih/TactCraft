@@ -1,7 +1,7 @@
 ---
 heading: "Notepad"
 description: "A text editor in a window of Vikna, for texts up to 60 KB."
-floppies: [fun]
+floppies: [fun, pocket]
 run: "notepad"
 guides: [software]
 programs: [edit, vikna]

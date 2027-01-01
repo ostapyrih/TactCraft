@@ -7,7 +7,7 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 
 ![A palmtop and a telephone in its cradle](../images/palmtop.png)
 
-1. Put it on a block and click it with an empty hand: the lid opens and DOS starts by itself.
+1. Put it on a block and click it with an empty hand: the lid opens, and [Pocket Vikna](#pocket-vikna) appears in a moment.
 2. **Power**, at the right of the screen, puts it to sleep.
 3. <kbd>Shift</kbd> **+ use** with an empty hand takes it along.
 
@@ -16,7 +16,7 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 | Question | Answer |
 |---|---|
 | Battery | built in, enough for about **2 hours** of play. The command `BATTERY` tells how much is left |
-| Charging | from an [adapter for 12 V](#charging), about **20 minutes**. It does not fit into the charger |
+| Charging | from an [adapter for 12 V](#charging), about **2 hours**. It does not fit into the charger |
 | How to bring programs | on a [memory card](#memory-cards), with the [portable floppy drive](#portable-floppy-drive) or [by cable from another computer](#the-drives-of-another-computer) |
 
 **Which drive is which:**
@@ -26,6 +26,19 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 | `A:` | the [memory card](#memory-cards) |
 | `C:` | its own disk, which starts DOS |
 | `D:` | the [portable floppy drive](#portable-floppy-drive) or the [disk of another computer](#the-drives-of-another-computer) |
+
+## Pocket Vikna
+
+![Pocket Vikna](../images/pocket-vikna.png)
+
+{% include p.html id="pocket_vikna" %} is a desktop with icons. **Click right on the display**, as with a pen, or use the arrows and <kbd>Enter</kbd>.
+
+- The battery and the time are at the top.
+- It comes with a [date book](programs/datebook.html) that reminds you, a [phone book](programs/phones.html), a notepad, a calculator and a clock.
+- Programs that you install from floppies appear as icons by themselves.
+- <kbd>Alt</kbd>+<kbd>X</kbd> leaves it for DOS, and `vikna` opens it again.
+
+**Is your palmtop older than version 0.19.2?** Buy the {% include i.html id="memory_card_pocket" text="Pocket Vikna card" %} from a programmer of MidSoft, put it in, type `a:`, then `install`.
 
 ## Charging
 
