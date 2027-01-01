@@ -107,6 +107,9 @@ public final class ClientDemo {
                 } else if (SHOW.equals("archive")) {
                     server(ClientDemo::buildArchive);
                     step = 1399;
+                } else if (SHOW.equals("foreign")) {
+                    server(ClientDemo::buildForeign);
+                    step = 1699;
                 } else if (SHOW.equals("rack")) {
                     server(ClientDemo::buildRack);
                     step = 1299;
@@ -128,6 +131,15 @@ public final class ClientDemo {
                 } else {
                     server(ClientDemo::build);
                 }
+            });
+            case 1700 -> when(true, 60, () -> {
+                mc.options.hideGui = true;
+                mc.options.fov().set(60);
+                server(level -> at(level, SERVERS.getX() - 1.5, -60.3, SERVERS.getZ() + 4, 180, 15));
+            });
+            case 1701 -> when(true, 60, () -> {
+                shoot("foreign");
+                mc.stop();
             });
             case 1600 -> wait = StepsDemo.next(SHOW);
             // The cross-hair on each socket and card at the back
@@ -1087,6 +1099,20 @@ public final class ClientDemo {
     }
 
     /** Three servers in a rack with a switch, and a monitor and a hub outside. */
+    /** Blocks of another mod at a radio modem, at a computer and at a telephone modem. */
+    private static void buildForeign(ServerLevel level) {
+        TestComputer.build(level, SERVERS, Direction.NORTH, tactcraft.mod.computer.CaseType.TOWER);
+        for (int i = 0; i < 3; i++) {
+            BlockPos shop = SERVERS.west(1 + 2 * i);
+            level.setBlockAndUpdate(shop, ForeignShop.block.defaultBlockState());
+            if (i > 0) {
+                level.setBlockAndUpdate(shop.west(), (i == 1 ? Registry.RADIO_MODEM : Registry.PHONE_MODEM).get().defaultBlockState());
+            }
+            SerialPeer other = SerialPeer.of(level.getBlockEntity(i == 0 ? SERVERS : shop.west())), here = SerialPeer.of(level.getBlockEntity(shop));
+            SerialPeer.connect(other, other.free(), here, 0);
+        }
+    }
+
     private static void buildRack(ServerLevel level) {
         level.setDayTime(6000);
         ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();

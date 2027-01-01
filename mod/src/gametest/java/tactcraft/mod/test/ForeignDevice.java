@@ -29,7 +29,7 @@ import tactcraft.api.SerialHost;
 import tactcraft.api.SerialSocket;
 import tactcraft.api.SocketPlace;
 
-/** A block as another mod would make it, with a serial port and two network sockets. It uses nothing but the API. */
+/** A block as another mod would make it, whose own model shows a serial port and two network sockets. It uses nothing but the API. */
 @EventBusSubscriber(modid = "tactcraft", bus = EventBusSubscriber.Bus.MOD)
 final class ForeignDevice extends BlockEntity implements SerialHost, EthernetHost {
     static final double SERIAL_X = 3, FIRST_X = 8, SECOND_X = 13, HEIGHT = 4;

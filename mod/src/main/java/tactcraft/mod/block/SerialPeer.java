@@ -18,6 +18,9 @@ public interface SerialPeer {
     /** The cable that fits, or null when any does, as at a computer. */
     default DeferredItem<Item> cableItem() { return Registry.SERIAL_CABLE; }
 
+    /** Whether it only answers. Two of those have nothing to say to each other. */
+    default boolean isService() { return false; }
+
     BlockPos position();
 
     boolean hasPorts();

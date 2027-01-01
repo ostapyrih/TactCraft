@@ -38,7 +38,14 @@ public interface EthernetSockets {
         default void cablesChanged() { }
     }
 
-    /** @param places one for each socket, up to {@link #MOST} */
+    /**
+     * The mod places the sockets on the back of the block and draws them. The block entity has to be an {@link EthernetHost}.
+     *
+     * @param count up to {@link #MOST}
+     */
+    static EthernetSockets create(BlockEntity owner, int count, Device device) { return new ForeignEthernet(owner, count, device); }
+
+    /** For a block whose own model shows the sockets. @param places one for each socket, up to {@link #MOST} */
     static EthernetSockets create(BlockEntity owner, List<SocketPlace> places, Device device) { return new ForeignEthernet(owner, places, device); }
 
     List<SocketPlace> places();

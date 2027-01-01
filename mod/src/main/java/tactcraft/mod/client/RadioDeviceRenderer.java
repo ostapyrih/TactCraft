@@ -20,6 +20,7 @@ class RadioDeviceRenderer<T extends RadioDeviceBlockEntity> implements BlockEnti
 
     @Override
     public void render(T device, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        SerialCables.drawToForeign(device, pose, buffers);
         Direction facing = device.getBlockState().getValue(HorizontalDirectionalBlock.FACING), back = facing.getOpposite();
         for (int i = 0; i < device.sockets().size(); i++) {
             BlockPos antenna = device.antennaPos(i);
@@ -55,6 +56,6 @@ class RadioDeviceRenderer<T extends RadioDeviceBlockEntity> implements BlockEnti
                 box = box.minmax(new AABB(device.antennaPos(i)));
             }
         }
-        return box;
+        return SerialCables.box(device, box);
     }
 }

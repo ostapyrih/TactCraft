@@ -2,6 +2,7 @@ package tactcraft.mod.ethernet;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,36 +15,54 @@ import tactcraft.api.SocketPlace;
 import tactcraft.emulator.EthernetFrame;
 import tactcraft.mod.Registry;
 import tactcraft.mod.block.Cables;
+import tactcraft.mod.block.SocketLayout;
 import tactcraft.mod.ethernet.Coax.Node;
 import tactcraft.mod.ethernet.Coax.State;
 
 /** The network sockets of a block of another mod. */
 public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
     private final BlockEntity owner;
+    /** Null when the layout finds them. */
     private final List<SocketPlace> places;
+    private final SocketLayout layout;
+    private final int count;
     private final Device device;
     private final long[] received, sent;
     /** Frames of this tick, so that two devices that answer at once do not call each other for ever. */
     private final List<List<byte[]>> waiting = new ArrayList<>();
 
-    public ForeignEthernet(BlockEntity owner, List<SocketPlace> places, Device device) {
-        if (places.isEmpty() || places.size() > MOST) {
-            throw new IllegalArgumentException(places.size() + " sockets");
+    public ForeignEthernet(BlockEntity owner, int count, Device device) { this(owner, count, null, device); }
+
+    public ForeignEthernet(BlockEntity owner, List<SocketPlace> places, Device device) { this(owner, places.size(), List.copyOf(places), device); }
+
+    private ForeignEthernet(BlockEntity owner, int count, List<SocketPlace> places, Device device) {
+        if (count < 1 || count > MOST) {
+            throw new IllegalArgumentException(count + " sockets");
         }
         this.owner = owner;
-        this.places = List.copyOf(places);
+        this.count = count;
+        this.places = places;
         this.device = device;
-        received = new long[places.size()];
-        sent = new long[places.size()];
-        places.forEach(place -> waiting.add(new ArrayList<>()));
+        layout = places == null ? new SocketLayout(owner) : null;
+        received = new long[count];
+        sent = new long[count];
+        for (int i = 0; i < count; i++) {
+            waiting.add(new ArrayList<>());
+        }
     }
+
+    public boolean isPlacedByLayout() { return layout != null; }
+
+    public int count() { return count; }
 
     private TwistedPairs pairs() { return TwistedPairs.of((ServerLevel) owner.getLevel()); }
 
     private State state(int socket) { return pairs().other(node(socket)) == null ? State.NO_TEE : pairs().state(node(socket)); }
 
     @Override
-    public List<SocketPlace> places() { return places; }
+    public List<SocketPlace> places() {
+        return places != null ? places : IntStream.range(0, count).mapToObj(i -> layout.place(SocketLayout.Kind.RJ45, i)).toList();
+    }
 
     @Override
     public Link link(int socket) {
@@ -88,9 +107,10 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
         if (!cable && !stack.is(Registry.SCREWDRIVER.get())) {
             return false;
         }
+        List<SocketPlace> places = places();
         int nearest = 0;
-        for (int i = 1; i < places.size(); i++) {
-            nearest = distance(where, i) < distance(where, nearest) ? i : nearest;
+        for (int i = 1; i < count; i++) {
+            nearest = distance(where, places.get(i)) < distance(where, places.get(nearest)) ? i : nearest;
         }
         if (cable) {
             NetworkCabling.use(player, stack, this, nearest);
@@ -98,13 +118,13 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
         return cable || NetworkCabling.unscrew(player, this, nearest);
     }
 
-    private double distance(Vec3 where, int socket) {
-        return where.distanceToSqr(Vec3.atLowerCornerOf(owner.getBlockPos()).add(places.get(socket).at(owner.getBlockState())));
+    private double distance(Vec3 where, SocketPlace socket) {
+        return where.distanceToSqr(Vec3.atLowerCornerOf(owner.getBlockPos()).add(socket.at(owner.getBlockState())));
     }
 
     @Override
     public void tick() {
-        for (int i = 0; i < places.size(); i++) {
+        for (int i = 0; i < count; i++) {
             List<byte[]> frames = waiting.get(i);
             if (!frames.isEmpty()) {
                 waiting.set(i, new ArrayList<>());
@@ -117,7 +137,7 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
 
     @Override
     public void remove() {
-        for (int i = 0; i < places.size(); i++) {
+        for (int i = 0; i < count; i++) {
             if (pairs().pull(node(i))) {
                 Cables.drop(owner.getLevel(), owner.getBlockPos(), Registry.NETWORK_UTP_CABLE);
             }
@@ -147,7 +167,7 @@ public final class ForeignEthernet implements EthernetSockets, NetworkDevice {
     public boolean hasBnc(int port) { return false; }
 
     @Override
-    public boolean hasRj45(int port) { return port >= 0 && port < places.size(); }
+    public boolean hasRj45(int port) { return port >= 0 && port < count; }
 
     @Override
     public void cablesChanged() { device.cablesChanged(); }

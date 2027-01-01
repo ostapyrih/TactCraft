@@ -173,6 +173,140 @@ public final class ApiTests {
                 .thenSucceed();
     }
 
+    private static ForeignShop shop(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, ForeignShop.block.defaultBlockState());
+        return (ForeignShop) level.getBlockEntity(pos);
+    }
+
+    private static void cable(GameTestHelper test, ServerPlayer player, BlockPos from, BlockPos to) {
+        hold(player, Registry.SERIAL_CABLE);
+        click(player, from, Direction.SOUTH, 0.2);
+        click(player, to, Direction.SOUTH, 0.2);
+        test.assertTrue(player.getMainHandItem().isEmpty(), "no serial cable");
+    }
+
+    private static net.minecraft.gametest.framework.GameTestSequence comm(GameTestHelper test, ServerPlayer player, PcCaseBlockEntity pc) {
+        return test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(pc.mains().isPresent(), "no power"))
+                .thenExecute(() -> pc.togglePower(player))
+                .thenWaitUntil(() -> see(test, pc, "Press any key"))
+                .thenExecute(() -> type(pc, 0x01, 0x81))
+                .thenWaitUntil(() -> see(test, pc, "A:\\>"))
+                .thenExecute(() -> PhoneTests.startSecondDrive(pc, "comm"))
+                .thenWaitUntil(() -> see(test, pc, "Alt+R receive file"));
+    }
+
+    /** The mod puts the sockets on the back of a block, next to each other, whatever way it looks. */
+    @GameTest(template = "empty")
+    public static void socketsFindTheirPlace(GameTestHelper test) {
+        ForeignShop shop = shop(test.getLevel(), test.absolutePos(ComputerTests.POS));
+        var serial = shop.serialSocket().place();
+        var network = shop.ethernetSockets().places();
+        test.assertTrue(network.size() == 2 && serial.z() > 16 && serial.z() < 16.5 && serial.y() == 3 && network.get(0).y() == 3, "places: " + serial + network);
+        test.assertTrue(serial.x() > network.get(0).x() + 1.7 && network.get(0).x() > network.get(1).x() + 1.3, "in a row: " + serial + network);
+        test.assertTrue(Math.abs(serial.x() + 1.1 + network.get(1).x() - 0.65 - 16) < 0.01, "in the middle");
+        test.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void foreignTextAtACable(GameTestHelper test) {
+        BlockPos at = test.absolutePos(ComputerTests.POS);
+        ServerPlayer player = enter(test);
+        PcCaseBlockEntity pc = PhoneTests.computer(player, at, Registry.FLOPPY_COMM);
+        ForeignShop shop = shop(test.getLevel(), at.west());
+        cable(test, player, at.west(), at);
+        comm(test, player, pc)
+                .thenIdle(20)
+                .thenExecute(() -> type(pc, "5 iron\r"))
+                .thenWaitUntil(() -> see(test, pc, "Welcome to the shop"))
+                .thenWaitUntil(() -> see(test, pc, "Ordered: 5 iron"))
+                .thenExecute(() -> {
+                    test.assertTrue(shop.heard.equals(List.of("+CABLE null", "5 iron")), "heard: " + shop.heard);
+                    hold(player, Registry.SCREWDRIVER);
+                    click(player, at.west(), Direction.SOUTH, 0.2);
+                    test.assertTrue(shop.heard.getLast().equals("-") && !((tactcraft.api.TextSocket) shop.serialSocket()).isBusy(), "nobody is there any more");
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void foreignTextOnTheTelephone(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS), upper = at.above(2), top = at.above(4);
+        ServerPlayer player = enter(test);
+        PcCaseBlockEntity pbx = PhoneTests.computer(player, at, Registry.FLOPPY_PBX), pc = PhoneTests.computer(player, upper, Registry.FLOPPY_COMM);
+        ForeignShop shop = shop(level, top);
+        var exchange = PhoneTests.exchange(player, at.west());
+        var calling = PhoneTests.modem(player, upper.west(), exchange, 0);
+        var answering = PhoneTests.modem(player, top.west(), exchange, 1);
+        if (TestPower.exists()) {
+            TestPower.unplug(level, at, Direction.NORTH, 1);
+            TestPower.plugIn(level, at, Direction.NORTH, 1, exchange.getBlockPos());
+            TestPower.unplug(level, upper, Direction.NORTH, 1);
+            TestPower.plugIn(level, upper, Direction.NORTH, 1, calling.getBlockPos());
+            TestPower.connect(level, top, Direction.NORTH, answering.getBlockPos());
+        }
+        cable(test, player, exchange.getBlockPos(), at);
+        cable(test, player, calling.getBlockPos(), upper);
+        cable(test, player, answering.getBlockPos(), top);
+        ArchiveTests.start(test, player, pbx, "pbx");
+        comm(test, player, pc)
+                .thenWaitUntil(() -> see(test, pbx, "The exchange is ready"))
+                .thenIdle(120)  // the shop prepares its modem
+                .thenExecute(() -> type(pc, "atdt102\r"))
+                .thenWaitUntil(() -> see(test, pc, "Welcome to the shop"))
+                .thenExecute(() -> type(pc, "5 iron\r"))
+                .thenWaitUntil(() -> see(test, pc, "Ordered: 5 iron"))
+                .thenExecute(() -> type(pc, "bye\r"))
+                .thenWaitUntil(() -> see(test, pc, "Come again"))
+                .thenWaitUntil(() -> see(test, pc, "NO CARRIER"))
+                .thenExecute(() -> {
+                    test.assertTrue(shop.heard.equals(List.of("+TELEPHONE null", "5 iron", "bye")) && !answering.hasCarrier(), "heard: " + shop.heard);
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 12_000)
+    public static void foreignTextOnTheAir(GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos at = test.absolutePos(ComputerTests.POS), upper = at.above(2);
+        ServerPlayer player = enter(test);
+        PcCaseBlockEntity pc = PhoneTests.computer(player, at, Registry.FLOPPY_COMM);
+        ForeignShop shop = shop(level, upper);
+        for (BlockPos host : new BlockPos[] {at, upper}) {
+            BlockPos box = host.west(), antenna = host.west(2);
+            level.setBlockAndUpdate(box, Registry.RADIO_MODEM.get().defaultBlockState());
+            level.setBlockAndUpdate(antenna, Registry.ANTENNA_WHIP.get().defaultBlockState());
+            if (TestPower.exists()) {
+                if (host.equals(at)) {
+                    TestPower.unplug(level, at, Direction.NORTH, 1);
+                    TestPower.plugIn(level, host, Direction.NORTH, 1, box);
+                } else {
+                    TestPower.connect(level, upper, Direction.NORTH, box);
+                }
+            }
+            cable(test, player, box, host);
+            hold(player, Registry.COAX_CABLE);
+            click(player, antenna, Direction.UP, 0.2);
+            click(player, box, Direction.UP, 0.2);
+        }
+        comm(test, player, pc)
+                .thenExecute(() -> type(pc, "mycall ivan\r"))
+                .thenWaitUntil(() -> see(test, pc, "OK"))
+                .thenExecute(() -> type(pc, "converse\r"))
+                .thenWaitUntil(() -> see(test, pc, "goes on the air"))
+                .thenIdle(120)
+                .thenExecute(() -> type(pc, "shop 5 iron\r"))
+                .thenWaitUntil(() -> see(test, pc, "SHOP>IVAN:Ordered: 5 iron"))
+                .thenExecute(() -> {
+                    test.assertTrue(shop.heard.equals(List.of("+RADIO IVAN", "5 iron")), "heard: " + shop.heard);
+                    leave(test, player);
+                })
+                .thenSucceed();
+    }
+
     private static void socket(ServerPlayer player, BlockPos pos, double x) { click(player, pos, Direction.SOUTH, 16 - x, ForeignDevice.HEIGHT); }
 
     /** Two devices of another mod on a hub. */

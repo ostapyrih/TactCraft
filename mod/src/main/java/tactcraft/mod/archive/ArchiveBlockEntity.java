@@ -68,6 +68,9 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     public DeferredItem<Item> cableItem() { return null; }
 
     @Override
+    public boolean isService() { return true; }
+
+    @Override
     protected double demand() { return port != null && (port.isBusy() || server.callers() + repo.callers() > 0) ? BUSY_WATTS : IDLE_WATTS; }
 
     @Override

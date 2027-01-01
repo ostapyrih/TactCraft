@@ -291,9 +291,9 @@ public final class Cables {
         click(player.level(), computer.getBlockPos(), 1.2F);
     }
 
-    /** Whether this cable makes sense between the two. One of them has to be a computer or a terminal. */
+    /** Whether this cable makes sense between the two. One of them has to be a computer, a terminal, or something that answers. */
     private static boolean fits(ItemStack cable, SerialPeer a, SerialPeer b) {
-        if (a.cableItem() != null && b.cableItem() != null) {
+        if (a.cableItem() != null && b.cableItem() != null || a.isService() && b.isService()) {
             return false;
         }
         return cable.is(a.cableItem() != null ? a.cableItem() : b.cableItem() != null ? b.cableItem() : Registry.SERIAL_CABLE);

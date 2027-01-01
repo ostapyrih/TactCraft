@@ -10,10 +10,11 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.telephone.ExchangeBlockEntity;
 import tactcraft.mod.telephone.Wire;
-import tactcraft.mod.telephone.WirePoint;
 import tactcraft.mod.telephone.WirePoint.Socket;
+import tactcraft.mod.telephone.WirePoint;
 import tactcraft.mod.telephone.Wires;
 
 /** Draws telephone cables. Each belongs to the one of its two ends whose position comes first. */
@@ -31,6 +32,9 @@ final class WireRenderer<T extends BlockEntity & WirePoint> implements BlockEnti
 
     @Override
     public void render(T point, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (point instanceof SerialDeviceBlockEntity device) {
+            SerialCables.drawToForeign(device, pose, buffers);
+        }
         point.wires().all().forEach((port, cable) -> {
             if (cable.wire() != Wire.AIR && point.getBlockPos().compareTo(cable.pos()) < 0 && point.getLevel().getBlockEntity(cable.pos()) instanceof WirePoint far) {
                 draw(point, port, far, cable, pose, buffers);
@@ -88,6 +92,9 @@ final class WireRenderer<T extends BlockEntity & WirePoint> implements BlockEnti
         AABB box = new AABB(point.getBlockPos());
         for (Wires.Cable cable : point.wires().all().values()) {
             box = cable.wire() == Wire.AIR ? box : box.minmax(new AABB(cable.pos()));
+        }
+        if (point instanceof SerialDeviceBlockEntity device) {
+            box = SerialCables.box(device, box);
         }
         return box.inflate(0.5).expandTowards(0, -1.5, 0);
     }

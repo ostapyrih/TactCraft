@@ -22,10 +22,14 @@ public interface SerialSocket {
         /** Whether it has power and listens. A program sees it as the lines DSR and CTS. */
         default boolean isReady() { return true; }
 
-        /** A cable was put in or taken out, or the computer at its other end is gone. */
+        /** A cable was put in or taken out, or what was at its other end is gone. */
         default void cableChanged() { }
     }
 
+    /** The mod places the socket on the back of the block and draws it. The block entity has to be a {@link SerialHost}. */
+    static SerialSocket create(BlockEntity owner, Device device) { return new ForeignSerial(owner, null, device); }
+
+    /** For a block whose own model shows the socket. */
     static SerialSocket create(BlockEntity owner, SocketPlace place, Device device) { return new ForeignSerial(owner, place, device); }
 
     SocketPlace place();

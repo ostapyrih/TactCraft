@@ -10,7 +10,7 @@ import tactcraft.mod.telephone.LineDevice;
 /** Names of telephone lines and subscribers that stay the same, as {@link CallEvent} and {@link SmsEvent} use them. */
 public final class TactCraftApi {
     /** Within one major version, code that was compiled against it keeps working. */
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
 
     private TactCraftApi() { }
 

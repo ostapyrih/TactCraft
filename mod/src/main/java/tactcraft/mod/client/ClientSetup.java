@@ -65,6 +65,7 @@ public final class ClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(CaseHighlight::outline);
         NeoForge.EVENT_BUS.addListener(LinkCables::render);
+        NeoForge.EVENT_BUS.addListener(SocketRenderer::render);
         NeoForge.EVENT_BUS.addListener(PhoneHighlight::outline);
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Registry.CASE_MENU.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {

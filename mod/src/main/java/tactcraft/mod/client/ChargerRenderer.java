@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.AABB;
 import tactcraft.mod.walkie.ChargerBlockEntity;
 
 /** Stands the radio in its cradle. */
@@ -18,6 +19,7 @@ final class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity> {
 
     @Override
     public void render(ChargerBlockEntity charger, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        SerialCables.drawToForeign(charger, pose, buffers);
         if (charger.content().isEmpty()) {
             return;
         }
@@ -29,4 +31,7 @@ final class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity> {
         items.renderStatic(charger.content(), ItemDisplayContext.NONE, light, overlay, pose, buffers, charger.getLevel(), 0);
         pose.popPose();
     }
+
+    @Override
+    public AABB getRenderBoundingBox(ChargerBlockEntity charger) { return SerialCables.box(charger, new AABB(charger.getBlockPos())); }
 }

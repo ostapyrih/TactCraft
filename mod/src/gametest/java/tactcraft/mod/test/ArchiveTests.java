@@ -90,7 +90,7 @@ public final class ArchiveTests {
         return pc;
     }
 
-    private static GameTestSequence start(GameTestHelper test, ServerPlayer player, PcCaseBlockEntity pc, String program) {
+    static GameTestSequence start(GameTestHelper test, ServerPlayer player, PcCaseBlockEntity pc, String program) {
         return test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(pc.mains().isPresent(), "no power"))
                 .thenExecute(() -> pc.togglePower(player))

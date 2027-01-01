@@ -1,6 +1,5 @@
 package tactcraft.mod.client;
 
-import tactcraft.mod.block.ServerRackBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -8,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.api.SerialHost;
 import tactcraft.api.SocketPlace;
@@ -19,6 +19,7 @@ import tactcraft.mod.block.SerialDeviceBlockEntity;
 import tactcraft.mod.block.SerialMouseBlockEntity;
 import tactcraft.mod.block.SerialPeer;
 import tactcraft.mod.block.SerialPorts;
+import tactcraft.mod.block.ServerRackBlockEntity;
 import tactcraft.mod.client.PartModels.Plug;
 import tactcraft.mod.palmtop.PalmtopBlockEntity;
 import tactcraft.mod.palmtop.PortableDriveBlockEntity;
@@ -84,6 +85,18 @@ final class SerialCables {
         CableRenderer.hang(level, pos, pose, buffers, from.at, from.out, at, to.out, 0.026, COLOR);
         PartModels.plug(from.plug, level, pos, pose, buffers, from.at, from.out, from.lying);
         PartModels.plug(to.plug, level, pos, pose, buffers, at, to.out, to.lying);
+    }
+
+    /** The cable of a modem to a block of another mod, which may have no renderer. */
+    static void drawToForeign(SerialDeviceBlockEntity device, PoseStack pose, MultiBufferSource buffers) {
+        if (device.cable(0) != null && device.getLevel().getBlockEntity(device.cable(0).pos()) instanceof SerialHost) {
+            drawBetweenDevices(device, pose, buffers);
+        }
+    }
+
+    /** The bounding box of a renderer that draws such a cable. */
+    static AABB box(SerialDeviceBlockEntity device, AABB box) {
+        return device.cable(0) == null ? box : box.minmax(new AABB(device.cable(0).pos()).expandTowards(0, -1, 0));
     }
 
     /** Whether the other end of a cable comes before this one. Both can be in one rack. */
