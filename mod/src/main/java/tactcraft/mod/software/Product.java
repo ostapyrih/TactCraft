@@ -19,6 +19,7 @@ public record Product(Supplier<? extends Item> item, Firm firm, int level, int e
     public static final List<Product> ALL = List.of(
             new Product(Registry.FLOPPY_FREEDOS, null, 1, 5),
             new Product(Registry.FLOPPY_FREEDOS_720K, null, 1, 5),
+            new Product(Registry.MEMORY_CARD_FREEDOS, null, 1, 5),
             new Product(Registry.FLOPPY_OFFICE, Firm.MIDSOFT, 2, 7),
             new Product(Registry.FLOPPY_OFFICE_720K, Firm.MIDSOFT, 2, 7),
             new Product(Registry.FLOPPY_VIKNA2, Firm.MIDSOFT, 3, 11),

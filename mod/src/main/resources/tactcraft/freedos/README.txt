@@ -1,6 +1,7 @@
-fdsetup.img is the FreeDOS installer floppy of TactCraft.
+fdsetup.img is the FreeDOS installer floppy of TactCraft, fdcard.img the memory
+card that does the same for a palmtop.
 
-The programs on it come unmodified from the FreeDOS 1.4 Floppy Edition; the
+The programs on them come unmodified from the FreeDOS 1.4 Floppy Edition; the
 start-up scripts, TERM.COM, XFER.COM and DISKCOPY.COM are TactCraft's (source: emulator/src/main/dos). FreeDOS is free software, mostly under the GNU
 General Public License 2 (COPYING.txt), and comes with no warranty. The source
 code of exactly these programs:

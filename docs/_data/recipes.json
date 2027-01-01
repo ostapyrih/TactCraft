@@ -1895,6 +1895,23 @@
     ],
     "optional": true,
     "shapeless": true
+   },
+   {
+    "id": "memory_card_freedos",
+    "count": 1,
+    "grid": [
+     "memory_card_512k",
+     "book",
+     "blue_dye",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": true,
+    "shapeless": true
    }
   ]
  },

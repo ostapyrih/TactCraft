@@ -18,6 +18,7 @@ description: "Які дискети й програми є в TactCraft, у ко
 |---|---|---|---|---|
 | {% include i.html id="floppy_360k_blank" %} | усі | 1 | 1 | для своїх файлів, її можна й скрафтити |
 | {% include i.html id="floppy_360k_freedos" %} | усі | 1 | 5 | система DOS, `TERM`, `XFER`, `DISKCOPY` |
+| {% include i.html id="memory_card_freedos" %} | усі | 1 | 5 | те саме [для кишенькового комп'ютера](palmtop.html#поставити-freedos-заново) |
 | {% include i.html id="floppy_360k_office" %} | MidSoft | 2 | 7 | редактор `EDIT` із друком, зразки листа й прайсу |
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | [оболонка](#оболонки) для XT, без миші |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | [оболонка](#оболонки) для 286 і драйвер миші |

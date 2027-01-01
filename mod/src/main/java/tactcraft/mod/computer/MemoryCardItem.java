@@ -14,20 +14,23 @@ public final class MemoryCardItem extends Item {
     private final DiskGeometry geometry;
     private final String image;
     private final Firm firm;
+    private final String firmText;
 
     /** An empty one. */
-    public MemoryCardItem(DiskGeometry geometry) { this(geometry, null, null); }
+    public MemoryCardItem(DiskGeometry geometry) { this(geometry, null, null, null); }
 
     /**
      * A write-protected card with software.
      *
      * @param image name of the disk image in the resources
+     * @param firmText what the firm did: "made_by" or "distributed_by"
      */
-    public MemoryCardItem(DiskGeometry geometry, String image, Firm firm) {
+    public MemoryCardItem(DiskGeometry geometry, String image, Firm firm, String firmText) {
         super(new Properties().stacksTo(1));
         this.geometry = geometry;
         this.image = image;
         this.firm = firm;
+        this.firmText = firmText;
     }
 
     /** Resource with the content, or null if it can be written to. */
@@ -38,7 +41,7 @@ public final class MemoryCardItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (firm != null) {
-            lines.add(Component.translatable("tooltip.tactcraft.made_by", firm.title()).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.tactcraft." + firmText, firm.title()).withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable("tooltip.tactcraft.memory_card").withStyle(ChatFormatting.GRAY));
         if (image != null) {

@@ -19,4 +19,4 @@ This is the first floppy to buy.
 | `del`, `ren`, `md` | delete, rename, make a directory |
 | `mem` | how much memory is free |
 
-There are also `XCOPY`, `FORMAT`, `FDISK`, `ATTRIB` and `DELTREE`. The palmtop comes with FreeDOS.
+There are also `XCOPY`, `FORMAT`, `FDISK`, `ATTRIB` and `DELTREE`. The palmtop comes with FreeDOS. If it is damaged, [install it again from the card](../palmtop.html#installing-freedos-again).

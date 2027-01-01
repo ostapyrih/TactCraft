@@ -6,6 +6,7 @@
   "emeralds": 5,
   "sizes": [
    "floppy_360k_freedos",
+   "memory_card_freedos",
    "floppy_720k_freedos"
   ],
   "programs": [

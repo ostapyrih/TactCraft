@@ -19,4 +19,4 @@ programs: [diskcopy, edit]
 | `del`, `ren`, `md` | видалити, перейменувати, створити папку |
 | `mem` | скільки пам'яті вільно |
 
-Є ще `XCOPY`, `FORMAT`, `FDISK`, `ATTRIB` і `DELTREE`. Кишеньковий комп'ютер уже має FreeDOS.
+Є ще `XCOPY`, `FORMAT`, `FDISK`, `ATTRIB` і `DELTREE`. Кишеньковий комп'ютер уже має FreeDOS, а якщо її зіпсовано, [постав заново з картки](../palmtop.html#поставити-freedos-заново).

@@ -686,6 +686,12 @@
   "uk": "Картка пам'яті 512 КБ",
   "own": true
  },
+ "memory_card_freedos": {
+  "en": "FreeDOS Card",
+  "uk": "Картка «FreeDOS»",
+  "own": true,
+  "software": true
+ },
  "memory_card_pocket": {
   "en": "Pocket Vikna 1.0 Card",
   "uk": "Картка «Pocket Vikna 1.0»",

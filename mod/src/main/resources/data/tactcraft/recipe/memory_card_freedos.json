@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tactcraft:craftable_software"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tactcraft:memory_card_512k"
+    },
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "result": {
+    "id": "tactcraft:memory_card_freedos",
+    "count": 1
+  }
+}

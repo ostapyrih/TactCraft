@@ -53,7 +53,8 @@ dd if="$image" of="$work/boot.bin" bs=512 count=1 2>/dev/null
 rm -f "${image%.img}_720.img"
 mformat -C -f 720 -N 19900514 -v FDSETUP -B "$work/boot.bin" -i "${image%.img}_720.img" ::
 mcopy -m -i "${image%.img}_720.img" "$work/system/KERNEL.SYS" ::
-rm "$work/system/KERNEL.SYS"
+mkdir "$work/kernel"
+mv "$work/system/KERNEL.SYS" "$work/kernel/"
 mcopy -m -i "${image%.img}_720.img" "$work"/system/* ::
 
 # Most software is for every computer and comes on two kinds of floppies. The second image has its size in the name.
@@ -110,6 +111,28 @@ for version in 2 3; do
         build_floppy vikna3 MIDSOFTVIK3 vikna3/readme.txt vikna/install.bat
     fi
 done
+# FreeDOS for the palmtop, which has no floppy drive, on a memory card of 512 KB: what a new one has on its disk
+# (see PalmtopDisk), and the programs that prepare the disk.
+card="$(dirname "$image")/fdcard.img"
+mkdir "$work/card" "$work/card/FREEDOS"
+for file in attrib.com command.com deltree.com fdapm.com mem.exe more.exe xcopy.exe term.COM xfer.COM; do
+    cp "$work/system/$file" "$work/card/FREEDOS/"
+done
+nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/card/FREEDOS/DRVLINK.COM"
+nasm -Wall -Werror -dDRIVER -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/card/FREEDOS/DRVLINK.SYS"
+nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/battery.asm -o "$work/card/FREEDOS/BATTERY.COM"
+for file in command.com fdisk.exe fdisk.ini format.exe sys.com vinfo.com fdconfig.sys; do
+    cp "$work/system/$file" "$work/card/"
+done
+sed 's/$/\r/' src/main/freedos/card_fdauto.bat > "$work/card/FDAUTO.BAT"
+sed 's/$/\r/' src/main/freedos/card_fddone.bat > "$work/card/FREEDOS/FDDONE.BAT"
+{ cat src/main/freedos/fdauto.hd; echo 'echo A: memory card   C: disk   D: portable drive or other computer'; } | sed 's/$/\r/' > "$work/card/FDAUTO.HD"
+{ cat src/main/freedos/fdconfig.hd; echo 'DEVICE=C:\FREEDOS\DRVLINK.SYS 1'; } | sed 's/$/\r/' > "$work/card/FDCONFIG.HD"
+find "$work/card" -exec touch -d '1990-05-14 12:00' {} +
+rm -f "$card"
+mformat -C -t 32 -h 2 -n 16 -c 2 -N 19900514 -v FDCARD -B "$work/boot.bin" -i "$card" ::
+mcopy -m -i "$card" "$work/kernel/KERNEL.SYS" ::
+mcopy -s -m -i "$card" "$work"/card/* ::
 # Pocket Vikna for the palmtop comes on a memory card of 512 KB.
 nasm -Wall -Werror -dVERSION=1 -i src/main/dos/ -i $fonts/ -f bin src/main/dos/vikna.asm -o "$work/disk/VIKNA.COM"
 nasm -Wall -Werror -dWINDOW -i src/main/dos/ -f bin src/main/dos/edit.asm -o "$work/disk/NOTEPAD.COM"

@@ -18,6 +18,7 @@ Hardware is crafted, **programs are bought** from a programmer villager.
 |---|---|---|---|---|
 | {% include i.html id="floppy_360k_blank" %} | all | 1 | 1 | for your files; can be crafted too |
 | {% include i.html id="floppy_360k_freedos" %} | all | 1 | 5 | the system DOS, `TERM`, `XFER`, `DISKCOPY` |
+| {% include i.html id="memory_card_freedos" %} | all | 1 | 5 | the same [for the palmtop](palmtop.html#installing-freedos-again) |
 | {% include i.html id="floppy_360k_office" %} | MidSoft | 2 | 7 | the editor `EDIT` with printing, a sample letter and price list |
 | {% include i.html id="floppy_360k_otaman" %} | Otaman Computing | 2 | 8 | a [shell](#shells) for an XT, without a mouse |
 | {% include i.html id="floppy_1200k_vikna2" %} | MidSoft | 3 | 11 | a [shell](#shells) for a 286 and the mouse driver |

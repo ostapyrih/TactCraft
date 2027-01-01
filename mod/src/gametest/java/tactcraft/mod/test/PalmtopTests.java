@@ -114,6 +114,41 @@ public final class PalmtopTests {
                 .thenSucceed();
     }
 
+    /** There is no floppy drive. A palmtop without its system starts from the card of FreeDOS and gets it back. */
+    @GameTest(template = "empty", timeoutTicks = 4000, batch = "palmtopFreedos")
+    public static void installsFreedosFromACard(GameTestHelper test) {
+        net.minecraft.server.level.ServerPlayer player = ComputerTests.enter(test);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.PALMTOP_ITEM.toStack());
+        PalmtopBlockEntity palmtop = putDown(test, player, FIRST);
+        click(test, player, palmtop);
+        test.startSequence()
+                .thenWaitUntil(() -> see(test, palmtop, "C:\\>"))
+                .thenExecute(() -> type(palmtop, "del fdconfig.sys\r"))
+                .thenIdle(60)
+                .thenExecute(() -> type(palmtop, "del command.com\r"))
+                .thenIdle(60)
+                .thenExecute(() -> type(palmtop, "echo gone\r"))
+                .thenWaitUntil(() -> see(test, palmtop, "gone   "))
+                .thenExecute(() -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, Registry.MEMORY_CARD_FREEDOS.toStack());
+                    ComputerTests.click(player, palmtop.getBlockPos(), net.minecraft.core.Direction.UP, 0.1);
+                    test.assertTrue(palmtop.hasCard(), "no card");
+                    palmtop.reset();
+                })
+                .thenWaitUntil(() -> see(test, palmtop, "Press any key"))
+                .thenExecute(() -> type(palmtop, "\r"))
+                .thenWaitUntil(() -> see(test, palmtop, "Take out the card now"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    palmtop.ejectCard(player);
+                    test.assertTrue(!palmtop.hasCard(), "the card is still there");
+                    type(palmtop, "\r");
+                })
+                .thenWaitUntil(() -> see(test, palmtop, "D: portable drive"))
+                .thenWaitUntil(() -> see(test, palmtop, "C:\\>"))
+                .thenSucceed();
+    }
+
     /** Two of them on a serial cable. */
     @GameTest(template = "empty", timeoutTicks = 3000, batch = "palmtopCable")
     public static void talksOverItsPort(GameTestHelper test) {

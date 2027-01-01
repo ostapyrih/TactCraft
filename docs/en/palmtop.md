@@ -41,6 +41,17 @@ A new palmtop has FreeDOS alone. Windows are sold separately: a MidSoft programm
 - Programs that you install from floppies appear as icons by themselves.
 - <kbd>Alt</kbd>+<kbd>X</kbd> leaves it for DOS, and `vikna` opens it again.
 
+## Installing FreeDOS again
+
+You deleted something important, and `C:\>` does not come any more? There is no floppy drive, so a {% include i.html id="memory_card_freedos" text="FreeDOS card" %} installs the system. Every programmer sells it for 5 emeralds, or craft it from an empty 512 KB card, a book and blue dye.
+
+1. Take out the card that is in the slot, if there is one, and put this one in.
+2. Restart the computer: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd>.
+3. Press any key and wait.
+4. When it says `Take out the card now`, take the card out and press a key.
+
+**Your files stay.** Pocket Vikna stays on the disk, too, but does not open by itself any more: type `vikna`, or install it from its card again.
+
 ## Charging
 
 You need two things from VoltCraft 0.13 or newer: the **power adapter for 12 V** with a red stripe and the **low-voltage cord**.

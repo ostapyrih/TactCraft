@@ -55,7 +55,7 @@ GROUPS = [
     ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
         printer_dot_matrix printer_paper printer_ribbon_color label_blank label_printed card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
-    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),
+    ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos memory_card_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
     ('phones', 'Telephones', 'Телефони', '''phone_exchange exchange_battery phone_cable phone_rotary phone_desk phone_wall payphone phone_modem
@@ -91,7 +91,7 @@ def recipes():
         kind, *rest = key.split('.')
         if kind in ('item', 'block') and len(rest) == 2:
             items[rest[1]] = {'en': en, 'uk': names['uk'][key], 'own': True}
-            if rest[1] == 'memory_card_pocket' or rest[1].startswith('floppy_') and 'drive_' not in rest[1] and not rest[1].endswith('blank'):
+            if rest[1] in ('memory_card_pocket', 'memory_card_freedos') or rest[1].startswith('floppy_') and 'drive_' not in rest[1] and not rest[1].endswith('blank'):
                 items[rest[1]]['software'] = True  # bought, and described with the programs
 
     found = {}
