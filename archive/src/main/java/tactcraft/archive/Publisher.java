@@ -31,8 +31,8 @@ public interface Publisher {
         public String describe() { return "github.com"; }
     }
 
-    /** Makes a public repository. The answer is OWNER/NAME and its commit, with a space between them. */
-    record Create(String repository, String name, String title, String needs) implements Task {
+    /** Makes a public repository, with a kind as in {@link Remote}. The answer is OWNER/NAME and its commit, with a space between them. */
+    record Create(String repository, String name, String title, String needs, String kind) implements Task {
         @Override
         public String describe() { return repository; }
     }

@@ -22,6 +22,8 @@ WITHOUT THE MENU
     burn my 5           writes five chips in the chip programmer
     label my.bmp 5      prints five stickers for the cartridges
     share my            puts it on GitHub, for all worlds
+    repo install cave   a game by somebody else, ready for TRY and BURN
+    repo source cave    how it is made: then GAME opens it
 
 Assembler is harder, but games in it are fast: BUILD SNAKE makes the snake that
 is sold in the village. GAMES.TXT explains it.
@@ -37,7 +39,8 @@ WHAT YOU NEED
   LABEL a printer with blank labels, and a picture MY.BMP: Paintbrush of Vikna
         paints it. A sticker and a cartridge make a cartridge with a sticker.
         LABEL MY.BMP 5 My game prints that name. /B is for a black ribbon.
-  SHARE an ender archive and an account at GitHub: see REPO.TXT
+  SHARE, REPO  an ender archive. Only SHARE needs an account at GitHub, too:
+        see REPO.TXT
 
 THE FILES
 

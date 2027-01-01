@@ -213,7 +213,7 @@ public final class GitHub {
     /** Makes a repository. The answer is as {@link Publisher.Create} wants it. */
     public synchronized String create(Publisher.Create task) throws IOException, InterruptedException {
         if (!Remote.isRepository(task.repository()) || !Program.isName(task.name()) || !Program.isText(task.title(), Program.TITLE_LENGTH)
-                || !Program.isText(task.needs(), Program.NEEDS_LENGTH)) {
+                || !Program.isText(task.needs(), Program.NEEDS_LENGTH) || !task.kind().equals(Remote.GAME) && !task.kind().equals(Remote.PROGRAM)) {
             throw new Publisher.Problem("That name is not allowed.");
         }
         renew();
@@ -238,6 +238,7 @@ public final class GitHub {
         manifest.addProperty("name", task.name());
         manifest.addProperty("title", task.title());
         manifest.addProperty("needs", task.needs());
+        manifest.addProperty("kind", task.kind());
         manifest.addProperty("version", "0");
         manifest.add("files", new JsonArray());
         JsonObject file = new JsonObject();
@@ -311,7 +312,7 @@ public final class GitHub {
         }
         String content = text(good(answer, "It cannot be read"), "content");
         JsonObject manifest = object(content == null ? "" : new String(Base64.getMimeDecoder().decode(content), StandardCharsets.UTF_8));
-        String folder = manifest.has("folder") && manifest.get("folder").isJsonPrimitive() ? manifest.get("folder").getAsString() : "";
+        String folder = Remote.folder(manifest);
         String start = folder.isEmpty() ? "" : folder + "/";
         Map<String, String> names = new LinkedHashMap<>();
         JsonElement files = manifest.get("files");

@@ -291,8 +291,24 @@ load:
     rep movsw
     mov ax, 3D00h
     int 21h
+    jnc .open
+    cmp byte [depth], 0         ; the library may be where the game kit is
+    je .no_file
+    mov si, bx
+    mov di, kit_file
+.copy:
+    lodsb
+    stosb
+    test al, al
+    jnz .copy
+    mov dx, kit_path
+    mov ax, 3D00h
+    int 21h
+    jnc .open
+.no_file:
     mov dx, msg_no_file
-    jc error
+    jmp error
+.open:
     mov si, ax
     mov ax, [memory]
     mov [bx+FILE_SEG], ax
@@ -1607,6 +1623,8 @@ msg_made    db ' is ready, $'
 msg_free    db ' bytes are free.', 13, 10, '$'
 msg_memory  db 'The memory is full$'
 msg_disk    db 'The disk is full or makes trouble', 13, 10, '$'
+kit_path    db '\GAMES\'
+kit_file    times 68 db 0
 msg_no_file db 'A file is missing$'
 msg_many_files db 'Too many files$'
 msg_deep    db 'Too many files inside each other$'

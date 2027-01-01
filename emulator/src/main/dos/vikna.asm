@@ -1564,6 +1564,7 @@ open_special:               ; BX = an entry of the desktop, AL = its type
     mov al, 1
 .run:
     call run_file
+    call load_settings      ; REPO adds programs to the desktop
 .stay:
     jmp load_desktop
 .drive:

@@ -1,16 +1,27 @@
 HAYLOFT REPO
 
-Keeps a program on GitHub, where ender archives of all worlds find it.
-You need an ender archive and an account at github.com, which is free.
+Takes programs of all worlds from an ender archive, and puts yours there. They
+live on GitHub. To take them you need only the archive, for your own also an
+account at github.com, which is free.
 
 ALL PROGRAMS
 
     repo list              what there is, REPO LIST | MORE stops at each page
     repo list snake        with this word in the name or in the line about it
-    repo games             only those with a cartridge for the Simeiko console
-    md c:\cave
-    cd \cave
-    repo get cave          its files, into this directory
+    repo games             only those with a cartridge for a console
+    repo install cave      makes it ready to run
+    repo source cave       how it is made
+
+INSTALL puts a program into C:\CAVE. Then CAVE starts it from everywhere, and
+Vikna has an icon for it. A game for a console goes to C:\GAMES, where TRY and
+BURN find it. Install it again for a newer version. Without a disk C: it goes
+to the floppy you are on.
+
+SOURCE makes the directory CAVE where you are and takes you there. GAME opens a
+game, EDIT CAVE.BAS a program, REPO BUILD builds it.
+
+If there are several with one name, say whose: REPO INSTALL IVAN/CAVE. REPO GET
+CAVE takes all files as they are, into the directory where you are.
 
 In MidSoft Vikna VREPO shows them in a window: "All programs".
 
@@ -32,14 +43,30 @@ goes on, and start REPO.
 
 A NEW PROGRAM
 
-    md c:\snake            each program has a directory of its own
-    cd \snake              put its files there, up to 32
     repo login             once. The game opens a window with a code
-    repo new snake         makes a public repository
-    repo commit "First"    sends all files
+    repo new snake         makes the directory SNAKE and a public repository
+    edit snake.bas         there is a small program to begin with
+    repo build             makes SNAKE.COM, or SNAKE.NES for the console
+    repo commit "First"    builds what is new and sends all files
+
+If you have the directory SNAKE already, go there first: REPO NEW keeps what it
+finds. Up to 32 files. In the menu GAME the key S does all this for a game.
 
 The game asks you before each of these. Archives show the program within half
 an hour. Files are public, so keep nothing secret in this directory.
+
+WHAT GOES WHERE
+
+On GitHub there are two folders. REPO puts each file where it belongs, here you
+have all of them together.
+
+    src     what you write: .BAS .ASM .INC, pictures and music of a game,
+            BUILD.BAT
+    dist    what people get with INSTALL: .COM .NES .TXT and all others
+
+REPO BUILD takes SNAKE.BAS or SNAKE.ASM. If your program needs more, write a
+BUILD.BAT. An INSTALL.BAT of yours may do more than REPO INSTALL does by itself:
+people are asked whether it should run.
 
 LATER
 
@@ -48,12 +75,6 @@ LATER
     repo pull              takes what is newer on GitHub, for example from
                            your real computer
     repo log               the last versions
-
-PROGRAMS OF OTHERS
-
-    md c:\cave
-    cd \cave
-    repo get ivan/cave     with everything that is in the repository
 
 REPO.DAT belongs to REPO: it remembers what the last version was. REPO.CFG
 beside the program has your name in the game. Your key for GitHub is neither

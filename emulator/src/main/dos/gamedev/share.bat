@@ -6,7 +6,7 @@ cd %1
 if exist REPO.DAT goto again
 repo login
 if errorlevel 1 goto back
-repo new %1
+repo new %1 game
 if errorlevel 1 goto back
 :again
 repo commit "%1"

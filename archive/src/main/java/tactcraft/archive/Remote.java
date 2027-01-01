@@ -35,6 +35,17 @@ public record Remote(String owner, String repository, String pushed, int stars, 
     /** Empty for the root. */
     static boolean isFolder(String text) { return text.isEmpty() || text.matches(PART + "(/" + PART + "){0,5}"); }
 
+    /** Where REPO puts what people run and what they change. Repositories made by hand have a "folder" instead of a "kind". */
+    static final String READY = "dist", SOURCE = "src", GAME = "game", PROGRAM = "program";
+
+    /** @return null when somebody has made the repository by hand */
+    static String kind(JsonObject manifest) {
+        String kind = text(manifest, "kind", "");
+        return kind.equals(GAME) || kind.equals(PROGRAM) ? kind : null;
+    }
+
+    static String folder(JsonObject manifest) { return kind(manifest) != null ? READY : text(manifest, "folder", ""); }
+
     /** What is wrong with a manifest, in words for its author. */
     static final class Broken extends Exception {
         Broken(String reason) { super(reason); }
@@ -66,7 +77,7 @@ public record Remote(String owner, String repository, String pushed, int stars, 
         if (!Program.isText(version, 10) || !Program.isText(licence, 30)) {
             throw new Broken("version or license is too long or has strange letters");
         }
-        String folder = text(json, "folder", "");
+        String folder = folder(json);
         if (!isFolder(folder)) {
             throw new Broken("folder: like dist or build/dos");
         }

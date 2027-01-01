@@ -14,11 +14,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
 /**
@@ -76,6 +78,8 @@ final class RepoSession {
 
     // The directory
     private String address, commit;
+    /** Null in a repository made by hand, which has no folders for the source and for the program. */
+    private String name, kind;
     private final Map<String, Known> known = new TreeMap<>();
     private Map<String, Local> local;
     private String player;
@@ -322,7 +326,7 @@ final class RepoSession {
 
     private CompletableFuture<Void> load() {
         return read(STATE, 20_000).thenAccept(content -> {
-            address = commit = null;
+            address = commit = name = kind = null;
             known.clear();
             if (content == null) {
                 return;
@@ -330,7 +334,10 @@ final class RepoSession {
             for (String each : new String(content, StandardCharsets.ISO_8859_1).split("\r?\n")) {
                 String[] words = each.split(" ");
                 try {
-                    if (words[0].equals("REPO") && GitHub.isAddress(words[1])) {
+                    if (words[0].equals("PROGRAM") && Program.isName(words[1]) && words[2].matches("game|program")) {
+                        name = words[1];
+                        kind = words[2];
+                    } else if (words[0].equals("REPO") && GitHub.isAddress(words[1])) {
                         address = words[1];
                     } else if (words[0].equals("COMMIT") && words[1].matches("[0-9a-f]{40}")) {
                         commit = words[1];
@@ -353,7 +360,8 @@ final class RepoSession {
     }
 
     private CompletableFuture<Void> save() {
-        StringBuilder text = new StringBuilder("REPO " + address + "\r\n" + (commit == null ? "" : "COMMIT " + commit + "\r\n"));
+        // REPO.COM reads the first line, too: it builds the program before it sends it
+        StringBuilder text = new StringBuilder((kind == null ? "" : "PROGRAM " + name + " " + kind + "\r\n") + "REPO " + address + "\r\n" + (commit == null ? "" : "COMMIT " + commit + "\r\n"));
         known.forEach((name, k) -> text.append(String.format("FILE %s %d %08x %s %s\r\n", name, k.size, k.crc, k.sha, k.path)));
         return write(STATE, ascii(text.toString()));
     }
@@ -404,7 +412,7 @@ final class RepoSession {
         String[] words = command.split("\\s+", 2);
         String argument = words.length > 1 ? words[1].strip() : "";
         try {
-            if (catalog == null && !words[0].isEmpty() && !words[0].equalsIgnoreCase("LIST") && !words[0].equalsIgnoreCase("GAMES") && !(words[0].equalsIgnoreCase("GET") && argument.indexOf('/') < 0)) {
+            if (catalog == null && !words[0].isEmpty() && !words[0].equalsIgnoreCase("LIST") && !words[0].equalsIgnoreCase("GAMES") && !(words[0].toUpperCase(Locale.ROOT).matches("GET|INSTALL|SOURCE") && argument.indexOf('/') < 0)) {
                 throw no("This archive has no way to GitHub.");
             }
             return switch (words[0].toUpperCase(Locale.ROOT)) {
@@ -415,19 +423,24 @@ final class RepoSession {
                 case "COMMIT" -> commit(argument.replace("\"", "").strip());
                 case "PULL" -> loadExisting().thenCompose(x -> pull());
                 case "GET" -> get(argument);
+                case "INSTALL" -> install(find(argument, "INSTALL"));
+                case "SOURCE" -> source(find(argument, "SOURCE"));
                 case "LIST" -> programs(argument.equalsIgnoreCase("GAMES"), argument.equalsIgnoreCase("GAMES") ? "" : argument.toUpperCase(Locale.ROOT));
                 case "GAMES" -> programs(true, argument.toUpperCase(Locale.ROOT));
                 case "LOG" -> loadExisting().thenCompose(x -> here(catalog.history(address))).thenCompose(lines -> say(String.join("\n", lines)));
                 default -> where().thenCompose(x -> say("""
-                        Keeps the program in this directory on GitHub, for all worlds.
-                          REPO LOGIN           once, with your account of GitHub
-                          REPO NEW NAME        makes a public repository
-                          REPO STATUS          what has changed here
-                          REPO COMMIT "text"   sends all changes
-                          REPO PULL            takes newer files
+                        Programs of all worlds, and yours among them.
                           REPO LIST [word]     programs in the archive
-                          REPO GAMES           only cartridges for the console
-                          REPO GET NAME        one of them, into this directory
+                          REPO GAMES           only cartridges for consoles
+                          REPO INSTALL NAME    makes one ready to run
+                          REPO SOURCE NAME     its source, to read and change
+                        Your own:
+                          REPO LOGIN           once, with your account of GitHub
+                          REPO NEW NAME        a directory and a public repository
+                          REPO BUILD           makes the program from its source
+                          REPO STATUS          what has changed here
+                          REPO COMMIT "text"   builds and sends all changes
+                          REPO PULL            takes newer files
                           REPO LOG             the last commits
                           REPO LOGOUT"""));
             };
@@ -462,29 +475,76 @@ final class RepoSession {
         return say(text.toString().stripTrailing());
     }
 
-    private CompletableFuture<Void> create(String name) {
-        if (!Program.isName(name) || !name.matches("[A-Z0-9_].*")) {
+    /** What a directory is for, see enter_folder in repo.asm. */
+    private static final int FOR_GAMES = 1, FOR_A_PROGRAM = 2, FOR_SOURCE = 3;
+
+    /** Goes to a directory, a new one if necessary. The program knows where it is; the answer is its path. */
+    private CompletableFuture<String> enter(int purpose, String name) {
+        byte[] data = new byte[1 + name.length() + 1];
+        data[0] = (byte) purpose;
+        System.arraycopy(ascii(name), 0, data, 1, name.length());
+        return ask('D', data).thenApply(a -> {
+            if (a.length == 0) {
+                throw no("Your REPO is too old for this. Take it from a new floppy.");
+            }
+            if (a[0] != 0) {
+                throw no("Cannot make a directory for " + name + ". Is the disk full or protected?");
+            }
+            return GitHub.plain(new String(a, 1, a.length - 1, StandardCharsets.ISO_8859_1), 80);
+        });
+    }
+
+    private CompletableFuture<Void> create(String argument) {
+        String[] words = argument.split("\\s+"), texts = new String[3];
+        String wanted = words[0];
+        if (!Program.isName(wanted) || !wanted.matches("[A-Z0-9_][A-Z0-9_-]*") || words.length > 1 && !words[1].matches("GAME|PROGRAM")) {
             throw no("A name with up to 8 letters, as in REPO NEW SNAKE");
         }
-        String[] texts = new String[2];
-        return load().thenCompose(x -> {
+        return enter(FOR_SOURCE, wanted).thenCompose(x -> load()).thenCompose(x -> {
             if (address != null) {
                 throw no("This directory belongs to " + address + " already.");
             }
             return askPlayer(false);
-        }).thenCompose(x -> question("One line about it, in English: ", null, t -> Program.isText(t, Program.TITLE_LENGTH),
-                "Up to " + Program.TITLE_LENGTH + " letters.")).thenCompose(title -> {
+        }).thenCompose(x -> list()).thenCompose(x -> {
+            if (words.length > 1) {
+                return CompletableFuture.completedFuture(words[1]);
+            }
+            String usual = local.keySet().stream().anyMatch(f -> Program.isCartridge(f) || f.endsWith(".TIL")) ? "G" : null;
+            return question("A game for a console or a program for computers (G/P)" + (usual == null ? "" : ", Enter: G") + "? ", usual,
+                    t -> t.toUpperCase(Locale.ROOT).matches("[GP].*"), "G or P, please.");
+        }).thenCompose(which -> {
+            texts[2] = which.toUpperCase(Locale.ROOT).startsWith("G") ? Remote.GAME : Remote.PROGRAM;
+            return question("One line about it, in English: ", null, t -> Program.isText(t, Program.TITLE_LENGTH), "Up to " + Program.TITLE_LENGTH + " letters.");
+        }).thenCompose(title -> {
             texts[0] = title;
-            return question("What does it need (Enter: XT)? ", "XT", t -> Program.isText(t, Program.NEEDS_LENGTH), "Up to " + Program.NEEDS_LENGTH + " letters.");
-        }).thenCompose(needs -> publish(new Publisher.Create(name.toLowerCase(Locale.ROOT), name, texts[0], needs))).thenCompose(made -> {
+            return texts[2].equals(Remote.GAME) ? CompletableFuture.completedFuture("a console")
+                    : question("What does it need (Enter: XT)? ", "XT", t -> Program.isText(t, Program.NEEDS_LENGTH), "Up to " + Program.NEEDS_LENGTH + " letters.");
+        }).thenCompose(needs -> publish(new Publisher.Create(wanted.toLowerCase(Locale.ROOT), wanted, texts[0], needs, texts[2]))).thenCompose(made -> {
             String[] parts = made.split(" ");
             if (parts.length != 2 || !GitHub.isAddress(parts[0]) || !parts[1].matches("[0-9a-f]{40}")) {
                 throw no("GitHub answers strangely.");
             }
             address = parts[0];
             commit = parts[1];
+            name = wanted;
+            kind = texts[2];
             return save();
-        }).thenCompose(x -> say("github.com/" + address + " is ready. Send your files: REPO COMMIT \"First version\""));
+        }).thenCompose(x -> say("github.com/" + address + " is ready.")).thenCompose(x -> {
+            if (local.keySet().stream().anyMatch(f -> f.equals("BUILD.BAT") || f.startsWith(name + "."))) {
+                return say("Send your files: REPO COMMIT \"First version\"");
+            }
+            return write(name + ".BAS", beginning(kind)).thenCompose(y -> say("Here is something to begin with: EDIT " + name + ".BAS\n"
+                    + (kind.equals(Remote.GAME) ? "GAME shows it and plays it. " : "REPO BUILD makes " + name + ".COM from it. ") + "Then send it: REPO COMMIT \"First version\""));
+        });
+    }
+
+    /** A small program that works. */
+    private static byte[] beginning(String kind) {
+        try (var file = RepoSession.class.getResourceAsStream(kind + ".bas")) {
+            return ascii(new String(file.readAllBytes(), StandardCharsets.ISO_8859_1).replace("\r", "").replace("\n", "\r\n"));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private List<String> changed() {
@@ -523,6 +583,9 @@ final class RepoSession {
             if (local.isEmpty()) {
                 throw no("There are no files here any more.");
             }
+            if (kind != null && local.keySet().stream().noneMatch(f -> kind.equals(Remote.GAME) ? Program.isCartridge(f) : !Program.isSource(f, false))) {
+                throw no("There is only source here, and nothing that people can run. REPO BUILD makes it.");
+            }
             if (local.values().stream().mapToLong(f -> f.size & 0xFFFFFFFFL).sum() > Library.LARGEST_PROGRAM) {
                 throw no("Together the files are bigger than a floppy of 1.44 MB.");
             }
@@ -544,11 +607,14 @@ final class RepoSession {
         }).thenCompose(x -> say("Done. Archives show the new version within half an hour."));
     }
 
-    /** Where a file belongs: where it was, or beside the others. */
+    /** Where a file belongs: where it was, in the folder for its kind, or beside the others. */
     private String path(String name) {
         Known k = known.get(name);
         if (k != null) {
             return k.path;
+        }
+        if (kind != null) {
+            return (Program.isSource(name, kind.equals(Remote.GAME)) ? Remote.SOURCE : Remote.READY) + "/" + name;
         }
         String other = known.isEmpty() ? "" : known.values().iterator().next().path;
         return other.substring(0, other.lastIndexOf('/') + 1) + name;
@@ -568,31 +634,177 @@ final class RepoSession {
         });
     }
 
-    private CompletableFuture<Void> get(String from) {
-        Remote one = null;
+    /**
+     * What somebody has asked for.
+     *
+     * @param program of this world, or null
+     * @param remote from the list of GitHub, or null
+     * @param address for GitHub, or null
+     */
+    private record Found(Program program, Remote remote, String address) {
+        String name() { return program != null ? program.name() : remote != null ? remote.program().name() : null; }
+    }
+
+    private Found find(String from, String command) {
         if (from.indexOf('/') < 0) {
             String name = from.toUpperCase(Locale.ROOT);
             Program program = library.get(name);
             if (program != null) {
-                return copy(program);
+                return new Found(program, null, null);
             }
             List<Remote> all = catalog == null ? List.of() : catalog.programs().stream().filter(r -> r.program().name().equals(name)).toList();
             if (all.size() != 1) {
                 throw no(all.isEmpty() ? "There is no such program. REPO LIST shows all." : "There are several: "
                         + String.join(", ", all.stream().limit(5).map(Remote::address).toList()));
             }
-            one = all.getFirst();
-        } else if (!GitHub.isAddress(from)) {
-            throw no("As in REPO GET IVAN/SNAKE. REPO LIST shows all programs.");
+            return new Found(null, all.getFirst(), all.getFirst().address());
+        }
+        if (!GitHub.isAddress(from)) {
+            throw no("As in REPO " + command + " IVAN/SNAKE. REPO LIST shows all programs.");
         }
         // The list shows names in capitals, and so does DOS: people may mean the program
-        Remote listed = one != null ? one : catalog.programs().stream().filter(r -> r.owner().equalsIgnoreCase(from.substring(0, from.indexOf('/')))
+        Remote listed = catalog.programs().stream().filter(r -> r.owner().equalsIgnoreCase(from.substring(0, from.indexOf('/')))
                 && (r.program().name().equalsIgnoreCase(from.substring(from.indexOf('/') + 1)) || r.address().equalsIgnoreCase(from))).findFirst().orElse(null);
+        return new Found(null, listed, listed == null ? from : listed.address());
+    }
+
+    /** Makes a program ready to run, without its source. */
+    private CompletableFuture<Void> install(Found from) {
+        if (from.program != null) {
+            return install(from.program.name(), from.program.title(), from.program.needs(), read(from.program));
+        }
+        if (from.remote != null) {
+            Program program = from.remote.program();
+            return say("Asking GitHub for " + from.address + "...").thenCompose(x -> here(catalog.fetch(from.remote)))
+                    .thenCompose(kept -> install(program.name(), program.title(), program.needs(), kept.files()));
+        }
+        // Too new for the list
+        return here(catalog.snapshot(from.address)).thenCompose(now -> {
+            Map<String, byte[]> files = new TreeMap<>();
+            if (now.name() == null) {
+                throw no("It is not in the list yet. REPO GET takes all its files.");
+            }
+            return content(now, now.files().entrySet().stream().filter(f -> f.getValue().path().startsWith(now.folder())).iterator(), files)
+                    .thenCompose(x -> install(now.name(), now.address(), null, files));
+        });
+    }
+
+    private CompletableFuture<Void> content(Catalog.Snapshot from, Iterator<Map.Entry<String, Catalog.Source>> names, Map<String, byte[]> to) {
+        if (!names.hasNext()) {
+            return done();
+        }
+        var next = names.next();
+        return here(catalog.content(from, next.getValue())).thenCompose(content -> {
+            to.put(next.getKey(), content);
+            return content(from, names, to);
+        });
+    }
+
+    private CompletableFuture<Void> install(String program, String title, String needs, Map<String, byte[]> files) {
+        boolean game = files.keySet().stream().anyMatch(Program::isCartridge);
+        Map<String, byte[]> ready = new TreeMap<>(files);
+        // All games are in one directory, where each can only have files with its own name
+        ready.keySet().removeIf(f -> Program.isSource(f, game) || game && !Program.isCartridge(f) && !f.startsWith(program + "."));
+        if (ready.isEmpty()) {
+            throw no("There is only source, and nothing to install. REPO SOURCE " + program + " takes it.");
+        }
+        String[] place = new String[1];
+        return say(program + ": " + title + (needs == null ? "" : "\nNeeds " + needs)).thenCompose(x -> enter(game ? FOR_GAMES : FOR_A_PROGRAM, program)).thenCompose(where -> {
+            place[0] = where;
+            return put(ready.entrySet().iterator(), game);
+        }).thenCompose(x -> {
+            if (game) {
+                String file = ready.keySet().stream().filter(Program::isCartridge).findFirst().orElseThrow();
+                return say("It is in " + place[0] + ". There "
+                        + (file.endsWith(".NES") ? "TRY " + file + " plays it on a developer cartridge, and " : "") + "BURN " + file + " writes a chip.");
+            }
+            return start(program, place[0], ready);
+        });
+    }
+
+    /** What people type to start it, or null when that is not clear. */
+    static String main(String program, Set<String> files) {
+        for (String ending : List.of(".COM", ".EXE", ".BAT")) {
+            if (files.contains(program + ending)) {
+                return program + ending;
+            }
+        }
+        List<String> all = files.stream().filter(f -> f.matches("(?!INSTALL\\.|SETUP\\.).*\\.(COM|EXE)")).toList();
+        return all.size() == 1 ? all.getFirst() : null;
+    }
+
+    private CompletableFuture<Void> start(String program, String place, Map<String, byte[]> files) {
+        String main = main(program, files.keySet());
+        CompletableFuture<Void> said;
+        if (main == null) {
+            said = say("It is in " + place + ".");
+        } else {
+            byte[] data = new byte[9 + 13];
+            System.arraycopy(ascii(program), 0, data, 0, program.length());
+            System.arraycopy(ascii(main), 0, data, 9, main.length());
+            said = ask('I', data).thenCompose(a -> say("It is in " + place + ". " + (a.length > 0 && a[0] == 0 ? "Type " + program + " to start it from anywhere."
+                    : "To start it: CD " + place + " and " + main.substring(0, main.indexOf('.'))) + (a.length > 1 && a[1] == 0 ? "\nVikna has an icon for it, too." : "")));
+        }
+        return !files.containsKey("INSTALL.BAT") ? said : said.thenCompose(x -> question("It has an INSTALL.BAT of its own. Run it now (Y/N)? "))
+                .thenCompose(yes -> yes.toUpperCase(Locale.ROOT).startsWith("Y") ? ask('E', new byte[0]).thenApply(x -> null) : done());
+    }
+
+    /** @param careful whether files that are there already may be something else */
+    private CompletableFuture<Void> put(Iterator<Map.Entry<String, byte[]>> files, boolean careful) {
+        if (!files.hasNext()) {
+            return done();
+        }
+        var next = files.next();
+        CompletableFuture<byte[]> before = careful ? read(next.getKey(), Library.LARGEST_PROGRAM) : CompletableFuture.completedFuture(null);
+        return before.thenCompose(old -> old == null || Arrays.equals(old, next.getValue()) ? CompletableFuture.completedFuture("Y")
+                : question(next.getKey() + " is here already. Replace it (Y/N)? ")).thenCompose(yes -> yes.toUpperCase(Locale.ROOT).startsWith("Y")
+                ? say(String.format("  %-12s %,9d bytes", next.getKey(), next.getValue().length)).thenCompose(x -> write(next.getKey(), next.getValue()))
+                : done()).thenCompose(x -> put(files, careful));
+    }
+
+    /** Takes everything into a directory of its own, where people can change it. */
+    private CompletableFuture<Void> source(Found from) {
+        if (from.program != null) {
+            boolean game = from.program.isGame();
+            if (from.program.files().keySet().stream().noneMatch(f -> Program.isSource(f, game))) {
+                throw no("Its author has not put the source there.");
+            }
+            return enter(FOR_SOURCE, from.program.name()).thenCompose(x -> copy(from.program)).thenCompose(x -> say(next(from.program.name(), from.program.files().keySet(), game)));
+        }
+        return say("Asking GitHub for " + from.address + "...").thenCompose(x -> here(catalog.snapshot(from.address))).thenCompose(now -> {
+            boolean game = now.files().keySet().stream().anyMatch(Program::isCartridge);
+            if (now.files().keySet().stream().noneMatch(f -> Program.isSource(f, game))) {
+                throw no("Its author has not put the source there.");
+            }
+            String repository = now.address().substring(now.address().indexOf('/') + 1).toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_-]", "");
+            String program = now.name() != null ? now.name() : from.name() != null ? from.name() : repository.substring(0, Math.min(8, repository.length()));
+            return enter(FOR_SOURCE, program).thenCompose(x -> load()).thenCompose(x -> {
+                if (address != null && !address.equalsIgnoreCase(now.address())) {
+                    throw no("The directory " + program + " belongs to " + address + " already.");
+                }
+                address = now.address();
+                return pull(now);
+            }).thenCompose(x -> say(next(program, now.files().keySet(), game)));
+        });
+    }
+
+    private static String next(String program, Set<String> files, boolean game) {
+        String file = Stream.of(".BAS", ".ASM").map(e -> program + e).filter(files::contains).findFirst().orElse(null);
+        return "You are in its directory now. " + (game ? "GAME opens it. " : file != null ? "EDIT " + file + " shows it, REPO BUILD builds it. " : "");
+    }
+
+    /** All files, into this directory. */
+    private CompletableFuture<Void> get(String wanted) {
+        Found from = find(wanted, "GET");
+        if (from.program != null) {
+            return copy(from.program);
+        }
+        Remote listed = from.remote;
         return load().thenCompose(x -> {
             if (address != null) {
                 throw no("This directory belongs to " + address + " already.");
             }
-            address = listed == null ? from : listed.address();
+            address = from.address;
             // The archive keeps it then, for a time without internet
             return listed == null ? pull() : say("Asking GitHub for " + address + "...").thenCompose(y -> here(catalog.fetch(listed).exceptionally(e -> null)))
                     .thenCompose(kept -> {
@@ -620,7 +832,9 @@ final class RepoSession {
     }
 
     /** A program of this world. */
-    private CompletableFuture<Void> copy(Program program) {
+    private CompletableFuture<Void> copy(Program program) { return copy(read(program)); }
+
+    private Map<String, byte[]> read(Program program) {
         Map<String, byte[]> files = new TreeMap<>();
         try {
             for (String file : program.files().keySet()) {
@@ -629,7 +843,7 @@ final class RepoSession {
         } catch (IOException e) {
             throw no("The archive cannot read it.");
         }
-        return copy(files);
+        return files;
     }
 
     private CompletableFuture<Void> copy(Map<String, byte[]> files) {
@@ -649,18 +863,22 @@ final class RepoSession {
     }
 
     private CompletableFuture<Void> pull() {
-        return here(catalog.snapshot(address)).thenCompose(now -> {
-            if (now.commit().equals(commit)) {
-                return say("You have the newest version.");
-            }
-            return list().thenCompose(x -> take(now, now.files().entrySet().iterator())).thenCompose(x -> {
+        return here(catalog.snapshot(address)).thenCompose(this::pull);
+    }
+
+    private CompletableFuture<Void> pull(Catalog.Snapshot now) {
+        if (now.commit().equals(commit)) {
+            return say("You have the newest version.");
+        }
+        return list().thenCompose(x -> take(now, now.files().entrySet().iterator())).thenCompose(x -> {
                 List<String> gone = known.keySet().stream().filter(f -> !now.files().containsKey(f)).toList();
                 known.keySet().removeAll(gone);
                 address = now.address();
                 commit = now.commit();
+                name = now.name();
+                kind = now.kind();
                 String text = gone.isEmpty() ? "" : "Not on GitHub any more, so delete here, or COMMIT brings it back: " + String.join(" ", gone) + "\n";
                 return save().thenCompose(y -> say(text + "This is the newest version of " + address + " now."));
-            });
         });
     }
 

@@ -30,6 +30,18 @@ You need **two** {% include i.html id="radio_modem" text="radio modems" %}: one 
 
 Commands and files go this way: computer → two modems → archive → GitHub. Only the window for the login is opened by the game itself, because you type your password on the page of GitHub.
 
+## The easy way: REPO
+
+{% include p.html id="repo" %} takes a program from the archive and installs it by itself:
+
+| Command | What it does |
+|---|---|
+| `repo list` | shows all there is |
+| `repo install cave` | installs it, and the word `cave` starts it |
+| `repo source cave` | takes its source, to change it |
+
+Without `REPO` you can do the same by hand with `COMM`:
+
 ## Commands
 
 | Command | What it does |
@@ -85,6 +97,7 @@ Within half an hour the archives of all worlds show it. For a new version just c
 | `version`, `license` | as you like, may be left out |
 | `files` | up to 32 names as in DOS: 8 letters, a dot, 3 letters. Together up to 1.44 MB |
 | `folder` | when the files are not at the top, for example `build/dos` |
+| `kind` | `game` or `program`, instead of `folder`. Then the ready files are in `dist` and the source is in `src`, where `repo source` finds it |
 
 **Already in the archive of a world?** Whoever runs it finds a finished directory with `tactcraft.json` in `tactcraft/archive` of the world. It can go into a repository as it is.
 

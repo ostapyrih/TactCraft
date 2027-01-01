@@ -34,7 +34,14 @@ public record Program(String name, String title, String author, String needs, in
     public int size() { return files.values().stream().mapToInt(Integer::intValue).sum(); }
 
     /** Whether there is a cartridge for the 8-bit console among its files. */
-    public boolean isGame() { return files.keySet().stream().anyMatch(f -> f.endsWith(".NES") || f.endsWith(".GB")); }
+    public boolean isGame() { return files.keySet().stream().anyMatch(Program::isCartridge); }
+
+    static boolean isCartridge(String file) { return file.matches(".*\\.(NES|GB|GBC)"); }
+
+    /** Whether a file is only for those who change the program. Of games pictures and music are in the cartridge. */
+    static boolean isSource(String file, boolean game) {
+        return file.matches(".*\\.(BAS|ASM|INC|C|H|PAS|OBJ|LST|MAK)") || file.equals("BUILD.BAT") || game && file.matches(".*\\.(TIL|SNG|BMP)");
+    }
 
     boolean matches(String text) {
         String wanted = text.toUpperCase(Locale.ROOT);

@@ -1,6 +1,6 @@
 ; REPO: keeps a program on GitHub, through an ender archive. Usage: REPO command
-;   REPO LIST       REPO GET SNAKE
-;   REPO LOGIN      REPO NEW SNAKE      REPO COMMIT "Faster snakes"      REPO PULL      REPO without a command shows all
+;   REPO LIST       REPO INSTALL SNAKE  REPO SOURCE SNAKE
+;   REPO LOGIN      REPO NEW SNAKE      REPO BUILD      REPO COMMIT "Faster snakes"      REPO without a command shows all
 ; It looks for the archive on the network at number 250 when NET is running, otherwise at COM1. Any other place:
 ;   SET ARCHIVE=COM2      SET ARCHIVE=2.250
 ; With a telephone modem call the archive with COMM first and leave with Alt+X, the call goes on.
@@ -14,6 +14,9 @@
 ;   F offset (4), name (13), most (2)    0 and what is there, or 1 without such a file
 ;   W offset (4), name (13), 0, data     writes, offset 0 makes a new file. 0 when it went well
 ;   M 0 (4), name (13)             REPO.$$$ gets this name. 0 when it went well
+;   D purpose, name (9)            goes to a directory, see repodir.inc. 0 and its path, or 1
+;   I name (9), program (13)       a command for it in C:\FREEDOS, an icon in Vikna: 0 for each that is there now
+;   E                              INSTALL.BAT of this directory when the end has come. The archive has asked people
 ;   N                              nothing: is somebody there?
 ;   Z result (1), text             the end
 ; X stops everything, from both sides. Files are only those of the current directory; the name * is REPO.CFG beside
@@ -98,6 +101,42 @@ ignore:
     iret
 
 work:                       ; the command at `command`. AL = result
+    mov di, old_place
+    call where_am_i
+    xor al, al
+    stosb
+    mov [stay], al
+    mov [run_after], al
+    call build_first
+    mov al, 1
+    jc .over
+    mov al, 0
+    jz .over
+    call talk
+    cmp byte [run_after], 0
+    je .over
+    push ax
+%ifdef WINDOW
+    mov dx, msg_install     ; it may ask things, and has no window for it
+    call print
+%else
+    mov si, cmd_install
+    call run
+%endif
+    pop ax
+.over:
+    test al, al
+    jnz .back
+    cmp byte [stay], 0
+    jne .done
+.back:
+    push ax
+    call go_back_there
+    pop ax
+.done:
+    ret
+
+talk:                       ; with the archive. AL = result
     xor ax, ax
     mov [filled], ax
     mov [escaped], al
@@ -210,10 +249,38 @@ answer:                     ; AL = type, CX bytes at SI. Carry when somebody pre
     je .write
     cmp al, 'M'
     je .move
+    cmp al, 'D'
+    je .folder
+    cmp al, 'I'
+    je .starter
+    cmp al, 'E'
+    je .install
     cmp al, 'Z'
     je .end
 .empty:
     call start_answer
+    jmp .send
+.folder:
+    call answer_folder
+    jc .no_folder
+    call start_answer
+    xor al, al
+    stosb
+    mov si, target
+    call add_word
+    jmp .send
+.no_folder:
+    jmp .no_file
+.starter:
+    call make_starter
+    push ax
+    call start_answer
+    pop ax
+    stosw
+    jmp .send
+.install:
+    mov byte [run_after], 1
+    jmp .empty
 .send:
     call finish
     clc
@@ -1052,6 +1119,7 @@ section .text
 %include "tcp.inc"
 %include "serial.inc"
 %include "settings.inc"
+%include "repodir.inc"
 
 ax25_header db 'T'<<1, 'C'<<1, 'F'<<1, 'I'<<1, 'L'<<1, 'E'<<1, 0E0h
             db 'N'<<1, 'O'<<1, 'C'<<1, 'A'<<1, 'L'<<1, 'L'<<1, 61h, 03h, 0F0h
@@ -1061,6 +1129,11 @@ usual_place db '250', 0
 settings_name db 'REPO.CFG', 0
 fresh_name  db 'REPO.$$$', 0
 all_files   db '*.*', 0
+%ifdef WINDOW
+msg_install db 'Go to DOS for it: CD to that folder and type INSTALL.', 13, 10, '$'
+%else
+cmd_install db 'INSTALL', 0
+%endif
 msg_no_port db 'This computer has no such port.', 13, 10, '$'
 msg_nobody  db 'No ender archive answers. It should be at COM1, or on the network at number 250.', 13, 10
             db 'If it is somewhere else, say where: SET ARCHIVE=COM2 or SET ARCHIVE=2.250', 13, 10, '$'

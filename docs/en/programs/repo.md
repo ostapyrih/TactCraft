@@ -1,25 +1,63 @@
 ---
 heading: "REPO"
-description: "A small Git: puts your program on GitHub right from a computer in the game, for all worlds."
+description: "Installs programs of other players from the ender archive and puts yours on GitHub, right from a computer in the game."
 floppies: [dev, comm]
-run: "repo status"
+run: "repo install cave"
 with: [ender_archive]
 guides: [archive, programming]
 programs: [build, edit, comm, net]
 ---
 
-You need an {% include i.html id="ender_archive" %} and a free account on [GitHub](https://github.com).
+You need an {% include i.html id="ender_archive" %}. To publish something of your own you also need a free account on [GitHub](https://github.com).
 
-## The first time
+## Take somebody's program
+
+| Command | What it does |
+|---|---|
+| `repo list`, `repo list snake` | all programs, or those with a word in the name or description. `repo list \| more` stops at each page |
+| `repo games` | only games for consoles |
+| `repo install cave` | makes the program ready to run |
+| `repo source cave` | takes its source, to read and change |
+
+**Where `INSTALL` puts it:**
+
+| What | Where | How to start it |
+|---|---|---|
+| a program for computers | `C:\CAVE` | type `cave` in any directory. Vikna gets an icon |
+| a game for a console | `C:\GAMES` | `try cave` plays it on a developer cartridge, `burn cave` writes a chip |
+
+- A newer version: install it again.
+- Without a hard disk it goes to the floppy you are on.
+- `SOURCE` makes the directory `CAVE` where you are and goes there. `GAME` opens a game, `edit cave.bas` a program.
+- Several programs with one name? Say whose: `repo install ivan/cave`.
+
+## Publish your own
 
 | Command | What happens |
 |---|---|
-| `md c:\snake`, `cd c:\snake` | each program has a directory of its own, put its files there |
 | `repo login` | once. The game shows a code, and you type it on the page of GitHub. After that the game knows you, on every computer of the world |
-| `repo new snake` | makes a public repository |
-| `repo commit "First"` | sends all files |
+| `repo new snake` | asks whether it is a game or a program, makes the directory `SNAKE`, a public repository and a small program to begin with |
+| `edit snake.bas` | write yours |
+| `repo build` | makes `SNAKE.COM`, or `SNAKE.NES` for the console |
+| `repo commit "First"` | builds what has changed and sends all files |
 
-Within half an hour the archives of all worlds show the program.
+Within half an hour the archives of all worlds show the program. You have a directory `SNAKE` with files already? Go there first: `REPO NEW` deletes nothing.
+
+A game for the console is easier to publish from the menu {% include p.html id="game" %}: the key <kbd>S</kbd> does everything.
+
+Building needs {% include p.html id="basic" %} or `TINYASM` from the Programming floppy, for a game {% include p.html id="gbasic" %} or {% include p.html id="asm65" %} from the Game kit. When the program has a mistake, nothing goes to GitHub.
+
+## What goes where
+
+On the computer all files are together in one directory. On GitHub `REPO` sorts them into two folders by itself:
+
+| Folder | What is in it | Who takes it |
+|---|---|---|
+| `src` | `.BAS`, `.ASM`, `.INC`, pictures and music of a game, `BUILD.BAT` | `repo source` |
+| `dist` | `.COM`, `.NES`, `.TXT` and everything else | `repo install` |
+
+- **Building takes more?** Put a `BUILD.BAT` of yours into the directory.
+- **You need an installer of your own?** Add `INSTALL.BAT`. After installing, `REPO` asks the player whether to run it.
 
 ## Later
 
@@ -28,9 +66,6 @@ Within half an hour the archives of all worlds show the program.
 | `repo status` | what has changed in the directory |
 | `repo commit "Faster"` | a new version with all changes |
 | `repo pull` | takes what is newer on GitHub, for example from your real computer |
-| `repo list`, `repo list snake` | all programs, or those with a word in the name or description. `repo list \| more` stops at each page |
-| `repo games` | only games for the console |
-| `repo get cave` | a copy of a program, in an empty directory. When there are several: `repo get ivan/cave` |
 | `repo log` | the last versions |
 | `repo logout` | deletes the key |
 
@@ -54,7 +89,8 @@ In Vikna open the icon **GitHub** and click **All programs**.
 |---|---|
 | arrows, <kbd>PgUp</kbd>, <kbd>PgDn</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | move through the list |
 | <kbd>Alt</kbd>+<kbd>F</kbd> | looks for a word |
-| <kbd>Enter</kbd> or a double click | takes it, after asking for a folder |
+| <kbd>Enter</kbd> or a double click | installs it |
+| <kbd>Alt</kbd>+<kbd>S</kbd> | takes its source, after asking for a folder |
 
 ## Where the archive is
 

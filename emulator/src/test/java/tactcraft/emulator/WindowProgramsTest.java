@@ -184,12 +184,18 @@ class WindowProgramsTest {
             alt(c, 0x31);
             see(c, "Name of the new program");
             type(c, "snake\r");
+            see(c, "for computers (G/P)?");
+            type(c, "p\r");
             see(c, "One line about it");
             type(c, "Eats apples\r");
             see(c, "What does it need");
             type(c, "\r");
             see(c, "github.com/Ivan/snake is ready");
+            see(c, "Here is something to begin with");
             shot(c, "repo");
+            alt(c, 0x30);
+            see(c, "It is ready.");
+            shot(c, "repo-built");
             // All programs, more than a screen
             for (int i = 10; i < 50; i++) {
                 web.push("Olena/game" + i, "x", "GAME.TXT", ("Game " + i).getBytes());
@@ -215,12 +221,17 @@ class WindowProgramsTest {
             see(c, "Part of a name");
             type(c, "number 33\r");
             see(c, "1 of 1");
-            press(c, ENTER);
+            alt(c, 0x1F);
             see(c, "Folder for it");
             see(c, "B:\\GAME33");
             press(c, ENTER);
             see(c, "newest version of Olena/game33");
             shot(c, "repo-got");
+            alt(c, 0x1E);
+            see(c, "Olena/game10");
+            press(c, ENTER);
+            see(c, "It is in B:\\GAME10.");
+            shot(c, "repo-installed");
             press(c, ESC);
             see(c, "Editor");
         }

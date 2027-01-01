@@ -58,6 +58,7 @@ window_main:
     mov dx, msg_line
     call print
     call work
+    call read_folder        ; a new program has a new one
     jmp .next
 .folder:
     mov si, folder
@@ -172,11 +173,17 @@ browse:
     mov [chosen], ax
     cmp byte [pane_times], 2
     jb .next
-    jmp .take
+.install:                   ; REPO knows where
+    mov bx, word_install
+    mov di, command
+    call window_main.add
+    jmp .command
 .key:
     cmp al, 27
     je .close
     cmp al, 13
+    je .install
+    cmp ax, 1F00h           ; Alt+S
     je .take
     cmp ax, 2100h           ; Alt+F
     je .find
@@ -299,6 +306,7 @@ browse:
     mov di, command
     mov bx, word_get
     call window_main.add
+.command:
     mov al, ' '
     stosb
     call chosen_row
@@ -521,8 +529,8 @@ buttons     dw 11Eh
             db ' Pull ', 0
             dw 131h
             db ' New ', 0
-            dw 122h
-            db ' Get ', 0
+            dw 130h
+            db ' Build ', 0
             dw 126h
             db ' Log ', 0
             dw 116h
@@ -537,35 +545,36 @@ choices     dw 1E00h, 1, 0
             dw 2E00h, word_commit, ask_commit
             dw 1900h, word_pull, 0
             dw 3100h, word_new, ask_new
-            dw 2200h, word_get, ask_get
+            dw 3000h, word_build, 0
             dw 2600h, word_log, 0
             dw 1600h, word_login, 0
             dw 2100h, 0, 0
             dw 0
 word_status db 'STATUS', 0
-word_commit db 'COMMIT', 0
 word_pull   db 'PULL', 0
 word_new    db 'NEW', 0
 word_get    db 'GET', 0
+word_install db 'INSTALL', 0
 word_log    db 'LOG', 0
 word_login  db 'LOGIN', 0
 msg_asking  db 'Asking the ender archive for its programs...', 13, 10, '$'
 word_list   db 'LIST ', 0
 ask_commit  db 'What is new in this version?$'
 ask_new     db 'Name of the new program, up to 8 letters:$'
-ask_get     db 'Whose program? As in IVAN/SNAKE$'
 ask_find    db 'Part of a name or of its line, empty for all:$'
-ask_where   db 'Folder for it. A new name makes a folder.$'
+ask_where   db 'Folder for its source. A new name makes a folder.$'
 title_list  db 'Programs in the ender archive', 0
 text_of     db ' of ', 0
 buttons_list dw 13
-            db ' Get ', 0
+            db ' Install ', 0
+            dw 11Fh
+            db ' Source ', 0
             dw 121h
             db ' Find ', 0
             dw 149h
-            db ' Page up ', 0
+            db ' Up ', 0
             dw 151h
-            db ' Page down ', 0
+            db ' Down ', 0
             dw 27
             db ' Close ', 0
             dw 0

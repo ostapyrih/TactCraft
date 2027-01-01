@@ -27,7 +27,7 @@ public final class Tasks {
                 case Publisher.Logout x -> out.writeByte(1);
                 case Publisher.Create create -> {
                     out.writeByte(2);
-                    for (String text : List.of(create.repository(), create.name(), create.title(), create.needs())) {
+                    for (String text : List.of(create.repository(), create.name(), create.title(), create.needs(), create.kind())) {
                         out.writeUTF(text);
                     }
                 }
@@ -60,7 +60,7 @@ public final class Tasks {
         return switch (in.readByte()) {
             case 0 -> new Publisher.Login();
             case 1 -> new Publisher.Logout();
-            case 2 -> new Publisher.Create(in.readUTF(), in.readUTF(), in.readUTF(), in.readUTF());
+            case 2 -> new Publisher.Create(in.readUTF(), in.readUTF(), in.readUTF(), in.readUTF(), in.readUTF());
             case 3 -> {
                 String address = in.readUTF(), base = in.readUTF(), message = in.readUTF();
                 Map<String, byte[]> files = new TreeMap<>();

@@ -294,8 +294,10 @@ public final class Catalog implements AutoCloseable {
      *
      * @param files beside its tactcraft.json or in the folder that it names, those that DOS can have, with their names there
      * @param folder with a / at its end, or empty
+     * @param name of the program, null in a repository made by hand
+     * @param kind as in {@link Remote}, or null
      */
-    record Snapshot(String address, String commit, String folder, Map<String, Source> files) { }
+    record Snapshot(String address, String commit, String folder, String name, String kind, Map<String, Source> files) { }
 
     CompletableFuture<Snapshot> snapshot(String wanted) {
         return later(() -> {
@@ -315,8 +317,9 @@ public final class Catalog implements AutoCloseable {
             }
             Web.Reply manifest = web.get(at(address, sha, MANIFEST), Remote.LONGEST_MANIFEST);
             JsonObject json = manifest.status() == 200 ? GSON.fromJson(new String(manifest.body(), StandardCharsets.UTF_8), JsonObject.class) : null;
-            String folder = json == null || !json.has("folder") ? "" : json.get("folder").getAsString();
-            if (json == null || !Remote.isFolder(folder)) {
+            String folder = json == null ? "" : Remote.folder(json), kind = json == null ? null : Remote.kind(json);
+            String program = kind == null || !json.has("name") ? null : json.get("name").getAsString().toUpperCase(Locale.ROOT);
+            if (json == null || !Remote.isFolder(folder) || kind != null && !Program.isName(program)) {
                 throw new Publisher.Problem("It has no good tactcraft.json.");
             }
             folder = folder.isEmpty() ? "" : folder + "/";
@@ -325,10 +328,11 @@ public final class Catalog implements AutoCloseable {
             for (JsonElement each : api("/repos/" + address + "/git/trees/" + tree + "?recursive=1").getAsJsonArray("tree")) {
                 JsonObject file = each.getAsJsonObject();
                 String path = file.get("path").getAsString();
-                if (!file.get("type").getAsString().equals("blob") || !path.startsWith(folder) || !GitHub.isPath(path)) {
+                boolean source = kind != null && path.startsWith(Remote.SOURCE + "/");
+                if (!file.get("type").getAsString().equals("blob") || !source && !path.startsWith(folder) || !GitHub.isPath(path)) {
                     continue;
                 }
-                String name = path.substring(folder.length()).toUpperCase(Locale.ROOT);
+                String name = path.substring(source ? Remote.SOURCE.length() + 1 : folder.length()).toUpperCase(Locale.ROOT);
                 if (name.indexOf('/') < 0 && !RepoSession.isOurs(name) && files.putIfAbsent(name, new Source(path, file.get("size").getAsInt(), file.get("sha").getAsString())) == null) {
                     size += file.get("size").getAsLong();
                 }
@@ -336,14 +340,14 @@ public final class Catalog implements AutoCloseable {
             if (files.size() > RepoSession.MOST_FILES || size > Library.LARGEST_PROGRAM) {
                 throw new Publisher.Problem("It has too many files, or they are too big.");
             }
-            return new Snapshot(address, sha, folder, files);
+            return new Snapshot(address, sha, folder, program, kind, files);
         });
     }
 
     CompletableFuture<byte[]> content(Snapshot from, Source file, Path shelf) {
         return later(() -> {
             Map<String, byte[]> kept = kept(place(shelf, from.address.substring(0, from.address.indexOf('/')), from.address.substring(from.address.indexOf('/') + 1)));
-            byte[] same = kept == null ? null : kept.get(file.path.substring(from.folder.length()).toUpperCase(Locale.ROOT));
+            byte[] same = kept == null || !file.path.startsWith(from.folder) ? null : kept.get(file.path.substring(from.folder.length()).toUpperCase(Locale.ROOT));
             if (same != null && RepoSession.blob(same).equals(file.sha)) {
                 return same;
             }

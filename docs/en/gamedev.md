@@ -71,7 +71,7 @@ You need not sit there and write each one.
 |---|---|
 | A cartridge | the game, ready to play |
 | Floppy, [network](network.html), [BBS](modem.html) | the file `.NES`, to write themselves |
-| [Ender archive](archive.html): `S` in the menu | the file, for players of all worlds, in the list `repo games` |
+| [Ender archive](archive.html): `S` in the menu | players of all worlds get it with `repo install`, and its source with `repo source` |
 
 The {% include i.html id="uv_eraser" %} erases chips that nobody needs.
 

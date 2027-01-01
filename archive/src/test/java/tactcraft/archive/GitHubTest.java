@@ -24,12 +24,12 @@ class GitHubTest {
 
     private String snake() throws Exception {
         game.login(code -> { }, () -> false);
-        return game.create(new Publisher.Create("snake", "SNAKE", "Eats apples", "XT, CGA"));
+        return game.create(new Publisher.Create("snake", "SNAKE", "Eats apples", "XT, CGA", "program"));
     }
 
     @Test
     void theKeyStaysInOneFile() throws Exception {
-        assertEquals("Log in first: REPO LOGIN", problem(() -> game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT"))));
+        assertEquals("Log in first: REPO LOGIN", problem(() -> game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT", "program"))));
         web.hesitates = 3;
         StringBuilder shown = new StringBuilder();
         assertEquals("Ivan", game.login(code -> shown.append(code.code()).append(' ').append(code.address()), () -> false));
@@ -41,7 +41,7 @@ class GitHubTest {
         open();
         assertEquals("Ivan", game.login());
         now += 24 * 3_600_000L;
-        game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT"));
+        game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT", "program"));
         assertTrue(Files.readString(file).contains("KEY2"));
         // A second login needs no page
         web.asked.clear();
@@ -59,21 +59,21 @@ class GitHubTest {
         String[] made = snake().split(" ");
         assertEquals("Ivan/snake", made[0]);
         assertEquals(List.of("tactcraft-software"), web.topics("Ivan/snake"));
-        String first = game.commit(new Publisher.Commit(made[0], made[1], "First", Map.of("SNAKE.COM", new byte[] {1}, "SNAKE.TXT", new byte[] {2}), List.of()));
+        String first = game.commit(new Publisher.Commit(made[0], made[1], "First", Map.of("dist/SNAKE.COM", new byte[] {1}, "dist/SNAKE.TXT", new byte[] {2}, "src/SNAKE.ASM", new byte[] {9}), List.of()));
         Remote read = Remote.read("Ivan", "snake", "x", 0, 0, new String(web.files("Ivan/snake").get("tactcraft.json"), StandardCharsets.UTF_8));
         assertEquals("[SNAKE.COM, SNAKE.TXT] 1", read.program().files().keySet() + " " + read.version());
         // Its author hides a source and adds a field of their own; both stay
-        web.push("Ivan/snake", "By hand", "tactcraft.json", "{\"name\":\"SNAKE\",\"title\":\"Eats\",\"version\":\"1.5\",\"mine\":7,\"files\":[\"SNAKE.COM\"]}".getBytes(StandardCharsets.UTF_8));
+        web.push("Ivan/snake", "By hand", "tactcraft.json", "{\"name\":\"SNAKE\",\"title\":\"Eats\",\"version\":\"1.5\",\"mine\":7,\"folder\":\"dist\",\"files\":[\"SNAKE.COM\"]}".getBytes(StandardCharsets.UTF_8));
         assertEquals("There is a newer version on GitHub. First: REPO PULL",
-                problem(() -> game.commit(new Publisher.Commit(made[0], first, "Second", Map.of("SNAKE.COM", new byte[] {3}), List.of()))));
-        assertArrayEquals(new byte[] {1}, web.files("Ivan/snake").get("SNAKE.COM"));
+                problem(() -> game.commit(new Publisher.Commit(made[0], first, "Second", Map.of("dist/SNAKE.COM", new byte[] {3}), List.of()))));
+        assertArrayEquals(new byte[] {1}, web.files("Ivan/snake").get("dist/SNAKE.COM"));
         String head = web.send(new Http.Request("GET", java.net.URI.create("https://api.github.com/repos/Ivan/snake/git/ref/heads/main"),
                 Map.of("Authorization", "Bearer KEY1"), null)).body().replaceAll(".*\"([0-9a-f]{40})\".*", "$1");
-        game.commit(new Publisher.Commit(made[0], head, "Second", Map.of("SNAKE.TXT", new byte[] {4}, "LEVEL.DAT", new byte[] {5}), List.of("SNAKE.COM")));
+        game.commit(new Publisher.Commit(made[0], head, "Second", Map.of("dist/SNAKE.TXT", new byte[] {4}, "dist/LEVEL.DAT", new byte[] {5}), List.of("dist/SNAKE.COM")));
         String manifest = new String(web.files("Ivan/snake").get("tactcraft.json"), StandardCharsets.UTF_8);
         assertTrue(manifest.contains("\"mine\": 7") && manifest.contains("1.5") && manifest.contains("LEVEL.DAT") && !manifest.contains("SNAKE.TXT")
                 && !manifest.contains("SNAKE.COM"), manifest);
-        assertFalse(web.files("Ivan/snake").containsKey("SNAKE.COM"));
+        assertFalse(web.files("Ivan/snake").containsKey("dist/SNAKE.COM"));
         assertTrue(web.files("Ivan/snake").containsKey("README.md"));
     }
 
@@ -82,7 +82,7 @@ class GitHubTest {
         var commit = (Publisher.Commit) Tasks.read(Tasks.write(new Publisher.Commit("Ivan/snake", "0", "Fast", Map.of("A.COM", new byte[] {1, 2}), List.of("B.COM"))));
         assertEquals("Ivan/snake 0 Fast [A.COM] [B.COM]", commit.address() + " " + commit.base() + " " + commit.message() + " " + commit.files().keySet() + " " + commit.deleted());
         assertArrayEquals(new byte[] {1, 2}, commit.files().get("A.COM"));
-        for (var task : List.of(new Publisher.Login(), new Publisher.Logout(), new Publisher.Create("snake", "SNAKE", "Eats", "XT"))) {
+        for (var task : List.of(new Publisher.Login(), new Publisher.Logout(), new Publisher.Create("snake", "SNAKE", "Eats", "XT", "program"))) {
             assertEquals(task, Tasks.read(Tasks.write(task)));
         }
         assertThrows(java.io.IOException.class, () -> Tasks.read(new byte[] {3, 0, 0, 0, 0, 0, 0, 1, 0, 1, 'A', 127, 0, 0, 0}));
@@ -100,9 +100,9 @@ class GitHubTest {
             assertEquals("That is not allowed.", problem(() -> game.commit(new Publisher.Commit(address, made[1], "x", Map.of("A", new byte[1]), List.of()))), address);
         }
         web.push("Olena/cave", "x", "tactcraft.json", "{}".getBytes(StandardCharsets.UTF_8));
-        assertEquals("You have a repository with this name already.", problem(() -> game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT"))));
+        assertEquals("You have a repository with this name already.", problem(() -> game.create(new Publisher.Create("snake", "SNAKE", "Eats", "XT", "program"))));
         web.installed = false;
-        assertThrows(GitHub.NotInstalled.class, () -> game.create(new Publisher.Create("worm", "WORM", "Eats", "XT")));
+        assertThrows(GitHub.NotInstalled.class, () -> game.create(new Publisher.Create("worm", "WORM", "Eats", "XT", "program")));
         assertThrows(java.io.IOException.class, () -> Http.real().send(new Http.Request("GET", java.net.URI.create("https://example.com/"), Map.of(), null)));
     }
 }
