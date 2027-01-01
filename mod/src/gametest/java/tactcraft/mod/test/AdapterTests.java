@@ -60,6 +60,34 @@ public final class AdapterTests {
         steps.thenSucceed();
     }
 
+    /** Someone tried an adapter with far too many volts. The right one has to work afterwards. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void recoverFromTooManyVolts(GameTestHelper test) {
+        if (!TestPower.exists()) {
+            test.succeed();
+            return;
+        }
+        var steps = test.startSequence();
+        volts().forEach((block, volts) -> {
+            if (volts > 16) {
+                return;
+            }
+            steps.thenExecute(() -> {
+                test.setBlock(DEVICE, block);
+                TestPower.connectAdapter(test.getLevel(), test.absolutePos(SOCKET), Direction.NORTH, test.absolutePos(DEVICE), 24);
+            }).thenIdle(15).thenExecute(() -> {
+                test.assertFalse(mains(test).isPresent(), block + " runs on 24 V");
+                TestPower.unplugAll(test.getLevel(), test.absolutePos(SOCKET), Direction.NORTH);
+            }).thenIdle(3).thenExecute(() -> TestPower.connectAdapter(test.getLevel(), test.absolutePos(SOCKET), Direction.NORTH,
+                    test.absolutePos(DEVICE), volts)).thenIdle(30).thenExecute(() -> {
+                test.assertTrue(mains(test).isPresent(), block + " stays off after 24 V");
+                TestPower.unplugAll(test.getLevel(), test.absolutePos(SOCKET), Direction.NORTH);
+                test.setBlock(DEVICE, net.minecraft.world.level.block.Blocks.AIR);
+            }).thenIdle(3);
+        });
+        steps.thenSucceed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void runOnTheirAdapter(GameTestHelper test) { each(test, true); }
 

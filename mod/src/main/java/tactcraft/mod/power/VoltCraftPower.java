@@ -2,6 +2,7 @@ package tactcraft.mod.power;
 
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
+import com.ostapyrih.voltcraft.api.device.ElectricalPort;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.RelativeSide;
@@ -22,24 +23,29 @@ final class VoltCraftPower implements MainsPower {
     private static final double VOLTS = 230, MIN_VOLTS = 180, MAX_VOLTS = 260;
 
     private final ElectricalDevice device;
+    private final double maxVolts;
 
     /** Every device has an inlet for a cord. VoltCraft draws the cord and remembers the socket. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
         double low = inlet.plug().volts;
+        maxVolts = low > 0 ? 1.1 * low : MAX_VOLTS;
         // Narrow enough to refuse the adapter with the next voltage.
-        InputSpec spec = low > 0 ? InputSpec.constantPower(low, demand).range(0.9 * low, 1.1 * low)
+        InputSpec spec = low > 0 ? InputSpec.constantPower(low, demand).range(0.9 * low, maxVolts)
                 : InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS);
         spec = cord(spec, inlet.plug()).cordAt(inlet.x(), inlet.y(), inlet.z(), inlet.atTheSide() ? RelativeSide.RIGHT : RelativeSide.BACK);
-        ElectricalDevice.Builder builder = VoltcraftApi.device(owner).input(spec);
+        ElectricalDevice.Builder builder = VoltcraftApi.device(owner).input(spec).onTick(this::recover);
         device = (celsius != null ? builder.temperature(celsius) : builder).build();
     }
 
-    private VoltCraftPower(ElectricalDevice device) { this.device = device; }
+    private VoltCraftPower(BlockEntity owner, InputSpec spec, double maxVolts) {
+        this.maxVolts = maxVolts;
+        device = VoltcraftApi.device(owner).input(spec).onTick(this::recover).build();
+    }
 
     /** Plus at the back, minus on top. The range suits 15 lithium cells as well as four lead-acid batteries of 12 V. */
     static VoltCraftPower battery(BlockEntity owner, DoubleSupplier demand) {
-        return new VoltCraftPower(VoltcraftApi.device(owner).input(InputSpec.constantPower(48, demand).dc().range(40, 60)
-                .terminals(RelativeSide.BACK, RelativeSide.TOP)).build());
+        return new VoltCraftPower(owner, InputSpec.constantPower(48, demand).dc().range(40, 60)
+                .terminals(RelativeSide.BACK, RelativeSide.TOP), 60);
     }
 
     /** A small device does not mind a thick cord, but a metal case needs the earth. */
@@ -96,6 +102,14 @@ final class VoltCraftPower implements MainsPower {
 
     @Override
     public boolean isPresent() { return device.input().isPowered(); }
+
+    /** Too high a voltage switches a device off for good. Most have no button that would end this, so a good voltage does. */
+    private void recover() {
+        ElectricalPort input = device.input();
+        if (input.isLatched() && Math.abs(input.reading().volts()) <= maxVolts) {
+            input.reset();
+        }
+    }
 
     @Override
     public double watts() { return device.input().reading().watts(); }

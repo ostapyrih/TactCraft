@@ -28,7 +28,7 @@ Small devices take low voltage, so they need two things of VoltCraft: a **power 
 | **21 V**, purple stripe | {% include i.html id="network_switch" %} |
 | **24 V**, yellow stripe | {% include i.html id="phone_charger" %}, {% include i.html id="microwave_dish" %} |
 
-The plug is the same on all of them. With the wrong adapter the device stays off, and VoltCraft tells you which voltage it needs.
+The plug is the same on all of them. With the wrong adapter the device stays off, and VoltCraft tells you which voltage it needs. Nothing breaks: take the right one and it works.
 
 **Updating from 0.19.2 or older?** These devices lose their old cords: you find them as items at the socket. Connect the devices again through adapters.
 

@@ -2,6 +2,7 @@ package tactcraft.mod.radio;
 
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -124,6 +125,12 @@ public abstract class RadioDeviceBlockEntity extends SerialDeviceBlockEntity imp
                 if (antennas[i] != null && level.isLoaded(antennas[i]) && !(level.getBlockState(antennas[i]).getBlock() instanceof AntennaBlock)) {
                     connectAntenna(i, null);
                     Cables.drop(level, worldPosition, Registry.COAX_CABLE);
+                } else if (antennas[i] != null && level.isLoaded(antennas[i])) {
+                    // One from before 0.19.5 does not know yet whether it needs a pole
+                    BlockState antenna = level.getBlockState(antennas[i]), fitted = AntennaBlock.fitted(antenna, level, antennas[i]);
+                    if (antenna != fitted) {
+                        level.setBlock(antennas[i], fitted, Block.UPDATE_CLIENTS);
+                    }
                 }
             }
             checkSerial();

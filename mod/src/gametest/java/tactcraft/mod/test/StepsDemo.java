@@ -1,6 +1,7 @@
 package tactcraft.mod.test;
 
 import java.util.List;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -736,6 +737,28 @@ final class StepsDemo {
             new Step(5, () -> Minecraft.getInstance().stop()));
 
     /** The power buttons of the modems, and the analyser used with the mouse. */
+    /** Each antenna on top of a radio modem, the last one on the ground. */
+    private static final List<Step> ANTENNAS = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                var kinds = List.of(Registry.ANTENNA_WHIP, Registry.ANTENNA_YAGI, Registry.ANTENNA_WIRE, Registry.CELL_ANTENNA_OMNI, Registry.CELL_ANTENNA_SECTOR);
+                for (int i = 0; i <= kinds.size(); i++) {
+                    BlockPos at = NOTEBOOK.east(4 - 2 * i);
+                    if (i < kinds.size()) {
+                        level.setBlockAndUpdate(at, Registry.RADIO_MODEM.get().defaultBlockState());
+                        level.setBlockAndUpdate(at.above(), Block.updateFromNeighbourShapes(kinds.get(i).get().defaultBlockState(), level, at.above()));
+                    } else {
+                        level.setBlockAndUpdate(at, Registry.ANTENNA_WHIP.get().defaultBlockState());
+                    }
+                }
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(NOTEBOOK, new Vec3(-0.5, 2, -6)), at(NOTEBOOK, new Vec3(-0.5, 0.8, 0.5)));
+            })),
+            new Step(60, () -> shoot("antennas")),
+            new Step(5, () -> server((level, player) -> look(level, player, at(NOTEBOOK.east(4), new Vec3(-0.9, 1.6, -1.6)), at(NOTEBOOK.east(4), new Vec3(-0.2, 0.9, 0.5))))),
+            new Step(30, () -> shoot("antennas_near")),
+            new Step(5, () -> Minecraft.getInstance().stop()));
+
     private static final List<Step> POWER_BUTTONS = List.of(
             new Step(60, () -> server((level, player) -> {
                 level.setDayTime(6000);
@@ -1130,6 +1153,7 @@ final class StepsDemo {
             case "steps_charge" -> CHARGE;
             case "steps_adapters" -> ADAPTERS;
             case "steps_buttons" -> POWER_BUTTONS;
+            case "steps_antennas" -> ANTENNAS;
             case "steps_notebook" -> NOTEBOOK_WINDOWS;
             default -> STEPS;
         };

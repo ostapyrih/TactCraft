@@ -4,6 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -59,11 +64,40 @@ public final class AntennaBlock extends FacingBlock {
     private static final MapCodec<AntennaBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             propertiesCodec(), Kind.CODEC.fieldOf("kind").forGetter(b -> b.kind)).apply(i, AntennaBlock::new));
 
+    /** The block below ends lower than a full one, a radio modem for example. A pole goes down to it then. */
+    private static final BooleanProperty STAND = BooleanProperty.create("stand");
+
     private final Kind kind;
 
     public AntennaBlock(Properties properties, Kind kind) {
         super(properties);
         this.kind = kind;
+        registerDefaultState(defaultBlockState().setValue(STAND, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(STAND);
+    }
+
+    /** With a pole or without, as it is needed here. */
+    public static BlockState fitted(BlockState state, BlockGetter level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        double top = below.getBlock() instanceof AntennaBlock ? 1
+                : below.getCollisionShape(level, pos.below()).max(Direction.Axis.Y, 0.5, 0.5);
+        return state.setValue(STAND, top > 0 && top < 0.99);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return fitted(super.getStateForPlacement(context), context.getLevel(), context.getClickedPos());
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
+                                     BlockPos pos, BlockPos neighbourPos) {
+        return direction == Direction.DOWN ? fitted(state, level, pos) : state;
     }
 
     public Kind kind() { return kind; }

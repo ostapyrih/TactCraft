@@ -1,19 +1,78 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "tactcraft:block/antenna_wire"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire"
+      }
     },
-    "facing=east": {
-      "model": "tactcraft:block/antenna_wire",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire_stand"
+      }
     },
-    "facing=south": {
-      "model": "tactcraft:block/antenna_wire",
-      "y": 180
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire",
+        "y": 90
+      }
     },
-    "facing=west": {
-      "model": "tactcraft:block/antenna_wire",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire_stand",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire_stand",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "tactcraft:block/antenna_wire_stand",
+        "y": 270
+      }
     }
-  }
+  ]
 }

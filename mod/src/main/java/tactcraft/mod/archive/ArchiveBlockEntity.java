@@ -186,7 +186,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     }
 
     private MutableComponent describeState() {
-        String state = !isWorking() ? "off" : cable(0) == null ? "no_cable" : port.isSending() ? "copying" : port.isBusy() ? "busy" : "ready";
+        String state = !on ? "off" : port == null ? "broken" : cable(0) == null ? "no_cable" : port.isSending() ? "copying" : port.isBusy() ? "busy" : "ready";
         Library library = Archive.library();
         int programs = library == null ? 0 : library.programs().size() + (Archive.catalog() == null ? 0 : Archive.catalog().programs().size());
         if (isWorking() && host.number() > 0) {

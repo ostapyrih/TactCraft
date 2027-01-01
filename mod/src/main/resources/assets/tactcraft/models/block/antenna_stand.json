@@ -1,0 +1,60 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "metal": "tactcraft:block/tc_metal",
+    "particle": "tactcraft:block/tc_metal"
+  },
+  "elements": [
+    {
+      "name": "pole",
+      "from": [
+        7.3,
+        -15.9,
+        7.3
+      ],
+      "to": [
+        8.7,
+        0,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}
