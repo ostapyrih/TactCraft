@@ -1,9 +1,6 @@
 ---
 description: "Make a game for the Simeiko, write it on cartridges, sell it."
 ---
-> The game kit comes with version 0.19.0.
-{: .warn}
-
 You write a game on a PC in Minecraft, in simple BASIC or in assembler, try it on the television, and then make as many cartridges as you like.
 
 ## What you need
@@ -66,7 +63,7 @@ You need not sit there and write each one.
 
 **For the pocket console:** a `.GB` file is written the same way, `burn my.gb`, but the chip fits only a {% include i.html id="pocket_cartridge_blank" text="small cartridge" %}.
 
-**The label:** an anvil changes the name of a cartridge.
+**The label:** draw a picture `MY.BMP` in [PAINT](programs/paint.html), press `L` in the menu, and the printer makes [stickers for the cartridges](printer.html#stickers-for-cartridges).
 
 ## Sharing a game
 

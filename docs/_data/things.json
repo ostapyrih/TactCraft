@@ -540,8 +540,8 @@
    },
    {
     "id": "printer_dot_matrix",
-    "en": "A dot matrix printer: puts text from the computer on paper.",
-    "uk": "Матричний принтер: друкує текст із комп'ютера на папір."
+    "en": "A dot matrix printer: prints text, pictures and stickers.",
+    "uk": "Матричний принтер: друкує текст, картинки й наліпки."
    },
    {
     "id": "printer_paper",
@@ -552,6 +552,21 @@
     "id": "printout",
     "en": "What the printer has printed. You can read it, give it away or sell it.",
     "uk": "Те, що надрукував принтер. Можна читати, дарувати й продавати."
+   },
+   {
+    "id": "printer_ribbon_color",
+    "en": "The colour ribbon for the dot matrix printer.",
+    "uk": "Кольорова стрічка для матричного принтера."
+   },
+   {
+    "id": "label_blank",
+    "en": "Blank labels for the printer.",
+    "uk": "Чисті наліпки, на яких друкує принтер."
+   },
+   {
+    "id": "label_printed",
+    "en": "A sticker with your picture for a cartridge.",
+    "uk": "Наліпка з твоєю картинкою для картриджа."
    },
    {
     "id": "card_ne1000",

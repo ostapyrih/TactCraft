@@ -4,7 +4,7 @@ description: "Меню того, хто робить ігри: програма,
 floppies: [gamedev]
 run: "game"
 guides: [gamedev]
-programs: [gbasic, tiles, tunes, try, burn, asm65]
+programs: [gbasic, tiles, tunes, try, burn, label, asm65]
 ---
 Показує всі ігри в папці й викликає решту програм однією клавішею.
 
@@ -17,6 +17,7 @@ programs: [gbasic, tiles, tunes, try, burn, asm65]
 | `B` | збирає картридж `.NES` |
 | `T` | збирає й одразу запускає на картриджі розробника |
 | `W` | збирає й пише мікросхеми, спитає скільки |
+| `L` | друкує наліпки з картинки `MY.BMP`, якщо гра зветься `MY` |
 | `S` | викладає гру на GitHub через ендер-архів |
 | `H` | довідка з усіма словами BASIC |
 

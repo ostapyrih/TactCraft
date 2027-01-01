@@ -1,9 +1,6 @@
 ---
 description: "The Pocket Khlop handheld: cartridges, cells, two players with a cable."
 ---
-> The Pocket Khlop comes with version 0.19.0.
-{: .warn}
-
 A console for your pocket, as in 1989. No television needed.
 
 ## Start

@@ -1,9 +1,6 @@
 ---
 description: "Music and recorded sound: the sound card, speakers, the player and tunes of your own."
 ---
-> The sound card and speakers arrive in version 0.19.0.
-{: .warn}
-
 Without a sound card a computer only beeps. With one it plays music and recordings, and everyone nearby hears them.
 
 ## What you need

@@ -721,6 +721,15 @@
     },
     "en": "Writes a game on as many chips as you like, and reads them back.",
     "uk": "Записує гру на мікросхеми, скільки скажеш, і читає їх назад."
+   },
+   {
+    "id": "label",
+    "name": {
+     "en": "LABEL",
+     "uk": "LABEL"
+    },
+    "en": "Prints a picture on stickers for cartridges.",
+    "uk": "Друкує картинку на наліпках для картриджів."
    }
   ]
  }

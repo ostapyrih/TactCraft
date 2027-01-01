@@ -39,7 +39,7 @@ TAGS = {
     'c:ingots/iron': 'iron_ingot', 'c:ingots/copper': 'copper_ingot', 'c:nuggets/iron': 'iron_nugget', 'c:nuggets/gold': 'gold_nugget', 'c:ingots/gold': 'gold_ingot',
     'c:dusts/redstone': 'redstone', 'c:dusts/glowstone': 'glowstone_dust', 'c:gems/quartz': 'quartz', 'c:gems/diamond': 'diamond',
     'c:gems/amethyst': 'amethyst_shard',
-    'c:strings': 'string', 'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
+    'c:strings': 'string', 'c:slime_balls': 'slime_ball', 'c:glass_panes': 'glass_pane', 'c:storage_blocks/redstone': 'redstone_block', 'minecraft:logs': 'oak_log',
     'minecraft:planks': 'oak_planks', 'minecraft:buttons': 'stone_button',
 }
 GROUPS = [
@@ -54,7 +54,7 @@ GROUPS = [
     ('console', 'Game console', 'Ігрова приставка', 'console_8bit console_gamepad tv_antenna_cable cartridge_snake cartridge_tennis cartridge_bricks cartridge_dev mcu_programmer eprom_blank cartridge_blank uv_eraser eprom_written cartridge_written console_handheld console_handheld_color link_cable pocket_cartridge_snake pocket_cartridge_tennis pocket_cartridge_mines pocket_cartridge_blank pocket_cartridge_written'),
     ('sound', 'Sound', 'Звук', 'card_sound speakers audio_cable audio_rca_cable'),
     ('ports', 'Ports, cables, printer', 'Порти, кабелі, принтер', '''video_cable vga_cable card_serial serial_cable adapter_db25_de9 card_multi_serial serial_rj45_cable card_parallel parallel_cable
-        printer_dot_matrix printer_paper card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
+        printer_dot_matrix printer_paper printer_ribbon_color label_blank label_printed card_ne1000 network_coax_cable bnc_tee bnc_terminator card_ne2000 network_utp_cable network_hub network_switch card_wavelan'''),
     ('software', 'Floppies', 'Дискети', 'floppy_360k_blank floppy_1200k_blank floppy_720k_blank floppy_1440k_blank software_counter floppy_360k_freedos floppy_720k_freedos'),
     ('radio', 'Radio', 'Радіо', '''radio_modem coax_cable mast_section antenna_whip antenna_yagi antenna_wire walkie_cb walkie_vhf walkie_uhf
         phone_charger radio_base_station repeater spectrum_analyzer jammer'''),
@@ -66,7 +66,7 @@ GROUPS = [
 
 
 # Bought, or made by a machine
-NO_RECIPE = 'pocket_cartridge_snake pocket_cartridge_tennis pocket_cartridge_mines pocket_cartridge_written cartridge_snake cartridge_tennis cartridge_bricks cartridge_written eprom_written'.split()
+NO_RECIPE = 'label_printed pocket_cartridge_snake pocket_cartridge_tennis pocket_cartridge_mines pocket_cartridge_written cartridge_snake cartridge_tennis cartridge_bricks cartridge_written eprom_written'.split()
 
 
 def ingredient(entry):
@@ -141,7 +141,7 @@ def things(items):
 
 # In the order of the list; the names of the pages. What is not here is missing in the wiki.
 PROGRAMS = '''freedos term xfer diskcopy edit oc vikna mouse notepad paint calc clock cards mines workgrp
-    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo game gbasic tiles tunes asm65 try burn'''.split()
+    pbx comm remote bbs msc hlr net ping share ftp chat mozaika websrv route gate novakserver novak login mail talk capture drvlink carddrv battery play basic build repo game gbasic tiles tunes asm65 try burn label'''.split()
 FLOPPIES = 'freedos office otaman vikna2 vikna3 fun workgroups pbx comm bbs operator net novakdos novak drives sound dev gamedev'.split()
 
 

@@ -758,7 +758,7 @@ final class StepsDemo {
             })),
             new Step(20, StepsDemo::click),
             new Step(20, () -> server((level, player) -> look(level, player, at(LABELER, new Vec3(0.8, 1.6, -1.1)), at(LABELER, new Vec3(0.5, 3, -3))))),
-            new Step(20, StepsDemo::click),
+            new Step(20, () -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, InteractionHand.MAIN_HAND)),
             new Step(5, () -> shoot("label_paper")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 

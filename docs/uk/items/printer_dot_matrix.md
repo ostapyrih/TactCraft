@@ -1,7 +1,7 @@
 ---
-description: "Матричний принтер: друкує текст із комп'ютера на папір."
+description: "Матричний принтер: друкує текст, картинки й наліпки."
 guides: [printer]
-with: [card_parallel, parallel_cable, printer_paper, printout]
+with: [card_parallel, parallel_cable, printer_paper, printout, printer_ribbon_color, label_blank]
 ---
 {% include chain.html c="pc_case_xt|parallel_cable:4|printer_dot_matrix" %}
 
@@ -10,4 +10,4 @@ with: [card_parallel, parallel_cable, printer_paper, printout]
 3. Надрукуй: `copy letter.txt lpt1`, а в `EDIT` натисни <kbd>F7</kbd>.
 4. Клацни порожньою рукою, щоб відірвати {% include i.html id="printout" text="аркуші" %}.
 
-Друкує лише текст, картинки ні.
+Друкує й [картинки та наліпки на картриджі](../printer.html), а з {% include i.html id="printer_ribbon_color" text="кольоровою стрічкою" %} у кольорі.

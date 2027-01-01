@@ -634,6 +634,16 @@
   "uk": "Перемикач на 4 комп'ютери",
   "own": true
  },
+ "label_blank": {
+  "en": "Blank label",
+  "uk": "Чиста наліпка",
+  "own": true
+ },
+ "label_printed": {
+  "en": "Printed sticker",
+  "uk": "Надрукована наліпка",
+  "own": true
+ },
  "leather": {
   "en": "Leather",
   "uk": "Шкіра"
@@ -939,6 +949,11 @@
  "printer_paper": {
   "en": "Printer Paper",
   "uk": "Папір для принтера",
+  "own": true
+ },
+ "printer_ribbon_color": {
+  "en": "Colour printer ribbon",
+  "uk": "Кольорова стрічка для принтера",
   "own": true
  },
  "printout": {

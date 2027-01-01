@@ -71,9 +71,9 @@ computer runs a real operating system, FreeDOS, and programs written for DOS. Yo
 | 🖥️ | 286 and 386, EGA and VGA, mice, hubs, wireless network, Otaman Commander and Vikna 2.1 and 3.1 | ✅ done |
 | 🗄️ | Servers: Novak NetWork, SCSI, network switch, backups on tape, terminals, switch box for monitors | ✅ done |
 | 📚 | Server rack, ender archive with programs by players from GitHub | ✅ done |
-| 📺 | Televisions for computers with a CGA card, with a remote control | in the next release |
-| 🔊 | Sound card and speakers: FM music, recordings, tunes of your own | in the next release |
-| 🎮 | Game consoles and cartridges | next |
+| 📺 | Televisions for computers with a CGA card, with a remote control | ✅ done |
+| 🔊 | Sound card and speakers: FM music, recordings, tunes of your own | ✅ done |
+| 🎮 | Game consoles, cartridges, pocket consoles, your own games, stickers | ✅ done |
 | 📻 | FM radio and television stations, cassettes | later |
 | 🔧 | 8051 microcontrollers | later |
 
@@ -229,7 +229,7 @@ It goes on working when nobody is near.
 
 ### Printing
 
-Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. Only text is printed, no pictures.
+Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks, plug it in and join the two with a printer cable. Click the printer with a pack of printer paper. DOS prints with `COPY file LPT1` or `ECHO text>LPT1`. Click the printer with an empty hand to tear the sheets off, and use the printout to read it. `PAINT` prints pictures, in colour with a colour ribbon, and `LABEL` prints stickers that you put on your game cartridges.
 
 ### Power
 

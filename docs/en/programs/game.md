@@ -4,7 +4,7 @@ description: "The menu of a game maker: program, pictures, music, building, tryi
 floppies: [gamedev]
 run: "game"
 guides: [gamedev]
-programs: [gbasic, tiles, tunes, try, burn, asm65]
+programs: [gbasic, tiles, tunes, try, burn, label, asm65]
 ---
 Shows all games of the directory and calls the other programs with one key.
 
@@ -17,6 +17,7 @@ Shows all games of the directory and calls the other programs with one key.
 | `B` | builds the cartridge `.NES` |
 | `T` | builds it and starts it on a developer cartridge |
 | `W` | builds it and writes chips, asks how many |
+| `L` | prints stickers from the picture `MY.BMP`, if the game is called `MY` |
 | `S` | shares the game on GitHub through an ender archive |
 | `H` | help with all words of BASIC |
 

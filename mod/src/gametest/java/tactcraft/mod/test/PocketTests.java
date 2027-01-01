@@ -87,6 +87,9 @@ public final class PocketTests {
                     }
                 }
                 case PocketPayloads.Change change -> {
+                    if (mine == null) {
+                        return;  // the server asks each second until it has the answer
+                    }
                     other = null;
                     holding = change.mode() == Mode.HOLD;
                     if (holding) {

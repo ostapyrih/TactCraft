@@ -1,9 +1,6 @@
 ---
 description: "The Simeiko game console: connect it, put in a cartridge, play together."
 ---
-> The console arrives in version 0.19.0.
-{: .warn}
-
 The Simeiko is an 8-bit console as in 1983. Two can play on one television, and everybody nearby sees the same.
 
 ## Connect it

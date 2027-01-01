@@ -1584,6 +1584,40 @@
     "shapeless": false
    },
    {
+    "id": "printer_ribbon_color",
+    "count": 1,
+    "grid": [
+     "magenta_dye",
+     "cyan_dye",
+     "yellow_dye",
+     "string",
+     "black_dye",
+     "string",
+     "dried_kelp",
+     "dried_kelp",
+     "dried_kelp"
+    ],
+    "optional": false,
+    "shapeless": false
+   },
+   {
+    "id": "label_blank",
+    "count": 16,
+    "grid": [
+     "paper",
+     "paper",
+     "slime_ball",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "optional": false,
+    "shapeless": true
+   },
+   {
     "id": "card_ne1000",
     "count": 1,
     "grid": [
