@@ -344,6 +344,101 @@ class NetworkTest {
         await(at, "This computer is a router now: 192.168.2.2 and 192.168.3.1", 30);
     }
 
+    /** A whole file of networks with masks, the most exact one of them, and the way through the routers. */
+    @Test
+    void cityOfNetworks() throws Exception {
+        MemoryDisk[] disks = new MemoryDisk[5];
+        List<IoPort> two = List.of(NET, IoPort.NET_SECOND);
+        List<Console> all = IntStream.rangeClosed(1, 4).parallel().mapToObj(i -> {
+            List<IoPort> ports = i == 1 || i == 4 ? List.of(NET) : two;
+            try {
+                Console c = computer(i, disks, NET, new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F360K, FloppyType.F360K),
+                        List.of(), ports, new byte[128], () -> LocalDateTime.of(1993, 12, 24, 10, 30, 15)));
+                if (ports.size() > 1) {
+                    c.machine.setNetworkAddress(IoPort.NET_SECOND, address(i + 10));
+                    c.machine.setNetworkCable(IoPort.NET_SECOND, true);
+                }
+                return c;
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }).toList();
+        Console first = all.get(0), near = all.get(1), far = all.get(2), last = all.get(3);
+        cables.add(new ArrayList<>(List.of(first, near)));
+        cables.add(new ArrayList<>(List.of(near, far)));
+        cables.add(new ArrayList<>(List.of(far, last)));
+
+        int place = new String(disks[2].image(), java.nio.charset.StandardCharsets.ISO_8859_1).indexOf("GNU GENERAL PUBLIC LICENSE") / 512 * 512;
+        // 256 networks. The wide ones come first and lead nowhere, so only the most exact line is right
+        StringBuilder city = new StringBuilder("; The city\r\n10.1.0.1/16   ; homes\r\n10.2.0.1/24   # between the routers\r\n\r\n"
+                + "*            10.2.0.77\r\n10.0.0.0/8   10.2.0.88\r\n10.3.0.0/16  10.2.0.2  ; a whole city\r\n");
+        for (int i = 0; i < 253; i++) {
+            city.append("172.16.").append(i).append(".0/24 10.2.0.99\r\n");
+        }
+        put(disks[2], place, city.toString());
+        type(near, "route check b:copying.doc\r");
+        await(near, "Any key shows more", 30);
+        assertTrue(near.screen().contains("10.3.0.0/16         behind 10.2.0.2") == false && near.screen().contains("10.2.0.0/24         here, as 10.2.0.1"), near.screen());
+        near.press(1);
+        await(near, "256 other networks. Everything is right", 20);
+        type(near, "cls\rroute load copying.doc\r");
+        await(near, "This computer is a router now: 10.1.0.1 and 10.2.0.1", 60);
+        type(far, "cls\rroute 10.2.0.2/24 10.3.7.1/24 * 10.2.0.1\r");
+        await(far, "This computer is a router now: 10.2.0.2 and 10.3.7.1", 60);
+        type(first, "cls\rnet 10.1.200.5/16 gate 10.1.0.1\r");
+        await(first, "NETMASK 255.255.0.0", 30);
+        type(last, "cls\rnet 10.3.7.5\r");
+        await(last, "GATEWAY 10.3.7.1", 30);
+        run(40);
+        type(last, "cls\rwebsrv b:\\\r");
+        await(last, "MOZAIKA 10.3.7.5", 20);
+
+        type(first, "cls\rtracert 10.3.7.5\r");
+        await(first, "That is the computer", 60);
+        String way = first.screen();
+        assertTrue(way.contains(" 1  10.1.0.1 ") && way.contains(" 2  10.2.0.2 ") && way.contains(" 3  10.3.7.5 "), way);
+        type(first, "cls\rmozaika 10.3.7.5\r");
+        await(first, "What I sell", 60);
+        first.press(1);
+        run(20);
+        type(first, "cls\rtracert 10.9.1.1\r");  // 10.0.0.0/8 leads to a router that is not there
+        await(first, "CANNOT FIND", 60);
+        type(far, "t");
+        await(far, "10.3.7.0/24         here, as 10.3.7.1", 20);
+        await(far, "behind 10.2.0.1", 20);
+        // All lines of a large table pass by while it works
+        type(near, "t");
+        await(near, "T shows more", 30);
+        near.press(1);
+        await(near, "Stopped", 20);
+        type(near, "cls\rroute way 10.3.99.1\r");
+        await(near, "10.3.0.0/16         behind 10.2.0.2", 30);
+        type(near, "cls\rroute\r");
+        await(near, "This computer is a router now: 10.1.0.1 and 10.2.0.1", 60);
+        near.press(1);
+        await(near, "Stopped", 20);
+
+        // Mistakes say where they are, and the old table stays
+        put(disks[2], place, "1.1\r\n2.1\r\n3 2.9\r\n3 1.9\r\n");
+        type(near, "cls\rroute load copying.doc\r");
+        await(near, "Line 4: this network is there twice", 30);
+        put(disks[2], place, "1.1\r\n2.1\r\n\r\n10.3.0.0/16 5.9\r\n");
+        type(near, "cls\rroute load copying.doc\r");
+        await(near, "Line 4: the next router has to be in one", 30);
+        put(disks[2], place, "1.1\r\n2.1\r\n10.3.0.0 2.9\r\n");
+        type(near, "cls\rroute load copying.doc\r");
+        await(near, "Line 3: the network needs its mask", 30);
+        type(near, "cls\rroute way 10.3.99.1\r");
+        await(near, "10.3.0.0/16         behind 10.2.0.2", 30);
+    }
+
+    /** Writes over a long text on the Network floppy: then there is no need to make a file. */
+    private static void put(MemoryDisk floppy, int start, String text) {
+        byte[] image = floppy.image();
+        Arrays.fill(image, start, start + 12_883, (byte) ' ');
+        System.arraycopy(text.getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, image, start, text.length());
+    }
+
     /** Two computers with the same number, and CHAT with a short address. */
     @Test
     void doubleAddressesAreFound() throws Exception {
@@ -397,8 +492,8 @@ class NetworkTest {
             await(client, "Replies received: 4", 30);
         }
         type(all.get(1), "cls\r");
-        fetch(all.get(1), "ping.exe", 30);
-        assertTrue(all.get(1).screen().contains("29,239"), all.get(1).screen());
+        fetch(all.get(1), "copying.doc", 30);
+        assertTrue(all.get(1).screen().contains("12,883"), all.get(1).screen());
     }
 
     /** The first computers go on the first cable, the others on the second. */
@@ -447,8 +542,8 @@ class NetworkTest {
         type(client, "ping 192.168.1.1\r");
         await(client, "Replies received: 4", 30);
         type(client, "cls\r");
-        fetch(client, "ping.exe", 30);
-        assertTrue(client.screen().contains("29,239"), client.screen());
+        fetch(client, "copying.doc", 30);
+        assertTrue(client.screen().contains("12,883"), client.screen());
 
         // A computer that sleeps and wakes goes on with the same connection
         ByteArrayOutputStream state = new ByteArrayOutputStream();
@@ -790,7 +885,9 @@ class NetworkTest {
             await(c, "Everything works", 60);
             type(c, "cls\rdir d:\r");
             await(c, "(F)ail", 20);
+            run(20);  // DOS forgets what was typed before it asks
             type(c, "f");
+            await(c, "File not found", 20);
             run(40);
             type(c, "cls\rmozaika 192.168.1.1\r");
             await(c, "What I sell", 60);

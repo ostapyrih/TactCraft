@@ -1,8 +1,10 @@
 ; NETSET: the settings of the network. NET.BAT, CHAT.BAT and the shells use it, but people may, too.
 ;   NETSET SET 5 [GATE 1] [DNS 10]   this computer is 192.168.1.5. 2.5 is 192.168.2.5, and all four numbers do, too
+;   NETSET SET 10.3.0.5/16           the same with another mask than /24
 ;   NETSET SET AUTO                  a server gives out the address
 ;   NETSET START                     asks that server, or looks whether somebody else has our address
 ;   NETSET TEST [who]                looks where the network is broken
+;   NETSET TRACE who                shows every router on the way
 ;   NETSET CHAT|PING|FTP who         starts these programs, which want all four numbers
 ; The file is the one that MTCPCFG names. NETDIR says where the programs are. Build with emulator/tools/build_dos.sh.
 cpu 8086
@@ -55,7 +57,7 @@ quit:                               ; AL = errorlevel
     mov ah, 4Ch
     int 21h
 
-commands    dw text_set, set, text_start, begin, text_test, test_all, text_chat, chat, text_ping, ping, text_ftp, ftp
+commands    dw text_set, set, text_start, begin, text_test, test_all, text_trace, trace, text_chat, chat, text_ping, ping, text_ftp, ftp
 .end:
 
 disk_error:
@@ -78,6 +80,7 @@ set:
     mov byte [own_ip+2], 1
     mov di, own_ip
     call .address
+    call read_mask
 .options:
     call next_word
     jc .default
@@ -101,11 +104,13 @@ set:
     jne .write
     cmp byte [own_ip+3], 1
     je .write
-    mov si, own_ip
-    mov di, gateway
-    movsw
-    movsb
-    mov byte [di], 1
+    mov ax, [own_ip]
+    and ax, [net_mask]
+    mov [gateway], ax
+    mov ax, [own_ip+2]
+    and ax, [net_mask+2]
+    inc ah
+    mov [gateway+2], ax
 .write:
     call write_settings
     jmp quit
@@ -131,6 +136,52 @@ set:
 .wrong:
     mov dx, msg_number
     jmp fail
+
+read_mask:                          ; what is behind a / in `word_`
+    push si
+    mov si, word_
+.look:
+    lodsb
+    cmp al, ' '
+    je .done
+    cmp al, '/'
+    jne .look
+    xor bx, bx
+.digit:
+    lodsb
+    cmp al, ' '
+    je .end
+    sub al, '0'
+    cmp al, 9
+    ja .bad
+    xor ah, ah
+    xchg ax, bx
+    mov cl, 10
+    mul cl
+    add bx, ax
+    cmp bx, 30
+    jbe .digit
+.bad:
+    mov dx, msg_mask
+    jmp fail
+.end:
+    cmp bx, 8
+    jb .bad
+    mov ax, 0FFFFh                  ; 32 bits, of which the first BX stay
+    mov dx, ax
+    mov cx, 32
+    sub cx, bx
+.shift:
+    shl dx, 1
+    rcl ax, 1
+    loop .shift
+    xchg al, ah
+    xchg dl, dh
+    mov [net_mask], ax
+    mov [net_mask+2], dx
+.done:
+    pop si
+    ret
 
 ; Everything that is known goes to the file. AL = 0
 write_settings:
@@ -761,6 +812,107 @@ test_helper:                        ; DX = what it is, BX = its address or 0
 .none:
     ret
 
+; ---- TRACE ----
+
+trace:
+    call next_word
+    jc .usage
+    call tcp_start
+    jc .fail
+    cmp word [own_ip], 0
+    mov dx, msg_no_address
+    je .fail
+    mov si, word_
+    call read_host
+    jc .fail
+    mov dx, msg_trace
+    call print
+    mov bx, remote_ip
+    call print_ip
+    mov dx, msg_trace_end
+    call print
+    call find_mac
+    mov dx, msg_nobody
+    jnc .next
+    call is_near
+    jz .fail
+    mov dx, msg_no_router
+.fail:
+    jmp fail
+.usage:
+    jmp usage
+.next:
+    inc byte [hops]
+    mov al, [hops]
+    mov di, file
+    mov byte [di], ' '
+    cmp al, 10
+    jae .wide
+    inc di
+.wide:
+    xor ah, ah
+    call add_number
+    mov ax, '  '
+    stosw
+    mov byte [di], '$'
+    mov dx, file
+    call print
+    call send_ping
+    pushf
+    push ax
+    cmp byte [icmp_type], 255
+    je .silent
+    mov byte [quiet_hops], 0
+    mov bx, icmp_from
+    mov di, file
+    call add_ip
+.pad:
+    mov al, ' '
+    stosb
+    cmp di, file+18
+    jb .pad
+    pop ax
+    mov cx, 55
+    mul cx
+    call add_number
+    mov byte [di], '$'
+    mov dx, file
+    call print
+    mov dx, msg_trace_ms
+    call print
+    popf
+    mov dx, msg_reached
+    jnc .reached
+    cmp byte [icmp_type], 11
+    je .more
+    mov dx, msg_no_way
+    cmp byte [icmp_code], 0
+    je .bad
+    mov dx, msg_not_there
+.bad:
+    jmp fail
+.silent:
+    pop ax
+    popf
+    mov dx, msg_trace_silent
+    call print
+    inc byte [quiet_hops]
+    cmp byte [quiet_hops], 3
+    mov dx, msg_trace_lost
+    jb .more
+    jmp fail
+.more:
+    cmp byte [hops], 30
+    jae .circle
+    jmp .next
+.circle:
+    mov dx, msg_circle
+    jmp fail
+.reached:
+    call print
+    xor al, al
+    jmp quit
+
 look_at_driver:                     ; NETCOM needs more time
     push es
     les di, [driver]
@@ -871,6 +1023,7 @@ send_ping:                          ; to [remote_ip], whose [remote_mac] is know
     stosw
     pop ax
     push ax
+    mov ah, [hops]                  ; so that late answers to the last question do not count
     stosw
     mov cx, 16
     mov ax, 'NT'
@@ -883,6 +1036,15 @@ send_ping:                          ; to [remote_ip], whose [remote_mac] is know
     mov al, 1
     mov cx, 40
     call ip_header
+    cmp byte [hops], 0
+    je .far
+    mov al, 64                      ; fewer routers, and the sum grows by as much
+    sub al, [hops]
+    sub [out_frame+IP_+8], al
+    add [out_frame+IP_+10], al
+    adc byte [out_frame+IP_+11], 0
+    adc byte [out_frame+IP_+10], 0
+.far:
     mov cx, TCP_+40
     call send_frame
     call tcp_clock
@@ -901,7 +1063,10 @@ send_ping:                          ; to [remote_ip], whose [remote_mac] is know
     cmp ax, 27
     jb .wait
     pop cx
-    loop .again
+    dec cx
+    jz .silence
+    jmp .again
+.silence:
     stc
     ret
 .heard:
@@ -920,13 +1085,18 @@ icmp_seen:                          ; CX bytes at SI+TCP_
     jne .report
     cmp word [si+TCP_+4], 'TC'
     jne .no
-    jmp .take
+    mov dl, [si+TCP_+7]
+    jmp .ours
 .report:
     cmp al, 3
     je .take
     cmp al, 11
     jne .no
 .take:
+    mov dl, [si+TCP_+35]            ; our question is in the report
+.ours:
+    cmp dl, [hops]
+    jne .no
     mov [icmp_type], al
     mov [icmp_code], ah
     add si, IP_+12
@@ -1103,6 +1273,7 @@ patience    dw 7                    ; ticks for somebody who has our address
 text_set    db 'SET '
 text_start  db 'START '
 text_test   db 'TEST '
+text_trace  db 'TRACE '
 text_chat   db 'CHAT '
 text_ping   db 'PING '
 text_ftp    db 'FTP '
@@ -1133,11 +1304,14 @@ msg_line    db 13, 10, '$'
 msg_usage   db 'NET 5                this computer is number 5, 192.168.1.5', 13, 10
             db 'NET 2.5 GATE 1       number 5 in network 2, whose router is number 1', 13, 10
             db 'NET 5 DNS 10         number 10 knows the names of the others', 13, 10
+            db 'NET 10.3.0.5/16      a whole address and another mask than /24', 13, 10
             db 'NET AUTO             a server gives out the address', 13, 10
             db 'NET                  the same as last time', 13, 10
-            db 'NET TEST [who]       looks where the network is broken$'
+            db 'NET TEST [who]       looks where the network is broken', 13, 10
+            db 'TRACERT who          shows every router on the way$'
 msg_number  db 'Give this computer a number from 1 to 254 that no other one has, for example:', 13, 10
             db 'NET 5, or NET 2.5 for network 2, or NET AUTO when a server gives out addresses.$'
+msg_mask    db 'The mask behind / is a number from 8 to 30, for example NET 10.3.0.5/16$'
 msg_no_file_name db 'NET.BAT starts this program.$'
 msg_disk    db 'The settings cannot be written. Is the disk full or protected?$'
 msg_double  db 13, 10, 'ANOTHER COMPUTER HAS THIS ADDRESS, TOO. Give one of them another number.', 13, 10, '$'
@@ -1173,6 +1347,12 @@ msg_no_way  db ' KNOWS NO WAY to that network.', 13, 10, 'It needs one more line
 msg_not_there db ' CANNOT FIND that computer in its network.', 13, 10
             db 'Is it on, with a network program like SHARE, WEBSRV or CHAT?$'
 msg_circle  db 'Answer:   NONE. The routers send it round in a circle.$'
+msg_trace   db 'The way to $'
+msg_trace_end db ', Esc stops:', 13, 10, '$'
+msg_trace_ms db ' ms', 13, 10, '$'
+msg_trace_silent db 'no answer', 13, 10, '$'
+msg_trace_lost db 'Nothing comes back from there on. Look at the last router that answered.$'
+msg_reached db 'That is the computer. Everything works.', 13, 10, '$'
 msg_answer  db 'Answer:   after about $'
 msg_ms      db ' ms. Everything works.', 13, 10, '$'
 msg_no_program db 'The program is not there. Go to the drive with the Network floppy.$'
@@ -1202,6 +1382,8 @@ kind        resb 4
 icmp_type   resb 1
 icmp_code   resb 1
 icmp_from   resd 1
+hops        resb 1                  ; 0 without TRACE
+quiet_hops  resb 1
 program     resw 1
 goes_before resw 1
 parameters  resw 7

@@ -139,7 +139,9 @@ Two shops, each with its own network? A computer with **two network cards** join
 2. On the computer with two cards type `ROUTE 1.1 2.1`: it is the first one in both.
 3. Done. From network 1 open `MOZAIKA 2.5`, and from network 2 `MOZAIKA 1.5`.
 
-Web sites, `FTP`, `CHAT` and `PING` go through a router. **Drive `F:`, `TALK` and Workgroups stay in their own network.** The computer with `ROUTE` does nothing else; an old XT will do. One of the cards may be a WaveLAN. More: {% include p.html id="route" %}.
+Web sites, `FTP`, `CHAT` and `PING` go through a router. **Drive `F:`, `TALK` and Workgroups stay in their own network.** The computer with `ROUTE` does nothing else; an old XT will do. One of the cards may be a WaveLAN.
+
+One router knows up to 256 networks, and a line like `10.3.0.0/16` covers a whole city. How to write the table in a file: {% include p.html id="route" %}. {% include p.html id="tracert" %} shows where the way ends.
 
 ## A computer without a card: by radio modem
 

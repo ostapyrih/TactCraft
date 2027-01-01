@@ -10,7 +10,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * A small computer on an Ethernet that answers PING and speaks TCP. It has a number instead of a whole address: in
- * network 3 it is 192.168.3.250, in network 1 it is 192.168.1.250, whatever others call their network. It answers to the
+ * network 3 it is 192.168.3.250, in network 1 it is 192.168.1.250, and in 10.3.7.0 it is 10.3.7.250, whatever others call their network. It answers to the
  * card that a packet came from, so it needs no router of its own.
  */
 public final class IpHost {
@@ -112,7 +112,7 @@ public final class IpHost {
     // ---- Addresses ----
 
     private boolean isOurs(byte[] frame, int at) {
-        return frame[at] == (byte) 192 && frame[at + 1] == (byte) 168 && (frame[at + 3] & 0xFF) == number;
+        return (frame[at] == (byte) 192 && frame[at + 1] == (byte) 168 || frame[at] == 10) && (frame[at + 3] & 0xFF) == number;
     }
 
     private void heardArp(byte[] frame, ByteBuffer in) {

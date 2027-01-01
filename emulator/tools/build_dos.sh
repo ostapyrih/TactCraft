@@ -162,7 +162,7 @@ assemble mozaika
 assemble_window mozaika
 assemble websrv
 cp tools/network/crynwr/NE1000.COM tools/network/crynwr/NE2000.COM tools/network/crynwr/COPYING.DOC tools/network/mtcp/*.EXE tools/network/mtcp/COPYING.TXT "$work/disk/"
-build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/route.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt net/index.htm
+build_floppy net HAYLOFT_NET net/readme.txt net/install.bat net/net.bat net/route.bat net/tracert.bat net/share.bat net/chat.bat net/ftpall.txt net/ftpshare.txt net/index.htm
 sizes=720
 tools/build_novak.sh "$work/disk/SERVER.COM"
 cp src/main/dos/novak/setup.bat "$work/disk/INSTALL.BAT"

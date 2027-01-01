@@ -29,6 +29,7 @@ NETCOM 1      a network card made of COM1, for computers without one: a radio
               number 7, NETCOM STOP gives the port back
 GATE 1        joins two networks through a radio modem at COM1
 ROUTE 1.1 2.1 joins networks 1 and 2 through two cards in this computer
+TRACERT 2.5   shows every router on the way to 2.5, and where it ends
 
 Where a number is wanted, 7 is 192.168.1.7 and 2.5 is number 5 in network 2,
 192.168.2.5. CHAT, MOZAIKA and NET TEST also take the names that a Novak
@@ -45,6 +46,16 @@ NET 2.5 GATE 9. Type NET 2.5 on the computers of network 2. More networks
 follow as pairs of network and next router, * is for all others:
 ROUTE 1.1 2.1 3 2.9. ROUTE alone does the same as last time. It needs the
 whole computer. GATE makes one network out of two, ROUTE keeps them apart.
+
+Many networks go into a file, up to 256 of them. Notes follow a ;
+    10.1.0.1/24              ; the first card of this computer
+    10.2.0.1/24              ; the second one
+    10.3.0.0/16   10.2.0.9   ; everything from 10.3.0.0 to 10.3.255.255
+    *             10.1.0.7   ; all others
+ROUTE CHECK CITY.CFG looks for mistakes and shows the table, ROUTE LOAD
+CITY.CFG starts with it, ROUTE WAY 10.3.7.5 shows which line counts: the one
+with the longest mask. T shows the table while it runs, with what has passed.
+The other computers there: NET 10.1.0.5/24. Without / it is /24.
 
 GATE: put a radio modem on one computer of each network and run GATE on both.
 All computers of both networks need different numbers. Set the modem to 9600

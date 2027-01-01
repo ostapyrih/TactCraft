@@ -519,6 +519,15 @@
     "uk": "Робить із комп'ютера з двома мережевими картами маршрутизатор: з'єднує дві мережі, але не змішує їх."
    },
    {
+    "id": "tracert",
+    "name": {
+     "en": "TRACERT",
+     "uk": "TRACERT"
+    },
+    "en": "Shows every router on the way to a computer, and where the way ends.",
+    "uk": "Показує кожен маршрутизатор на шляху до комп'ютера й місце, де шлях обривається."
+   },
+   {
     "id": "gate",
     "name": {
      "en": "GATE",

@@ -10,6 +10,7 @@ if "%NETDIR%"=="" if exist C:\FREEDOS\COMMAND.COM set MTCPCFG=C:\TCP.CFG
 if "%1"=="" goto last
 if "%1"=="TEST" goto test
 if "%1"=="test" goto test
+if "%1"=="TRACE" goto trace
 if "%MTCPCFG%"=="TCP.CFG" echo Without a hard disk the settings stay on this floppy. Use a copy: DISKCOPY
 if "%1"=="SET" goto set
 %NETDIR%NETSET SET %1 %2 %3 %4 %5 %6 %7
@@ -26,6 +27,9 @@ if errorlevel 1 goto end
 goto load
 :test
 %NETDIR%NETSET TEST %2
+goto end
+:trace
+%NETDIR%NETSET TRACE %2
 goto end
 :where
 echo Go to the drive with the Network floppy first, for example B:

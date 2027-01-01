@@ -1,9 +1,14 @@
 ; ROUTER: passes IP on between two networks. ROUTE.BAT starts it, after a packet driver for each card.
-; Usage: ROUTER first_address second_address [network router]... [* router]
 ;   ROUTER 1.1 2.1              this computer is number 1 in network 1 and in network 2
 ;   ROUTER 1.1 2.1 3 2.9 * 1.7  network 3 is behind number 9 of network 2, and all others behind number 7 of network 1
-; Without anything it is the same as last time: the file ROUTES.CFG in NETDIR. Esc ends it.
-; Networks have the mask 255.255.255.0. It also carries questions for an address to servers in other networks.
+;   ROUTER 10.3.0.1/24 10.4.0.1/24 10.5.0.0/16 10.4.0.9     the same with whole addresses and masks
+;   ROUTER LOAD CITY.CFG        all this from a file, on as many lines as it likes, with notes behind ;
+;   ROUTER KEEP ...             only looks at it and keeps it, as ROUTES.CFG. RTCARD.BAT gets the command for the first card
+;   ROUTER CHECK [CITY.CFG]     shows the table
+;   ROUTER WAY 10.5.7.1         shows which line an address takes
+; Without anything it is the same as last time: the file ROUTES.CFG in NETDIR. Esc ends it, T shows the table.
+; Of all networks that an address is in, the one with the longest mask counts, and that also goes for our own two.
+; It also carries questions for an address to servers in other networks.
 ; Build with emulator/tools/build_dos.sh.
 cpu 8086
 org 100h
@@ -13,13 +18,18 @@ IP_         equ ETH
 LONGEST     equ 1514
 SLOTS       equ 8                   ; a power of two
 SLOT_SIZE   equ LONGEST+4
-ROUTES      equ 12
+ROUTES      equ 256                 ; and our own two
+FILE_MOST   equ 2*SLOTS*SLOT_SIZE-2
+PAGE        equ 20
 HOSTS       equ 64
 HELD        equ 6
 ARP_WAIT    equ 36                  ; two seconds
 
 struc CARD_                         ; one for each card
 .ip         resb 4
+.mask       resb 4
+.bits       resb 1
+            resb 1
 .mac        resb 6
 .driver     resw 2
 .handles    resw 2
@@ -30,8 +40,12 @@ struc CARD_                         ; one for each card
 .size:
 endstruc
 struc ROUTE_
-.net        resb 3
-.via        resb 4
+.net        resb 4
+.mask       resb 4
+.via        resb 4                  ; 0 for our own networks
+.card       resw 1
+.passed     resw 1
+.bits       resb 1
 .size:
 endstruc
 struc HOST_
@@ -69,6 +83,8 @@ start:
     mov word [cards+CARD_.size+CARD_.ring], rings+SLOTS*SLOT_SIZE
     mov word [cards+CARD_.size+CARD_.receiver], receiver_2
     call settings
+    cmp byte [only_look], 0
+    jne looked
     mov bx, cards
     mov al, 60h
     call open_card
@@ -86,6 +102,7 @@ start:
     mov dx, msg_keys
     call print
     call show
+    mov word [table_row], 0FFFFh
 main:
     mov bx, cards
     call from_card
@@ -99,7 +116,12 @@ main:
     int 16h
     cmp al, 27
     je stop
+    and al, 0DFh
+    cmp al, 'T'
+    jne .no_key
+    call next_page
 .no_key:
+    call table_step                 ; a line at a time, so that nothing gets lost meanwhile
     mov bx, cards
     mov ax, [bx+CARD_.in]
     cmp ax, [bx+CARD_.out]
@@ -107,6 +129,8 @@ main:
     add bx, CARD_.size
     mov ax, [bx+CARD_.in]
     cmp ax, [bx+CARD_.out]
+    jne main
+    cmp word [table_row], 0FFFFh
     jne main
     hlt
     jmp main
@@ -118,10 +142,22 @@ stop:
     mov ax, 4C00h
     int 21h
 usage:
+    mov dx, msg_syntax
+    cmp byte [from_file], 0
+    jne fail
     mov dx, msg_usage
 fail:
     push dx
     call close_cards
+    cmp byte [from_file], 0         ; where in the file?
+    je .say
+    mov dx, msg_line
+    call print
+    mov ax, [line_number]
+    call print_number
+    mov dx, msg_colon
+    call print
+.say:
     pop dx
     call print
     mov ax, 4C01h
@@ -135,7 +171,140 @@ on_break:
 ; ---- What the command says ----
 
 settings:
-    mov di, text_netdir             ; the file is where the programs are
+    mov dx, routes_cfg
+    mov si, text_file
+    call in_netdir
+    mov si, 81h
+.word:
+    call skip_space
+    cmp al, 13
+    je .last_time
+    mov bx, commands
+.next:
+    mov di, [bx]
+    call is_word
+    je .this
+    add bx, 4
+    cmp bx, commands.end
+    jb .next
+    mov di, rings                   ; the networks are right here
+    mov byte [from_file], 0
+.letter:
+    lodsb
+    cmp al, 13
+    je .end
+    stosb
+    jmp .letter
+.end:
+    mov byte [di], 0
+    call read_settings
+    jmp keep
+.this:
+    jmp [bx+2]
+.last_time:
+    mov dx, routes_cfg
+    call read_file
+    mov dx, msg_usage
+    jc .fail
+    call read_settings
+    cmp byte [keeping], 0
+    jne write_card
+    ret
+.fail:
+    jmp fail
+
+command_keep:
+    mov byte [keeping], 1
+    jmp settings.word
+
+command_load:
+    call file_word
+    cmp byte [file_name], 0
+    jne .named
+    jmp usage
+.named:
+    mov dx, file_name
+    call read_file
+    mov dx, msg_no_file
+    jc settings.fail
+    call read_settings
+    jmp keep
+
+command_check:
+    call file_word
+    mov byte [only_look], 1
+    mov dx, routes_cfg
+    cmp byte [file_name], 0
+    je .read
+    mov dx, file_name
+.read:
+    call read_file
+    mov dx, msg_no_file
+    jc settings.fail
+    jmp read_settings
+
+command_way:
+    mov byte [only_look], 2
+    push si
+    mov dx, routes_cfg
+    call read_file
+    mov dx, msg_none_kept
+    jc settings.fail
+    call read_settings
+    mov byte [from_file], 0
+    pop si
+    call next_address
+    jnc .good
+    jmp usage
+.good:
+    mov di, output+IP_+16
+    jmp copy_address
+
+keep:                               ; what is at `rings` is for the next time, too
+    mov dx, routes_cfg
+    mov si, rings
+    call write_file
+    jnc .kept
+    cmp byte [keeping], 0           ; it works without the file, too
+    je .done
+    mov ax, 4C02h                   ; but ROUTE.BAT has to know
+    int 21h
+.kept:
+    cmp byte [keeping], 0
+    jne write_card
+.done:
+    ret
+
+write_card:                         ; a batch file that starts the first card
+    mov dx, file_name
+    mov si, text_card_file
+    call in_netdir
+    mov di, rings
+    mov si, text_call
+    call add_text
+    mov si, cards+CARD_.ip
+    call add_ip
+    mov al, '/'
+    stosb
+    mov al, [cards+CARD_.bits]
+    xor ah, ah
+    call add_number
+    mov ax, 0A0Dh
+    stosw
+    mov byte [di], 0
+    mov dx, file_name
+    mov si, rings
+    call write_file
+    mov al, 0
+    jnc .end
+    mov al, 2
+.end:
+    mov ah, 4Ch
+    int 21h
+
+in_netdir:                          ; the file SI, which is where the programs are, to DX
+    push si
+    push dx
     mov ds, [2Ch]
     xor si, si
 .variable:
@@ -152,127 +321,361 @@ settings:
     jnz .skip
     jmp .variable
 .here:
-    push cs
-    pop ds
-    mov di, file_name
+    pop di
     jmp .name
 .directory:
-    mov di, file_name
+    pop di
 .copy:
     lodsb
     stosb
     test al, al
     jnz .copy
     dec di
+.name:
     push cs
     pop ds
-.name:
-    mov si, text_file
-    mov cx, 11
-    rep movsb
-    mov si, 81h
-.blank:
-    lodsb
-    cmp al, ' '
-    je .blank
-    cmp al, 13
-    je .last_time
-    dec si
-    push si
-    call read_settings
     pop si
-    xor cx, cx
-    mov dx, file_name
-    mov ah, 3Ch
-    int 21h
-    jc .done                        ; it works without the file, too
-    mov bx, ax
-    mov dx, si
-    mov cl, [80h]
-    xor ch, ch
-    add cx, 82h
-    sub cx, si
-    mov ah, 40h
-    int 21h
-    mov ah, 3Eh
-    int 21h
-.done:
+    call add_text
+    mov byte [di], 0
     ret
-.last_time:
-    mov dx, file_name
+
+read_file:                          ; DX to `rings`, with a 0 behind it. Carry when it is not there
+    mov byte [from_file], 1
+    mov word [line_number], 1
     mov ax, 3D00h
     int 21h
-    jc usage
+    jc .done
     mov bx, ax
-    mov dx, line
-    mov cx, 200
+    mov dx, rings
+    mov cx, FILE_MOST
     mov ah, 3Fh
     int 21h
-    mov di, ax
-    mov byte [line+di], 13
+    pushf
+    push ax
     mov ah, 3Eh
     int 21h
-    mov si, line
+    pop di
+    popf
+    jc .done
+    cmp di, FILE_MOST
+    mov byte [rings+di], 0
+    mov dx, msg_long
+    jae .long
+    clc
+    ret
+.done:
+    mov byte [from_file], 0
+    stc
+    ret
+.long:
+    mov byte [from_file], 0
+    jmp fail
 
-read_settings:                      ; at SI
-    mov word [address], 192 + (168<<8)
-    mov byte [address+2], 1
-    call next_address
-    jc usage
-    mov di, cards+CARD_.ip
-    call copy_address
-    call next_address
-    jc usage
-    mov di, cards+CARD_.size+CARD_.ip
-    call copy_address
-    mov ax, [cards+CARD_.ip]        ; they must be in different networks
-    cmp ax, [cards+CARD_.size+CARD_.ip]
-    jne .different
-    mov al, [cards+CARD_.ip+2]
-    cmp al, [cards+CARD_.size+CARD_.ip+2]
+write_file:                         ; the text SI to DX. Carry when that fails
+    push si
+    mov di, si
+    xor al, al
+    mov cx, 0FFFFh
+    repne scasb
+    not cx
+    dec cx
+    push cx
+    xor cx, cx
+    mov ah, 3Ch
+    int 21h
+    pop cx
+    pop dx
+    jc .done
+    mov bx, ax
+    mov ah, 40h
+    int 21h
+    pushf
+    push ax
+    mov ah, 3Eh
+    int 21h
+    pop ax
+    popf
+    jc .done
+    cmp ax, cx                      ; carry when less fitted on the disk
+.done:
+    ret
+
+file_word:                          ; the next word at SI to `file_name`
+    call skip_space
+    mov di, file_name
+.letter:
+    lodsb
+    cmp al, ' '
+    jbe .end
+    cmp di, file_name+78
+    jae .letter
+    stosb
+    jmp .letter
+.end:
+    mov byte [di], 0
+    ret
+
+skip_space:                         ; AL = the letter at SI
+    lodsb
+    cmp al, ' '
+    je skip_space
+    dec si
+    ret
+
+is_word:                            ; zero when the word at SI is DI, in large letters up to 0. SI is behind it then
+    push si
+.letter:
+    lodsb
+    cmp byte [di], 0
+    je .end
+    cmp al, 'a'
+    jb .large
+    sub al, 32
+.large:
+    cmp al, [di]
+    jne .no
+    inc di
+    jmp .letter
+.end:
+    dec si
+    cmp al, ' '
+    ja .no
+    pop ax
+    cmp al, al
+    ret
+.no:
+    pop si
+    or al, 1
+    ret
+
+read_settings:                      ; the text at `rings`: two addresses of ours, then pairs of network and next router
+    mov si, rings
+    mov word [routes_end], routes
+    mov bx, cards
+    call .card
+    mov bx, cards+CARD_.size
+    call .card
+    mov bx, cards                   ; they must be in different networks, also when one mask is shorter
+    mov al, [bx+CARD_.bits]
+    cmp al, [bx+CARD_.size+CARD_.bits]
+    jbe .first
+    add bx, CARD_.size
+.first:
+    mov ax, [cards+CARD_.ip]
+    xor ax, [cards+CARD_.size+CARD_.ip]
+    and ax, [bx+CARD_.mask]
+    mov dx, [cards+CARD_.ip+2]
+    xor dx, [cards+CARD_.size+CARD_.ip+2]
+    and dx, [bx+CARD_.mask+2]
+    or ax, dx
     mov dx, msg_same
-    je fail
-.different:
-    mov bx, routes
+    jz .fail
 .route:
     call skip_blanks
-    cmp al, 13
-    je .end
-    cmp bx, routes+ROUTES*ROUTE_.size
-    mov dx, msg_too_many
-    jae fail
+    jc .end
     cmp al, '*'
     jne .network
     inc si
-    mov word [bx+ROUTE_.net], 0     ; nobody has the network 0.0.0
-    mov byte [bx+ROUTE_.net+2], 0
-    jmp .via
+    mov di, parts
+    xor ax, ax
+    stosw
+    stosw
+    xor bx, bx
+    jmp .mask
 .network:
-    push bx
-    call numbers                    ; 3, 168.3 or 192.168.3
-    pop bx
-    jc usage
-    cmp dl, 3
-    ja usage
-    mov ax, 192 + (168<<8)
-    mov [bx+ROUTE_.net], ax
-    lea di, [bx+ROUTE_.net+3]
+    call numbers                    ; 3, 168.3 or 192.168.3, or four with a mask
+    jc .bad
+    cmp byte [si], '/'
+    je .with_mask
+    cmp dl, 4
+    mov bx, 24
+    jb .short
+    mov dx, msg_no_mask
+.fail:
+    jmp fail
+.bad:
+    jmp usage
+.with_mask:
+    cmp dl, 4
+    jne .bad
+    call read_bits
+    jc .bad
+    jmp .mask
+.short:
+    push si
+    mov word [address], 192 + (168<<8)
+    mov di, address+3
     xor dh, dh
     sub di, dx
-    push si
     mov si, parts
     mov cx, dx
     rep movsb
+    mov si, address
+    mov di, parts
+    movsw
+    movsb
+    xor al, al
+    stosb
     pop si
-.via:
+.mask:                              ; the network is at `parts`, with BX bits
+    mov [entry+ROUTE_.bits], bl
+    mov di, entry+ROUTE_.mask
+    call make_mask
+    mov ax, [parts]
+    mov dx, [parts+2]
+    and ax, [entry+ROUTE_.mask]
+    and dx, [entry+ROUTE_.mask+2]
+    mov [entry+ROUTE_.net], ax
+    mov [entry+ROUTE_.net+2], dx
     call next_address
-    jc usage
-    lea di, [bx+ROUTE_.via]
+    jc .bad
+    mov di, entry+ROUTE_.via
     call copy_address
-    add bx, ROUTE_.size
+    mov bx, cards                   ; which card is that router at?
+    call .is_there
+    je .there
+    add bx, CARD_.size
+    call .is_there
+    mov dx, msg_far
+    jne .fail
+.there:
+    mov [entry+ROUTE_.card], bx
+    call add_route
     jmp .route
 .end:
-    mov [routes_end], bx
+    ret
+.is_there:
+    mov bp, address
+    jmp in_network
+.card:                              ; the address of the card BX, and the way to its network
+    push bx
+    call next_address
+    pop bx
+    jc .bad
+    lea di, [bx+CARD_.ip]
+    call copy_address
+    push bx
+    mov bx, 24
+    cmp byte [si], '/'
+    jne .usual
+    call read_bits
+    jc .bad
+    cmp bl, 8                       ; nobody has a smaller one, or a larger network
+    jb .bad
+    cmp bl, 30
+    ja .bad
+.usual:
+    mov ax, bx
+    pop bx
+    mov [bx+CARD_.bits], al
+    mov [entry+ROUTE_.bits], al
+    push bx
+    lea di, [bx+CARD_.mask]
+    mov bx, ax
+    call make_mask
+    pop bx
+    mov ax, [bx+CARD_.mask]
+    mov [entry+ROUTE_.mask], ax
+    and ax, [bx+CARD_.ip]
+    mov [entry+ROUTE_.net], ax
+    mov ax, [bx+CARD_.mask+2]
+    mov [entry+ROUTE_.mask+2], ax
+    and ax, [bx+CARD_.ip+2]
+    mov [entry+ROUTE_.net+2], ax
+    mov [entry+ROUTE_.card], bx
+    xor ax, ax
+    mov [entry+ROUTE_.via], ax
+    mov [entry+ROUTE_.via+2], ax
+
+add_route:                          ; `entry`, behind all that have as long a mask. Keeps SI
+    push si
+    mov di, routes
+    mov al, [entry+ROUTE_.bits]
+.next:
+    cmp di, [routes_end]
+    jae .here
+    cmp [di+ROUTE_.bits], al
+    jb .here
+    ja .other
+    mov dx, [di+ROUTE_.net]
+    cmp dx, [entry+ROUTE_.net]
+    jne .other
+    mov dx, [di+ROUTE_.net+2]
+    cmp dx, [entry+ROUTE_.net+2]
+    mov dx, msg_twice
+    je .fail
+.other:
+    add di, ROUTE_.size
+    jmp .next
+.fail:
+    jmp fail
+.here:
+    mov si, [routes_end]
+    cmp si, routes+(ROUTES+2)*ROUTE_.size
+    mov dx, msg_too_many
+    jae .fail
+    mov cx, si
+    sub cx, di
+    dec si
+    push di
+    lea di, [si+ROUTE_.size]
+    std
+    rep movsb
+    cld
+    pop di
+    mov si, entry
+    mov cx, ROUTE_.size
+    rep movsb
+    add word [routes_end], ROUTE_.size
+    pop si
+    ret
+
+read_bits:                          ; BX = the number behind the / at SI, up to 32, or carry
+    inc si
+    xor bx, bx
+    mov al, [si]
+    sub al, '0'
+    cmp al, 9
+    ja .bad
+.digit:
+    mov cl, [si]
+    sub cl, '0'
+    cmp cl, 9
+    ja .end
+    inc si
+    mov al, 10
+    mul bl
+    xor ch, ch
+    add ax, cx
+    mov bx, ax
+    cmp ax, 32
+    jbe .digit
+.bad:
+    stc
+    ret
+.end:
+    clc
+    ret
+
+make_mask:                          ; of BX bits at DI
+    mov cx, 4
+.next:
+    mov al, 0FFh
+    cmp bx, 8
+    jae .full
+    push cx
+    mov cl, bl
+    mov ax, 0FF00h
+    shr ax, cl                      ; the ones move from AH to AL
+    pop cx
+    xor bx, bx
+    stosb
+    loop .next
+    ret
+.full:
+    stosb
+    sub bx, 8
+    loop .next
     ret
 
 copy_address:
@@ -288,6 +691,7 @@ next_address:                       ; at SI to `address`. Carry when it is none
     mov word [address], 192 + (168<<8)
     mov byte [address+2], 1
     call skip_blanks
+    jc .done
     call numbers
     jc .done
     mov di, address+4
@@ -306,20 +710,39 @@ next_address:                       ; at SI to `address`. Carry when it is none
     pop bx
     ret
 
-skip_blanks:                        ; AL = the letter at SI
+skip_blanks:                        ; AL = the letter at SI, or carry at the end
     mov al, [si]
-    cmp al, 13
-    je .done
+    cmp al, 0
+    je .end
+    cmp al, 1Ah
+    je .end
+    cmp al, 10
+    jne .same_line
+    inc word [line_number]
+.same_line:
     cmp al, ' '
     jbe .skip
     cmp al, '='
     je .skip
     cmp al, ','
-    jne .done
+    je .skip
+    cmp al, ';'
+    je .note
+    cmp al, '#'
+    je .note
+    clc
+    ret
 .skip:
     inc si
     jmp skip_blanks
-.done:
+.note:
+    inc si
+    cmp byte [si], 10
+    je skip_blanks
+    cmp byte [si], 0
+    jne .note
+.end:
+    stc
     ret
 
 numbers:                            ; up to four with dots at SI to `parts`. DL = how many. Carry when there is none
@@ -642,11 +1065,15 @@ learn_sender:                       ; from an IP frame out of its own network
     pop si
     ret
 card_of_sender:                     ; zero when it is in the network of the card BX
-    mov ax, [si+IP_+12]
-    cmp ax, [bx+CARD_.ip]
+    lea bp, [si+IP_+12]
+in_network:                         ; zero when the address at BP is in the network of the card BX
+    mov ax, [ds:bp]
+    xor ax, [bx+CARD_.ip]
+    test ax, [bx+CARD_.mask]
     jne .done
-    mov al, [si+IP_+14]
-    cmp al, [bx+CARD_.ip+2]
+    mov ax, [ds:bp+2]
+    xor ax, [bx+CARD_.ip+2]
+    test ax, [bx+CARD_.mask+2]
 .done:
     ret
 
@@ -741,6 +1168,7 @@ pass_on:                            ; CX bytes at SI
 .alive:
     call find_way
     jc .no_way
+    inc word [di+ROUTE_.passed]
     dec byte [si+IP_+8]
     mov ax, [si+IP_+10]             ; and the sum gets larger by as much
     add al, 1
@@ -843,55 +1271,36 @@ send_to_host:                       ; CX bytes at SI to the entry BP
     pop si
     jmp send
 
-find_way:                           ; for the frame at SI: BX = card, BP = the address of the next one. Carry when there is none
-    lea bp, [si+IP_+16]
-    call .direct
-    jnc .done
-    mov di, routes
+find_way:                           ; for the frame at SI: BX = card, BP = the address of the next one, DI = the line. Carry when there is none
+    mov di, routes                  ; the longest masks come first
+    mov bx, [routes_end]
+    mov bp, [si+IP_+16]
+    mov dx, [si+IP_+18]
 .route:
-    cmp di, [routes_end]
-    jae .others
-    mov ax, [si+IP_+16]
+    cmp di, bx
+    jae .none
+    mov ax, bp
+    and ax, [di+ROUTE_.mask]
     cmp ax, [di+ROUTE_.net]
     jne .next
-    mov al, [si+IP_+18]
-    cmp al, [di+ROUTE_.net+2]
+    mov ax, dx
+    and ax, [di+ROUTE_.mask+2]
+    cmp ax, [di+ROUTE_.net+2]
     je .this
 .next:
     add di, ROUTE_.size
     jmp .route
-.others:                            ; the one with *
-    mov di, routes
-.other:
-    cmp di, [routes_end]
-    jae .none
-    cmp word [di+ROUTE_.net], 0
-    je .this
-    add di, ROUTE_.size
-    jmp .other
 .this:
+    mov bx, [di+ROUTE_.card]
+    lea bp, [si+IP_+16]
+    cmp word [di+ROUTE_.via], 0
+    je .good
     lea bp, [di+ROUTE_.via]
-.direct:                            ; which card is in the network of BP?
-    mov bx, cards
-    call .in
-    je .good
-    mov bx, cards+CARD_.size
-    call .in
-    je .good
-.none:
-    stc
-.done:
-    ret
 .good:
     clc
     ret
-.in:
-    mov ax, [ds:bp]
-    cmp ax, [bx+CARD_.ip]
-    jne .no
-    mov al, [ds:bp+2]
-    cmp al, [bx+CARD_.ip+2]
-.no:
+.none:
+    stc
     ret
 
 ; ---- For ourselves ----
@@ -916,6 +1325,19 @@ local:                              ; CX bytes at SI to the address of the card 
     mov ax, [si+IP_+14]
     xchg ax, [si+IP_+18]
     mov [si+IP_+14], ax
+    mov byte [si+IP_+8], 64         ; the way back is as long, whatever was left of theirs
+    push cx
+    push si
+    sub di, si
+    mov cx, di
+    sub cx, IP_
+    shr cx, 1
+    mov word [si+IP_+10], 0
+    lea si, [si+IP_]
+    call checksum
+    pop si
+    mov [si+IP_+10], ax
+    pop cx
     call find_way
     jnc give
 .no:
@@ -1083,6 +1505,206 @@ to_everybody:                       ; the UDP frame SI, CX bytes, on the card BX
 relay.no:
     ret
 
+; ---- The table ----
+
+looked:                             ; CHECK and WAY end here
+    cmp byte [only_look], 2
+    je .way
+    mov di, routes
+.line:
+    mov cx, PAGE
+.next:
+    cmp di, [routes_end]
+    jae .end
+    push cx
+    push di
+    call show_route
+    pop di
+    pop cx
+    add di, ROUTE_.size
+    loop .next
+    cmp di, [routes_end]
+    jae .end
+    mov dx, msg_more
+    call print
+    xor ah, ah
+    int 16h
+    push ax
+    mov dx, msg_line_end
+    call print
+    pop ax
+    cmp al, 27
+    jne .line
+.end:
+    mov ax, [routes_end]
+    sub ax, routes+2*ROUTE_.size
+    xor dx, dx
+    mov bx, ROUTE_.size
+    div bx
+    call print_number
+    mov dx, msg_count
+    call print
+    jmp .good
+.way:
+    mov si, output
+    call find_way
+    mov dx, msg_no_line
+    jc fail
+    call show_route
+.good:
+    mov ax, 4C00h
+    int 21h
+
+next_page:                          ; the key T: from the start, or on where it stopped
+    cmp word [table_left], 0
+    jne .done
+    mov ax, [table_next]
+    cmp ax, [routes_end]
+    jb .there
+    xor ax, ax
+.there:
+    test ax, ax
+    jnz .on
+    mov ax, routes
+.on:
+    mov [table_row], ax
+    mov word [table_left], PAGE
+    mov dx, msg_line_end
+    jmp print
+.done:
+    ret
+
+table_step:
+    mov di, [table_row]
+    cmp di, 0FFFFh
+    je .done
+    cmp di, [routes_end]
+    jae .end
+    push di
+    call show_route
+    pop di
+    add di, ROUTE_.size
+    mov [table_row], di
+    mov [table_next], di
+    dec word [table_left]
+    jnz .done
+    cmp di, [routes_end]
+    jae .end
+    mov dx, msg_press_t
+    call print
+    jmp .stop
+.end:
+    mov word [table_next], 0
+.stop:
+    mov word [table_left], 0
+    mov word [table_row], 0FFFFh
+    mov byte [changed], 1
+.done:
+    ret
+
+show_route:                         ; the line DI
+    mov bx, di
+    mov di, text
+    lea si, [bx+ROUTE_.net]
+    call add_ip
+    mov al, '/'
+    stosb
+    mov al, [bx+ROUTE_.bits]
+    xor ah, ah
+    call add_number
+    mov cx, text+20
+    call pad
+    mov si, text_own
+    cmp word [bx+ROUTE_.via], 0
+    jne .router
+    call add_text
+    mov si, [bx+ROUTE_.card]        ; its address comes first there
+    call add_ip
+    jmp .passed
+.router:
+    mov si, text_behind
+    call add_text
+    lea si, [bx+ROUTE_.via]
+    call add_ip
+.passed:
+    cmp byte [only_look], 0
+    jne .end
+    mov cx, text+45
+    call pad
+    mov ax, [bx+ROUTE_.passed]
+    call add_number
+    cmp word [bx+ROUTE_.via], 0
+    je .end
+    lea bp, [bx+ROUTE_.via]         ; does that router answer?
+    push bx
+    mov bx, [bx+ROUTE_.card]
+    call find_host
+    pop bx
+    jc .end
+    cmp byte [ds:bp+HOST_.known], 0
+    jne .end
+    mov cx, text+52
+    call pad
+    mov si, text_silent
+    call add_text
+.end:
+    mov ax, 0A0Dh
+    stosw
+    mov byte [di], '$'
+    mov dx, text
+    jmp print
+
+pad:                                ; blanks up to CX
+    mov al, ' '
+    stosb
+    cmp di, cx
+    jb pad
+    ret
+
+add_text:                           ; SI up to 0, to DI
+    lodsb
+    test al, al
+    jz .done
+    stosb
+    jmp add_text
+.done:
+    ret
+
+add_ip:                             ; the four numbers at SI, to DI
+    mov cx, 4
+.next:
+    lodsb
+    xor ah, ah
+    call add_number
+    mov al, '.'
+    stosb
+    loop .next
+    dec di
+    ret
+
+add_number:                         ; AX to DI
+    push bx
+    push cx
+    push dx
+    mov bx, 10
+    xor cx, cx
+.digit:
+    xor dx, dx
+    div bx
+    push dx
+    inc cx
+    test ax, ax
+    jnz .digit
+.next:
+    pop ax
+    add al, '0'
+    stosb
+    loop .next
+    pop dx
+    pop cx
+    pop bx
+    ret
+
 ; ---- Time and text ----
 
 look_at_time:
@@ -1248,19 +1870,49 @@ arp_question db 8, 6, 0, 1, 8, 0, 6, 4, 0, 1
 arp_answer  db 8, 6, 0, 1, 8, 0, 6, 4, 0, 2
 text_netdir db 'NETDIR='
 text_file   db 'ROUTES.CFG', 0
+text_card_file db 'RTCARD.BAT', 0
+text_call   db '@CALL NET ', 0
+text_keep   db 'KEEP', 0
+text_load   db 'LOAD', 0
+text_check  db 'CHECK', 0
+text_way    db 'WAY', 0
+commands    dw text_keep, command_keep, text_load, command_load, text_check, command_check, text_way, command_way
+.end:
+text_own    db 'here, as ', 0
+text_behind db 'behind ', 0
+text_silent db 'DOES NOT ANSWER', 0
 next_host   dw hosts
 msg_usage   db 'ROUTE 1.1 2.1              joins network 1 and network 2. This computer is', 13, 10
             db '                           number 1 in both and needs a card for each', 13, 10
             db 'ROUTE 1.1 2.1 3 2.9        network 3 is behind number 9 of network 2', 13, 10
             db 'ROUTE 1.1 2.1 * 1.7        everything else is behind number 7 of network 1', 13, 10
-            db 'ROUTE                      the same as last time', 13, 10, '$'
-msg_same    db 'Both cards would be in the same network. For example: ROUTE 1.1 2.1', 13, 10, '$'
-msg_too_many db 'There is room for 12 other networks.', 13, 10, '$'
+            db 'ROUTE LOAD CITY.CFG        takes all that from a file, up to 256 networks', 13, 10
+            db 'ROUTE CHECK [CITY.CFG]     looks for mistakes and shows the table', 13, 10
+            db 'ROUTE WAY 10.3.7.5         shows which line of the table an address takes', 13, 10
+            db 'ROUTE                      the same as last time', 13, 10
+            db 'Networks with a mask: 10.3.0.0/16. Own addresses, too: 10.3.0.1/24', 13, 10, '$'
+msg_syntax  db 'this is no address or network. First come the two addresses of this', 13, 10
+            db 'computer, then always a network and the router it is behind.', 13, 10, '$'
+msg_line    db 'Line $'
+msg_colon   db ': $'
+msg_no_mask db 'the network needs its mask, for example 10.3.0.0/16', 13, 10, '$'
+msg_far     db 'the next router has to be in one of the two networks of this computer.', 13, 10, '$'
+msg_twice   db 'this network is there twice.', 13, 10, '$'
+msg_no_file db 'There is no such file.', 13, 10, '$'
+msg_none_kept db 'Nothing to look at yet. Start ROUTE with its networks first.', 13, 10, '$'
+msg_long    db 'The file is too long. 24000 letters have room.', 13, 10, '$'
+msg_no_line db 'No line of the table fits, and there is none with *', 13, 10, '$'
+msg_more    db 'Any key shows more, Esc stops$'
+msg_press_t db 'T shows more', 13, 10, '$'
+msg_line_end db 13, 10, '$'
+msg_count   db ' other networks. Everything is right.', 13, 10, '$'
+msg_same    db 'both cards would be in the same network. For example: ROUTE 1.1 2.1', 13, 10, '$'
+msg_too_many db 'there is room for 256 other networks.', 13, 10, '$'
 msg_no_driver db 'A network card has no driver. Start this with ROUTE, and only with two cards.', 13, 10, '$'
 msg_busy    db 'Another program is using the network card.', 13, 10, '$'
 msg_running db 'This computer is a router now: $'
 msg_and     db ' and $'
-msg_keys    db '. Esc stops it.', 13, 10, '$'
+msg_keys    db '. Esc stops it, T shows the table.', 13, 10, '$'
 msg_passed  db 13, 'Passed on: $'
 msg_no_way  db '   no way known: $'
 msg_not_there db '   nobody there: $'
@@ -1271,7 +1923,8 @@ msg_stopped db 13, 10, 'Stopped.', 13, 10, '$'
 section .bss
 bss_start:
 cards       resb 2*CARD_.size
-routes      resb ROUTES*ROUTE_.size
+routes      resb (ROUTES+2)*ROUTE_.size
+entry       resb ROUTE_.size
 routes_end  resw 1
 hosts       resb HOSTS*HOST_.size
 held        resb HELD*HELD_.size
@@ -1287,8 +1940,16 @@ changed     resb 1
 looked_at   resw 1
 shown_at    resw 1
 number      resw 1
-file_name   resb 80
-line        resb 202
+file_name   resb 100
+routes_cfg  resb 100
+line_number resw 1
+from_file   resb 1
+keeping     resb 1
+only_look   resb 1                  ; 1 for CHECK, 2 for WAY
+table_row   resw 1
+table_next  resw 1
+table_left  resw 1
+text        resb 90
 output      resb 64
             resb ETH
 answer      resb 60

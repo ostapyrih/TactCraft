@@ -1176,7 +1176,7 @@ got_ping:
     lea si, [bx+12]
     add cx, 22
     rep movsb
-    mov ax, [bx+IP_+12]             ; the addresses change places, and the sum stays
+    mov ax, [bx+IP_+12]             ; the addresses change places
     mov [out_frame+IP_+16], ax
     mov ax, [bx+IP_+14]
     mov [out_frame+IP_+18], ax
@@ -1184,6 +1184,14 @@ got_ping:
     mov [out_frame+IP_+12], ax
     mov ax, [own_ip+2]
     mov [out_frame+IP_+14], ax
+    mov byte [out_frame+IP_+8], 64  ; the way back is as long, whatever was left of theirs
+    xor ax, ax
+    mov [out_frame+IP_+10], ax
+    mov si, out_frame+IP_
+    mov cx, 20
+    xor dx, dx
+    call checksum
+    mov [out_frame+IP_+10], ax
     xor ax, ax
     mov [out_frame+TCP_], ax
     mov [out_frame+TCP_+2], ax
