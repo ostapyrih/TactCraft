@@ -18,6 +18,7 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 | Battery | built in, enough for about **2 hours** of play. The command `BATTERY` tells how much is left |
 | Charging | from an [adapter for 12 V](#charging), about **2 hours**. It does not fit into the charger |
 | How to bring programs | on a [memory card](#memory-cards), with the [portable floppy drive](#portable-floppy-drive) or [by cable from another computer](#the-drives-of-another-computer) |
+| Network | [by radio modem](network.html#a-computer-without-a-card-by-radio-modem) at COM1: chat, pages, the drive of a server |
 
 **Which drive is which:**
 

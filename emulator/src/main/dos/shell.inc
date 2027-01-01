@@ -1296,17 +1296,46 @@ net_running:                ; carry when there is no packet driver
     pop es
     ret
 
+net_possible:               ; carry without a network card and without anything switched on at a COM port
+    mov dx, 300h            ; where the drivers expect the card. Without one nothing answers there.
+    in al, dx
+    cmp al, 0FFh
+    jne .yes
+    push ds
+    mov ax, 40h
+    mov ds, ax
+    xor si, si
+.port:
+    mov dx, [si]
+    test dx, dx
+    jz .next
+    add dx, 6
+    in al, dx
+    test al, 30h
+    jnz .found
+.next:
+    inc si
+    inc si
+    cmp si, 8
+    jb .port
+    pop ds
+    stc
+    ret
+.found:
+    pop ds
+.yes:
+    clc
+    ret
+
 net_login:                  ; drive F: of a Novak server
     mov si, name_novak
     mov di, program
     call find_program
     mov si, error_novak
     jc net_start.complain
-    mov dx, 300h
-    in al, dx
-    cmp al, 0FFh
+    call net_possible
     mov si, error_net_card
-    je net_start.complain
+    jc net_start.complain
     mov byte [line], 0
     mov si, text_novak
     mov bx, text_after_novak
@@ -1318,11 +1347,9 @@ net_start:                  ; The driver must stay in memory, so DOS gets it whe
     call find_program
     mov si, error_net
     jc .complain
-    mov dx, 300h            ; where the drivers expect the card. Without one nothing answers there.
-    in al, dx               ; NET would say so, too, but this program covers its words at once.
-    cmp al, 0FFh
+    call net_possible       ; NET would say so, too, but this program covers its words at once.
     mov si, error_net_card
-    je .complain
+    jc .complain
     call net_running
     mov si, error_net_on
     jnc .complain
@@ -2316,7 +2343,7 @@ error_edit  db SELF, ' needs EDIT.COM for this. It is on the Office', 10, 'and P
 error_xfer  db SELF, ' needs XFER.COM for this. It is on the FreeDOS', 10, 'floppy: copy it to C:\FREEDOS.', 0
 error_net   db SELF, ' needs the Network floppy (Hayloft) for this.', 10, 'Put it in and run its INSTALL.', 0
 error_novak db SELF, ' needs the Novak floppy for this.', 10, 'Put it in and run its INSTALL.', 0
-error_net_card db 'There is no network card in this computer.', 10, 'It needs an NE1000, an NE2000 or a WaveLAN card.', 0
+error_net_card db 'There is no network card in this computer.', 10, 'A radio modem at a COM port does, too, when it is on.', 0
 error_net_on db 'The network is running already.', 0
 error_net_off db 'The network is not running.', 10, 'Choose "Start network" first.', 0
 error_number db 'Use numbers from 1 to 254, such as 5 or 2.5.', 0

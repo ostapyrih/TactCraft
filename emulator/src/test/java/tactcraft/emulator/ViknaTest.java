@@ -337,7 +337,7 @@ class ViknaTest {
         c.run(60);
         c.machine.insertFloppy(1, disk("software", "net.img"));
         c.type("b:\rcls\rnet 5\r");
-        c.await("There is no network card in this computer", 60);
+        c.await("There is no network card, and no radio modem", 60);
         c.run(20);
         makeRoom(c);
         c.type("cls\rcopy a:vikna.com\r");

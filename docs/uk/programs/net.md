@@ -3,7 +3,7 @@ heading: "NET"
 description: "Вмикає мережу й дає комп'ютеру номер. Без неї не працює жодна мережева програма."
 floppies: [net]
 run: "net 5"
-with: [card_ne1000, card_ne2000, card_wavelan]
+with: [card_ne1000, card_ne2000, card_wavelan, radio_modem]
 guides: [network]
 programs: [route, ping, share, ftp, chat, workgrp]
 ---
@@ -20,7 +20,9 @@ programs: [route, ping, share, ftp, chat, workgrp]
 | `NET 2.5 GATE 9` | маршрутизатор тут номер 9, а не 1 |
 | `NET TEST`, `NET TEST 7` | шукає, [де обірвалося](../network.html#не-працює-net-test) |
 | `NET ?` | довідка |
+| `NETCOM 1 7` | мережа через COM1, якщо в точки доступу `GATE 1 7` |
+| `NETCOM STOP` | звільняє порт COM |
 
 - Щоб мережа вмикалася сама, допиши `CALL NET` у `C:\FDAUTO.BAT`.
-- Карту знаходить сам: NE1000, NE2000 чи WaveLAN. Якщо карти немає, так і скаже.
+- Карту знаходить сам: NE1000, NE2000 чи WaveLAN. Якщо карти немає, шукає [радіомодем на порту COM](../network.html#компютер-без-карти-через-радіомодем).
 - Чи під'єднаний кабель, він не знає: перевір командою `net test`.

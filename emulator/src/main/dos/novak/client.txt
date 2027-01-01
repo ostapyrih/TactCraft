@@ -2,7 +2,8 @@ Novak NetWork 3.11, for the computers at the server
 ===================================================
 
 You need a network card (NE1000 or NE2000), a cable to the server, and FreeDOS.
-Any computer will do, from an XT to a 386.
+Any computer will do, from an XT to a 386. One without a card can have a radio
+modem at a COM port instead, when GATE of the Network floppy runs near the server.
 
 INSTALL       copies everything to C:\NOVAKDOS. Restart afterwards.
               Without a hard disk type NOVAK from this floppy

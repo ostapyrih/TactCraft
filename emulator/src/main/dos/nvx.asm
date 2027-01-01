@@ -82,6 +82,9 @@ received        dw 0                ; what there is in all
 user            dd 0                ; where they go
 sender          dw send_one
 size            dw 0
+patience        dw WAIT_TICKS       ; ticks until it asks again. More when the network is a COM port
+most_tries      db TRIES
+most_parts      dw MOST_PARTS
 burst           dw MOST_PARTS       ; parts that go at once. Fewer after a loss, and more again when all is well
 calm            db 0
 
@@ -457,7 +460,8 @@ own_service:                        ; AL = 1 to 4
     mov byte [waiting], 2
     mov word [size], 60
     call send
-    mov cx, 12
+    mov cx, [patience]
+    add cx, 3
     call pause
     mov byte [waiting], 0
     mov byte [out_frame + 17], 3
@@ -554,7 +558,8 @@ request_parts:
     movsw
     mov byte [got], 0
     mov byte [waiting], 1
-    mov byte [tries], TRIES
+    mov al, [cs:most_tries]
+    mov [tries], al
 .again:
     call [sender]
     push es
@@ -569,7 +574,7 @@ request_parts:
     hlt
     mov ax, [es:6Ch]
     sub ax, bx
-    cmp ax, WAIT_TICKS
+    cmp ax, [patience]
     jb .wait
     pop es
     cmp word [burst], 1
@@ -608,7 +613,10 @@ request_parts:
     cmp byte [calm], 64
     jb .calm
     mov byte [calm], 0
-    cmp word [burst], MOST_PARTS
+    push cx
+    mov cx, [burst]
+    cmp cx, [most_parts]
+    pop cx
     jae .calm
     shl word [burst], 1
 .calm:
@@ -1657,6 +1665,7 @@ install:
     cmp al, 'Z'
     ja .letter
     mov [drive_letter], al
+    mov byte [letter_given], 1
     sub al, 'A'
     mov [drive_number], al
 .letter:
@@ -1682,6 +1691,12 @@ install:
     mov dx, msg_used
     cmp word [es:bx + 43h], 0
     je .free
+    cmp byte [letter_given], 0
+    jne .say_far
+    pop es                          ; DRVLINK has F: on a palmtop. The next one, then
+    inc byte [drive_letter]
+    inc byte [drive_number]
+    jmp .letter
 .say_far:
     pop es
     jmp .say
@@ -1707,6 +1722,19 @@ install:
     mov dx, msg_no_driver
     jmp .say
 .found:
+    push ax
+    inc di                          ; NETCOM says so, and how long an answer may take
+    mov si, name_netcom
+    mov cx, 7
+    repe cmpsb
+    jne .card
+    mov ax, [es:di]
+    mov [patience], ax
+    mov byte [most_tries], 5
+    mov word [most_parts], 1
+    mov word [burst], 1
+.card:
+    pop ax
     push cs
     pop es
     mov [packet_1 + 1], al
@@ -1795,6 +1823,8 @@ packet_3:
 
 signature       db 'PKT DRVR'
 type            db 88h, 0B5h
+letter_given    db 0
+name_netcom     db 'NETCOM', 0
 msg_there       db 'NVX is running already', 13, 10, '$'
 msg_dos         db 'NVX needs DOS 4 or newer', 13, 10, '$'
 msg_no_driver   db 'Start the network card first, for example with NET 5', 13, 10, '$'

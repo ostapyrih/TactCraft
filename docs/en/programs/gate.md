@@ -18,4 +18,5 @@ Do this on one computer of **each** network:
 - Now it is one network, so **no number may be used twice**.
 - Somebody else on the same frequency? Add the number of a link, the same at both ends: `gate 1 7`.
 - Never join the same two networks twice.
+- [Computers without a network card](../network.html#a-computer-without-a-card-by-radio-modem) come in through it, too, a palmtop for example.
 - <kbd>Esc</kbd> stops it. Files take long by radio.

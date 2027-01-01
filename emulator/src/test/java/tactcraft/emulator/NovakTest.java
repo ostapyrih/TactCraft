@@ -402,6 +402,7 @@ class NovakTest {
     private final List<Console> cable = new ArrayList<>();
     private final List<Console> beyond = new ArrayList<>();  // behind the second card of a router
 
+    private Runnable radio = () -> { };
     private int loss;       // one frame in so many does not arrive
     private int frames;
 
@@ -410,6 +411,7 @@ class NovakTest {
             Stream.concat(cable.stream(), beyond.stream()).distinct().forEach(c -> c.run(1));
             exchange(cable, NovakTest::port);
             exchange(beyond, c -> c.machine.networkPorts().getLast());
+            radio.run();
         }
     }
 
@@ -464,13 +466,18 @@ class NovakTest {
 
     /** An XT that starts from floppies, and a 286 with a floppy of the client in drive B. */
     private Console client(int number, Processor processor, IoPort card, FloppyType type) throws Exception {
-        String size = type == FloppyType.F720K ? "_720.img" : ".img";
-        Console c = new Console(new Machine(new Machine.Config(processor, processor == Processor.I8086 ? Machine.XT_SPEED : Machine.AT_SPEED, 640,
-                VideoCard.CGA, List.of(type, type), List.of(), List.of(card), new byte[128], () -> LocalDateTime.of(1993, 5, 24, 11, 40, 20))));
+        Console c = started(processor, List.of(card), type, "novakdos");
         c.machine.setNetworkAddress(card, new byte[] {0, 0, 0x1B, 1, 2, (byte) number});
         c.machine.setNetworkCable(card, true);
+        return c;
+    }
+
+    private Console started(Processor processor, List<IoPort> cards, FloppyType type, String software) throws Exception {
+        String size = type == FloppyType.F720K ? "_720.img" : ".img";
+        Console c = new Console(new Machine(new Machine.Config(processor, processor == Processor.I8086 ? Machine.XT_SPEED : Machine.AT_SPEED, 640,
+                VideoCard.CGA, List.of(type, type), List.of(), cards, new byte[128], () -> LocalDateTime.of(1993, 5, 24, 11, 40, 20))));
         MemoryDisk[] disks = {new MemoryDisk(type.geometry(), Files.readAllBytes(Path.of(System.getProperty("freedos.image").replace(".img", size))), false),
-                new MemoryDisk(type.geometry(), Files.readAllBytes(Path.of(System.getProperty("software"), "novakdos" + size)), false)};
+                new MemoryDisk(type.geometry(), Files.readAllBytes(Path.of(System.getProperty("software"), software + size)), false)};
         floppies.put(c, disks);
         c.machine.insertFloppy(0, disks[0]);
         c.machine.insertFloppy(1, disks[1]);
@@ -506,6 +513,56 @@ class NovakTest {
     }
 
     private static int word(byte[] d, int at) { return d[at] & 0xFF | (d[at + 1] & 0xFF) << 8; }
+
+    /** A palmtop has no room for a card, only a radio modem at COM1. */
+    @Test
+    void driveFWorksByRadio(@TempDir Path folder) throws Exception {
+        try (FileDisk first = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("c.img"));
+             FileDisk second = new FileDisk(DiskGeometry.HARD_DISK_300MB, folder.resolve("d.img"))) {
+            Console server = install(first, second);
+            server.await("File server name:", 20);
+            server.type("BIG\r");
+            server.await("SUPERVISOR:", 10);
+            server.type("boss\r");
+            server.await("BIG:", 60);
+            Console gate = started(Processor.I8086, List.of(IoPort.NET_FIRST, IoPort.COM1), FloppyType.F360K, "net");
+            gate.machine.setNetworkAddress(IoPort.NET_FIRST, new byte[] {0, 0, 0x1B, 1, 2, 8});
+            gate.machine.setNetworkCable(IoPort.NET_FIRST, true);
+            // Its own drives go up to F:, the floppies of another computer
+            Path image = folder.resolve("palmtop.img");
+            Files.copy(Path.of(System.getProperty("freedos.image")).resolveSibling("palmtop.img"), image);
+            Console palmtop = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F720K),
+                    List.of(new FileDisk(DiskGeometry.PALMTOP_2MB, image)), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1993, 5, 24, 11, 40, 20))));
+            palmtop.await("C:\\>", 90);
+            MemoryDisk floppy = new MemoryDisk(FloppyType.F720K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "novakdos_720.img")), false);
+            palmtop.machine.insertFloppy(0, floppy);
+            palmtop.type("cls\ra:\rinstall\r");
+            palmtop.await("Then type NOVAK", 60);
+            palmtop.restart();
+            palmtop.await("C:\\>", 90);
+            cable.addAll(List.of(server, gate));
+            Runnable modems = NetworkTest.radio(9600, gate, palmtop);
+            radio = () -> {
+                palmtop.run(1);
+                modems.run();
+            };
+            type(gate, "net 5\r");
+            await(gate, "PASSWORD", 60);
+            type(gate, "cls\rgate\r");
+            await(gate, "Frames sent", 20);
+            type(palmtop, "novak supervisor\r");
+            await(palmtop, "Password:", 90);
+            type(palmtop, "boss\r");
+            await(palmtop, "Your directory is G:\\SYS", 60);
+            run(200);
+            command(palmtop, "echo by radio> g:\\sys\\public\\a.txt", ">");
+            command(palmtop, "type g:\\sys\\public\\a.txt", "by radio");
+            command(palmtop, "copy a:nvx.com g:\\sys\\public", "nvx.com");
+            command(palmtop, "copy g:\\sys\\public\\nvx.com a:back.com", "back.com");
+            assertArrayEquals(file(floppy, "NVX     COM"), file(floppy, "BACK    COM"));
+        }
+    }
 
     @Test
     void clientsShareDriveF(@TempDir Path folder) throws Exception {

@@ -140,7 +140,7 @@ public final class PacketModem {
         if (sending != null && now >= sending.end() - STEP) {
             // Keeps the transmitter on while there is more, so nobody else can take the channel in between.
             if (!queue.isEmpty()) {
-                transmit(sending.end(), 0);
+                transmit(Math.max(now, sending.end()), 0);  // something may have come just after the end
             } else if (now >= sending.end()) {
                 sending = null;
             }

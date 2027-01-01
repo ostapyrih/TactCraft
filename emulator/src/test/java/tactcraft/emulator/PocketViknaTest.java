@@ -25,7 +25,7 @@ class PocketViknaTest {
     /** The disk of a palmtop on which the card of the programmer has been installed. */
     private static byte[] installed;
 
-    private static synchronized byte[] installed(Path folder) throws Exception {
+    static synchronized byte[] installed(Path folder) throws Exception {
         if (installed == null) {
             Path image = folder.resolve("installing.img");
             Files.copy(Path.of(System.getProperty("freedos.image")).resolveSibling("palmtop.img"), image);

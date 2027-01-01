@@ -24,7 +24,7 @@ import tactcraft.radio.Terrain;
 /** The network card, also with a real packet driver and real TCP/IP programs. */
 class NetworkTest {
     private static final IoPort NET = IoPort.NET_FIRST;
-    private static final int DATA = 0x10, GATE_SIZE = 2323;
+    private static final int DATA = 0x10, GATE_SIZE = 2397;
 
     // ---- The chip ----
 
@@ -177,6 +177,8 @@ class NetworkTest {
     }
 
     private final List<List<Console>> cables = new ArrayList<>();
+    /** Those without a card. */
+    private final List<Console> alone = new ArrayList<>();
     private Runnable link = () -> { };
     /** For whoever listens to the cable. */
     private final List<EthernetFrame> seen = new ArrayList<>();
@@ -185,6 +187,7 @@ class NetworkTest {
     private void run(int ticks) {
         for (int i = 0; i < ticks; i++) {
             cables.forEach(cable -> cable.forEach(c -> c.run(1)));
+            alone.forEach(c -> c.run(1));
             cables.forEach(this::exchange);
             link.run();
         }
@@ -195,7 +198,7 @@ class NetworkTest {
             run(1);
         }
         assertTrue(at.screen().contains(text), () -> "\"" + text + "\" did not appear:\n" + String.join("\n-----\n",
-                cables.stream().flatMap(List::stream).map(Console::screen).toList()));
+                java.util.stream.Stream.concat(cables.stream().flatMap(List::stream), alone.stream()).map(Console::screen).toList()));
     }
 
     /** Types slowly enough for programs that do other things, too. */
@@ -615,21 +618,30 @@ class NetworkTest {
     @Test
     void gatesJoinNetworksByRadio() throws Exception {
         build(2, 2, new MemoryDisk[5]);
+        Console[] gates = {cables.get(0).get(1), cables.get(1).get(1)};
+        link = radio(9600, gates);
+        useGates(gates[0], gates[1], 120);
+    }
+
+    /** Radio modems at COM1 of these computers, near enough to hear each other. */
+    static Runnable radio(int baud, Console... gates) {
         Terrain sea = new Terrain() {
             @Override public double surface(int x, int z) { return 63; }
             @Override public Material material(int x, int y, int z) { return y < 63 ? Material.STONE : Material.AIR; }
         };
         Ether ether = new Ether(sea, 10, 10, 1);
         SplittableRandom random = new SplittableRandom(5);
-        Console[] gates = {cables.get(0).get(1), cables.get(1).get(1)};
-        PacketModem[] modems = new PacketModem[2];
-        for (int i = 0; i < 2; i++) {
-            modems[i] = new PacketModem(ether, ether.addSite(new Point(i * 800, 74, 0)), Antenna.whip(2, 145), 5,
-                    new PacketModem.Settings(145.2, 9600, "GATE" + i, false), false, random.split());
+        PacketModem[] modems = new PacketModem[gates.length];
+        for (int i = 0; i < gates.length; i++) {
+            modems[i] = new PacketModem(ether, ether.addSite(new Point(i * 400, 74, 0)), Antenna.whip(2, 145), 5,
+                    new PacketModem.Settings(145.2, baud, "GATE" + i, false), false, random.split());
         }
         long[] time = new long[1];
-        link = () -> {
-            for (int i = 0; i < 2; i++) {
+        for (Console gate : gates) {
+            gate.machine.receiveSerial(IoPort.COM1, List.of(SerialEvent.lines(0, SerialEvent.DSR | SerialEvent.CTS)));
+        }
+        return () -> {
+            for (int i = 0; i < gates.length; i++) {
                 byte[] sent = new byte[1024];
                 int count = 0;
                 for (SerialEvent event : gates[i].machine.takeSerial(IoPort.COM1)) {
@@ -641,10 +653,11 @@ class NetworkTest {
             }
             for (int step = 0; step < 5; step++) {
                 ether.advance(time[0] += PacketModem.STEP);
-                modems[0].run();
-                modems[1].run();
+                for (PacketModem modem : modems) {
+                    modem.run();
+                }
             }
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < gates.length; i++) {
                 List<SerialEvent> heard = new ArrayList<>();
                 for (byte b : modems[i].takeOutput()) {
                     heard.add(SerialEvent.data(0, b & 0xFF, 12, SerialEvent.FORMAT_8N1));
@@ -652,7 +665,155 @@ class NetworkTest {
                 gates[i].machine.receiveSerial(IoPort.COM1, heard);
             }
         };
-        useGates(gates[0], gates[1], 120);
+    }
+
+    /** A computer without a network card: a palmtop, or an XT. */
+    private Console cardless(MemoryDisk network) throws Exception {
+        Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F360K, FloppyType.F360K), List.of(),
+                List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15))));
+        c.machine.insertFloppy(0, disk("freedos.image", ""));
+        c.machine.insertFloppy(1, network);
+        c.await("Press any key", 60);
+        c.press(1);
+        c.await("A:\\>", 30);
+        c.type("b:\rcls\r");
+        c.await("B:\\>", 10);
+        alone.add(c);
+        return c;
+    }
+
+    @Test
+    void computersWithoutACardJoinByRadio() throws Exception {
+        build(2, 0, new MemoryDisk[5]);
+        Console server = cables.getFirst().getFirst(), gate = cables.getFirst().get(1);
+        Console first = cardless(disk("software", "net.img"));
+        first.run(37);
+        Console second = cardless(disk("software", "net.img"));
+        link = radio(9600, gate, first, second);
+        type(gate, "gate\r");
+        await(gate, "Frames sent", 10);
+        type(server, "websrv b:\\\r");
+        await(server, "MOZAIKA 192.168.1.1", 20);
+        type(first, "net 12\r");
+        await(first, "A GATE answers", 30);
+        await(first, "FTPSRV_PASSWORD", 60);
+        type(second, "net 13\r");
+        await(second, "FTPSRV_PASSWORD", 60);
+        type(first, "cls\rnet test 1\r");
+        await(first, "Everything works", 60);
+        type(first, "cls\rping -timeout 9 192.168.1.1\r");
+        await(first, "Replies received: 4", 60);
+        type(first, "cls\rmozaika 192.168.1.1\r");
+        await(first, "What I sell", 60);
+        type(second, "cls\rmozaika 192.168.1.1\r");
+        await(second, "What I sell", 60);
+        // The address of another one is noticed by radio, too
+        second.press(1);
+        run(20);
+        type(second, "cls\rnet 12\r");
+        await(second, "ANOTHER COMPUTER HAS THIS ADDRESS", 60);
+        type(second, "cls\rnetcom stop\r");
+        await(second, "The port is free again", 20);
+        type(second, "cls\rnetcom stop\r");
+        await(second, "NETCOM is not running", 20);
+        type(second, "cls\rnetcom 1 9\r");
+        await(second, "No GATE answers", 30);
+        assertTrue(second.screen().contains("Radio modem at COM1"), second.screen());
+    }
+
+    /** Its only port also belongs to DRVLINK, for which Vikna looks now and then. */
+    @Test
+    void palmtopStartsTheNetworkFromVikna(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {
+        build(2, 0, new MemoryDisk[5]);
+        Console server = cables.getFirst().getFirst(), gate = cables.getFirst().get(1);
+        Path image = folder.resolve("net.img");
+        Files.write(image, PocketViknaTest.installed(folder));
+        try (FileDisk disk = new FileDisk(DiskGeometry.PALMTOP_2MB, image)) {
+            Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F720K),
+                    List.of(disk), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1993, 5, 14, 12, 28, 0))));
+            c.machine.setBattery(new BatteryGauge(87, false, false, 110));
+            alone.add(c);
+            look(c, "Phone book", 120);
+            run(20);
+            toDos(c);
+            c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F720K.geometry(),
+                    Files.readAllBytes(Path.of(System.getProperty("software"), "net_720.img")), true));
+            type(c, "cls\ra:\rinstall\r");
+            await(c, "Ready. Take out this floppy", 120);
+            type(c, "c:\rcls\rvikna\r");
+            look(c, "Phone book", 30);
+            menu(c);
+            look(c, "no network card", 10);
+            c.press(1);
+            link = radio(9600, gate, c);
+            type(gate, "gate\r");
+            await(gate, "Frames sent", 10);
+            type(server, "websrv b:\\\r");
+            await(server, "MOZAIKA 192.168.1.1", 20);
+            run(20);
+            menu(c);
+            look(c, "Number of this", 10);
+            type(c, "12\r");
+            run(600);
+            look(c, "Phone book", 60);
+            run(200);  // it looks at the drives
+            toDos(c);
+            type(c, "cls\rnet test 1\r");
+            await(c, "Everything works", 60);
+            type(c, "cls\rdir d:\r");
+            await(c, "(F)ail", 20);
+            type(c, "f");
+            run(40);
+            type(c, "cls\rmozaika 192.168.1.1\r");
+            await(c, "What I sell", 60);
+        }
+    }
+
+    private void menu(Console c) {
+        c.machine.key(0x38);
+        c.press(0x31);  // Alt+N
+        c.machine.key(0x38 | 0x80);
+        look(c, "Start network", 10);
+        c.press(0x1C);
+    }
+
+    private void toDos(Console c) {
+        c.machine.key(0x38);
+        c.press(0x2D);
+        c.machine.key(0x38 | 0x80);
+        look(c, "Go to DOS?", 10);
+        type(c, "y");
+        await(c, ">", 20);
+    }
+
+    private void look(Console c, String text, int seconds) {
+        for (int i = 0; i < seconds * 5 && !PocketViknaTest.text(c.machine).contains(text); i++) {
+            run(4);
+        }
+        assertTrue(PocketViknaTest.text(c.machine).contains(text), () -> "no \"" + text + "\":\n" + PocketViknaTest.text(c.machine) + c.screen());
+    }
+
+    @Test
+    void aCableToAGateIsANetworkCard() throws Exception {
+        build(2, 0, new MemoryDisk[5]);
+        Console server = cables.getFirst().getFirst(), gate = cables.getFirst().get(1), c = cardless(disk("software", "net.img"));
+        type(c, "net 12\r");
+        await(c, "There is no network card, and no radio modem", 30);
+        link = () -> {
+            var out = c.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList();
+            c.machine.receiveSerial(IoPort.COM1, gate.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList());
+            gate.machine.receiveSerial(IoPort.COM1, out);
+        };
+        type(gate, "gate\r");
+        await(gate, "Frames sent", 10);
+        type(server, "share\r");
+        await(server, "to end the server", 60);
+        type(c, "cls\rnet 12\r");
+        await(c, "Cable at COM1. A GATE answers", 30);
+        await(c, "FTPSRV_PASSWORD", 60);
+        type(c, "cls\r");
+        fetch(c, "gate.com", 60);
+        assertTrue(c.screen().contains(String.format(java.util.Locale.US, "%,d", GATE_SIZE)), c.screen());
     }
 
     private void useGates(Console a, Console b, int patience) {

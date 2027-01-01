@@ -22,7 +22,7 @@ Other programs are installed as usual, from a [portable drive](../palmtop.html#p
 | COMM, BBS, the exchange, the mobile network, Mozaika, REPO with windows | yes |
 | Paintbrush, Solitaire, Minesweeper | yes, in two colours |
 | Programs for DOS: `TERM`, `XFER`, `EDIT` and others | yes |
-| Mail, chat, workgroups | they open, but need a network, and a palmtop has no network card |
+| Mail, chat, workgroups | yes, [through a radio modem](../network.html#a-computer-without-a-card-by-radio-modem) |
 | Music with `PLAY` | no, it needs a sound card |
 
 **On a desktop computer** with a card reader `install` copies only the [date book](datebook.html) and the [phone book](phones.html) for Vikna 2.1 or 3.1. For an XT there is [Otaman Commander](oc.html).

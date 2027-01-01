@@ -154,6 +154,7 @@ assemble workgrp
 build_floppy workgroups MIDSOFT_WFW workgroups/readme.txt workgroups/install.bat workgrp.asm vikna.inc pane.inc settings.inc
 sizes="360 720"
 assemble gate
+assemble netcom
 assemble netcard
 assemble netset
 assemble router
@@ -171,6 +172,7 @@ build_floppy novak NOVAK_NW311 novak/index.htm novak/guest.htm novak/guest.frm
 sizes="360 720"
 assemble nvx
 assemble netcard
+assemble netcom
 for tool in LOGIN LOGOUT SETPASS WHOAMI SLIST USERLIST CAPTURE QUEUE; do
     nasm -Wall -Werror -dTOOL_$tool -i src/main/dos/ -f bin src/main/dos/novak.asm -o "$work/disk/$tool.COM"
 done

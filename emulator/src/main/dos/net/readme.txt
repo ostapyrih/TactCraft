@@ -2,7 +2,7 @@ Network for DOS, collected by Hayloft
 =====================================
 
 You need a network card (NE1000 or NE2000), a T-connector on it and coaxial cable to
-the next computer. Both ends of the whole cable need a terminator.
+the next computer. A computer without a card can come in by radio, see NETCOM. Both ends of the whole cable need a terminator.
 
 INSTALL       copies everything to C:\NET. Without a hard disk use a copy of
               this floppy, because NET writes its settings next to itself:
@@ -23,6 +23,10 @@ MOZAIKA 192.168.1.7   shows the web pages of number 7. F1 explains the keys.
               Vikna has the same in a window
 WEBSRV        shows your own pages to the others. They are in C:\WEB, the
               first one is INDEX.HTM. Another directory: WEBSRV A:\
+NETCOM 1      a network card made of COM1, for computers without one: a radio
+              modem there, or a null modem cable to a computer with GATE. NET
+              does it by itself when there is no card. NETCOM 1 7 takes link
+              number 7, NETCOM STOP gives the port back
 GATE 1        joins two networks through a radio modem at COM1
 ROUTE 1.1 2.1 joins networks 1 and 2 through two cards in this computer
 
@@ -47,6 +51,11 @@ All computers of both networks need different numbers. Set the modem to 9600
 baud first: TERM, then BAUD 9600. GATE 1 7 uses link number 7, for others on
 the same frequency. A null modem cable works too. Never join the same two
 networks twice.
+
+NETCOM: one computer with a card runs GATE, and any number of palmtops and
+others come in by radio through it, with the same frequency, speed and link
+number. They share up to 1000 characters in a second. While NETCOM runs,
+other programs should leave the port alone.
 
 NE1000.COM and NE2000.COM are Crynwr packet drivers, free under the GNU GPL version 1, see
 COPYING.DOC.

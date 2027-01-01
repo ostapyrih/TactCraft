@@ -53,6 +53,21 @@ class PacketModemTest {
         assertEquals("", output(b));
     }
 
+    /** Whenever the next line comes, also just before or after the end of the last one. */
+    @Test
+    void textMayComeAtAnyMoment() {
+        PacketModem a = modem(0, true), b = modem(500, true);
+        type(a, "baud 9600\rconv\r");
+        type(b, "baud 9600\rconv\r");
+        output(b);
+        for (int i = 0; i < 300; i++) {
+            type(a, "x".repeat(i % 37 + 1) + "\r");
+            run(0.3 + i % 23 * 0.01);
+        }
+        run(5);
+        assertEquals(300, output(b).lines().count());
+    }
+
     @Test
     void settingsMustMatchAndBeValid() {
         PacketModem a = modem(0, true), b = modem(500, true);

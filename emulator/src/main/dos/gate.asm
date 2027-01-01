@@ -4,35 +4,19 @@
 ; there can be more than two. Esc stops it. Build with emulator/tools/build_dos.sh.
 ;
 ; It is a bridge: it reads everything on the cable through a packet driver, remembers the addresses it sees there and
-; passes on only IP and ARP frames for others. Never let two gates join the same two networks.
-; On the link a frame travels in pieces. Each is a KISS frame, as in XFER, with an AX.25 header and then
-;     'G', link, sender, frame number, piece number (+80h in the last one), up to PIECE bytes, CRC (2)
-; Lost pieces are not repeated: TCP notices and sends again.
+; passes on only IP, ARP and Novak frames for others. Never let two gates join the same two networks.
+; link.inc says how frames travel on the link. NETCOM speaks that language, too.
 
 cpu 8086
 org 100h
 
-PIECE       equ 300
-HEADER      equ 16          ; AX.25
-TYPE        equ HEADER
-LINK        equ HEADER+1
-SENDER      equ HEADER+2
-SERIAL      equ HEADER+3
-INDEX       equ HEADER+4
-DATA        equ HEADER+5
-FRAME_SIZE  equ DATA+PIECE+2
-LONGEST     equ 1514
+%include "linkdef.inc"
 SLOTS       equ 8           ; a power of two
 SLOT_SIZE   equ LONGEST+4
 STATIONS    equ 64
 STATION     equ 8           ; address (6), side (1)
 SIDE_LAN    equ 1
 SIDE_LINK   equ 2
-FEND        equ 0C0h
-FESC        equ 0DBh
-TFEND       equ 0DCh
-TFESC       equ 0DDh
-
 %macro packet_driver 0
     pushf
     cli
@@ -244,53 +228,6 @@ find_driver:                ; looks for the signature behind the interrupts 60h 
 
 ; ---- The modem ----
 
-greet:                      ; asks a radio modem for its speed and tells it to pass frames
-    mov si, msg_ask
-    call send_text
-    call clock
-    mov bx, ax
-.wait:
-    call receive
-    jnc .character
-    hlt
-    call clock
-    sub ax, bx
-    cmp ax, 18
-    jb .wait
-    jmp .kiss
-.character:
-    mov ah, [answer+1]      ; the last four characters
-    mov [answer], ah
-    mov ah, [answer+2]
-    mov [answer+1], ah
-    mov ah, [answer+3]
-    mov [answer+2], ah
-    mov [answer+3], al
-    cmp word [answer], '12'
-    jne .not_slow
-    cmp word [answer+2], '00'
-    jne .not_slow
-    mov byte [speed], 3     ; 1200 baud: eight bytes in each clock tick
-.not_slow:
-    cmp word [answer], '96'
-    jne .wait
-    cmp word [answer+2], '00'
-    jne .wait
-    mov byte [speed], 6
-    jmp .wait
-.kiss:
-    mov si, msg_kiss
-
-send_text:                  ; at SI, up to a zero
-    lodsb
-    test al, al
-    jz .done
-    mov dl, al
-    call send
-    jmp send_text
-.done:
-    ret
-
 ; ---- From the cable to the link ----
 
 receiver:                   ; called by the packet driver, also inside an interrupt
@@ -340,6 +277,14 @@ receiver:                   ; called by the packet driver, also inside an interr
     pop ax
     retf
 
+hello:                      ; a computer without a card looks for a gate. AL = 0 for the question, 1 for the answer
+    test al, al
+    jnz .done
+    mov al, 1
+    jmp say_hello
+.done:
+    ret
+
 from_lan:
     mov bl, [ring_out]
     cmp bl, [ring_in]
@@ -375,6 +320,8 @@ wanted:                     ; frame at SI, CX bytes: shortens CX to what matters
     mov cx, 42
     jmp .type_ok
 .not_arp:
+    cmp ax, 0B588h          ; the files of a Novak server
+    je .type_ok
     cmp ax, 0008h           ; IP
     jne .no
     mov ax, [si+16]
@@ -406,45 +353,7 @@ forward:                    ; frame at SI, CX bytes
     inc word [sent]
     mov byte [changed], 1
     push cx
-    inc byte [serial]
-    xor bl, bl              ; piece
-.piece:
-    push cx
-    push si
-    mov di, output
-    mov si, ax25_header
-    mov dx, cx
-    mov cx, HEADER/2
-    rep movsw
-    mov al, 'G'
-    stosb
-    mov al, [link]
-    stosb
-    mov al, [sender]
-    stosb
-    mov al, [serial]
-    stosb
-    mov al, bl
-    cmp dx, PIECE
-    ja .more
-    or al, 80h
-    jmp .index
-.more:
-    mov dx, PIECE
-.index:
-    stosb
-    pop si
-    mov cx, dx
-    rep movsb
-    push si
-    push dx
-    call finish
-    pop dx
-    pop si
-    pop cx
-    inc bl
-    sub cx, dx
-    jnz .piece
+    call send_pieces
     pop ax
     ; Give a radio modem the time to send it, or its queue would grow without end
     mov cl, [speed]
@@ -461,148 +370,9 @@ forward:                    ; frame at SI, CX bytes
     xor ax, ax
     jmp .set_pause
 
-finish:                     ; adds the CRC to `output` and sends it. DI = end of data
-    push bx
-    mov cx, di
-    sub cx, output+HEADER
-    mov si, output+HEADER
-    call checksum
-    mov ax, dx
-    stosw
-    mov dl, FEND
-    call send
-    xor dl, dl
-    call send
-    mov si, output
-.next:
-    lodsb
-    mov dl, al
-    cmp al, FEND
-    mov ah, TFEND
-    je .escape
-    cmp al, FESC
-    mov ah, TFESC
-    jne .plain
-.escape:
-    mov dl, FESC
-    push ax
-    call send
-    pop ax
-    mov dl, ah
-.plain:
-    call send
-    cmp si, di
-    jb .next
-    mov dl, FEND
-    call send
-    pop bx
-    ret
-
-checksum:                   ; of CX bytes at SI: DX = CRC-16/CCITT
-    mov dx, 0FFFFh
-.byte:
-    lodsb
-    xor dh, al
-    mov ah, 8
-.bit:
-    shl dx, 1
-    jnc .zero
-    xor dx, 1021h
-.zero:
-    dec ah
-    jnz .bit
-    loop .byte
-    ret
-
 ; ---- From the link to the cable ----
 
-from_link:
-.next:
-    call receive
-    jnc .character
-    ret
-.character:
-    cmp al, FEND
-    je .end
-    cmp byte [escaped], 0
-    jne .unescape
-    cmp al, FESC
-    jne .store
-    mov byte [escaped], 1
-    jmp .next
-.unescape:
-    mov byte [escaped], 0
-    cmp al, TFEND
-    jne .not_fend
-    mov al, FEND
-    jmp .store
-.not_fend:
-    cmp al, TFESC
-    jne .store
-    mov al, FESC
-.store:
-    mov di, [filled]
-    cmp di, FRAME_SIZE+1
-    jae .next
-    mov [frame-1+di], al    ; the KISS command goes before the frame
-    inc word [filled]
-    jmp .next
-.end:
-    mov byte [escaped], 0
-    mov cx, [filled]
-    mov word [filled], 0
-    sub cx, 1+DATA+2
-    jbe .next
-    cmp byte [frame-1], 0
-    jne .next
-    push cx
-    add cx, DATA-HEADER
-    mov si, frame+HEADER
-    call checksum
-    pop cx
-    cmp dx, [si]
-    je .whole
-    inc word [damaged]
-    mov byte [changed], 1
-    jmp .next
-.whole:
-    cmp byte [frame+TYPE], 'G'
-    jne .next
-    mov al, [link]
-    cmp al, [frame+LINK]
-    jne .next
-    call assemble
-    jmp .next
-
-assemble:                   ; a good piece with CX bytes
-    mov ax, [frame+SENDER]  ; and the number of the frame
-    mov bl, [frame+INDEX]
-    and bl, 7Fh
-    jnz .goes_on
-    mov [origin], ax
-    mov byte [expected], 0
-    mov word [joined], 0
-.goes_on:
-    cmp ax, [origin]
-    jne .missing
-    cmp bl, [expected]
-    jne .missing
-    inc byte [expected]
-    mov di, [joined]
-    mov ax, di
-    add ax, cx
-    cmp ax, LONGEST
-    ja .missing
-    mov [joined], ax
-    add di, whole
-    mov si, frame+DATA
-    rep movsb
-    test byte [frame+INDEX], 80h
-    jz .done
-    mov byte [expected], 0FFh
-    mov cx, [joined]
-    cmp cx, 42
-    jb .done
+arrived:                    ; a frame of CX bytes in `whole`
     mov di, whole+6
     mov al, SIDE_LINK
     call learn
@@ -636,9 +406,6 @@ assemble:                   ; a good piece with CX bytes
     inc word [received]
     mov byte [changed], 1
 .done:
-    ret
-.missing:
-    mov byte [expected], 0FFh
     ret
 
 ; ---- Who lives where ----
@@ -760,10 +527,6 @@ print_number:               ; AX
     ret
 
 signature       db 'PKT DRVR'
-; To GATE-0 from GATE-0, an unnumbered frame without a protocol
-ax25_header     db 'G'*2, 'A'*2, 'T'*2, 'E'*2, ' '*2, ' '*2, 60h, 'G'*2, 'A'*2, 'T'*2, 'E'*2, ' '*2, ' '*2, 61h, 3, 0F0h
-msg_ask         db FEND, 0FFh, FEND, 3, 'BAUD', 13, 0
-msg_kiss        db 3, 'KISS ON', 13, 'RESTART', 13, 0
 msg_running     db 'GATE joins this network with the one behind the modem. Esc stops it.', 13, 10, '$'
 msg_sent        db 13, 'Frames sent: $'
 msg_received    db '   received: $'
@@ -783,35 +546,20 @@ section .bss
 bss_start:
 section .text
 %include "serial.inc"
+%include "link.inc"
 
 section .bss
 driver          resw 2
 handle          resw 1
-sender          resb 1
-link            resb 1
-serial          resb 1
-speed           resb 1
-answer          resb 4
 ring_in         resb 1
 ring_out        resb 1
 sent            resw 1
 received        resw 1
 lost            resw 1
-damaged         resw 1
-changed         resb 1
 shown_at        resw 1
 sent_at         resw 1
 pace            resw 1
-escaped         resb 1
-filled          resw 1
-origin          resw 1
-expected        resb 1
-joined          resw 1
 next_station    resw 1
 stations        resb STATIONS*STATION
-output          resb FRAME_SIZE
-                resb 2
-frame           resb FRAME_SIZE+2
-whole           resb LONGEST
 ring            resb SLOTS*SLOT_SIZE
 bss_end:

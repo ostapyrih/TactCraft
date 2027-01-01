@@ -116,7 +116,7 @@ With a number or a name, as in `NET TEST 7`, it also asks the one you want. **It
 
 ## With Vikna
 
-[Vikna](software.html#shells) has all this in its **Network** menu and asks for a number, a name or `AUTO`. An empty field means the same as last time. `Test the network` does what `NET TEST` does. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded. Without a network card Vikna says so. Whether a cable is connected the driver does not know, just like a real one: try `Test the network`, or click the port with an empty hand.
+[Vikna](software.html#shells) has all this in its **Network** menu and asks for a number, a name or `AUTO`. An empty field means the same as last time. `Test the network` does what `NET TEST` does. After `Start network` it closes for a moment and opens again: that is how the driver gets loaded. Without a network card and without a radio modem Vikna says so. Whether a cable is connected the driver does not know, just like a real one: try `Test the network`, or click the port with an empty hand.
 
 **Vikna for Workgroups** ({% include i.html id="floppy_1200k_workgroups" %}) shows the other computers as icons:
 
@@ -140,6 +140,30 @@ Two shops, each with its own network? A computer with **two network cards** join
 3. Done. From network 1 open `MOZAIKA 2.5`, and from network 2 `MOZAIKA 1.5`.
 
 Web sites, `FTP`, `CHAT` and `PING` go through a router. **Drive `F:`, `TALK` and Workgroups stay in their own network.** The computer with `ROUTE` does nothing else; an old XT will do. One of the cards may be a WaveLAN. More: {% include p.html id="route" %}.
+
+## A computer without a card: by radio modem
+
+{% include chain.html c="palmtop_dos|serial_cable:12|radio_modem" %}
+
+A palmtop has no room for a card, but it has COM1. It needs an **access point**: a computer in your network that runs `GATE`. The cheapest XT will do, but it cannot do anything else meanwhile.
+
+**The access point, once:**
+
+1. Put a network card into an XT and connect a [radio modem](files.html) to COM1.
+2. Type `BAUD 9600` in `TERM`.
+3. Add two lines to `C:\FDAUTO.BAT`: `CALL NET` and `GATE 1`. Start the network once yourself, for example with `net 5`.
+
+**The palmtop, or a computer without a card:**
+
+1. Install the {% include i.html id="floppy_360k_net" text="Network floppy" %} on it. A palmtop takes the {% include i.html id="floppy_720k_net" text="3.5-inch one" %} from a [portable drive](palmtop.html#portable-floppy-drive).
+2. Connect a radio modem and type `BAUD 9600` there, too. The frequency must be the same as well.
+3. Type `net 12`, or choose **Start network** in Vikna. It should say `A GATE answers`.
+
+Then everything works as with a card: pages, `CHAT`, `FTP`, drive `F:` of a [Novak server](novak.html). Several computers can use one access point, but they share its speed of up to 1 KB per second.
+
+- **Without radio** a COM cable from the computer to the access point will do, for that one only.
+- **The network keeps the port.** Type `netcom stop` before you connect something else to it.
+- Two computers without cards hear each other even without an access point, if they use the same frequency.
 
 ## Two networks by radio
 

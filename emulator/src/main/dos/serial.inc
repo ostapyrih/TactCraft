@@ -1,7 +1,11 @@
 ; The serial port for our DOS programs: 9600 8N1, received by interrupt into a ring buffer.
 ; Include it between code and data; reserve BUFFER_SIZE bytes at `buffer` in .bss.
 
+; With BACKGROUND defined the interrupt calls `background` at its end, with DS = CS and interrupts off.
+
+%ifndef BUFFER_SIZE
 BUFFER_SIZE equ 4096        ; a power of two
+%endif
 
 find_port:                  ; BL = port, 0 to 3. Carry when the computer has no such port.
     xor bh, bh
@@ -185,6 +189,9 @@ handler:
 .done:
     mov al, 20h
     out 20h, al
+%ifdef BACKGROUND
+    call background
+%endif
     pop ds
     pop dx
     pop bx

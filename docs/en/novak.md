@@ -47,7 +47,7 @@ Make the directory first: log in as SUPERVISOR on another computer and type `md 
 
 ## Log in from another computer
 
-Any computer with a network card will do, from an XT to a 386.
+Any computer with a network card will do, from an XT to a 386. A palmtop gets in, too, [by radio modem](network.html#a-computer-without-a-card-by-radio-modem), but slowly. Its letter `F:` is taken, so the server is on `G:` there.
 
 1. Install {% include i.html id="floppy_360k_novakdos" %}: `a:`, `install`. Take out the floppy and restart.
 2. Type `novak`, then your name and password.

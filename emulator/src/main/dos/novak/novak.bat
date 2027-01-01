@@ -19,7 +19,8 @@ if "%1"=="." %NVDIR%LOGIN
 if not "%1"=="." %NVDIR%LOGIN %1
 goto end
 :none
-echo There is no network card in this computer.
+%NVDIR%NETCOM
+if not errorlevel 1 goto loaded
 goto end
 :where
 echo Go to the drive with the Novak floppy first, for example A:

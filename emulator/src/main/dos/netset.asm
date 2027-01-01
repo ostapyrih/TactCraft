@@ -295,6 +295,7 @@ variable:                           ; DI = name with =. SI = its value in the en
 begin:
     call tcp_start
     jc fail
+    call look_at_driver
     cmp byte [automatic], 0
     jne ask_for_address
     cmp word [own_ip], 0
@@ -594,6 +595,7 @@ test_all:
 .running:
     call tcp_start
     jc fail
+    call look_at_driver
     mov dx, msg_no_address
     cmp word [own_ip], 0
     je fail
@@ -759,6 +761,19 @@ test_helper:                        ; DX = what it is, BX = its address or 0
 .none:
     ret
 
+look_at_driver:                     ; NETCOM needs more time
+    push es
+    les di, [driver]
+    add di, 12
+    mov si, name_netcom
+    mov cx, 7
+    repe cmpsb
+    pop es
+    jne .done
+    mov word [patience], 36
+.done:
+    ret
+
 look_for_double:                    ; carry when somebody else has our address
     mov si, own_ip
     mov di, wanted_ip
@@ -792,7 +807,7 @@ look_for_double:                    ; carry when somebody else has our address
     movsw
     mov cx, 42
     call send_frame
-    mov cx, 7
+    mov cx, [patience]
     call listen
     pop cx
     cmp byte [mac_known], 0
@@ -1083,6 +1098,8 @@ tcp_idle:                           ; carry when Esc was pressed. Other keys are
     clc
     ret
 
+name_netcom db 'NETCOM', 0
+patience    dw 7                    ; ticks for somebody who has our address
 text_set    db 'SET '
 text_start  db 'START '
 text_test   db 'TEST '

@@ -3,7 +3,7 @@ heading: "NET"
 description: "Starts the network and gives the computer a number. No network program works without it."
 floppies: [net]
 run: "net 5"
-with: [card_ne1000, card_ne2000, card_wavelan]
+with: [card_ne1000, card_ne2000, card_wavelan, radio_modem]
 guides: [network]
 programs: [route, ping, share, ftp, chat, workgrp]
 ---
@@ -20,7 +20,9 @@ programs: [route, ping, share, ftp, chat, workgrp]
 | `NET 2.5 GATE 9` | the router here is number 9, not 1 |
 | `NET TEST`, `NET TEST 7` | looks [where the network is broken](../network.html#not-working-net-test) |
 | `NET ?` | help |
+| `NETCOM 1 7` | the network through COM1, when the access point runs `GATE 1 7` |
+| `NETCOM STOP` | gives the COM port back |
 
 - To start the network with the computer, add `CALL NET` to `C:\FDAUTO.BAT`.
-- It finds the card by itself: NE1000, NE2000 or WaveLAN. If there is none, it says so.
+- It finds the card by itself: NE1000, NE2000 or WaveLAN. Without one it looks for a [radio modem at a COM port](../network.html#a-computer-without-a-card-by-radio-modem).
 - It does not know whether a cable is connected: try `net test`.

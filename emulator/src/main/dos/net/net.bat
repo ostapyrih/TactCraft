@@ -41,9 +41,11 @@ goto loaded
 :wide
 %NETDIR%NE2000 0x60 5 0x300
 goto loaded
+rem Without a card a COM port may do: with a radio modem, or a cable to a computer with GATE
 :none
-echo There is no network card in this computer.
-goto end
+%NETDIR%NETCOM
+if errorlevel 1 goto end
+goto loaded
 :running
 echo The network is running already.
 :loaded
