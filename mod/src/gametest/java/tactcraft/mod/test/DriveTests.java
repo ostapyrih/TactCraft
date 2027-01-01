@@ -49,7 +49,10 @@ public final class DriveTests {
         click(player, first.getBlockPos(), Direction.UP, 0.1);
         test.assertTrue(first.hasCard() && player.getMainHandItem().isEmpty(), "not in the slot");
         test.startSequence()
-                .thenWaitUntil(() -> PalmtopTests.seeDos(test, first, second))
+                .thenWaitUntil(() -> {
+                    see(test, first, "C:\\>");
+                    see(test, second, "C:\\>");
+                })
                 .thenExecute(() -> type(first, "copy fd*.* a:\r"))
                 .thenWaitUntil(() -> see(test, first, "FDCONFIG.SYS"))
                 .thenIdle(60)
@@ -177,7 +180,7 @@ public final class DriveTests {
         test.startSequence()
                 .thenWaitUntil(() -> {
                     test.assertBlockProperty(SECOND, PortableDriveBlock.DISK, true);
-                    PalmtopTests.seeDos(test, palmtop);
+                    see(test, palmtop, "C:\\>");
                 })
                 .thenExecute(() -> type(palmtop, "dir d:v*.com\r"))
                 .thenWaitUntil(() -> see(test, palmtop, "VPBX"))

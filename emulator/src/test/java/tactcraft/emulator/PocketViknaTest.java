@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The windows of a palmtop, on the disk that a new one comes with. */
+/** The windows of a palmtop, which come on a memory card. */
 class PocketViknaTest {
     private static final int ESC = 0x01, ENTER = 0x1C, F2 = 0x3C, ALT = 0x38;
 
@@ -22,9 +22,34 @@ class PocketViknaTest {
     private Console c;
     private LocalDateTime time = LocalDateTime.of(1993, 5, 14, 12, 28, 0);
 
+    /** The disk of a palmtop on which the card of the programmer has been installed. */
+    private static byte[] installed;
+
+    private static synchronized byte[] installed(Path folder) throws Exception {
+        if (installed == null) {
+            Path image = folder.resolve("installing.img");
+            Files.copy(Path.of(System.getProperty("freedos.image")).resolveSibling("palmtop.img"), image);
+            try (FileDisk disk = new FileDisk(DiskGeometry.PALMTOP_2MB, image)) {
+                Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.CARD),
+                        List.of(disk), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1993, 5, 14, 12, 0))));
+                c.machine.setBattery(new BatteryGauge(100, false, false, 120));
+                c.await("C:\\>", 90);  // a new one has nothing but DOS
+                c.type("dir \\freedos\\v*.com\r");
+                c.await("File not found", 20);
+                c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K,
+                        Files.readAllBytes(Path.of(System.getProperty("software"), "pocket.img")), true));
+                c.type("a:\rinstall\r");
+                c.await("Type VIKNA to open it", 60);
+                c.run(60);
+            }
+            installed = Files.readAllBytes(image);
+        }
+        return installed;
+    }
+
     private void boot() throws Exception {
         Path image = folder.resolve("palmtop.img");
-        Files.copy(Path.of(System.getProperty("freedos.image")).resolveSibling("palmtop.img"), image);
+        Files.write(image, installed(folder));
         c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.F720K),
                 List.of(new FileDisk(DiskGeometry.PALMTOP_2MB, image)), List.of(IoPort.COM1), new byte[128], () -> time)));
         c.machine.setBattery(new BatteryGauge(87, false, false, 110));
@@ -327,8 +352,7 @@ class PocketViknaTest {
         Files.copy(Path.of(System.getProperty("freedos.image")).resolveSibling("palmtop.img"), image);
         c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.CARD),
                 List.of(new FileDisk(DiskGeometry.PALMTOP_2MB, image)), List.of(), new byte[128], () -> time)));
-        c.await("Pocket Vikna is for palmtops", 90);
-        c.type("del \\freedos\\phones.com\rdel \\freedos\\notepad.com\r");
+        c.await("C:\\>", 90);
         c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K, Files.readAllBytes(Path.of(System.getProperty("software"), "pocket.img")), true));
         c.run(60);
         c.type("a:\rinstall\r");

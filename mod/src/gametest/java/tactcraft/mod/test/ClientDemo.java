@@ -401,8 +401,13 @@ public final class ClientDemo {
                 look(PHONE, new net.minecraft.world.phys.Vec3(0.5, 0.35, 0.5));
                 use(mc);
             });
-            case 900 -> when(true, 600, () -> server(level -> ComputerTests.type(palmtop(level), 0x01, 0x81)));
-            case 901 -> when(true, 40, () -> mc.options.hideGui = true);
+            case 900 -> when(shows(mc, PALMTOP, "C:\\>"), 20, () -> server(level -> {
+                ComputerTests.type(palmtop(level), "term\r");
+            }));
+            case 901 -> when(shows(mc, PALMTOP, "Esc quits"), 40, () -> {
+                mc.options.hideGui = true;
+                server(level -> ComputerTests.type(palmtop(level), "ati\r"));
+            });
             case 902 -> when(true, 60, () -> shoot("palmtop"));
             case 903 -> when(true, 10, () -> server(level -> level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(level, 4.9, -60.1, 0.9, -8, 28)));
             case 904 -> when(true, 40, () -> shoot("cabinet"));

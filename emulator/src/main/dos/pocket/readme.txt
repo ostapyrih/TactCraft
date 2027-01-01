@@ -1,7 +1,7 @@
 MIDSOFT POCKET VIKNA 1.0
 
-Windows for your palmtop. New ones have it already. For an older one put this
-card into its slot and type
+Windows for your palmtop, which comes with DOS alone. Put this card into its
+slot and type
 
   A:
   INSTALL

@@ -7,7 +7,7 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 
 ![A palmtop and a telephone in its cradle](../images/palmtop.png)
 
-1. Put it on a block and click it with an empty hand: the lid opens, and [Pocket Vikna](#pocket-vikna) appears in a moment.
+1. Put it on a block and click it with an empty hand: the lid opens, and FreeDOS appears in a moment with `C:\>`.
 2. **Power**, at the right of the screen, puts it to sleep.
 3. <kbd>Shift</kbd> **+ use** with an empty hand takes it along.
 
@@ -29,6 +29,8 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 
 ## Pocket Vikna
 
+A new palmtop has FreeDOS alone. Windows are sold separately: a MidSoft programmer of the second level has the {% include i.html id="memory_card_pocket" text="Pocket Vikna card" %} for 8 emeralds. Put it in, type `a:`, then `install`. From then on Vikna opens together with the palmtop.
+
 ![Pocket Vikna](../images/pocket-vikna.png)
 
 {% include p.html id="pocket_vikna" %} is a desktop with icons. **Click right on the display**, as with a pen, or use the arrows and <kbd>Enter</kbd>.
@@ -37,8 +39,6 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 - It comes with a [date book](programs/datebook.html) that reminds you, a [phone book](programs/phones.html), a notepad, a calculator and a clock.
 - Programs that you install from floppies appear as icons by themselves.
 - <kbd>Alt</kbd>+<kbd>X</kbd> leaves it for DOS, and `vikna` opens it again.
-
-**Is your palmtop older than version 0.19.2?** Buy the {% include i.html id="memory_card_pocket" text="Pocket Vikna card" %} from a programmer of MidSoft, put it in, type `a:`, then `install`.
 
 ## Charging
 

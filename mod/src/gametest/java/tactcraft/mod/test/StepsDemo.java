@@ -746,10 +746,14 @@ final class StepsDemo {
                 level.setDayTime(6000);
                 tactcraft.mod.palmtop.PalmtopBlockEntity palmtop = MobileTests.place(level, NOTEBOOK, Registry.PALMTOP, Direction.NORTH);
                 palmtop.togglePower(player);
-                hold(player, ItemStack.EMPTY);
+                hold(player, Registry.MEMORY_CARD_POCKET.toStack());
+                ComputerTests.click(player, NOTEBOOK, Direction.UP, 0.1);
                 look(level, player, at(NOTEBOOK, new Vec3(0.5, 0.75, -0.5)), at(NOTEBOOK, new Vec3(0.5, 0.25, 0.6)));
             })),
-            new Step(500, () -> shoot("notebook")),
+            new Step(300, () -> server((level, player) -> ComputerTests.type((tactcraft.mod.palmtop.PalmtopBlockEntity) level.getBlockEntity(NOTEBOOK), "a:\rinstall\r"))),
+            new Step(260, () -> shoot("notebook")),
+            new Step(5, () -> server((level, player) -> ComputerTests.type((tactcraft.mod.palmtop.PalmtopBlockEntity) level.getBlockEntity(NOTEBOOK), "c:\rvikna\r"))),
+            new Step(300, () -> { }),
             new Step(20, () -> ClientAccess.openTerminal(NOTEBOOK)),
             new Step(20, () -> shoot("notebook_desktop")),
             new Step(20, () -> tap(73, 4)),

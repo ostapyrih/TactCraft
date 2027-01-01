@@ -9,7 +9,7 @@ programs: [datebook, phones, notepad, calc, clock]
 ---
 ![Pocket Vikna](../../images/pocket-vikna.png)
 
-**A new palmtop already has it**, and it opens by itself. For an older one buy the card: put it in, type `a:`, then `install`.
+**A new palmtop has FreeDOS alone.** Buy the card from a MidSoft programmer, put it in, type `a:`, then `install`. From then on Vikna opens by itself.
 
 - **The pen:** click right on the display. One click opens an icon on the desktop. In a folder the first one chooses a file and the second opens it.
 - **Keys:** the arrows and <kbd>Enter</kbd>, <kbd>Esc</kbd> returns to the desktop, <kbd>F1</kbd> shows the others.

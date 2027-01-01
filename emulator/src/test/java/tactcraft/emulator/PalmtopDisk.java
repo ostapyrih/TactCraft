@@ -44,21 +44,6 @@ final class PalmtopDisk {
             c.run(20);
             c.type("echo echo A: memory card   C: disk   D: portable drive or other computer>> \\fdauto.bat\r");
             c.run(20);
-            // Its windows come last: from here on they are what one sees.
-            c.machine.insertFloppy(0, null);
-        }
-        try (FileDisk disk = new FileDisk(DiskGeometry.PALMTOP_2MB, image)) {
-            Console c = new Console(new Machine(new Machine.Config(Machine.XT_SPEED, 640, VideoCard.CGA, List.of(FloppyType.CARD),
-                    List.of(disk), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1993, 5, 14, 12, 0))));
-            c.machine.setBattery(new BatteryGauge(100, false, false, 120));
-            c.await("C:\\>", 90);
-            c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K,
-                    Files.readAllBytes(image.resolveSibling("../software/pocket.img").normalize()), true));
-            c.type("a:\rinstall\r");
-            c.await("Type VIKNA to open it", 60);
-            c.run(60);
-            c.type("c:\r");
-            c.run(20);
             c.type("cls\rdir \\freedos\r");
             c.await("bytes free", 30);
             c.run(60);

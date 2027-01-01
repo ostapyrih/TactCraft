@@ -36,25 +36,6 @@ public final class PalmtopTests {
         return (PalmtopBlockEntity) test.getLevel().getBlockEntity(pos);
     }
 
-    /** When these palmtops were first seen with windows. */
-    private static final java.util.Map<PalmtopBlockEntity, Long> WINDOWS = new java.util.WeakHashMap<>();
-
-    /** Waits for DOS: new palmtops begin with windows, and Alt+X leaves them. */
-    static void seeDos(GameTestHelper test, PalmtopBlockEntity... palmtops) {
-        for (PalmtopBlockEntity palmtop : palmtops) {
-            if (TestComputer.isGraphics(palmtop)) {
-                switch ((int) ((test.getTick() - WINDOWS.computeIfAbsent(palmtop, p -> test.getTick())) % 600)) {
-                    case 240 -> ComputerTests.type(palmtop, 0x38, 0x2D, 0xAD, 0xB8);  // the desktop is complete
-                    case 300 -> ComputerTests.type(palmtop, "y");
-                    default -> { }
-                }
-            }
-        }
-        for (PalmtopBlockEntity palmtop : palmtops) {
-            see(test, palmtop, "C:\\>");
-        }
-    }
-
     private static void click(GameTestHelper test, Player player, PalmtopBlockEntity palmtop) {
         BlockPos pos = palmtop.getBlockPos();
         var state = test.getLevel().getBlockState(pos);
@@ -79,13 +60,7 @@ public final class PalmtopTests {
                     test.assertTrue(first.isOn(), "off");
                     test.assertBlockProperty(FIRST, PalmtopBlock.OPEN, true);
                 })
-                .thenWaitUntil(() -> test.assertTrue(TestComputer.isGraphics(first), "no windows"))
-                .thenIdle(200)
-                .thenExecute(() -> {  // "DOS prompt" on the desktop
-                    first.pen(264, 36, true);
-                    first.pen(264, 36, false);
-                })
-                .thenWaitUntil(() -> see(test, first, ">"))
+                .thenWaitUntil(() -> see(test, first, "C:\\>"))
                 .thenExecute(() -> type(first, "echo pocket"))
                 .thenWaitUntil(() -> see(test, first, "echo pocket"))
                 .thenExecute(() -> {
@@ -113,6 +88,32 @@ public final class PalmtopTests {
                 .thenSucceed();
     }
 
+    /** The card of the programmer brings windows, and the pen works in them. */
+    @GameTest(template = "empty", timeoutTicks = 4000, batch = "pocketVikna")
+    public static void installsPocketVikna(GameTestHelper test) {
+        net.minecraft.server.level.ServerPlayer player = ComputerTests.enter(test);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.PALMTOP_ITEM.toStack());
+        PalmtopBlockEntity palmtop = putDown(test, player, FIRST);
+        click(test, player, palmtop);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Registry.MEMORY_CARD_POCKET.toStack());
+        ComputerTests.click(player, palmtop.getBlockPos(), net.minecraft.core.Direction.UP, 0.1);
+        test.assertTrue(palmtop.hasCard(), "no card");
+        test.startSequence()
+                .thenWaitUntil(() -> see(test, palmtop, "C:\\>"))
+                .thenExecute(() -> type(palmtop, "a:\rinstall\r"))
+                .thenWaitUntil(() -> see(test, palmtop, "Type VIKNA to open it"))
+                .thenIdle(40)
+                .thenExecute(() -> type(palmtop, "c:\rcls\rvikna\r"))
+                .thenWaitUntil(() -> test.assertTrue(TestComputer.isGraphics(palmtop), "no windows"))
+                .thenIdle(200)
+                .thenExecute(() -> {  // "DOS prompt" on the desktop
+                    palmtop.pen(264, 36, true);
+                    palmtop.pen(264, 36, false);
+                })
+                .thenWaitUntil(() -> see(test, palmtop, ">"))
+                .thenSucceed();
+    }
+
     /** Two of them on a serial cable. */
     @GameTest(template = "empty", timeoutTicks = 3000, batch = "palmtopCable")
     public static void talksOverItsPort(GameTestHelper test) {
@@ -128,7 +129,10 @@ public final class PalmtopTests {
         click(test, player, both[1]);
         test.assertTrue(both[0].serial().cable(0) != null && player.getMainHandItem().isEmpty(), "no cable");
         test.startSequence()
-                .thenWaitUntil(() -> seeDos(test, both))
+                .thenWaitUntil(() -> {
+                    see(test, both[0], "C:\\>");
+                    see(test, both[1], "C:\\>");
+                })
                 .thenExecute(() -> {
                     type(both[0], "term\r");
                     type(both[1], "term\r");
