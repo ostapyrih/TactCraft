@@ -124,4 +124,40 @@ public final class PalmtopTests {
                 })
                 .thenSucceed();
     }
+
+    /** About two hours of play on the battery and half an hour at an adapter for 12 V. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "palmtopPower")
+    public static void batteryLastsForTwoHours(GameTestHelper test) {
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack item = Registry.PALMTOP_ITEM.toStack();
+        Rechargeable battery = (Rechargeable) item.getItem();
+        battery.fill(item, 1000, 1_000_000);
+        int minutes = 0;
+        for (; Rechargeable.charge(item) > 0 && minutes < 1000; minutes++) {
+            Rechargeable.drain(item, PalmtopBlockEntity.WATTS / 60, 1200);
+        }
+        test.assertTrue(minutes > 90 && minutes < 150, "it lasts for " + minutes + " minutes");
+        if (TestPower.exists()) {
+            int charging = 0;
+            for (; Rechargeable.percent(item) < 95 && charging < 1000; charging++) {
+                battery.fill(item, battery.wantedWatts(item), 1200 / PalmtopBlockEntity.SLOWER);
+            }
+            tactcraft.mod.TactCraft.LOG.info("The palmtop runs for {} minutes and charges in {}", minutes, charging);
+            test.assertTrue(charging > 15 && charging < 45, "it charges in " + charging + " minutes");
+            Rechargeable.drain(item, Rechargeable.charge(item) / 2, 72_000);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, item);
+        PalmtopBlockEntity palmtop = putDown(test, player, FIRST);
+        TestPower.connectLow(test.getLevel(), test.absolutePos(FIRST), net.minecraft.core.Direction.NORTH, palmtop.getBlockPos());
+        click(test, player, palmtop);
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(palmtop.mains().isPresent() && palmtop.isOn(), "no power"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    double watts = palmtop.mains().watts();
+                    tactcraft.mod.TactCraft.LOG.info("The palmtop takes {} W", watts);
+                    test.assertTrue(!TestPower.exists() || watts > 9 && watts < 22, "it takes " + watts + " W");
+                })
+                .thenSucceed();
+    }
 }

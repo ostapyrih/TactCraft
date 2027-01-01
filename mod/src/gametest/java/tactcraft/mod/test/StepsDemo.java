@@ -712,6 +712,26 @@ final class StepsDemo {
         return cartridge;
     }
 
+    private static final BlockPos NOTEBOOK = new BlockPos(0, -60, 2);
+
+    private static final List<Step> CHARGE = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                tactcraft.mod.palmtop.PalmtopBlockEntity palmtop = MobileTests.place(level, NOTEBOOK, Registry.PALMTOP, Direction.NORTH);
+                palmtop.togglePower(player);
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(NOTEBOOK, new Vec3(1.5, 0.35, 0.5)), at(NOTEBOOK, new Vec3(0.94, 0.04, 0.68)));
+            })),
+            new Step(40, () -> shoot("palmtop_open_jack")),
+            new Step(20, () -> server((level, player) -> {
+                TestPower.connectLow(level, NOTEBOOK, Direction.NORTH, NOTEBOOK);
+                look(level, player, at(NOTEBOOK, new Vec3(2.1, 1.1, -0.6)), at(NOTEBOOK, new Vec3(0.9, 0.15, 0.8)));
+            })),
+            new Step(160, () -> shoot("palmtop_charging")),
+            new Step(20, () -> server((level, player) -> look(level, player, at(NOTEBOOK, new Vec3(1.5, 0.35, 0.5)), at(NOTEBOOK, new Vec3(0.94, 0.04, 0.68))))),
+            new Step(10, () -> shoot("palmtop_jack")),
+            new Step(5, () -> Minecraft.getInstance().stop()));
+
     private static final List<Step> LABELS = List.of(
             new Step(60, () -> server((level, player) -> {
                 level.setDayTime(6000);
@@ -1012,6 +1032,7 @@ final class StepsDemo {
             case "steps_pocket" -> POCKET;
             case "steps_colour" -> COLOUR;
             case "steps_labels" -> LABELS;
+            case "steps_charge" -> CHARGE;
             default -> STEPS;
         };
         if (step == 0) {

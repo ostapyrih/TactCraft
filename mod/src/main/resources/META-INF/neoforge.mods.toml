@@ -29,7 +29,7 @@ side = "BOTH"
 [[dependencies.tactcraft]]
 modId = "voltcraft"
 type = "optional"
-versionRange = "[0.8,)"
+versionRange = "[0.11,)"
 ordering = "AFTER"
 side = "BOTH"
 

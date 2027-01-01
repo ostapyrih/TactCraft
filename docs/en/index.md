@@ -65,7 +65,7 @@ These mods are optional:
 
 | Mod | What it adds | Without it |
 |---|---|---|
-| [VoltCraft](https://github.com/ostapyrih/VoltCraft) 0.8 or newer | electricity, sockets and wires | everything runs without power |
+| [VoltCraft](https://github.com/ostapyrih/VoltCraft) 0.11 or newer | electricity, sockets and wires | everything runs without power |
 | [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) | voices in telephones and radios | telephones ring and connect, but nobody hears anything |
 
 > The mod is young, so back up your world before you update.

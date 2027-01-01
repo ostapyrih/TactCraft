@@ -26,10 +26,14 @@ public interface MainsPower {
     /** Where the cord enters: middle of the socket, in pixels of the model that faces north. */
     record Inlet(double x, double y, double z, Plug plug) {
         public Inlet(double x, double y, double z) { this(x, y, z, Plug.EARTHED); }
+
+        /** The others are at the back. */
+        boolean atTheSide() { return x >= 15; }
     }
 
-    /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. THREE_PHASE is the red one, 11 kW. */
-    enum Plug { FLAT, EARTHED, THREE_PHASE }
+    /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. THREE_PHASE is the red one, 11 kW.
+     * LOW_VOLTAGE is the round one of an adapter for 12 V that gives 2 A. */
+    enum Plug { FLAT, EARTHED, THREE_PHASE, LOW_VOLTAGE }
 
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();
@@ -92,7 +96,7 @@ public interface MainsPower {
             return false;
         }
         if (!VoltCraftPower.isSupported()) {
-            TactCraft.LOG.error("This VoltCraft is too old: it has no plugs. Computers run without electricity until it is updated");
+            TactCraft.LOG.error("This VoltCraft is too old: it has no adapters for 12 V. Computers run without electricity until it is updated");
             return false;
         }
         return true;

@@ -14,12 +14,12 @@ import tactcraft.mod.walkie.Rechargeable;
 public class PalmtopItem extends BlockItem implements Rechargeable {
     public PalmtopItem() { super(Registry.PALMTOP.get(), new Properties().stacksTo(1)); }
 
-    /** Two AA cells. */
+    /** A pack of 7.2 V, as in the first notebooks. */
     @Override
-    public int cells() { return 2; }
+    public int cells() { return 6; }
 
     @Override
-    public double ampHours() { return 0.75; }
+    public double ampHours() { return 1.5; }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {

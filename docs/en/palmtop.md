@@ -15,8 +15,8 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 
 | Question | Answer |
 |---|---|
-| Battery | two built-in rechargeable cells, enough for a few hours of work. The command `BATTERY` tells how much is left |
-| Charging | plug it in with a [flat cord](power.html). It does not fit into the charger |
+| Battery | built in, enough for about **2 hours** of play. The command `BATTERY` tells how much is left |
+| Charging | from an [adapter for 12 V](#charging), about **20 minutes**. It does not fit into the charger |
 | How to bring programs | on a [memory card](#memory-cards), with the [portable floppy drive](#portable-floppy-drive) or [by cable from another computer](#the-drives-of-another-computer) |
 
 **Which drive is which:**
@@ -26,6 +26,17 @@ The {% include i.html id="palmtop_dos" %} is a real DOS computer that you carry 
 | `A:` | the [memory card](#memory-cards) |
 | `C:` | its own disk, which starts DOS |
 | `D:` | the [portable floppy drive](#portable-floppy-drive) or the [disk of another computer](#the-drives-of-another-computer) |
+
+## Charging
+
+You need two things from VoltCraft 0.11 or newer: the **Power Adapter (230V to 12V)** with a red stripe and the **Low-Voltage Cord (12V plug)**.
+
+1. Click a 230 V socket with the adapter.
+2. Click the computer with the cord, then the adapter. They may be 3 blocks apart.
+
+![A palmtop charges from an adapter for 12 V](../images/palmtop_charging.png)
+
+The jack is on the right, behind the COM port. While the computer is on and charges, it takes about 13 W from the adapter, and about 6 W once the battery is full. The adapter for 24 V and cords for 230 V do not fit. Without VoltCraft it is always charged.
 
 ## Memory cards
 

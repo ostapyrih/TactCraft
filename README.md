@@ -88,7 +88,7 @@ This is how the radio spectrum looks in the simulation: packets, voice, a jammer
 
 Optional mods:
 
-- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. It needs version 0.8 or newer. Older ones with sockets and plugs (API 1.1) work too.
+- **[VoltCraft](https://github.com/ostapyrih/VoltCraft)** supplies electricity. Without it everything runs by itself. It needs version 0.11 or newer.
 - **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** carries voices over the telephone and all radios. Without it telephones ring and connect, but nobody hears anything.
 
 This is an early version, so make a copy of your world first.
@@ -233,7 +233,7 @@ Put an LPT card into a computer, place a **dot matrix printer** within 4 blocks,
 
 ### Power
 
-With VoltCraft every device needs a mains cord to a socket up to 3 blocks away. Craft it, click the device with it, then the socket. Modems and chargers take the thin cord or the earthed one, everything else only the **earthed** one. Sneak and click with an empty hand to get the cord back. Before VoltCraft 0.8 devices came with their cords. When the power fails, memory is lost and disks stay.
+With VoltCraft every device needs a mains cord to a socket up to 3 blocks away. Craft it, click the device with it, then the socket. Modems and chargers take the thin cord or the earthed one, everything else only the **earthed** one. Sneak and click with an empty hand to get the cord back. The pocket computer runs on a 12 V adapter instead. When the power fails, memory is lost and disks stay.
 
 The 63 W power supply runs two floppy drives; a hard disk needs the 130 W one. Tooltips show what each part takes. Consumption
 follows the load and peaks while the hard disk spins up. A UPS goes into the case like any other part and keeps an XT running for about 13 minutes.

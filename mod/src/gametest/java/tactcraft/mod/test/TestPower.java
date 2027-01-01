@@ -59,6 +59,15 @@ final class TestPower {
         }
     }
 
+    /** The same with an adapter for 12 V between them. */
+    static void connectLow(Level level, BlockPos place, Direction facing, BlockPos device) {
+        if (exists()) {
+            Outlet.connect(level, place, facing);
+            Outlet.adapter((ServerLevel) level, place, facing);
+            plugIn(level, place, facing, 0, device);
+        }
+    }
+
     static void setVolts(Level level, BlockPos computer, Direction facing, double volts) {
         Outlet.generator(level, computer, facing).setVoltage(volts);
     }
@@ -144,6 +153,13 @@ final class TestPower {
             generator.setVoltage(230);
             generator.setFrequency(50);
             generator.setEnabled(true);
+        }
+
+        static void adapter(ServerLevel level, BlockPos computer, Direction facing) {
+            String problem = Plugs.putAdapter(level, socket(level, computer, facing), 0, com.ostapyrih.voltcraft.device.PowerAdapter.Kind.DC_12);
+            if (problem != null) {
+                throw new IllegalStateException("The adapter does not go in: " + problem);
+            }
         }
 
         /** Its plus is at the back, towards the cabinet. The minus goes round it and over the cabinet. */

@@ -42,11 +42,16 @@ import tactcraft.mod.walkie.Rechargeable;
  */
 public final class PalmtopBlockEntity extends BlockEntity implements ComputerHost, MainsPower.Appliance {
     private static final int CMOS_SIZE = 128, SECOND = 20, SCREEN_INTERVAL = 2;
-    /** Two AA cells last for a working day. */
-    private static final double WATTS = 0.25, EFFICIENCY = 0.8;
+    /** A notebook without a disk that turns. Its battery lasts for two hours of play. */
+    public static final double WATTS = 5, EFFICIENCY = 0.85;
+    /**
+     * VoltCraft charges as if an hour of play were a day, while this computer uses its battery in the time of the player. The
+     * charger has to be slower, or minutes at the socket would do for the whole evening.
+     */
+    public static final int SLOWER = 4;
 
     private final MainsPower mains = MainsPower.of(this, () -> ((isOn() ? WATTS : 0) + wanted()) / EFFICIENCY,
-            new MainsPower.Inlet(15.2, 0.65, 11.3, MainsPower.Plug.FLAT));
+            new MainsPower.Inlet(15.05, 0.65, 11.3, MainsPower.Plug.LOW_VOLTAGE));
     private final SerialPorts serial = new SerialPorts(this);
     private final ScreenSender screen = new ScreenSender();
     private ItemStack item = Registry.PALMTOP_ITEM.toStack();
@@ -205,7 +210,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     private void useBattery() {
         if (mains.isPresent()) {
             if (wanted() > 0) {
-                ((Rechargeable) item.getItem()).fill(item, wanted(), SECOND);
+                ((Rechargeable) item.getItem()).fill(item, wanted(), SECOND / SLOWER);
                 setChanged();
             }
         } else if (on) {
