@@ -3,7 +3,8 @@
   "ambientocclusion": false,
   "textures": {
     "t": "tactcraft:block/console_8bit",
-    "particle": "tactcraft:block/console_8bit"
+    "particle": "tactcraft:block/console_8bit",
+    "top": "tactcraft:block/console_8bit_top"
   },
   "elements": [
     {
@@ -126,12 +127,12 @@
         },
         "up": {
           "uv": [
-            4.2,
-            0.2,
-            7.8,
-            3.8
+            0,
+            0,
+            16,
+            16
           ],
-          "texture": "#t"
+          "texture": "#top"
         },
         "down": {
           "uv": [
@@ -509,10 +510,10 @@
       "faces": {
         "north": {
           "uv": [
-            8.2,
             4.2,
-            11.8,
-            7.8
+            12.2,
+            7.8,
+            15.8
           ],
           "texture": "#t"
         },
@@ -578,10 +579,10 @@
       "faces": {
         "north": {
           "uv": [
-            8.2,
             4.2,
-            11.8,
-            7.8
+            12.2,
+            7.8,
+            15.8
           ],
           "texture": "#t"
         },
@@ -863,10 +864,10 @@
         },
         "south": {
           "uv": [
-            8.2,
             4.2,
-            11.8,
-            7.8
+            12.2,
+            7.8,
+            15.8
           ],
           "texture": "#t"
         },
@@ -992,55 +993,55 @@
       "faces": {
         "north": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         },
         "south": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         },
         "east": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         },
         "west": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         },
         "up": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         },
         "down": {
           "uv": [
-            8.2,
-            8.2,
-            11.8,
-            11.8
+            0.2,
+            12.2,
+            3.8,
+            15.8
           ],
           "texture": "#t"
         }
