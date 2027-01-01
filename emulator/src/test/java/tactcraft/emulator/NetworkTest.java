@@ -721,6 +721,34 @@ class NetworkTest {
         assertTrue(second.screen().contains("Radio modem at COM1"), second.screen());
     }
 
+    /** Two without cards and without any gate: by radio NET does it alone, a cable wants to be told about. */
+    @Test
+    void twoWithoutACardHearEachOther() throws Exception {
+        for (boolean radio : new boolean[] {true, false}) {
+            alone.clear();
+            Console a = cardless(disk("software", "net.img"));
+            a.run(37);
+            Console b = cardless(disk("software", "net.img"));
+            link = radio ? radio(9600, a, b) : () -> {
+                var out = a.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList();
+                a.machine.receiveSerial(IoPort.COM1, b.machine.takeSerial(IoPort.COM1).stream().map(SerialEvent::crossed).toList());
+                b.machine.receiveSerial(IoPort.COM1, out);
+            };
+            for (Console c : List.of(a, b)) {
+                if (!radio) {
+                    type(c, "netcom 1\r");
+                    await(c, "Cable at COM1", 30);
+                }
+                type(c, c == a ? "net 1\r" : "net 2\r");
+                await(c, "FTPSRV_PASSWORD", 60);
+            }
+            type(a, "cls\rwebsrv b:\\\r");
+            await(a, "MOZAIKA 192.168.1.1", 20);
+            type(b, "cls\rmozaika 192.168.1.1\r");
+            await(b, "What I sell", 60);
+        }
+    }
+
     /** Its only port also belongs to DRVLINK, for which Vikna looks now and then. */
     @Test
     void palmtopStartsTheNetworkFromVikna(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {

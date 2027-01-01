@@ -163,7 +163,7 @@ Then everything works as with a card: pages, `CHAT`, `FTP`, drive `F:` of a [Nov
 
 - **Without radio** a COM cable from the computer to the access point will do, for that one only.
 - **The network keeps the port.** Type `netcom stop` before you connect something else to it.
-- Two computers without cards hear each other even without an access point, if they use the same frequency.
+- **Two computers without cards** hear each other even without an access point, if they use the same frequency and speed. Never mind `No GATE answers yet` then. Joined by a COM cable? First type `netcom 1` on both, then `net` with a number.
 
 ## Two networks by radio
 
