@@ -71,6 +71,36 @@ class InstallTest {
         }
     }
 
+    /** The FreeDOS floppy in a computer that has been used: E twice makes a fresh start. */
+    @Test
+    void freedosErasesTheDisk() throws Exception {
+        byte[] image = Files.readAllBytes(SOFTWARE.resolve("../freedos/palmtop.img"));
+        MemoryDisk hard = new MemoryDisk(DiskGeometry.PALMTOP_2MB, Arrays.copyOf(image, 122 * 2 * 17 * 512), false);
+        Console c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA,
+                List.of(FloppyType.F360K), List.of(hard), List.of(IoPort.COM1), new byte[128],
+                () -> LocalDateTime.of(1992, 12, 24, 10, 30, 15))));
+        c.await("C:\\>", 90);
+        command(c, "echo old> c:\\mine.txt", "C:\\>");
+        command(c, "dir c:", "MINE     TXT");
+        c.machine.insertFloppy(0, new MemoryDisk(FloppyType.F360K.geometry(), Files.readAllBytes(SOFTWARE.resolve("../freedos/fdsetup.img")), true));
+        c.machine.reset();
+        c.await("Your choice:", 60);
+        c.run(10);
+        c.type("e");
+        c.await("Enter to go back.\nYour choice:", 20);
+        c.run(10);
+        c.type("e");
+        c.await("Press any key to restart", 300);
+        c.machine.insertFloppy(0, null);
+        c.press(0x1C);
+        c.await("TactBIOS", 20);
+        c.await("C:\\>", 60);
+        command(c, "dir c:", "bytes free");
+        assertFalse(c.screen().contains("MINE"), c.screen());
+        command(c, "dir c:\\freedos", "bytes free");
+        assertFalse(c.screen().toUpperCase().contains("ASK "), c.screen());
+    }
+
     /** Whoever makes programs and games finds their tools on the desktop as soon as the floppy is installed. */
     @Test
     void kitsAppearOnTheDesktop() throws Exception {

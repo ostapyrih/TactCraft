@@ -1,6 +1,7 @@
 package tactcraft.emulator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -72,7 +73,8 @@ class PalmtopCardTest {
             c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K, Files.readAllBytes(FREEDOS.resolveSibling("fdcard.img")), true));
             c.machine.reset();
             c.await("Your own files stay", 60);
-            c.await("Press Ctrl+C to stop, or\nPress any key", 30);
+            c.await("Your choice:", 30);
+            c.run(10);
             c.press(ENTER);
             finish();
             isLikeNew();
@@ -81,6 +83,45 @@ class PalmtopCardTest {
             c.await("File not found", 20);
             c.type("cls\rtype my.txt\r");
             c.await("my own text", 20);
+        }
+    }
+
+    /** A fresh start: everything goes, but only after a second E. */
+    @Test
+    void erasesTheDisk() throws Exception {
+        try (FileDisk disk = start(Files.readAllBytes(FREEDOS.resolveSibling("palmtop.img")))) {
+            c.machine.insertFloppy(0, null);
+            c.await("C:\\>", 90);
+            c.type("echo my own text> my.txt\rmd games\rcopy my.txt games\r");
+            c.run(100);
+            c.machine.insertFloppy(0, new MemoryDisk(DiskGeometry.CARD_512K, Files.readAllBytes(FREEDOS.resolveSibling("fdcard.img")), true));
+            c.machine.reset();
+            c.await("Your choice:", 60);
+            c.run(10);
+            c.type("e");
+            c.await("Enter to go back.\nYour choice:", 20);
+            c.run(10);
+            c.press(ENTER);
+            c.await("Your choice: +\n\nDisk C: is already", 20);
+            c.run(20);
+            c.type("e");
+            c.run(40);
+            c.press(1);
+            c.await("Nothing was changed.", 20);
+            c.type("cls\rdir c:\r");
+            c.await("MY       TXT", 20);
+            c.machine.reset();
+            c.await("Your choice:", 60);
+            c.run(10);
+            c.type("e");
+            c.await("Enter to go back.\nYour choice:", 20);
+            c.run(10);
+            c.type("e");
+            finish();
+            isLikeNew();
+            c.type("cls\rdir c:\r");
+            c.await("bytes free", 20);
+            assertFalse(c.screen().toUpperCase().contains("MY       TXT") || c.screen().contains("GAMES"), c.screen());
         }
     }
 
@@ -94,7 +135,8 @@ class PalmtopCardTest {
                     c.machine.insertFloppy(0, null);
                     c.await("C:\\>", 90);
                 } else {
-                    c.await("Press any key", 60);
+                    c.await("Your choice:", 60);
+                    c.run(10);
                     c.press(ENTER);
                     finish();
                 }

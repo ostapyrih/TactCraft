@@ -159,6 +159,7 @@ class PortsTest {
     /** Leaves the installer for the command line. */
     private static void prompt(Console c) {
         c.await("Press any key", 60);
+        c.run(10);  // DOS begins to wait for the key only after this text
         c.machine.key(0x1D);
         c.press(0x2E);
         c.machine.key(0x9D);

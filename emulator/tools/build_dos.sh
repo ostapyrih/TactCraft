@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 image=${1:-../mod/src/main/resources/tactcraft/freedos/fdsetup.img}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for program in term xfer diskcopy; do
+for program in term xfer diskcopy ask; do
     nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/$program.asm -o "$work/$program.COM"
     mcopy -o -i "$image" "$work/$program.COM" ::
 done
@@ -126,7 +126,7 @@ done
 nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/card/FREEDOS/DRVLINK.COM"
 nasm -Wall -Werror -dDRIVER -i src/main/dos/ -f bin src/main/dos/drvlink.asm -o "$work/card/FREEDOS/DRVLINK.SYS"
 nasm -Wall -Werror -i src/main/dos/ -f bin src/main/dos/battery.asm -o "$work/card/FREEDOS/BATTERY.COM"
-for file in command.com fdisk.exe fdisk.ini format.exe sys.com vinfo.com fdconfig.sys; do
+for file in command.com fdisk.exe fdisk.ini format.exe sys.com vinfo.com ask.COM fdconfig.sys; do
     cp "$work/system/$file" "$work/card/"
 done
 sed 's/$/\r/' src/main/freedos/card_fdauto.bat > "$work/card/FDAUTO.BAT"

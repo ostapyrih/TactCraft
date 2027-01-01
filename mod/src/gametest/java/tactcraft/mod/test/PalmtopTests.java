@@ -135,7 +135,8 @@ public final class PalmtopTests {
                     test.assertTrue(palmtop.hasCard(), "no card");
                     palmtop.reset();
                 })
-                .thenWaitUntil(() -> see(test, palmtop, "Press any key"))
+                .thenWaitUntil(() -> see(test, palmtop, "Your choice:"))
+                .thenIdle(20)
                 .thenExecute(() -> type(palmtop, "\r"))
                 .thenWaitUntil(() -> see(test, palmtop, "Take out the card now"))
                 .thenIdle(20)

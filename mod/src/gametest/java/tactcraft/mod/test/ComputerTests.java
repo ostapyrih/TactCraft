@@ -360,6 +360,7 @@ public final class ComputerTests {
                     see(test, a, "Press any key");
                     see(test, b, "Press any key");
                 })
+                .thenIdle(10)  // DOS begins to wait for the key only after this text
                 .thenExecute(() -> {
                     for (PcCaseBlockEntity computer : new PcCaseBlockEntity[] {a, b}) {
                         type(computer, 0x1D, 0x2E, 0xAE, 0x9D);  // Ctrl+C
@@ -520,6 +521,7 @@ public final class ComputerTests {
                     see(test, pc[0], "Press any key");
                     see(test, pc[1], "Press any key");
                 })
+                .thenIdle(10)  // DOS begins to wait for the key only after this text
                 .thenExecute(() -> {
                     type(pc[0], 0x1D, 0x2E, 0xAE, 0x9D);  // Ctrl+C
                     type(pc[1], 0x1D, 0x2E, 0xAE, 0x9D);

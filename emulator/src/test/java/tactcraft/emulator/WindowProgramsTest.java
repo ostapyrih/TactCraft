@@ -193,6 +193,7 @@ class WindowProgramsTest {
             see(c, "github.com/Ivan/snake is ready");
             see(c, "Here is something to begin with");
             shot(c, "repo");
+            run(20, c);  // the command has to end before a button starts another
             alt(c, 0x30);
             see(c, "It is ready.");
             shot(c, "repo-built");
@@ -227,6 +228,7 @@ class WindowProgramsTest {
             press(c, ENTER);
             see(c, "newest version of Olena/game33");
             shot(c, "repo-got");
+            run(20, c);
             alt(c, 0x1E);
             see(c, "Olena/game10");
             press(c, ENTER);

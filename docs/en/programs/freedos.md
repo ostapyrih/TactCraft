@@ -11,6 +11,8 @@ This is the first floppy to buy.
 2. The setup prepares the hard disk and copies the system by itself, and the computer restarts. **Leave the floppy in** until it asks you to take it out.
 3. `C:\>` means that the system is ready.
 
+**A fresh start.** Put this floppy into a computer that has a system already and restart it: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd>. <kbd>E</kbd> twice erases **all of disk C:** and installs a clean system, <kbd>Enter</kbd> installs the system again and keeps your files, <kbd>Esc</kbd> changes nothing.
+
 | Command | What it does |
 |---|---|
 | `dir` | shows the files |

@@ -43,14 +43,17 @@ A new palmtop has FreeDOS alone. Windows are sold separately: a MidSoft programm
 
 ## Installing FreeDOS again
 
-You deleted something important, and `C:\>` does not come any more? There is no floppy drive, so a {% include i.html id="memory_card_freedos" text="FreeDOS card" %} installs the system. Every programmer sells it for 5 emeralds, or craft it from an empty 512 KB card, a book and blue dye.
+You deleted something important, and `C:\>` does not come any more? Or you want to begin with an empty disk? There is no floppy drive, so a {% include i.html id="memory_card_freedos" text="FreeDOS card" %} installs the system. Every programmer sells it for 5 emeralds, or craft it from an empty 512 KB card, a book and blue dye.
 
 1. Take out the card that is in the slot, if there is one, and put this one in.
 2. Restart the computer: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd>.
-3. Press any key and wait.
+3. Choose, then wait:
+   - <kbd>Enter</kbd>: the system only, your own files stay;
+   - <kbd>E</kbd> twice: **erase everything** and install the system on the empty disk;
+   - <kbd>Esc</kbd>: do nothing.
 4. When it says `Take out the card now`, take the card out and press a key.
 
-**Your files stay.** Pocket Vikna stays on the disk, too, but does not open by itself any more: type `vikna`, or install it from its card again.
+After <kbd>Enter</kbd> Pocket Vikna stays on the disk, too, but does not open by itself any more: type `vikna`, or install it from its card again. After <kbd>E</kbd> the disk is that of a new computer, so install all programs again.
 
 ## Charging
 
