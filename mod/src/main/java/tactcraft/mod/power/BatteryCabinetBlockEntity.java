@@ -23,15 +23,16 @@ import tactcraft.mod.telephone.ExchangeBatteryItem;
  */
 public final class BatteryCabinetBlockEntity extends BlockEntity implements MainsPower.Appliance {
     static final int SLOTS = 4;
-    private static final double CHARGING_WATTS = 60, CHARGING_EFFICIENCY = 0.85, HOURS_PER_TICK = 1 / 72_000.0;
+    private static final double CHARGING_EFFICIENCY = 0.85, HOURS_PER_TICK = 1 / 72_000.0;
 
     private final MainsPower terminals;
     /** Wh, or -1 for an empty place. */
     private final double[] charges = new double[SLOTS];
     /** What the terminals give, and what is asked of them during this tick, W. */
     private double taken, asked;
-    /** One of the devices charges the batteries. */
+    /** One of the devices charges the batteries, the one that can spare the most. */
     private BlockPos charger;
+    private double chargerWatts;
     private long chargedAt;
 
     public BatteryCabinetBlockEntity(BlockPos pos, BlockState state) {
@@ -84,18 +85,21 @@ public final class BatteryCabinetBlockEntity extends BlockEntity implements Main
 
     private boolean isFull() { return stored() >= batteries() * ExchangeBatteryItem.CAPACITY - 1e-6; }
 
-    private boolean charges(BlockPos device) { return charger == null || charger.equals(device) || level.getGameTime() > chargedAt + 2; }
+    private boolean charges(BlockPos device, double watts) {
+        return charger == null || charger.equals(device) || watts > chargerWatts || level.getGameTime() > chargedAt + 2;
+    }
 
-    double chargingWatts(BlockPos device) { return isFull() || !charges(device) ? 0 : CHARGING_WATTS; }
+    double chargingWatts(BlockPos device, double watts) { return isFull() || !charges(device, watts) ? 0 : watts; }
 
     /** A device beside it has mains and charges the batteries for a tick, unless another one does. */
-    void charge(BlockPos device) {
-        if (isFull() || !charges(device)) {
+    void charge(BlockPos device, double watts) {
+        if (isFull() || !charges(device, watts)) {
             return;
         }
         charger = device;
+        chargerWatts = watts;
         chargedAt = level.getGameTime();
-        double each = CHARGING_WATTS * CHARGING_EFFICIENCY * HOURS_PER_TICK
+        double each = watts * CHARGING_EFFICIENCY * HOURS_PER_TICK
                 / Arrays.stream(charges).filter(c -> c >= 0 && c < ExchangeBatteryItem.CAPACITY).count();
         for (int i = 0; i < SLOTS; i++) {
             if (charges[i] >= 0) {

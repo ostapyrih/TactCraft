@@ -57,7 +57,7 @@ public final class ArchiveBlockEntity extends SerialDeviceBlockEntity implements
     private boolean on;
 
     public ArchiveBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.ENDER_ARCHIVE_ENTITY.get(), pos, state, new MainsPower.Inlet(4, 7, 15.2));
+        super(Registry.ENDER_ARCHIVE_ENTITY.get(), pos, state, new MainsPower.Inlet(4, 7, 15.2, MainsPower.Plug.DC_16));
     }
 
     @Override

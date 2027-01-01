@@ -23,7 +23,7 @@ You need **two** {% include i.html id="radio_modem" text="radio modems" %}: one 
 {% include chain.html c="ender_archive|serial_cable:12|radio_modem" %}
 {% include chain.html c="radio_modem|serial_cable:12|pc_case_xt" %}
 
-1. Plug both modems and the archive into outlets.
+1. With VoltCraft, plug in both modems and the archive, each through [its adapter](power.html#small-devices-and-adapters).
 2. Click each modem and set **the same** frequency, speed and mode.
 3. Click the archive with an empty hand: it has to say that it is connected by a radio modem.
 4. Type `repo login` or `repo list` at the computer. The first line has to be `Ender archive: by radio.`

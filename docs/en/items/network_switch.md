@@ -5,7 +5,7 @@ with: [network_utp_cable, card_ne2000, network_hub, server_tower]
 ---
 {% include chain.html c="pc_case_at|network_utp_cable:100|network_switch|network_utp_cable:100|server_tower" %}
 
-1. Plug it in, a thin cord will do.
+1. With VoltCraft, plug it in through an [adapter for 21 V](../power.html#small-devices-and-adapters).
 2. Click the card of the computer and then one of the eight sockets with {% include i.html id="network_utp_cable" text="twisted pair" %}.
 3. Click a socket with an empty hand to see how much went through it.
 

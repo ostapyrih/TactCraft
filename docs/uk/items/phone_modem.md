@@ -5,7 +5,7 @@ with: [serial_cable, phone_cable, phone_exchange, floppy_360k_comm, floppy_360k_
 ---
 {% include chain.html c="pc_case_xt|serial_cable:12|phone_modem|phone_cable:64|phone_exchange" %}
 
-1. Увімкни в розетку, підійде тонкий шнур.
+1. Якщо стоїть VoltCraft, увімкни його через [блочок на 12 В](../power.html#дрібні-пристрої-й-блочки).
 2. Кабель COM до комп'ютера, телефонний кабель до {% include i.html id="phone_exchange" text="станції" %}.
 3. Запусти `COMM`, натисни <kbd>Alt</kbd> + <kbd>D</kbd> і набери номер.
 

@@ -5,7 +5,7 @@ with: [eprom_blank, eprom_written, uv_eraser, parallel_cable, card_parallel]
 ---
 {% include chain.html c="pc_case_xt|parallel_cable:8|mcu_programmer" %}
 
-1. З'єднай його з портом LPT, а якщо стоїть VoltCraft, то й з розеткою.
+1. З'єднай його з портом LPT, а якщо стоїть VoltCraft, то й із [блочком на 12 В](../power.html#дрібні-пристрої-й-блочки).
 2. Клацни його {% include i.html id="eprom_blank" text="чистими мікросхемами" %}, до 64.
 3. На ПК: {% include p.html id="burn" %}, як-от `burn mygame 16`.
 4. Готові мікросхеми забирає порожня рука.

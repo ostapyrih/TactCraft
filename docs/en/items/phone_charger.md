@@ -3,7 +3,7 @@ description: "Charges radios, mobile telephones and pagers. It also joins a tele
 guides: [walkies, mobile, palmtop]
 with: [walkie_vhf, phone_gsm_candybar, pager, phone_data_cable]
 ---
-1. Plug it in, a thin cord will do.
+1. With VoltCraft, plug it in through an [adapter for 24 V](../power.html#small-devices-and-adapters).
 2. Click it with a radio or a telephone. An empty hand takes it back.
 
 - A radio takes about 15 minutes.

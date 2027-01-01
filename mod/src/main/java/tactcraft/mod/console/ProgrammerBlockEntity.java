@@ -35,7 +35,7 @@ public final class ProgrammerBlockEntity extends BlockEntity implements MainsPow
     private static final int TICKS_PER_KILOBYTE = 2, SHORTEST = 20;
     private static final Vec3 SOCKET = new Vec3(8, 1.75, 14);
 
-    private final MainsPower mains = MainsPower.of(this, () -> isWriting() ? WRITING_WATTS : IDLE_WATTS, new MainsPower.Inlet(3, 1.75, 14, MainsPower.Plug.FLAT));
+    private final MainsPower mains = MainsPower.of(this, () -> isWriting() ? WRITING_WATTS : IDLE_WATTS, new MainsPower.Inlet(3, 1.75, 14, MainsPower.Plug.DC_12));
     private final ParallelEnd cable = new ParallelEnd(this);
     private final ChipLink link = new ChipLink(ChipLink.PROGRAMMER, WrittenGame::judge);
     private final ItemStackHandler chips = new ItemStackHandler(2) {

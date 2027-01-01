@@ -5,7 +5,7 @@ with: [network_utp_cable, card_ne2000, network_hub, server_tower]
 ---
 {% include chain.html c="pc_case_at|network_utp_cable:100|network_switch|network_utp_cable:100|server_tower" %}
 
-1. Увімкни в розетку, підійде тонкий шнур.
+1. Якщо стоїть VoltCraft, увімкни його через [блочок на 21 В](../power.html#дрібні-пристрої-й-блочки).
 2. Клацни {% include i.html id="network_utp_cable" text="витою парою" %} карту комп'ютера, потім одне з восьми гнізд.
 3. Клацни гніздо порожньою рукою: побачиш, скільки даних через нього пройшло.
 

@@ -5,7 +5,7 @@ with: [network_utp_cable, card_ne2000, network_coax_cable]
 ---
 {% include chain.html c="pc_case_at|network_utp_cable:100|network_hub|network_utp_cable:100|pc_case_tower" %}
 
-1. Увімкни в розетку, підійде тонкий шнур.
+1. Якщо стоїть VoltCraft, увімкни його через [блочок на 12 В](../power.html#дрібні-пристрої-й-блочки).
 2. Клацни {% include i.html id="network_utp_cable" text="витою парою" %} карту комп'ютера, потім гніздо хаба.
 3. Клацни хаб порожньою рукою: він скаже, скільки гнізд зайнято.
 

@@ -186,7 +186,8 @@ public final class RadioStationTests {
                 far = player(test, 2.5, 4.5, Registry.WALKIE_VHF.toStack(), new WalkieSettings(true, output, 5, 1));
         String text = "the quick brown fox ".repeat(8);
         test.startSequence()
-                .thenWaitUntil(() -> test.assertTrue(repeater.repeater().isWorking(), "repeater is off"))
+                .thenWaitUntil(() -> test.assertTrue(repeater.repeater().isWorking()
+                        && !modem.getBlockState().toString().contains("lamps=off"), "repeater or modem is off"))
                 .thenExecute(() -> {
                     type(repeater, "FREQ 145.6");
                     type(modem, "MYCALL UT1ABC");

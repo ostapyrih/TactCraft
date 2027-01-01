@@ -82,8 +82,8 @@ dependencies {
     }
     // Electricity is optional. The mod compiles against the API alone and only tactcraft.mod.power uses it.
     // -Pvoltcraft=<jar> tries another version.
-    compileOnly files('libs/voltcraft-api-1.7.0.jar')
-    def voltcraft = 'libs/voltcraft-neoforge-1.21.1-0.12.1.jar'
+    compileOnly files('libs/voltcraft-api-1.8.0.jar')
+    def voltcraft = 'libs/voltcraft-neoforge-1.21.1-0.13.1.jar'
     gametestCompileOnly files(voltcraft)
     if (!project.hasProperty('withoutVoltcraft')) {
         runtimeOnly files(project.findProperty('voltcraft') ?: voltcraft)

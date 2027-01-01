@@ -34,12 +34,12 @@ public final class DishBlockEntity extends BlockEntity implements WirePoint, Mai
 
     private final Wires wires = new Wires();
     private final MainsPower mains;
-    private final Backup backup = new Backup(this);
+    private final Backup backup = new Backup(this, 8);
     private int ticksSinceLoad;
 
     public DishBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.DISH_ENTITY.get(), pos, state);
-        mains = MainsPower.of(this, () -> WATTS + backup.chargingWatts(), new MainsPower.Inlet(9.2, 0.7, 14.8, MainsPower.Plug.FLAT));
+        mains = MainsPower.of(this, () -> WATTS + backup.chargingWatts(), new MainsPower.Inlet(9.2, 0.7, 14.8, MainsPower.Plug.DC_24));
     }
 
     @Override

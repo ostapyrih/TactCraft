@@ -5,7 +5,7 @@ with: [serial_cable, phone_cable, phone_exchange, floppy_360k_comm, floppy_360k_
 ---
 {% include chain.html c="pc_case_xt|serial_cable:12|phone_modem|phone_cable:64|phone_exchange" %}
 
-1. Plug it in, a thin cord will do.
+1. With VoltCraft, plug it in through an [adapter for 12 V](../power.html#small-devices-and-adapters).
 2. A COM cable to the computer, a telephone cable to the {% include i.html id="phone_exchange" text="exchange" %}.
 3. Start `COMM`, press <kbd>Alt</kbd> + <kbd>D</kbd> and dial.
 

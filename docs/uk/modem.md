@@ -5,7 +5,7 @@ description: "Телефонний модем і власна BBS у TactCraft."
 
 {% include chain.html c="pc_case_xt|serial_cable:12|phone_modem|phone_cable:64|phone_exchange" %}
 
-1. Постав {% include i.html id="phone_modem" text="телефонний модем" %} й увімкни в розетку.
+1. Постав {% include i.html id="phone_modem" text="телефонний модем" %} й увімкни через [блочок на 12 В](power.html#дрібні-пристрої-й-блочки).
 2. Кабель COM до комп'ютера, телефонний кабель до станції.
 3. Те саме на другому кінці.
 

@@ -23,7 +23,7 @@ description: "Ендер-архів у TactCraft: як скачати прогр
 {% include chain.html c="ender_archive|serial_cable:12|radio_modem" %}
 {% include chain.html c="radio_modem|serial_cable:12|pc_case_xt" %}
 
-1. Обидва модеми й архів увімкни в розетки.
+1. Якщо стоїть VoltCraft, увімкни обидва модеми й архів, кожен через [свій блочок](power.html#дрібні-пристрої-й-блочки).
 2. Клацни кожен модем і постав **однакові** частоту, швидкість і режим.
 3. Клацни архів порожньою рукою: він має сказати «Під'єднаний через радіомодем».
 4. На комп'ютері напиши `repo login` або `repo list`. Перший рядок має бути `Ender archive: by radio.`

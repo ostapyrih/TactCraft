@@ -129,7 +129,7 @@ A guest sees an `R` after the name of the network. At home a telephone returns t
 
 ## When the power fails
 
-Put a {% include i.html id="battery_cabinet" %} **right beside** the cabinet of a tower, the centre, the register, a dish, a repeater or a telephone exchange and click it with batteries, {% include i.html id="exchange_battery" %}, up to four. Its neighbour charges it while there is power.
+Put a {% include i.html id="battery_cabinet" %} **right beside** the cabinet of a tower, the centre, the register, a dish, a repeater or a telephone exchange and click it with batteries, {% include i.html id="exchange_battery" %}, up to four. Its neighbour charges it while there is power. A dish runs on an adapter and charges it slowly, a battery takes most of a day.
 
 Batteries of VoltCraft work, too, with **48 V** DC: plus to the terminal at the back, minus to the one on top.
 

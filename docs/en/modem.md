@@ -5,7 +5,7 @@ With a modem a computer calls another computer. First you need a working [teleph
 
 {% include chain.html c="pc_case_xt|serial_cable:12|phone_modem|phone_cable:64|phone_exchange" %}
 
-1. Place a {% include i.html id="phone_modem" %} and plug it in.
+1. Place a {% include i.html id="phone_modem" %} and, with VoltCraft, plug it in through an [adapter for 12 V](power.html#small-devices-and-adapters).
 2. A COM cable to the computer, a telephone cable to the exchange.
 3. The same at the other end.
 

@@ -30,13 +30,15 @@ import tactcraft.mod.telephone.Lines;
  */
 public final class ChargerBlockEntity extends SerialDeviceBlockEntity implements PhoneHolder {
     private static final double IDLE_WATTS = 1, EFFICIENCY = 0.8;
+    /** Into the battery. More than that the adapter for 24 V cannot give. */
+    private static final double MOST = 32;
     private static final int INTERVAL = 20;
 
     private final DataPort data = new DataPort();
     private ItemStack content = ItemStack.EMPTY;
 
     public ChargerBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.CHARGER_ENTITY.get(), pos, state, new MainsPower.Inlet(5.5, 1.2, 12.6, MainsPower.Plug.FLAT));
+        super(Registry.CHARGER_ENTITY.get(), pos, state, new MainsPower.Inlet(5.5, 1.2, 12.6, MainsPower.Plug.DC_24));
     }
 
     @Override
@@ -78,7 +80,7 @@ public final class ChargerBlockEntity extends SerialDeviceBlockEntity implements
 
     public ItemStack content() { return content; }
 
-    private double wanted() { return content.getItem() instanceof Rechargeable item ? item.wantedWatts(content) : 0; }
+    private double wanted() { return content.getItem() instanceof Rechargeable item ? Math.min(MOST, item.wantedWatts(content)) : 0; }
 
     /** Puts something else in and returns what was there. */
     public ItemStack swap(ItemStack next) {

@@ -51,7 +51,7 @@ public final class PalmtopBlockEntity extends BlockEntity implements ComputerHos
     public static final int SLOWER = 24;
 
     private final MainsPower mains = MainsPower.of(this, () -> ((isOn() ? WATTS : 0) + wanted()) / EFFICIENCY,
-            new MainsPower.Inlet(15.05, 0.65, 11.3, MainsPower.Plug.LOW_VOLTAGE));
+            new MainsPower.Inlet(15.05, 0.65, 11.3, MainsPower.Plug.DC_12));
     private final SerialPorts serial = new SerialPorts(this);
     private final ScreenSender screen = new ScreenSender();
     private ItemStack item = Registry.PALMTOP_ITEM.toStack();

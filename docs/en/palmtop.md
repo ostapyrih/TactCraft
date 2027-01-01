@@ -42,14 +42,14 @@ A new palmtop has FreeDOS alone. Windows are sold separately: a MidSoft programm
 
 ## Charging
 
-You need two things from VoltCraft 0.11 or newer: the **Power Adapter (230V to 12V)** with a red stripe and the **Low-Voltage Cord (12V plug)**.
+You need two things from VoltCraft 0.13 or newer: the **power adapter for 12 V** with a red stripe and the **low-voltage cord**.
 
 1. Click a 230 V socket with the adapter.
 2. Click the computer with the cord, then the adapter. They may be 3 blocks apart.
 
 ![A palmtop charges from an adapter for 12 V](../images/palmtop_charging.png)
 
-The jack is on the right, behind the COM port. While the computer is on and charges, it takes about 13 W from the adapter, and about 6 W once the battery is full. The adapter for 24 V and cords for 230 V do not fit. Without VoltCraft it is always charged.
+The jack is on the right, behind the COM port. While the computer is on and charges, it takes about 13 W from the adapter, and about 6 W once the battery is full. It does not charge from adapters of other voltages, and cords for 230 V do not fit. Without VoltCraft it is always charged.
 
 ## Memory cards
 

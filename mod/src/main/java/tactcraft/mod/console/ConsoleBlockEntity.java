@@ -58,7 +58,7 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     /** How often the host sends its state, and how much may pass without one before the game waits, in ticks. */
     private static final int STATE_INTERVAL = 200, MOST_TICKS = 1200;
 
-    private final MainsPower mains = MainsPower.of(this, this::demand, new MainsPower.Inlet(11.5, 2, 13, MainsPower.Plug.FLAT));
+    private final MainsPower mains = MainsPower.of(this, this::demand, new MainsPower.Inlet(11.5, 2, 13.3, MainsPower.Plug.DC_12));
     private final Map<TvInput, BlockPos> televisions = new EnumMap<>(TvInput.class);
     private final boolean[] plugged = new boolean[GAMEPADS];
     private final UUID[] hands = new UUID[GAMEPADS];

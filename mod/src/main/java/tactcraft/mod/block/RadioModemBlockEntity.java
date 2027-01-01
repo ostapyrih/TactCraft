@@ -27,7 +27,7 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
     private Airwaves.Station station;
 
     public RadioModemBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.RADIO_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(3, 2, 13, MainsPower.Plug.FLAT),
+        super(Registry.RADIO_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(3, 2, 13, MainsPower.Plug.DC_12),
                 new Vec3(11, 2, 13), new Vec3(6.5, 2, 13));
     }
 

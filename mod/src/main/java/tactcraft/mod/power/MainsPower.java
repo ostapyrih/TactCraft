@@ -32,8 +32,18 @@ public interface MainsPower {
     }
 
     /** FLAT is for small devices without a metal case, up to 2.5 A. It also goes into the common socket. THREE_PHASE is the red one, 11 kW.
-     * LOW_VOLTAGE is the round one of an adapter for 12 V that gives 2 A. */
-    enum Plug { FLAT, EARTHED, THREE_PHASE, LOW_VOLTAGE }
+     * The others are the round one of an adapter that gives 2 A. Most devices need 12 V; where its 24 W are too few, take the
+     * lowest voltage that is enough, with a tenth to spare for the cord. */
+    enum Plug {
+        FLAT, EARTHED, THREE_PHASE, DC_12(12), DC_16(16), DC_21(21), DC_24(24);
+
+        /** Of the adapter, 0 for a plug of the mains. */
+        final double volts;
+
+        Plug() { this(0); }
+
+        Plug(double volts) { this.volts = volts; }
+    }
 
     /** Whether the voltage is there and good enough to work. */
     boolean isPresent();
@@ -96,7 +106,7 @@ public interface MainsPower {
             return false;
         }
         if (!VoltCraftPower.isSupported()) {
-            TactCraft.LOG.error("This VoltCraft is too old: it has no adapters for 12 V. Computers run without electricity until it is updated");
+            TactCraft.LOG.error("This VoltCraft is too old: it has not the round plug of its adapters. Computers run without electricity until it is updated");
             return false;
         }
         return true;

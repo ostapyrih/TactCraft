@@ -11,9 +11,28 @@ Without the mod [VoltCraft](https://github.com/ostapyrih/VoltCraft) everything r
 
 | Cord of VoltCraft | Recipe | For |
 |---|---|---|
-| **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything |
-| **thin**, 2.5 A | 3 insulated copper cables, 2 copper ingots, 1 rubber sheet | only radio modem, telephone modem, network hub, network switch, microwave dish and charger |
-| **low voltage, 12 V** | see [Charging](palmtop.html#charging) | only the palmtop, with an adapter for 12 V |
+| **earthed**, 16 A | 3 insulated copper cables, 2 copper ingots, 2 rubber sheets | everything that has no adapter |
+| **low voltage**, 3 A | 2 enameled copper magnet wires, 2 iron nuggets, rubber sheet, black dye: makes 2 | small devices, through a [power adapter](#small-devices-and-adapters) |
+
+## Small devices and adapters
+
+Small devices take low voltage, so they need two things of VoltCraft: a **power adapter** in the socket and a **low-voltage cord**.
+
+1. Click the socket with the adapter.
+2. Click the device with the cord, then the adapter. They may be 3 blocks apart.
+
+| Adapter | Devices |
+|---|---|
+| **12 V**, red stripe | {% include i.html id="radio_modem" %}, {% include i.html id="phone_modem" %}, {% include i.html id="network_hub" %}, {% include i.html id="speakers" %}, {% include i.html id="console_8bit" %}, {% include i.html id="mcu_programmer" %}, {% include i.html id="palmtop_dos" %} |
+| **16 V**, green stripe | {% include i.html id="ender_archive" %} |
+| **21 V**, purple stripe | {% include i.html id="network_switch" %} |
+| **24 V**, yellow stripe | {% include i.html id="phone_charger" %}, {% include i.html id="microwave_dish" %} |
+
+The plug is the same on all of them. With the wrong adapter the device stays off, and VoltCraft tells you which voltage it needs.
+
+**Updating from 0.19.2 or older?** These devices lose their old cords: you find them as items at the socket. Connect the devices again through adapters.
+
+## Good to know
 
 **To pull a cord out,** press <kbd>Shift</kbd> + use with an empty hand on the device. You get the cord back.
 

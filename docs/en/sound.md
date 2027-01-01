@@ -16,7 +16,7 @@ Without a sound card a computer only beeps. With one it plays music and recordin
 {% include steps.html a="sound_cable_speakers|The cable: first the speakers;sound_cable_case|Then the sound card, the upper socket;sound_knob|The knob switches on and makes louder;sound_play|The player: arrows and Enter" %}
 
 1. Click the speakers with the cable, then the sound card at the back of the computer.
-2. With VoltCraft, plug the speakers [into an outlet](power.html).
+2. With VoltCraft, plug the speakers in through an [adapter for 12 V](power.html#small-devices-and-adapters).
 3. Click the knob on the right speaker: volume 1 to 5, then off.
 4. Put the sound floppy into a drive and type `a:`, then `play`. Choose a tune with the arrows, <kbd>Enter</kbd> plays it.
 
@@ -51,6 +51,6 @@ Your own `.IMF` and `.WAV` files (mono, 8 bits, up to 23 kHz) play, too. In a ba
 |---|---|
 | `play` says there is no card | put a {% include i.html id="card_sound" %} into a free slot |
 | "The speakers are off" | click the knob on the right one |
-| "The speakers have no power" | they need a power cord to an outlet |
+| "The speakers have no power" | they need an adapter for 12 V and a low-voltage cord |
 | "Nothing is connected to the speakers" | connect them to the card with the cable |
 | It plays, but you hear nothing | come within 16 blocks and check the volume of blocks in Minecraft |

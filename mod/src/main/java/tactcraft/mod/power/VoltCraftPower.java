@@ -25,8 +25,10 @@ final class VoltCraftPower implements MainsPower {
 
     /** Every device has an inlet for a cord. VoltCraft draws the cord and remembers the socket. */
     VoltCraftPower(BlockEntity owner, DoubleSupplier demand, Inlet inlet, DoubleSupplier celsius) {
-        InputSpec spec = (inlet.plug() == Plug.LOW_VOLTAGE ? InputSpec.constantPower(12, demand).range(10, 14)
-                : InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS));
+        double low = inlet.plug().volts;
+        // Narrow enough to refuse the adapter with the next voltage.
+        InputSpec spec = low > 0 ? InputSpec.constantPower(low, demand).range(0.9 * low, 1.1 * low)
+                : InputSpec.constantPower(VOLTS, demand).range(MIN_VOLTS, MAX_VOLTS);
         spec = cord(spec, inlet.plug()).cordAt(inlet.x(), inlet.y(), inlet.z(), inlet.atTheSide() ? RelativeSide.RIGHT : RelativeSide.BACK);
         ElectricalDevice.Builder builder = VoltcraftApi.device(owner).input(spec);
         device = (celsius != null ? builder.temperature(celsius) : builder).build();
@@ -46,13 +48,13 @@ final class VoltCraftPower implements MainsPower {
             case FLAT -> spec.plug(PlugType.EURO, PlugType.SCHUKO);
             case EARTHED -> spec.plug(PlugType.SCHUKO);
             case THREE_PHASE -> spec.plug(PlugType.CEE_16);
-            case LOW_VOLTAGE -> spec.plug(PlugType.DC_12);
+            case DC_12, DC_16, DC_21, DC_24 -> spec.plug(PlugType.DC);
         };
     }
 
-    /** Since 0.11 it has adapters for 12 V. */
+    /** Since 0.13 all its adapters have the same plug. */
     static boolean isSupported() {
-        return Arrays.stream(PlugType.values()).anyMatch(type -> type.name().equals("DC_12"));
+        return Arrays.stream(PlugType.values()).anyMatch(type -> type.name().equals("DC"));
     }
 
     static void register(IEventBus bus) {

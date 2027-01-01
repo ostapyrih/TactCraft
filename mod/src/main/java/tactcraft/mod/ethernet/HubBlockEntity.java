@@ -27,7 +27,7 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
     /** After a chunk loads, its power network needs a moment. */
     private static final int WAKE_PATIENCE = 100;
 
-    private final MainsPower mains = MainsPower.of(this, () -> HubBlock.kind(getBlockState()).watts, new MainsPower.Inlet(3, 2, 14.4, MainsPower.Plug.FLAT));
+    private final MainsPower mains;
     private int ticksSinceLoad;
     /** What clients see. */
     private final Node[] others = new Node[NetworkDevice.PORTS - 1];
@@ -35,6 +35,8 @@ public final class HubBlockEntity extends BlockEntity implements NetworkDevice, 
 
     public HubBlockEntity(BlockPos pos, BlockState state) {
         super(Registry.HUB_ENTITY.get(), pos, state);
+        mains = MainsPower.of(this, () -> HubBlock.kind(getBlockState()).watts, new MainsPower.Inlet(3, 2, 14.4,
+                HubBlock.kind(state) == HubBlock.Kind.HUB ? MainsPower.Plug.DC_12 : MainsPower.Plug.DC_21));
     }
 
     @Override

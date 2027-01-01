@@ -5,7 +5,7 @@ with: [console_gamepad, cartridge_snake, tv_color, tv_wooden, tv_antenna_cable, 
 ---
 {% include chain.html c="tv_wooden|tv_antenna_cable:32|console_8bit" %}
 
-1. Connect it to a [television](../tv.html), and with VoltCraft to an outlet.
+1. Connect it to a [television](../tv.html), and with VoltCraft to an [adapter for 12 V](../power.html#small-devices-and-adapters).
 2. Click it with {% include i.html id="console_gamepad" text="gamepads" %} and with a cartridge.
 3. Press the orange button. On the television choose **channel 3** or the input **AV**.
 4. Click the console or the picture with an empty hand to play.

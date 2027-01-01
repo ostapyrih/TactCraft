@@ -59,13 +59,16 @@ final class TestPower {
         }
     }
 
-    /** The same with an adapter for 12 V between them. */
-    static void connectLow(Level level, BlockPos place, Direction facing, BlockPos device) {
-        if (exists()) {
-            Outlet.connect(level, place, facing);
-            Outlet.adapter((ServerLevel) level, place, facing);
-            plugIn(level, place, facing, 0, device);
-        }
+    /** With an adapter that the device may not be made for. */
+    static void connectAdapter(Level level, BlockPos place, Direction facing, BlockPos device, int volts) {
+        Outlet.connect(level, place, facing);
+        Outlet.adapter((ServerLevel) level, Outlet.socket(level, place, facing), 0, volts);
+        plugIn(level, place, facing, 0, device);
+    }
+
+    /** Without the socket nothing of it stays. */
+    static void unplugAll(Level level, BlockPos place, Direction facing) {
+        level.setBlockAndUpdate(socketOf(place, facing), Blocks.AIR.defaultBlockState());
     }
 
     static void setVolts(Level level, BlockPos computer, Direction facing, double volts) {
@@ -155,8 +158,8 @@ final class TestPower {
             generator.setEnabled(true);
         }
 
-        static void adapter(ServerLevel level, BlockPos computer, Direction facing) {
-            String problem = Plugs.putAdapter(level, socket(level, computer, facing), 0, com.ostapyrih.voltcraft.device.PowerAdapter.Kind.DC_12);
+        static void adapter(ServerLevel level, OutletHost socket, int outlet, int volts) {
+            String problem = Plugs.putAdapter(level, socket, outlet, com.ostapyrih.voltcraft.device.PowerAdapter.Kind.valueOf("DC_" + volts));
             if (problem != null) {
                 throw new IllegalStateException("The adapter does not go in: " + problem);
             }
@@ -169,7 +172,7 @@ final class TestPower {
             BlockPos up = cabinet.above(), side = up.east();
             for (BlockPos pos : new BlockPos[] {cabinet.south(), up, side, side.south(), side.south(2), side.south(3), side.south(3).below(),
                     cabinet.south(3)}) {
-                level.setBlockAndUpdate(pos, VoltcraftBlocks.CABLE_COPPER_BARE.defaultBlockState());
+                level.setBlockAndUpdate(pos, VoltcraftBlocks.CABLE_STEEL_FENCE.defaultBlockState());
             }
         }
 
@@ -193,17 +196,14 @@ final class TestPower {
             }
         }
 
-        /** With the cord made for the device. Before VoltCraft 0.8 every device had its own. */
+        /** With the cord made for the device, and with the adapter it needs. */
         private static String plugIn(ServerLevel level, OutletHost socket, int outlet, BlockPos device) {
-            if (hasCords()) {
-                return Plugs.plugIn(level, socket, outlet, device, OutletBank.plugType(level, device));
+            PlugType plug = OutletBank.plugType(level, device);
+            if (plug == PlugType.DC && socket.outletBank().adapter(outlet) == null) {
+                var input = (com.ostapyrih.voltcraft.device.DeviceAdapter) com.ostapyrih.voltcraft.simulation.grid.GridDevices.of(level.getBlockEntity(device));
+                adapter(level, socket, outlet, java.util.stream.IntStream.of(9, 12, 16, 18, 21, 24).filter(input::acceptsVolts).findFirst().orElseThrow());
             }
-            try {
-                return (String) Plugs.class.getMethod("plugIn", ServerLevel.class, OutletHost.class, int.class, BlockPos.class)
-                        .invoke(null, level, socket, outlet, device);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
+            return Plugs.plugIn(level, socket, outlet, device, plug);
         }
 
         static void cells(ItemStack device, String kind, double charge) {

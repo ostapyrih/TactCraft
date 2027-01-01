@@ -32,7 +32,7 @@ description: "Мережа Ethernet у TactCraft: карти, коаксіал, 
 
 {% include i.html id="card_ne2000" %} для 286 і 386 має ще й гніздо для **витої пари**. Трійники й термінатори тоді не потрібні:
 
-1. Постав {% include i.html id="network_hub" %} і ввімкни його в розетку.
+1. Постав {% include i.html id="network_hub" %} і ввімкни його через [блочок на 12 В](power.html#дрібні-пристрої-й-блочки).
 2. Клацни {% include i.html id="network_utp_cable" text="кабелем «вита пара»" %} карту, потім хаб. Один кабель до **100 блоків**.
 
 {% include steps.html a="net_utp_card|Вита пара: спершу карта;net_utp_hub|Потім будь-яке гніздо хаба" %}

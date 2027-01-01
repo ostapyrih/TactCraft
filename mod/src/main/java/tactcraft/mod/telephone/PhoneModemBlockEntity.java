@@ -44,7 +44,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     private int ticksSinceLoad;
 
     public PhoneModemBlockEntity(BlockPos pos, BlockState state) {
-        super(Registry.PHONE_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(12.6, 1.7, 13, MainsPower.Plug.FLAT));
+        super(Registry.PHONE_MODEM_ENTITY.get(), pos, state, new MainsPower.Inlet(12.6, 1.7, 13, MainsPower.Plug.DC_12));
     }
 
     @Override

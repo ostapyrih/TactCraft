@@ -14,7 +14,7 @@ The Simeiko is an 8-bit console as in 1983. Two can play on one television, and 
 | {% include i.html id="tv_color" %} | {% include i.html id="av_cable" %} | input **AV** |
 
 1. Click the television with the cable, then the console.
-2. With VoltCraft, plug both [into an outlet](power.html).
+2. With VoltCraft, plug in both: the television into an outlet, the console through an [adapter for 12 V](power.html#small-devices-and-adapters).
 
 {% include steps.html a="console_cable_set|First the television;console_cable|Then the console" %}
 

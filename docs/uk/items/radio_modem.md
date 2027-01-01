@@ -5,7 +5,7 @@ with: [serial_cable, coax_cable, antenna_whip, antenna_yagi, card_serial]
 ---
 {% include chain.html c="pc_case_xt|serial_cable:12|radio_modem|coax_cable:32|antenna_yagi" %}
 
-1. Увімкни в розетку, підійде тонкий шнур.
+1. Якщо стоїть VoltCraft, увімкни його через [блочок на 12 В](../power.html#дрібні-пристрої-й-блочки).
 2. Кабель COM до комп'ютера, {% include i.html id="coax_cable" text="антенний кабель" %} до антени.
 3. Те саме зроби на другому кінці.
 4. У `TERM` дай обом різні позивні й однакову частоту: `MYCALL BAZA`, `FREQ 144.8`.

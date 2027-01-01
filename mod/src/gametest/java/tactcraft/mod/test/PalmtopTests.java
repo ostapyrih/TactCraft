@@ -174,7 +174,7 @@ public final class PalmtopTests {
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, item);
         PalmtopBlockEntity palmtop = putDown(test, player, FIRST);
-        TestPower.connectLow(test.getLevel(), test.absolutePos(FIRST), net.minecraft.core.Direction.NORTH, palmtop.getBlockPos());
+        TestPower.connect(test.getLevel(), test.absolutePos(FIRST), net.minecraft.core.Direction.NORTH, palmtop.getBlockPos());
         click(test, player, palmtop);
         test.startSequence()
                 .thenWaitUntil(() -> test.assertTrue(palmtop.mains().isPresent() && palmtop.isOn(), "no power"))

@@ -115,7 +115,7 @@ The {% include i.html id="serial_cable" %} connects all of this, up to **12 bloc
 
 ## To a socket
 
-With VoltCraft, plug everything that needs power in with a [mains cord](power.html), up to **3 blocks**. Without VoltCraft there is no need.
+With VoltCraft, plug everything that needs power in with a [mains cord](power.html), small devices through an [adapter](power.html#small-devices-and-adapters), up to **3 blocks**. Without VoltCraft there is no need.
 
 ## Connectors at the back
 

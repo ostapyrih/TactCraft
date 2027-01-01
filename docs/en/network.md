@@ -32,7 +32,7 @@ The line is a **chain** without rings or branches: up to 185 blocks and 30 compu
 
 {% include i.html id="card_ne2000" %} for the 286 and the 386 also has a socket for **twisted pair**. T-pieces and terminators are not needed then:
 
-1. Place {% include i.html id="network_hub" %} and plug it into the mains.
+1. Place {% include i.html id="network_hub" %} and, with VoltCraft, plug it in through an [adapter for 12 V](power.html#small-devices-and-adapters).
 2. Click the card with {% include i.html id="network_utp_cable" text="twisted pair" %}, then the hub. A cable reaches **100 blocks**.
 
 {% include steps.html a="net_utp_card|Twisted pair: the card first;net_utp_hub|Then any socket of the hub" %}

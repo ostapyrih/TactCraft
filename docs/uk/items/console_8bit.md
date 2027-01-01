@@ -5,7 +5,7 @@ with: [console_gamepad, cartridge_snake, tv_color, tv_wooden, tv_antenna_cable, 
 ---
 {% include chain.html c="tv_wooden|tv_antenna_cable:32|console_8bit" %}
 
-1. З'єднай її з [телевізором](../tv.html), а якщо стоїть VoltCraft, то й з розеткою.
+1. З'єднай її з [телевізором](../tv.html), а якщо стоїть VoltCraft, то й із [блочком на 12 В](../power.html#дрібні-пристрої-й-блочки).
 2. Клацни її {% include i.html id="console_gamepad" text="джойстиками" %} й картриджем.
 3. Натисни помаранчеву кнопку. На телевізорі вибери **3 канал** або вхід **AV**.
 4. Клацни приставку або картинку порожньою рукою, щоб грати.

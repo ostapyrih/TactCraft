@@ -724,13 +724,37 @@ final class StepsDemo {
             })),
             new Step(40, () -> shoot("palmtop_open_jack")),
             new Step(20, () -> server((level, player) -> {
-                TestPower.connectLow(level, NOTEBOOK, Direction.NORTH, NOTEBOOK);
+                TestPower.connect(level, NOTEBOOK, Direction.NORTH, NOTEBOOK);
                 look(level, player, at(NOTEBOOK, new Vec3(2.1, 1.1, -0.6)), at(NOTEBOOK, new Vec3(0.9, 0.15, 0.8)));
             })),
             new Step(160, () -> shoot("palmtop_charging")),
             new Step(20, () -> server((level, player) -> look(level, player, at(NOTEBOOK, new Vec3(1.5, 0.35, 0.5)), at(NOTEBOOK, new Vec3(0.94, 0.04, 0.68))))),
             new Step(10, () -> shoot("palmtop_jack")),
             new Step(5, () -> Minecraft.getInstance().stop()));
+
+    /** The backs of the devices that run on an adapter. */
+    private static final List<Step> ADAPTERS = adapters();
+
+    private static List<Step> adapters() {
+        List<Step> steps = new java.util.ArrayList<>();
+        List<net.neoforged.neoforge.registries.DeferredBlock<?>> blocks = List.of(Registry.RADIO_MODEM, Registry.NETWORK_HUB, Registry.NETWORK_SWITCH,
+                Registry.CONSOLE, Registry.SPEAKERS, Registry.ENDER_ARCHIVE);
+        for (int i = 0; i < blocks.size(); i++) {
+            var block = blocks.get(i);
+            BlockPos pos = NOTEBOOK.east(5 * i);
+            steps.add(new Step(i == 0 ? 60 : 10, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                level.setBlockAndUpdate(pos, block.get().defaultBlockState());
+                TestPower.connect(level, pos, Direction.SOUTH, pos);
+                hold(player, ItemStack.EMPTY);
+                double y = block == Registry.ENDER_ARCHIVE ? 0.45 : 0.12;
+                look(level, player, at(pos, new Vec3(0.75, y + 0.6, 2.1)), at(pos, new Vec3(0.45, y, 0.8)));
+            })));
+            steps.add(new Step(50, () -> shoot("adapter_" + block.getId().getPath())));
+        }
+        steps.add(new Step(5, () -> Minecraft.getInstance().stop()));
+        return steps;
+    }
 
     /** A click with the real mouse on the display of the palmtop, at a character. */
     private static void tap(int column, int row) {
@@ -1061,6 +1085,7 @@ final class StepsDemo {
             case "steps_colour" -> COLOUR;
             case "steps_labels" -> LABELS;
             case "steps_charge" -> CHARGE;
+            case "steps_adapters" -> ADAPTERS;
             case "steps_notebook" -> NOTEBOOK_WINDOWS;
             default -> STEPS;
         };

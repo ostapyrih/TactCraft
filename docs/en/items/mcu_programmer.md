@@ -5,7 +5,7 @@ with: [eprom_blank, eprom_written, uv_eraser, parallel_cable, card_parallel]
 ---
 {% include chain.html c="pc_case_xt|parallel_cable:8|mcu_programmer" %}
 
-1. Connect it to an LPT port, and to a socket if VoltCraft is installed.
+1. Connect it to an LPT port, and to an [adapter for 12 V](../power.html#small-devices-and-adapters) if VoltCraft is installed.
 2. Click it with {% include i.html id="eprom_blank" text="blank chips" %}, up to 64.
 3. On the PC: {% include p.html id="burn" %}, for example `burn mygame 16`.
 4. An empty hand takes the finished chips.

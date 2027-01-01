@@ -21,7 +21,7 @@ public final class SpeakersBlockEntity extends BlockEntity implements MainsPower
     private static final double WATTS = 8;
     private static final int CHECK_INTERVAL = 4;
 
-    private final MainsPower mains = MainsPower.of(this, () -> volume() > 0 ? WATTS : 0, new MainsPower.Inlet(4.6, 2, 11.9));
+    private final MainsPower mains = MainsPower.of(this, () -> volume() > 0 ? WATTS : 0, new MainsPower.Inlet(4.6, 2, 12.3, MainsPower.Plug.DC_12));
     private int volume;
     private BlockPos source;
 

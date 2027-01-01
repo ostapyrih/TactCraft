@@ -14,7 +14,7 @@ description: "Приставка «Сімейко»: під'єднати, вст
 | {% include i.html id="tv_color" %} | {% include i.html id="av_cable" %} | вхід **AV** |
 
 1. Клацни кабелем телевізор, потім приставку.
-2. Якщо стоїть VoltCraft, увімкни обидва [в розетку](power.html).
+2. Якщо стоїть VoltCraft, увімкни обидва: телевізор у розетку, приставку через [блочок на 12 В](power.html#дрібні-пристрої-й-блочки).
 
 {% include steps.html a="console_cable_set|Спершу телевізор;console_cable|Потім приставка" %}
 
