@@ -16,7 +16,11 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 | mouse wheel | wider or narrower |
 | drag, or the arrows <kbd>←</kbd> <kbd>→</kbd> | move |
 | point | frequency and level there |
-| click | **listen** to this frequency; click again for silence |
+| click | **listen** to exactly this frequency; click again for silence |
+| right click | listen to the strongest signal nearby |
+| <kbd>↑</kbd> <kbd>↓</kbd> | the next channel up or down |
+| **Frequency** field | type it, such as `145.5`, and press <kbd>Enter</kbd> |
+| **Silence** | stop listening |
 | buttons below | jump to CB, VHF, UHF, 900 MHz |
 
 ![The screen of the analyser](../images/analyzer.png)
@@ -29,7 +33,7 @@ It shows who is on the air now and how strong. The levels now are at the top, wh
 
 ### Listening in
 
-Click the signal of a radio or of a **1G** telephone: 1G is not encrypted, so everybody near the analyser hears the call. On the frequency of the telephone you hear the one who speaks into it, 45 MHz higher both. **GSM** is encrypted and gives only noise. Voices need Simple Voice Chat.
+Right-click the signal of a radio or of a **1G** telephone: 1G is not encrypted, so everybody near the analyser hears the call. On the frequency of the telephone you hear the one who speaks into it, 45 MHz higher both. **GSM** is encrypted and gives only noise. Voices need Simple Voice Chat.
 
 A radio modem at 1200 bit/s squeals and rattles, at 9600 it sounds like noise. A walkie-talkie plays the same: if it squeals, there is a modem on the channel and not a person.
 

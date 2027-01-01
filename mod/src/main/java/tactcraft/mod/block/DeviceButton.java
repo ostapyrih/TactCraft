@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import tactcraft.emulator.VideoCard;
+import tactcraft.mod.telephone.PhoneModemBlock;
 import tactcraft.mod.radio.AnalyzerBlock;
 import tactcraft.mod.radio.BaseStationBlock;
 import tactcraft.mod.radio.SwitchedRadioBlock;
@@ -30,7 +31,7 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
     /** In pixels, for models that face north. */
     private static final AABB MONO = new AABB(12.15, 3.3, 0.55, 13.55, 4.17, 0.95), COLOUR = new AABB(12.15, 2.6, 0.4, 13.35, 3.2, 0.85),
             ANALYZER = new AABB(11.45, 2.55, 0.7, 12.35, 3.42, 1.05), JAMMER = new AABB(3.6, 2, 1.6, 5.1, 3.6, 1.85),
-            REPEATER = new AABB(10, 9.05, 1.05, 10.65, 9.7, 1.3), STATION_DISPLAY = new AABB(1.3, 2.5, 1.3, 8.8, 4.4, 1.5),
+            REPEATER = new AABB(10, 9.05, 1.05, 10.65, 9.7, 1.3), RADIO_MODEM = new AABB(12.15, 1.45, 2.2, 13.05, 2.32, 2.55), PHONE_MODEM = new AABB(11.85, 1.4, 2.2, 12.75, 2.27, 2.55), STATION_DISPLAY = new AABB(1.3, 2.5, 1.3, 8.8, 4.4, 1.5),
             STATION_KNOB = new AABB(11.5, 1.6, 0.9, 13.9, 3.9, 1.5);
     private static final List<AABB> KVM = java.util.stream.IntStream.range(0, 4).mapToObj(i -> new AABB(12.1 - 3.25 * i, 1.4, 1.6, 13.7 - 3.25 * i, 2.6, 2)).toList();
     /** One need not hit it exactly. */
@@ -49,6 +50,8 @@ public record DeviceButton(String label, BlockPos pos, AABB box, int index) {
             case BaseStationBlock station -> List.of(STATION_DISPLAY, STATION_KNOB);
             case MonitorBlock monitor -> List.of((monitor.signal() == VideoCard.MDA ? MONO : COLOUR)
                     .move(0, state.getValue(MonitorBlock.ON_CASE) ? -MonitorBlock.DROP : 0, 0));
+            case RadioModemBlock modem -> List.of(RADIO_MODEM);
+            case PhoneModemBlock modem -> List.of(PHONE_MODEM);
             case KvmBlock box -> KVM;
             case SpeakersBlock speakers -> List.of(SpeakersBlock.KNOB);
             case TvBlock tv -> tv.model().buttons();

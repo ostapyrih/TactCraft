@@ -50,6 +50,7 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new PresentOnly<>(new CaseRenderer()));
         });
         bus.addListener(PartModels::register);
+        bus.addListener(Crt::register);
         bus.addListener(Stickers::wrap);
         bus.addListener(Stickers::register);
         bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {

@@ -147,7 +147,7 @@ Web sites, `FTP`, `CHAT` and `PING` go through a router. **Drive `F:`, `TALK` an
 
 1. In each network connect a [radio modem](files.html) with an antenna to one computer.
 2. Type `BAUD 9600` in `TERM` on both.
-3. On both start `NET` with its number and then `GATE 1`, where 1 is the COM port.
+3. On both start `NET` with its number and then `GATE 1`, where 1 is the COM port. In Vikna and Otaman Commander it is **Join two networks**.
 
 Now it is one network, not two as with `ROUTE`, so no number may be used twice in the two. <kbd>Esc</kbd> stops the bridge. Radio is much slower than the cable, so big files take long. A COM cable works instead of the radio, too.
 

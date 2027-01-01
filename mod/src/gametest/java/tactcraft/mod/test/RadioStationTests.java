@@ -272,6 +272,73 @@ public final class RadioStationTests {
                 .thenSucceed();
     }
 
+    /** The button at the front of a modem cuts its power, also after the world was loaded again. */
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "modemsHaveAPowerButton")
+    public static void modemsHaveAPowerButton(GameTestHelper test) {
+        BlockPos first = new BlockPos(2, 1, 2), second = new BlockPos(3, 1, 2);
+        RadioModemBlockEntity radio = place(test, Registry.RADIO_MODEM.get(), first);
+        var telephone = (tactcraft.mod.telephone.PhoneModemBlockEntity) place(test, Registry.PHONE_MODEM.get(), second);
+        if (TestPower.exists()) {
+            TestPower.connect(test.getLevel(), radio.getBlockPos(), Direction.NORTH, radio.getBlockPos());
+            TestPower.plugIn(test.getLevel(), radio.getBlockPos(), Direction.NORTH, 1, telephone.getBlockPos());
+        }
+        ServerPlayer player = player(test, 2.5, 0.5, ItemStack.EMPTY, null);
+        test.startSequence()
+                .thenWaitUntil(() -> modems(test, first, second, true))
+                .thenExecute(() -> {
+                    clickFront(player, radio, 4, 1.9);  // beside the button it only tells how it is
+                    clickFront(player, telephone, 4, 1.9);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    modems(test, first, second, true);
+                    clickFront(player, radio, 12.6, 1.9);
+                    clickFront(player, telephone, 12.3, 1.9);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    modems(test, first, second, false);
+                    var tag = radio.saveWithoutMetadata(test.getLevel().registryAccess());
+                    test.assertTrue(tag.getBoolean("switched_off"), "the radio modem forgets its button");
+                    test.assertTrue(telephone.saveWithoutMetadata(test.getLevel().registryAccess()).getBoolean("switched_off"), "the telephone modem forgets its button");
+                    clickFront(player, radio, 12.6, 1.9);
+                    clickFront(player, telephone, 12.3, 1.9);
+                })
+                .thenWaitUntil(() -> modems(test, first, second, true))
+                .thenExecute(() -> leave(player))
+                .thenSucceed();
+    }
+
+    private static void modems(GameTestHelper test, BlockPos radio, BlockPos telephone, boolean on) {
+        test.assertTrue(test.getBlockState(radio).toString().contains("lamps=off") != on, "the radio modem is " + (on ? "off" : "on"));
+        test.assertTrue(test.getBlockState(telephone).toString().contains("on=" + on), "the telephone modem is " + (on ? "off" : "on"));
+    }
+
+    /** What one points at is what one gets, and the other button of the mouse finds the signal next to it. */
+    @GameTest(template = "empty", batch = "analyzerFindsTheExactFrequency")
+    public static void analyzerFindsTheExactFrequency(GameTestHelper test) {
+        byte[] levels = new byte[160];
+        java.util.Arrays.fill(levels, (byte) -60);
+        levels[79] = levels[80] = 0;  // 145.000 lies between two steps
+        var line = new tactcraft.mod.network.SpectrumPayload(BlockPos.ZERO, 144, 146, 0, levels);
+        for (int x = 158; x <= 161; x++) {
+            near(test, line.signalNear((x + 0.5) / 320), 145);
+        }
+        near(test, line.signalNear(0.51), 145);
+        near(test, line.at(0.5), 145);
+        for (int channel = 0; channel < 160; channel++) {  // each can be hit with a screen of 320 pixels
+            double wanted = 144 + channel * 0.0125;
+            boolean hit = false;
+            for (int x = 0; x < 320; x++) {
+                hit |= Math.abs(line.at((x + 0.5) / 320) - wanted) < 1e-6;
+            }
+            test.assertTrue(hit, "no pixel for " + wanted);
+        }
+        test.succeed();
+    }
+
+    private static void near(GameTestHelper test, double mhz, double wanted) { test.assertTrue(Math.abs(mhz - wanted) < 1e-6, mhz + " instead of " + wanted); }
+
     /** Noise covers a channel, and the analyser shows where it is. */
     @GameTest(template = "empty", timeoutTicks = 500, batch = "jammerCoversAChannelAndTheAnalyzerShowsIt")
     public static void jammerCoversAChannelAndTheAnalyzerShowsIt(GameTestHelper test) {

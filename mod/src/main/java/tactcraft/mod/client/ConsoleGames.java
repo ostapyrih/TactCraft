@@ -274,7 +274,6 @@ final class ConsoleGames {
             }
             if (texture == null) {
                 texture = new DynamicTexture(WIDTH, HEIGHT, false);
-                texture.setFilter(true, false);
                 name = TactCraft.id("console/" + textures++);
                 Minecraft.getInstance().getTextureManager().register(name, texture);
             }
@@ -291,6 +290,7 @@ final class ConsoleGames {
                 }
             }
             texture.upload();
+            texture.setFilter(true, false);  // an upload switches it off
             return name;
         }
 

@@ -145,6 +145,14 @@ class PocketViknaTest {
     }
 
     @Test
+    void theCardHasItsOwnPictureAndName() throws Exception {
+        boot();
+        see("Card A:");
+        see("Disk C:");
+        shot("card");
+    }
+
+    @Test
     void startsWithThePalmtop() throws Exception {
         boot();
         c.run(60);

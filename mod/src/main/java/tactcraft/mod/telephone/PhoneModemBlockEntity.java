@@ -36,6 +36,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     private final Modem modem = new Modem();
     private boolean on;
     private boolean started;
+    private boolean switchedOff;
     private boolean offHook;
     /** Whether it has answered. Then the other side pays. */
     private boolean incoming;
@@ -67,7 +68,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     public boolean hasCarrier() { return on && modem.hasCarrier(); }
 
     @Override
-    protected double demand() { return modem.isOffHook() ? BUSY_WATTS : IDLE_WATTS; }
+    protected double demand() { return switchedOff ? 0 : modem.isOffHook() ? BUSY_WATTS : IDLE_WATTS; }
 
     @Override
     protected boolean isWorking() { return on; }
@@ -100,12 +101,17 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         }
     }
 
+    void togglePower() {
+        switchedOff = !switchedOff;
+        setChanged();
+    }
+
     private void takePower() {
         if (ticksSinceLoad < WAKE_PATIENCE) {
             ticksSinceLoad++;
         }
-        boolean mains = mains().isPresent();
-        if (!mains && ticksSinceLoad >= WAKE_PATIENCE && started) {
+        boolean mains = !switchedOff && mains().isPresent();
+        if (!mains && (switchedOff || ticksSinceLoad >= WAKE_PATIENCE) && started) {
             started = false;
             modem.start();  // forgets what was not stored
             setChanged();
@@ -177,7 +183,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
     }
 
     Component describe() {
-        String state = !on ? "phone_modem_off" : line.exchangePos() == null ? "phone_modem_no_line"
+        String state = switchedOff ? "modem_switched_off" : !on ? "phone_modem_off" : line.exchangePos() == null ? "phone_modem_no_line"
                 : cable(0) == null ? "phone_modem_no_computer" : modem.hasCarrier() ? "phone_modem_connected"
                 : modem.isOffHook() ? "phone_modem_calling" : modem.answersCalls() ? "phone_modem_answers" : "phone_modem_ready";
         return Component.translatable("message.tactcraft." + state, modem.speed());
@@ -200,6 +206,7 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         super.saveAdditional(tag, registries);
         tag.putIntArray("settings", modem.save());
         tag.putBoolean("started", started);
+        tag.putBoolean("switched_off", switchedOff);
     }
 
     @Override
@@ -208,5 +215,6 @@ public final class PhoneModemBlockEntity extends SerialDeviceBlockEntity impleme
         line.load(tag);
         modem.load(tag.getIntArray("settings"));
         started = tag.getBoolean("started");
+        switchedOff = tag.getBoolean("switched_off");
     }
 }

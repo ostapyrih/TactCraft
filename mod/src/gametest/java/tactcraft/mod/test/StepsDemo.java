@@ -552,6 +552,9 @@ final class StepsDemo {
             pad(0, 4, 8), pad(0, 24, 0), pad(0, 3, 16), pad(0, 9, 0),
             new Step(1, () -> heardGame()),
             new Step(5, () -> shoot("console_play")),
+            new Step(1, () -> tactcraft.mod.ClientConfig.CRT.set(false)),
+            new Step(5, () -> shoot("console_sharp")),
+            new Step(1, () -> tactcraft.mod.ClientConfig.CRT.set(true)),
             new Step(20, () -> Minecraft.getInstance().player.closeContainer()),
             new Step(20, () -> server((level, player) -> {
                 // The other way: a colour set and the cable with three plugs
@@ -731,6 +734,46 @@ final class StepsDemo {
             new Step(20, () -> server((level, player) -> look(level, player, at(NOTEBOOK, new Vec3(1.5, 0.35, 0.5)), at(NOTEBOOK, new Vec3(0.94, 0.04, 0.68))))),
             new Step(10, () -> shoot("palmtop_jack")),
             new Step(5, () -> Minecraft.getInstance().stop()));
+
+    /** The power buttons of the modems, and the analyser used with the mouse. */
+    private static final List<Step> POWER_BUTTONS = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                level.setBlockAndUpdate(NOTEBOOK, Registry.RADIO_MODEM.get().defaultBlockState());
+                level.setBlockAndUpdate(NOTEBOOK.west(), Registry.PHONE_MODEM.get().defaultBlockState());
+                level.setBlockAndUpdate(NOTEBOOK.east(3), Registry.ANALYZER.get().defaultBlockState());
+                TestPower.connect(level, NOTEBOOK, Direction.NORTH, NOTEBOOK);
+                TestPower.plugIn(level, NOTEBOOK, Direction.NORTH, 1, NOTEBOOK.west());
+                TestPower.connect(level, NOTEBOOK.east(3), Direction.NORTH, NOTEBOOK.east(3));
+                hold(player, ItemStack.EMPTY);
+                look(level, player, at(NOTEBOOK, new Vec3(0.1, 0.9, -0.9)), at(NOTEBOOK, new Vec3(12.6 / 16, 1.9 / 16, 2.3 / 16)));
+            })),
+            new Step(60, () -> shoot("modem_button")),
+            new Step(10, StepsDemo::click),
+            new Step(20, () -> shoot("modem_off")),
+            new Step(30, () -> server((level, player) -> look(level, player, at(NOTEBOOK.east(3), new Vec3(0.5, 0.9, -1.2)), at(NOTEBOOK.east(3), new Vec3(0.5, 0.45, 0))))),
+            new Step(20, StepsDemo::click),
+            // The button that opened it comes up, in the middle of the screen
+            new Step(20, () -> mouse(0.5, 0, false)),
+            new Step(5, () -> shoot("analyzer_opened")),
+            new Step(20, () -> mouse(0.3, 0, true)),
+            new Step(5, () -> shoot("analyzer_chosen")),
+            new Step(5, () -> Minecraft.getInstance().player.closeContainer()),
+            new Step(5, () -> Minecraft.getInstance().setScreen(null)),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> mouse(0.5, 0, false)),
+            new Step(5, () -> shoot("analyzer_again")),
+            new Step(5, () -> Minecraft.getInstance().stop()));
+
+    /** @param place across the window @param down whether the button also goes down there */
+    private static void mouse(double place, int button, boolean down) {
+        var screen = Minecraft.getInstance().screen;
+        double x = screen.width * place, y = screen.height * 0.3;
+        if (down) {
+            screen.mouseClicked(x, y, button);
+        }
+        screen.mouseReleased(x, y, button);
+    }
 
     /** The backs of the devices that run on an adapter. */
     private static final List<Step> ADAPTERS = adapters();
@@ -1086,6 +1129,7 @@ final class StepsDemo {
             case "steps_labels" -> LABELS;
             case "steps_charge" -> CHARGE;
             case "steps_adapters" -> ADAPTERS;
+            case "steps_buttons" -> POWER_BUTTONS;
             case "steps_notebook" -> NOTEBOOK_WINDOWS;
             default -> STEPS;
         };

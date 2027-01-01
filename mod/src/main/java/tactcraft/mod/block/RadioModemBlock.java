@@ -1,5 +1,7 @@
 package tactcraft.mod.block;
 
+import tactcraft.mod.Registry;
+import net.minecraft.sounds.SoundSource;
 import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -49,6 +51,11 @@ public final class RadioModemBlock extends RadioDeviceBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof RadioModemBlockEntity modem) {
+            if (DeviceButton.at(level, hit) != null) {
+                modem.togglePower();
+                level.playSound(null, pos, Registry.SOUND_POWER_SWITCH.get(), SoundSource.BLOCKS, 0.4F, 1.3F);
+                return InteractionResult.CONSUME;
+            }
             Component text = modem.describe();
             player.displayClientMessage(text, true);
         }

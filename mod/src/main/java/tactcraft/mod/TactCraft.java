@@ -45,6 +45,7 @@ public final class TactCraft {
         tactcraft.mod.pocket.Pockets.register();
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientSetup.register(bus);
         }

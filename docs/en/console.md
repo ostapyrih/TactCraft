@@ -37,6 +37,8 @@ The Simeiko is an 8-bit console as in 1983. Two can play on one television, and 
 
 {% include steps.html a="console_play|With a gamepad in the hands" %}
 
+**The picture** looks like on a picture tube. The button **CRT** beside it makes it plain and sharp.
+
 **Two players:** choose `2 PLAYERS` in the game. The second player clicks the console too and gets the second gamepad.
 
 ## Games

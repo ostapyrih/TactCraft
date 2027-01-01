@@ -12,4 +12,5 @@ with: [serial_cable, coax_cable, antenna_whip, antenna_yagi, card_serial]
 
 - Works at **144–146 MHz**. Radios on that frequency hear it squeal.
 - It carries no voice, there are [radios](../walkies.html) for that.
-- Click it with an empty hand: it shows frequency, speed and whether it has an antenna.
+- The button at the front switches it off and on.
+- Click it anywhere else with an empty hand: it shows frequency, speed and whether it has an antenna.

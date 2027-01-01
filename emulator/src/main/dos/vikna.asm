@@ -1976,6 +1976,13 @@ show_desktop:
 load_desktop:
     mov byte [in_folder], 0
     call clear_items
+%if VERSION = 1             ; the first drive of a palmtop takes memory cards
+ICON_FIRST  equ ICON_CARD
+    mov word [name_drive], 'Ca'
+    mov word [name_drive+2], 'rd'
+%else
+ICON_FIRST  equ ICON_FLOPPY
+%endif
     int 11h                 ; floppy drives, without touching them
     mov cl, 'A'
     test al, 1
@@ -1987,12 +1994,16 @@ load_desktop:
     mov ch, al
     mov cl, 'A'
 .floppy:
-    mov ax, T_DRIVE+ICON_FLOPPY*256
+    mov ax, T_DRIVE+ICON_FIRST*256
     call add_drive
     inc cl
     dec ch
     jnz .floppy
 .disks:
+%if VERSION = 1
+    mov word [name_drive], 'Di'
+    mov word [name_drive+2], 'sk'
+%endif
     mov cl, 'C'
 .disk:
     push cx
@@ -2341,7 +2352,7 @@ MENUS       equ (menus.end-menus)/2
             dw net_ping
             db 'Test the network...', 0, 0
             dw net_gate
-            db 'Join by radio...', 0, 0
+            db 'Join two networks...', 0, 0
             dw net_login
             db 'Novak server...', 0, 0
 .help       db 35, ' Help ', 0, 2
@@ -2351,7 +2362,11 @@ MENUS       equ (menus.end-menus)/2
             db 'About Vikna...', 0, 0
 
 name_dos    db 'DOS prompt', 0
+%if VERSION = 1
+name_drive  db 'Card A:', 0
+%else
 name_drive  db 'Disk A:', 0
+%endif
 name_settings db 'VIKNA.INI', 0
 error_program db 'Only programs can go to the desktop.', 0
 error_links db 'There is no more room on the desktop.', 0

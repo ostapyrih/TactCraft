@@ -24,6 +24,7 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
 
     private Settings settings = Settings.DEFAULT;
     private boolean kiss;
+    private boolean switchedOff;
     private Airwaves.Station station;
 
     public RadioModemBlockEntity(BlockPos pos, BlockState state) {
@@ -32,7 +33,7 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
     }
 
     @Override
-    protected double demand() { return station != null && station.activity() == Activity.TRANSMITTING ? 22 : 8; }
+    protected double demand() { return switchedOff ? 0 : station != null && station.activity() == Activity.TRANSMITTING ? 22 : 8; }
 
     public BlockPos antennaPos() { return antennaPos(0); }
 
@@ -41,7 +42,15 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
     /** @param pos an antenna that is free, or null */
     public void connectAntenna(BlockPos pos) { connectAntenna(0, pos); }
 
+    void togglePower() {
+        switchedOff = !switchedOff;
+        setChanged();
+    }
+
     Component describe() {
+        if (switchedOff) {
+            return Component.translatable("message.tactcraft.modem_switched_off");
+        }
         if (station == null) {
             return Component.translatable("message.tactcraft.modem_off");
         }
@@ -52,9 +61,9 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
     @Override
     protected void serverTick() {
         super.serverTick();
-        if (!mains().isPresent()) {
+        if (switchedOff || !mains().isPresent()) {
             close();
-            if (isSettled()) {
+            if (switchedOff || isSettled()) {
                 kiss = false;
             }
         } else if (station == null && isReady()) {
@@ -110,11 +119,13 @@ public final class RadioModemBlockEntity extends RadioDeviceBlockEntity {
         tag.putString("call", settings.call());
         tag.putBoolean("monitor", settings.monitor());
         tag.putBoolean("kiss", kiss);
+        tag.putBoolean("switched_off", switchedOff);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        switchedOff = tag.getBoolean("switched_off");
         if (tag.contains("mhz")) {
             try {
                 settings = new Settings(tag.getDouble("mhz"), tag.getInt("baud"), tag.getString("call"), tag.getBoolean("monitor"));

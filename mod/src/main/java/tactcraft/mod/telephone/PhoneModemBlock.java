@@ -1,5 +1,7 @@
 package tactcraft.mod.telephone;
 
+import tactcraft.mod.block.DeviceButton;
+import net.minecraft.sounds.SoundSource;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -91,6 +93,11 @@ public final class PhoneModemBlock extends FacingBlock implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PhoneModemBlockEntity modem) {
+            if (DeviceButton.at(level, hit) != null) {
+                modem.togglePower();
+                level.playSound(null, pos, Registry.SOUND_POWER_SWITCH.get(), SoundSource.BLOCKS, 0.4F, 1.3F);
+                return InteractionResult.CONSUME;
+            }
             Component text = modem.describe();
             player.displayClientMessage(text, true);
         }

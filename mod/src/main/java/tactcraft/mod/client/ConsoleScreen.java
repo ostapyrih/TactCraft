@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import tactcraft.console.Simeiko;
+import tactcraft.mod.ClientConfig;
 import tactcraft.mod.console.ConsoleBlockEntity;
 import tactcraft.mod.network.ConsolePayloads;
 
@@ -48,8 +49,16 @@ final class ConsoleScreen extends Screen {
         pictureWidth = pictureHeight * 4 / 3;
         left = (width - pictureWidth - GAP - PANEL) / 2;
         top = (height - pictureHeight) / 2;
+        addRenderableWidget(Button.builder(crt(), b -> {
+            ClientConfig.CRT.set(!ClientConfig.CRT.get());
+            ClientConfig.CRT.save();
+            b.setMessage(crt());
+            setFocused(null);  // Space and Enter are for the game
+        }).bounds(left + pictureWidth + GAP, top + pictureHeight - 39, PANEL, 18).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(left + pictureWidth + GAP, top + pictureHeight - 18, PANEL, 18).build());
     }
+
+    private static Component crt() { return CommonComponents.optionStatus(Component.translatable("gui.tactcraft.crt"), ClientConfig.CRT.get()); }
 
     private ConsoleBlockEntity console() { return minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof ConsoleBlockEntity console ? console : null; }
 
@@ -71,7 +80,7 @@ final class ConsoleScreen extends Screen {
         Component problem = console() == null ? null : console().problem();
         ResourceLocation picture = problem == null ? ConsoleGames.picture(pos) : null;
         if (picture != null) {
-            graphics.blit(picture, left, top, pictureWidth, pictureHeight, 0, 0, ConsoleGames.WIDTH, ConsoleGames.HEIGHT, ConsoleGames.WIDTH, ConsoleGames.HEIGHT);
+            Crt.draw(graphics, picture, left, top, pictureWidth, pictureHeight, ConsoleGames.WIDTH, ConsoleGames.HEIGHT, ClientConfig.CRT.get());
         } else if (problem != null) {
             int y = top + pictureHeight / 2 - 8;
             for (var line : font.split(problem, pictureWidth - 16)) {

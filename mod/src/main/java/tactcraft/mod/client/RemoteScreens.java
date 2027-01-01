@@ -122,7 +122,6 @@ final class RemoteScreens {
             int width = 640, height = 200;
             if (composite == null) {
                 composite = new DynamicTexture(width, height, false);
-                composite.setFilter(true, false);
                 compositeLocation = TactCraft.id("screen/" + nextTexture++);
                 Minecraft.getInstance().getTextureManager().register(compositeLocation, composite);
             }
@@ -137,6 +136,7 @@ final class RemoteScreens {
                     }
                 }
                 composite.upload();
+                composite.setFilter(true, false);  // an upload switches it off
                 compositeDrawn = frame;
                 compositeBlink = blink;
             }

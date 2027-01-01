@@ -1,0 +1,12 @@
+{
+  "vertex": "tactcraft:crt",
+  "fragment": "tactcraft:crt",
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "SourceSize", "type": "float", "count": 2, "values": [256, 240]},
+    {"name": "OutputSize", "type": "float", "count": 2, "values": [1024, 768]},
+    {"name": "Tube", "type": "float", "count": 1, "values": [1]}
+  ]
+}

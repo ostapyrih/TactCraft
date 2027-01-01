@@ -11,4 +11,5 @@ with: [serial_cable, phone_cable, phone_exchange, floppy_360k_comm, floppy_360k_
 
 - The other end needs a modem and a computer too.
 - With `BBS` the computer answers calls by itself.
-- Click it with an empty hand: it tells what is missing.
+- The button at the front switches it off and on. Off, it hangs up.
+- Click it anywhere else with an empty hand: it tells what is missing.
