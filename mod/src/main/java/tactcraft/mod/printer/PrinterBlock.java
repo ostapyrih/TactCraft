@@ -69,16 +69,33 @@ public final class PrinterBlock extends FacingBlock implements EntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         boolean cable = stack.is(Registry.PARALLEL_CABLE.get()), paper = stack.is(Registry.PRINTER_PAPER.get());
-        if (!cable && !paper && !stack.is(Registry.SCREWDRIVER.get())) {
+        boolean labels = stack.is(Registry.LABEL_BLANK.get()), ribbon = stack.is(Registry.PRINTER_RIBBON_COLOUR.get());
+        if (!cable && !paper && !labels && !ribbon && !stack.is(Registry.SCREWDRIVER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PrinterBlockEntity printer) {
             if (cable) {
                 Cables.useParallelCable(player, stack, printer, -1);
+            } else if (ribbon) {
+                if (printer.setColourRibbon(true)) {
+                    Cables.click(level, pos, 1);
+                    stack.consume(1, player);
+                }
+                Cables.say(player, "printer_ribbon");
+            } else if (labels) {
+                Cables.say(player, printer.addLabels(stack, player) ? "printer_labels" : "printer_full");
+            } else if (paper && printer.isOnLabels()) {
+                printer.removeLabels().forEach(player.getInventory()::placeItemBackInInventory);
+                if (printer.addPaper()) {
+                    stack.consume(1, player);
+                }
             } else if (!paper) {
                 if (printer.parallelEnd().disconnect()) {
                     Cables.click(level, pos, 0.8F);
                     player.getInventory().placeItemBackInInventory(Registry.PARALLEL_CABLE.toStack());
+                } else if (printer.setColourRibbon(false)) {
+                    Cables.click(level, pos, 0.8F);
+                    player.getInventory().placeItemBackInInventory(Registry.PRINTER_RIBBON_COLOUR.toStack());
                 }
             } else if (printer.addPaper()) {
                 stack.consume(1, player);

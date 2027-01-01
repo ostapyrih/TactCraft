@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import tactcraft.mod.Registry;
+import tactcraft.mod.printer.StickerItem;
 import tactcraft.mod.software.Firm;
 
 /** A cartridge for the 8-bit console. */
@@ -39,6 +40,7 @@ public final class CartridgeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        StickerItem.title(stack, lines);
         if (DEV.equals(game)) {
             lines.add(Component.translatable("tooltip.tactcraft.cartridge_dev").withStyle(ChatFormatting.GRAY));
         } else if (stack.has(Registry.GAME.get())) {

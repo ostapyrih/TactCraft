@@ -712,5 +712,14 @@
   "message.tactcraft.cartridge_colour": "This game is only for the Pocket Khlop Barvystyi",
   "item.tactcraft.console_handheld_color": "Pocket Khlop Barvystyi",
   "tooltip.tactcraft.pocket_color_cells": "Shift+use: two AA cells",
-  "tooltip.tactcraft.pocket_color": "With a colour screen. Plays the older games, too"
+  "tooltip.tactcraft.pocket_color": "With a colour screen. Plays the older games, too",
+  "item.tactcraft.printer_ribbon_color": "Colour printer ribbon",
+  "item.tactcraft.label_blank": "Blank label",
+  "item.tactcraft.label_printed": "Printed sticker",
+  "tooltip.tactcraft.sticker": "\"%s\"",
+  "tooltip.tactcraft.sticker_use": "Combine it with a cartridge",
+  "message.tactcraft.printer_no_labels": "Out of labels",
+  "message.tactcraft.printer_ready_labels": "Ready to print on labels: %s",
+  "message.tactcraft.printer_labels": "Prints on labels now. Put in paper to change back",
+  "message.tactcraft.printer_ribbon": "The colour ribbon is in"
 }

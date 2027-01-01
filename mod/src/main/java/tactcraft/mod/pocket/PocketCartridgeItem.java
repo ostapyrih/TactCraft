@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import tactcraft.mod.Registry;
 import tactcraft.mod.console.Cartridges;
 import tactcraft.mod.console.WrittenGame;
+import tactcraft.mod.printer.StickerItem;
 import tactcraft.mod.software.Firm;
 
 /** A small cartridge. Using it puts it into the pocket console that the player has. */
@@ -45,6 +46,7 @@ public final class PocketCartridgeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        StickerItem.title(stack, lines);
         if (stack.has(Registry.GAME.get())) {
             lines.add(Component.literal(WrittenGame.of(stack).title()).withStyle(ChatFormatting.GRAY));
         } else if (game != null) {

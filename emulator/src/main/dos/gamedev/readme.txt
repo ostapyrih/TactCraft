@@ -20,6 +20,7 @@ WITHOUT THE MENU
     gbasic my           makes the cartridge MY.NES
     try my              plays it at once
     burn my 5           writes five chips in the chip programmer
+    label my.bmp 5      prints five stickers for the cartridges
     share my            puts it on GitHub, for all worlds
 
 Assembler is harder, but games in it are fast: BUILD SNAKE makes the snake that
@@ -33,6 +34,9 @@ WHAT YOU NEED
         A written chip and an empty cartridge make a cartridge.
         BURN MY 16 writes 16 chips one after another: hoppers can bring the
         blank ones and take the others away. BURN /R MY reads a chip.
+  LABEL a printer with blank labels, and a picture MY.BMP: Paintbrush of Vikna
+        paints it. A sticker and a cartridge make a cartridge with a sticker.
+        LABEL MY.BMP 5 My game prints that name. /B is for a black ribbon.
   SHARE an ender archive and an account at GitHub: see REPO.TXT
 
 THE FILES
@@ -44,6 +48,7 @@ THE FILES
   EDIT.COM      the editor
   TRY.COM       sends a game to a developer cartridge
   BURN.COM      writes chips, reads them
+  LABEL.COM     prints stickers
   ASM65.COM     the assembler for the processor of the console
   REPO.COM      shares your game: SHARE.BAT calls it
   HELLO.BAS     a small game, to begin with

@@ -665,6 +665,103 @@ final class StepsDemo {
             new Step(5, () -> shoot("kit_eraser_on")),
             new Step(20, () -> Minecraft.getInstance().stop()));
 
+    /** The sun over a house, as it goes to the printer: one ink for each of 32 x 32 dots. */
+    private static int picture(int x, int y) {
+        int sun = (x - 25) * (x - 25) + (y - 6) * (y - 6);
+        if (sun <= 16) {
+            return 4;
+        } else if (y >= 26) {
+            return 6;
+        } else if (x >= 6 && x < 22 && y >= 14) {
+            return x >= 12 && x < 16 && y >= 19 ? 7 : x >= 17 && x < 20 && y >= 17 && y < 20 ? 4 : 5;
+        } else if (y >= 6 && y < 14 && Math.abs(2 * x - 27) <= 2 * (y - 5) + 3) {
+            return 1;
+        }
+        return x == 0 || y == 0 || x == 31 ? 2 : (x + y) % 2 == 0 ? 2 : 0;
+    }
+
+    private static void print(tactcraft.mod.printer.PrinterBlockEntity printer, int scale, String name) {
+        StringBuilder out = new StringBuilder("\u001B@\u001BA\u0008");
+        for (int strip = 0; strip < 4 * scale; strip++) {
+            for (int ink : new int[] {1, 2, 4}) {
+                out.append("\u001Br").append((char) ink).append("\u001B*\u0005").append((char) (32 * scale)).append('\0');
+                for (int x = 0; x < 32 * scale; x++) {
+                    int pins = 0;
+                    for (int pin = 0; pin < 8; pin++) {
+                        pins |= (picture(x / scale, (strip * 8 + pin) / scale) & ink) != 0 ? 0x80 >> pin : 0;
+                    }
+                    out.append((char) pins);
+                }
+                out.append('\r');
+            }
+            out.append('\n');
+        }
+        for (char c : out.append("\u001B2").append(name).append('\f').toString().toCharArray()) {
+            printer.link().write(c, tactcraft.emulator.ParallelDevice.STROBE, 0);
+            printer.link().write(c, 0, 0);
+        }
+    }
+
+    private static final BlockPos LABELER = CASE.east(2);
+
+    private static tactcraft.mod.printer.PrinterBlockEntity labeler(ServerLevel level) { return (tactcraft.mod.printer.PrinterBlockEntity) level.getBlockEntity(LABELER); }
+
+    private static ItemStack withSticker(ServerPlayer player, ItemStack cartridge) {
+        cartridge.set(Registry.STICKER.get(), tactcraft.mod.printer.Sticker.of(player.getInventory().items.stream()
+                .filter(stack -> stack.is(Registry.LABEL_PRINTED.get())).findFirst().orElseThrow()));
+        return cartridge;
+    }
+
+    private static final List<Step> LABELS = List.of(
+            new Step(60, () -> server((level, player) -> {
+                level.setDayTime(6000);
+                TestComputer.build(level, CASE, Direction.NORTH, true);
+                level.setBlockAndUpdate(LABELER, Registry.PRINTER.get().defaultBlockState());
+                level.setBlockAndUpdate(KIT_CONSOLE, Registry.CONSOLE.get().defaultBlockState());
+                TestPower.connect(level, LABELER.east(2), Direction.NORTH, LABELER);
+                hold(player, Registry.PRINTER_RIBBON_COLOUR.toStack());
+                look(level, player, at(LABELER, new Vec3(0.8, 1.2, -1.1)), at(LABELER, new Vec3(0.5, 0.3, 0.5)));
+            })),
+            new Step(5, () -> shoot("label_ribbon")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> hold(player, Registry.LABEL_BLANK.toStack(16)))),
+            new Step(5, () -> shoot("label_blank")),
+            new Step(30, StepsDemo::click),
+            new Step(260, () -> server((level, player) -> {
+                hold(player, ItemStack.EMPTY);
+                print(labeler(level), 1, "Sunny house");
+                print(labeler(level), 1, "Sunny house");
+            })),
+            new Step(20, StepsDemo::click),
+            new Step(5, () -> shoot("label_sticker")),
+            new Step(20, () -> server((level, player) -> {
+                ItemStack large = withSticker(player, Registry.CARTRIDGE_BRICKS.toStack()), pocket = withSticker(player, Registry.POCKET_CARTRIDGE_WRITTEN.toStack());
+                player.getInventory().add(large);
+                player.getInventory().add(pocket);
+                player.getInventory().selected = 1;
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(1));
+                look(level, player, at(KIT_CONSOLE, new Vec3(0.9, 1.1, -1.1)), at(KIT_CONSOLE, new Vec3(0.5, 0.2, 0.4)));
+            })),
+            new Step(5, () -> shoot("label_cartridge")),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, at(KIT_CONSOLE, new Vec3(0.7, 0.9, -0.6)), at(KIT_CONSOLE, new Vec3(0.5, 0.3, 0.5))))),
+            new Step(5, () -> shoot("label_console")),
+            new Step(300, () -> server((level, player) -> {
+                hold(player, Registry.PRINTER_PAPER.toStack());
+                player.getInventory().selected = 0;
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
+                player.setItemInHand(InteractionHand.MAIN_HAND, Registry.PRINTER_PAPER.toStack());
+                look(level, player, at(LABELER, new Vec3(0.8, 1.2, -1.1)), at(LABELER, new Vec3(0.5, 0.3, 0.5)));
+                ComputerTests.click(player, LABELER, Direction.UP, 0.2);
+                hold(player, ItemStack.EMPTY);
+                print(labeler(level), 2, "A picture on paper");
+            })),
+            new Step(20, StepsDemo::click),
+            new Step(20, () -> server((level, player) -> look(level, player, at(LABELER, new Vec3(0.8, 1.6, -1.1)), at(LABELER, new Vec3(0.5, 3, -3))))),
+            new Step(20, StepsDemo::click),
+            new Step(5, () -> shoot("label_paper")),
+            new Step(20, () -> Minecraft.getInstance().stop()));
+
     /** Whether the sound of the game got as far as the mixer. */
     private static void heardGame() {
         try {
@@ -914,6 +1011,7 @@ final class StepsDemo {
             case "steps_kit" -> KIT;
             case "steps_pocket" -> POCKET;
             case "steps_colour" -> COLOUR;
+            case "steps_labels" -> LABELS;
             default -> STEPS;
         };
         if (step == 0) {

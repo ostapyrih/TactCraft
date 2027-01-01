@@ -50,6 +50,8 @@ public final class ClientSetup {
             event.registerBlockEntityRenderer(Registry.PC_CASE_ENTITY.get(), context -> new PresentOnly<>(new CaseRenderer()));
         });
         bus.addListener(PartModels::register);
+        bus.addListener(Stickers::wrap);
+        bus.addListener(Stickers::register);
         bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             WalkieHud.registerModels();
             MobileHud.registerModels();
@@ -84,6 +86,7 @@ public final class ClientSetup {
             RemoteSounds.tick(CardSounds.tick());
             WalkieSound.tick();
             ConsoleGames.tick();
+            Stickers.tick();
         });
     }
 }

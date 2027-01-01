@@ -54,11 +54,56 @@ class PrinterTest {
     void remembersAHalfPrintedSheet() {
         PrintedPage page = new PrintedPage(), other = new PrintedPage();
         send(page, "one\r\ntw");
-        other.load(page.save(), page.position());
+        other.load(page.save(), 81 + 2);  // as older versions kept it
+        send(other, "o");
+        assertEquals("one\ntwo", other.finish());
+        other.load(page.save(), page.picture(), page.state());
         send(other, "o");
         assertEquals("one\ntwo", other.finish());
         other.load("", -1);
         assertFalse(other.isUsed());
+    }
+
+    /** The ink of a dot. */
+    private static int dot(byte[] picture, int x, int y) {
+        return picture[(y * PrintedPage.WIDTH + x) / 2] >> (x % 2 == 0 ? 4 : 0) & 7;
+    }
+
+    @Test
+    void printsPicturesInColour() {
+        PrintedPage page = new PrintedPage();
+        String yellow = "\u001BA\u0008\u001Br\u0004\u001B*\u0005\u0003\u0000\u0080\u0001\u00FF\r";
+        send(page, yellow);
+        assertEquals(7, dot(page.picture(), 0, 0), "a black ribbon knows no colours");
+        page.finish();
+        page.setColourRibbon(true);
+        send(page, yellow + "\u001Br\u0002\u001B*\u0005\u0001\u0000\u00C0\r\n\u001BK\u0005\u0000\u0000\u0000\u0000\u0000");
+        PrintedPage other = new PrintedPage();  // the world stops in the middle of a line
+        other.setColourRibbon(true);
+        other.load(page.save(), page.picture(), page.state());
+        assertEquals(Action.DOTS, other.accept(0x80));
+        byte[] picture = other.picture();
+        assertEquals(6, dot(picture, 0, 0), "yellow and blue are green");
+        assertEquals(2, dot(picture, 0, 1));
+        assertEquals(4, dot(picture, 1, 7));
+        assertEquals(0, dot(picture, 1, 0));
+        assertEquals(4, dot(picture, 2, 3));
+        assertEquals(2, dot(picture, 4, 8), "60 dots in an inch, eight lines lower");
+        send(other, "\u001B@\r\ntext");
+        assertEquals("\ntext", other.finish());
+        assertEquals(0, other.picture().length);
+    }
+
+    @Test
+    void printsLabels() {
+        PrintedPage page = new PrintedPage();
+        page.setLabel(true);
+        page.setColourRibbon(true);
+        assertEquals(Action.PAGE, send(page, "\u001BA\u0008\u001Br\u0001\u001B*\u0005\u0020\u0000" + "\u0080".repeat(32) + "\r\n\n\n\n\u001B2 Snake\f"));
+        assertEquals(1, page.label()[31]);
+        assertEquals(0, page.label()[32]);
+        assertEquals("Snake", page.finish().strip());
+        assertEquals(Action.PAGE, send(page, "1\n2\n3\n4\n"));
     }
 
     private static void strobe(PrinterLink link, int c) {

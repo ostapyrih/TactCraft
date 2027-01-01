@@ -19,9 +19,14 @@ public final class ClientAccess {
         Minecraft.getInstance().setScreen(new TerminalScreen(pcCase));
     }
 
-    /** @param pages characters are those of code page 437 */
-    public static void openPrintout(java.util.List<String> pages) {
-        Minecraft.getInstance().setScreen(new PrintoutScreen(pages));
+    public static void receivePicture(tactcraft.mod.network.PrintedPicturePayload payload) { PrintoutScreen.receive(payload); }
+
+    /**
+     * @param pages characters are those of code page 437
+     * @param pictures the server sends them
+     */
+    public static void openPrintout(java.util.List<String> pages, java.util.List<String> pictures) {
+        Minecraft.getInstance().setScreen(new PrintoutScreen(pages, pictures));
     }
 
     public static void receiveScreen(ScreenPayload payload) {

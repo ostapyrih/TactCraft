@@ -25,6 +25,14 @@ final class ConsoleRenderer implements BlockEntityRenderer<ConsoleBlockEntity> {
     public void render(ConsoleBlockEntity console, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Direction facing = console.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         BlockPos pos = console.getBlockPos();
+        if (console.sticker() != null) {  // on the cartridge, which looks out at the top
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
+            pose.translate(-0.5, 0, -0.5);
+            Stickers.draw(console.sticker(), false, false, pose, buffers, 6.5F / 16, 7.3F / 16, 3F / 16, 7.03F / 16, light);
+            pose.popPose();
+        }
         for (int i = 0; i < ConsoleBlockEntity.GAMEPADS; i++) {
             if (!console.isPlugged(i)) {
                 continue;

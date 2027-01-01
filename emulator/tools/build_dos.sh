@@ -123,6 +123,7 @@ nasm -Wall -Werror -i src/main/dos/ -i $fonts/ -f bin src/main/dos/tiles.asm -o 
 assemble tunes
 assemble game
 assemble burn
+assemble label
 nasm -Wall -Werror -dTRY -i src/main/dos/ -f bin src/main/dos/burn.asm -o "$work/disk/TRY.COM"
 assemble edit
 assemble repo

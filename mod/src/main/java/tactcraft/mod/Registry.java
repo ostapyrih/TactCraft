@@ -179,6 +179,14 @@ public final class Registry {
     public static final Supplier<DataComponentType<List<String>>> PRINTED_PAGES = COMPONENTS.registerComponentType("printed_pages",
             b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
 
+    /** The names of the pictures on them, or nothing for sheets without. */
+    public static final Supplier<DataComponentType<List<String>>> PRINTED_PICTURES = COMPONENTS.registerComponentType("printed_pictures",
+            b -> b.persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())));
+
+    /** On a printed label, and on a cartridge with one. */
+    public static final Supplier<DataComponentType<tactcraft.mod.printer.Sticker>> STICKER = COMPONENTS.registerComponentType("sticker",
+            b -> b.persistent(tactcraft.mod.printer.Sticker.CODEC).networkSynchronized(tactcraft.mod.printer.Sticker.STREAM_CODEC));
+
     public static final DeferredBlock<PcCaseBlock> PC_CASE_XT = block("pc_case_xt",
             () -> new PcCaseBlock(plastic().dynamicShape(), CaseType.XT));
     /** For a 286. */
@@ -495,6 +503,10 @@ public final class Registry {
     /** DB-25 to Centronics. */
     public static final DeferredItem<Item> PARALLEL_CABLE = ITEMS.registerSimpleItem("parallel_cable");
     public static final DeferredItem<Item> PRINTER_PAPER = ITEMS.registerSimpleItem("printer_paper");
+    /** Magenta, cyan, yellow and black one above the other. */
+    public static final DeferredItem<Item> PRINTER_RIBBON_COLOUR = ITEMS.registerSimpleItem("printer_ribbon_color");
+    public static final DeferredItem<Item> LABEL_BLANK = ITEMS.registerSimpleItem("label_blank");
+    public static final DeferredItem<tactcraft.mod.printer.StickerItem> LABEL_PRINTED = ITEMS.register("label_printed", tactcraft.mod.printer.StickerItem::new);
     public static final DeferredItem<PrintoutItem> PRINTOUT = ITEMS.register("printout", PrintoutItem::new);
     /** From a radio set to its antenna. */
     public static final DeferredItem<Item> COAX_CABLE = ITEMS.registerSimpleItem("coax_cable");
@@ -597,6 +609,8 @@ public final class Registry {
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPES = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TactCraft.ID);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<tactcraft.mod.console.CartridgeRecipe>> CARTRIDGE_RECIPE = RECIPES.register(
             "cartridge", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(tactcraft.mod.console.CartridgeRecipe::new));
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<tactcraft.mod.printer.StickerRecipe>> STICKER_RECIPE = RECIPES.register(
+            "sticker", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(tactcraft.mod.printer.StickerRecipe::new));
     public static final Supplier<tactcraft.mod.pocket.ColourRecipe.Serializer> COLOUR_RECIPE = RECIPES.register("pocket_color", tactcraft.mod.pocket.ColourRecipe.Serializer::new);
 
     public static final Supplier<MenuType<CaseMenu>> CASE_MENU =
@@ -606,7 +620,7 @@ public final class Registry {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tactcraft"))
                 .icon(() -> MONITOR_MONO.asItem().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != CARTRIDGE_WRITTEN
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item != PRINTOUT && item != LABEL_PRINTED && item != CARTRIDGE_WRITTEN
                         && item != POCKET_CARTRIDGE_WRITTEN && item != EPROM_WRITTEN)
                         .forEach(item -> output.accept(item.get())))
                 .build());

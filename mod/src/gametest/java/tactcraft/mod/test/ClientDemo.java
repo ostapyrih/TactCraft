@@ -669,7 +669,7 @@ public final class ClientDemo {
                 for (int i = 1; i <= 60; i++) {
                     page.append("Line ").append(i).append("  The quick brown fox jumps over the lazy dog 0123456789\n");
                 }
-                ClientAccess.openPrintout(java.util.List.of(page.toString(), "Second sheet"));
+                ClientAccess.openPrintout(java.util.List.of(page.toString(), "Second sheet"), java.util.List.of());
             });
             case 114 -> when(true, 5, () -> {
                 shoot("printout");

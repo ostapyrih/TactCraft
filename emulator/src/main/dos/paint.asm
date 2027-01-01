@@ -22,6 +22,7 @@ QUEUE       equ PLANE       ; behind the map
 QUEUE_END   equ PLANE*3
 B_ROW       equ COLUMNS*4   ; of a file
 NAME_SIZE   equ 52
+EP_WIDTH    equ COLUMNS*8
 BLOCK       equ 4096
 
 start:
@@ -125,6 +126,7 @@ keys        dw 27, quit
             dw 13Fh, save_as
             dw 116h, undo
             dw 26, undo             ; Ctrl+Z
+            dw 16, print_picture    ; Ctrl+P
             dw 0
 
 ; ---- Painting ----
@@ -871,6 +873,105 @@ to_row:                     ; line DX to the buffer. Keeps BX.
     pop bx
     ret
 
+; ---- Printing ----
+
+print_picture:
+    mov si, text_no_port
+    call ep_ready
+    jc .say
+    mov si, text_ribbon
+    call vk_confirm
+    cmp al, 27
+    je .done
+    mov word [ep_table], ep_inks
+    cmp al, 'N'
+    jne .colour
+    mov word [ep_table], ep_greys
+.colour:
+    mov si, text_print
+    mov dx, 9*256+24
+    mov bx, 5*256+32
+    call vk_window
+    mov si, text_printing
+    add dx, 2*256+5
+    mov al, VK_PAPER
+    call vk_print
+    xor cx, cx
+    call vk_event           ; shows it
+    call ep_begin
+    jc .done
+    mov si, canvas
+.strip:
+    call ep_clear
+    mov cx, 80h             ; CL = the bit, CH = odd lines
+.line:
+    xor di, di
+.byte:
+    mov bl, [si]
+    mov bh, [si+PLANE]
+    mov dl, [si+PLANE*2]
+    mov dh, [si+PLANE*3]
+    inc si
+    mov ax, bx
+    and ax, dx
+    and al, ah
+    inc al
+    jnz .dots
+    add di, 8               ; all white
+    jmp .next
+.dots:
+    xor al, al
+    shl dh, 1
+    rcl al, 1
+    shl dl, 1
+    rcl al, 1
+    shl bh, 1
+    rcl al, 1
+    shl bl, 1
+    rcl al, 1
+    call ep_dot
+    inc di
+    test di, 7
+    jnz .dots
+.next:
+    cmp di, COLUMNS*8
+    jb .byte
+    xor ch, 1
+    shr cl, 1
+    jnz .line
+    call ep_send
+    jc .done
+    push si
+    xor cx, cx
+    call vk_event
+    pop si
+    jc .go_on
+    cmp ax, 27
+    je .end
+.go_on:
+    cmp si, canvas+PLANE
+    jb .strip
+.end:
+    mov si, text_end
+    jmp ep_text
+.say:
+    call vk_message
+.done:
+    ret
+
+ep_stuck:                   ; the printer takes nothing
+    push ax
+    push si
+    mov si, text_stuck
+    call vk_confirm
+    cmp al, 'Y'
+    pop si
+    pop ax
+    je .again
+    stc
+.again:
+    ret
+
 ; ---- The window ----
 
 draw:
@@ -972,6 +1073,7 @@ draw:
     ret
 
 %include "canvas.inc"
+%include "epson.inc"
 
 buttons     dw 131h
             db ' New ', 0
@@ -983,6 +1085,8 @@ buttons     dw 131h
             db ' Save as ', 0
             dw 116h
             db ' Undo ', 0
+            dw 16
+            db ' Print ', 0
             dw 27
             db ' Exit ', 0
             dw 0
@@ -999,6 +1103,12 @@ text_bmp    db '.BMP', 0
 text_missing db 'There is no such file.', 0
 text_wrong  db 'That is no picture with 16 colours.', 0
 text_no_write db 'Cannot write it. Is the disk full', 10, 'or protected?', 0
+text_no_port db 'This computer has no printer port.', 0
+text_ribbon db 'Is there a colour ribbon in the printer?', 0
+text_print  db 'Print', 0
+text_printing db 'Printing. Esc stops.', 0
+text_stuck  db 'The printer takes nothing.', 10, 'Try again?', 0
+text_end    db 27, '@', 12, 0
 chosen      db 0
 tool        db 0
 changed     db 0

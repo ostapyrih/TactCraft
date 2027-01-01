@@ -1,6 +1,7 @@
 package tactcraft.emulator;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -603,9 +604,49 @@ class ViknaTest {
         point(20, 330);
         c.run(20);
         assertArrayEquals(painted, canvas());
+        prints(name);
         keys(ESC);
         c.run(20);
         VgaTest.shot(c.machine.frame(), name + "_end");
+    }
+
+    /** What Paintbrush prints has the same dots as its screen. */
+    private void prints(String name) {
+        PrinterLink printer = new PrinterLink();
+        printer.set(true, true);
+        c.machine.connect(IoPort.LPT_FIRST, printer);
+        PrintedPage page = new PrintedPage();
+        page.setColourRibbon(true);
+        int[] canvas = canvas();
+        click(" Print ");
+        draws("colour ribbon");
+        c.type("y");
+        PrintedPage.Action last = PrintedPage.Action.NOTHING;
+        for (int i = 0; i < 6000 && last != PrintedPage.Action.PAGE; i++) {
+            for (int next = printer.poll(); next >= 0 && last != PrintedPage.Action.PAGE; next = printer.poll()) {
+                last = page.accept(next);
+            }
+            c.run(1);
+        }
+        assertEquals(PrintedPage.Action.PAGE, last, picture());
+        byte[] printed = page.picture();
+        int ink = 0, wrong = 0;
+        java.awt.image.BufferedImage shot = new java.awt.image.BufferedImage(400, 224, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int i = 0; i < canvas.length; i++) {
+            int dot = printed[(i / 400 * PrintedPage.WIDTH + i % 400) / 2] >> (i % 2 == 0 ? 4 : 0) & 7;
+            boolean white = (canvas[i] & 0xFFFFFF) == 0xFFFFFF;
+            wrong += white && dot != 0 ? 1 : 0;
+            ink += dot != 0 ? 1 : 0;
+            shot.setRGB(i % 400, i / 400, (dot & 2) != 0 ? 0 : 0xFF0000 | ((dot & 1) != 0 ? 0 : 0xFF00) | ((dot & 4) != 0 ? 0 : 0xFF));
+        }
+        try {
+            javax.imageio.ImageIO.write(shot, "png", new java.io.File("build/screens/" + name + "_printed.png"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        assertEquals(0, wrong, "ink on white");
+        assertTrue(ink > 2000, "dots: " + ink);
+        draws("Pencil");
     }
 
     private void open(String program) throws Exception {
@@ -623,7 +664,7 @@ class ViknaTest {
         int[] pixels = new int[frame.width() * frame.height()];
         ScreenRenderer.render(frame, true, pixels);
         int[] canvas = new int[400 * 224];
-        int top = frame.height() == 480 ? 7 * 16 : 4 * 14;
+        int top = frame.height() == 480 ? 6 * 16 : 4 * 14;
         for (int y = 0; y < 224; y++) {
             System.arraycopy(pixels, (top + y) * 640 + 15 * 8, canvas, y * 400, 400);
         }
@@ -657,7 +698,7 @@ class ViknaTest {
         lines = 0;
         c = new Console(new Machine(new Machine.Config(processor, processor == Processor.I8086 ? Machine.XT_SPEED
                 : processor == Processor.I80286 ? Machine.AT_SPEED : Machine.SPEED_386, 640, card, List.of(FloppyType.F360K, drive),
-                List.of(), List.of(IoPort.COM1), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)))) {
+                List.of(), List.of(IoPort.COM1, IoPort.LPT_FIRST), new byte[128], () -> LocalDateTime.of(1990, 12, 24, 10, 30, 15)))) {
             @Override
             void run(int count) {
                 for (int i = 0; i < count; i++) {

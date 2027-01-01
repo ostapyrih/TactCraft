@@ -66,6 +66,7 @@ public final class Network {
                 console.press(context.player(), payload.buttons(), payload.held());
             }
         });
+        registrar.playToClient(PrintedPicturePayload.TYPE, PrintedPicturePayload.CODEC, (payload, context) -> ClientAccess.receivePicture(payload));
         registrar.playToClient(PocketPayloads.Open.TYPE, PocketPayloads.Open.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
         registrar.playToClient(PocketPayloads.Change.TYPE, PocketPayloads.Change.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));
         registrar.playToClient(PocketPayloads.Pair.TYPE, PocketPayloads.Pair.CODEC, (payload, context) -> ClientAccess.receivePocket(payload));

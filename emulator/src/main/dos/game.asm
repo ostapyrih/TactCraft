@@ -1,5 +1,5 @@
 ; GAME: the desk of someone who makes games for the 8-bit console. Shows the games of this directory and calls
-; EDIT, TILES, TUNES, GBASIC or ASM65, TRY, BURN and REPO for the one that is chosen.
+; EDIT, TILES, TUNES, GBASIC or ASM65, TRY, BURN, LABEL and REPO for the one that is chosen.
 ; Build with emulator/tools/build_dos.sh.
 
 cpu 8086
@@ -92,7 +92,7 @@ loop_:
     jmp loop_
 keys:
     dw 4800h, k_up, 5000h, k_down, 0100h, k_quit, 'n', k_new, 'h', k_help, 1C00h, k_edit, 'e', k_edit
-    dw 'p', k_pictures, 'm', k_music, 'b', k_build, 't', k_try, 'w', k_write, 's', k_share, 0
+    dw 'p', k_pictures, 'm', k_music, 'b', k_build, 't', k_try, 'w', k_write, 'l', k_label, 's', k_share, 0
 
 k_quit:
     call text_mode
@@ -236,6 +236,27 @@ k_write:
 .bad:
     call pause
     jmp back
+
+k_label:
+    call game
+    mov si, bx
+    mov bx, dot_bmp
+    call exists
+    mov si, msg_no_picture
+    jc .say
+    mov si, msg_labels
+    mov cx, 2
+    call ask
+    jc .done
+    mov si, cmd_label
+    call game
+    call run
+    call pause
+    jmp back
+.say:
+    jmp say
+.done:
+    ret
 
 build:                      ; carry when there is a mistake in it
     call game
@@ -726,6 +747,7 @@ dot_asm     db '.ASM', 0
 dot_til     db '.TIL', 0
 dot_sng     db '.SNG', 0
 dot_nes     db '.NES', 0
+dot_bmp     db '.BMP', 0
 cmd_help    db 'EDIT GBASIC.TXT', 0
 cmd_new_basic db 'COPY HELLO.BAS %.BAS', 0
 cmd_new_asm db 'COPY EMPTY.* %.*', 0
@@ -737,6 +759,7 @@ cmd_gbasic  db 'GBASIC %', 0
 cmd_asm65   db 'ASM65 %', 0
 cmd_try     db 'TRY %', 0
 cmd_burn    db 'BURN % #', 0
+cmd_label   db 'LABEL % #', 0
 cmd_share   db 'SHARE %', 0
 
 msg_basic   db 'BASIC', 0
@@ -753,6 +776,8 @@ msg_language db 'In BASIC, which is easy, or in assembler, which is fast? B or A
 msg_there   db 'There is a game with this name.', 0
 msg_made    db 'Here it is. T plays it at once, E opens the program.', 0
 msg_chips   db 'How many chips? ', 0
+msg_labels  db 'How many stickers? ', 0
+msg_no_picture db 'Paint its picture first and save it here with the name of the game and .BMP.', 0
 msg_key     db 13, 10, 'Press any key.$'
 
 %macro AT 3                 ; row, column, colour
@@ -770,8 +795,10 @@ texts:
     db 'P  pictures                    T  build and try           S  share on GitHub', 0
     AT 20, 2, BRIGHT
     db 'M  music and sounds            W  write chips             H  help   Esc  exit', 0
-    AT 22, 2, PLAIN
+    AT 23, 2, PLAIN
     db 'T needs a developer cartridge, W a chip programmer, S an ender archive.', 0
+    AT 21, 2, BRIGHT
+    db 'L  print stickers for cartridges', 0
     dw 0
 
 section .bss

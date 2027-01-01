@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "mcy",
+    "sks",
+    "iii"
+  ],
+  "key": {
+    "m": {
+      "tag": "c:dyes/magenta"
+    },
+    "c": {
+      "tag": "c:dyes/cyan"
+    },
+    "y": {
+      "tag": "c:dyes/yellow"
+    },
+    "k": {
+      "tag": "c:dyes/black"
+    },
+    "s": {
+      "item": "minecraft:string"
+    },
+    "i": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "result": {
+    "id": "tactcraft:printer_ribbon_color",
+    "count": 1
+  }
+}

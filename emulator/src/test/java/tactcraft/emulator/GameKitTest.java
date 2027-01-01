@@ -286,13 +286,139 @@ class GameKitTest {
         c.await("B:\\>", 10);
     }
 
+    /** A picture of 16 colours as Paintbrush writes it. */
+    private static byte[] bmp(int width, int height, java.util.function.IntBinaryOperator colour) {
+        int row = (width + 7) / 8 * 4;
+        java.nio.ByteBuffer file = java.nio.ByteBuffer.allocate(118 + row * height).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        file.put((byte) 'B').put((byte) 'M').putInt(10, 118).putInt(14, 40).putInt(18, width).putInt(22, height).putShort(26, (short) 1).putShort(28, (short) 4);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int at = 118 + (height - 1 - y) * row + x / 2;
+                file.put(at, (byte) (file.get(at) | colour.applyAsInt(x, y) << (x % 2 == 0 ? 4 : 0)));
+            }
+        }
+        return file.array();
+    }
+
+    /** Puts a file on a 360 KB floppy. */
+    private static void add(byte[] image, String name, byte[] file) {
+        int entry = 5 * 512, before = 0;
+        while (image[entry] != 0) {
+            entry += 32;
+        }
+        System.arraycopy(name.getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, image, entry, 11);
+        for (int i = 0; i < 4; i++) {
+            image[entry + 28 + i] = (byte) (file.length >> 8 * i);
+        }
+        for (int at = 0, cluster = 2; at < file.length; cluster++) {
+            if (fat(image, cluster) != 0) {
+                continue;
+            }
+            System.arraycopy(file, at, image, (12 + (cluster - 2) * 2) * 512, Math.min(1024, file.length - at));
+            if (before == 0) {
+                image[entry + 26] = (byte) cluster;
+                image[entry + 27] = (byte) (cluster >> 8);
+            } else {
+                setFat(image, before, cluster);
+            }
+            setFat(image, cluster, 0xFFF);
+            before = cluster;
+            at += 1024;
+        }
+    }
+
+    private static int fat(byte[] image, int cluster) {
+        int at = 512 + cluster * 3 / 2, word = image[at] & 0xFF | (image[at + 1] & 0xFF) << 8;
+        return cluster % 2 == 0 ? word & 0xFFF : word >> 4;
+    }
+
+    private static void setFat(byte[] image, int cluster, int next) {
+        for (int table = 512; table <= 3 * 512; table += 2 * 512) {
+            int at = table + cluster * 3 / 2, word = image[at] & 0xFF | (image[at + 1] & 0xFF) << 8;
+            word = cluster % 2 == 0 ? word & 0xF000 | next : word & 0xF | next << 4;
+            image[at] = (byte) word;
+            image[at + 1] = (byte) (word >> 8);
+        }
+    }
+
+    @Test
+    void stickersForCartridges() throws Exception {
+        boot();
+        byte[] image = Files.readAllBytes(Path.of(System.getProperty("software"), "gamedev.img"));
+        // Large: a red frame with a thin black line in it. Small: goes point by point.
+        add(image, "BIG     BMP", bmp(400, 224, (x, y) -> x < 100 || x >= 292 || y < 10 || y >= 202 ? 15
+                : x < 112 || x >= 280 || y < 22 || y >= 190 ? 4 : x >= 196 && x < 199 ? 0 : 15));
+        add(image, "SMALL   BMP", bmp(33, 40, (x, y) -> x >= 1 && y >= 3 && y < 35 ? x - 1 == y - 3 ? 0 : 14 : 15));
+        add(image, "WHITE   BMP", bmp(20, 20, (x, y) -> 15));
+        c.machine.insertFloppy(1, new MemoryDisk(FloppyType.F360K.geometry(), image, false));
+        PrinterLink printer = new PrinterLink();
+        printer.set(true, true);
+        c.machine.connect(IoPort.LPT_FIRST, printer);
+        PrintedPage page = new PrintedPage();
+        page.setLabel(true);
+        page.setColourRibbon(true);
+        c.type("cls\rlabel big.bmp 2 Red  Box\r");
+        for (int copy = 0; copy < 2; copy++) {
+            byte[] label = next(printer, page);
+            assertEquals("Red  Box", page.finish().strip());
+            assertEquals(5, label[0]);
+            assertEquals(5, label[31 * 32 + 31]);
+            assertEquals(5, label[33]);
+            assertEquals(0, label[2 * 32 + 2]);
+            assertEquals(7, label[5 * 32 + 16], "a thin line stays");
+        }
+        c.await("done", 20);
+        c.type("cls\rlabel small\r");
+        byte[] label = next(printer, page);
+        assertEquals("small", page.finish().strip());
+        for (int i = 0; i < 32; i++) {
+            assertEquals(7, label[i * 33]);
+        }
+        assertEquals(4, label[1]);
+        assertEquals(4, label[32]);
+        c.await("done", 20);
+        c.type("cls\rlabel small 1 2048 /b\r");  // what follows the name belongs to it
+        next(printer, page);
+        assertEquals("2048 /b", page.finish().strip());
+        c.type("cls\rlabel small /b 2048 is great\r");
+        c.await("prints stickers", 20);
+        c.type("cls\rlabel small /b Grey\r");
+        label = next(printer, page);
+        assertEquals("Grey", page.finish().strip());
+        assertEquals(7, label[0]);
+        assertEquals(0, label[1]);
+        c.type("cls\rlabel white\r");
+        c.await("all white", 20);
+        c.type("cls\rlabel readme.txt\r");
+        c.await("no .BMP", 20);
+        printer.set(true, false);
+        c.type("cls\rlabel small\r");
+        c.await("takes nothing", 30);
+        c.press(0x01);
+        c.await("Stopped", 10);
+    }
+
+    private byte[] next(PrinterLink printer, PrintedPage page) {
+        for (int i = 0; i < 6000; i++) {
+            for (int next = printer.poll(); next >= 0; next = printer.poll()) {
+                if (page.accept(next) == PrintedPage.Action.PAGE) {
+                    return page.label();
+                }
+            }
+            c.run(1);
+        }
+        throw new AssertionError(c.screen());
+    }
+
     @Test
     void assemblerSaysWhatIsWrong() throws Exception {
         boot();
         String[][] wrong = {{"lda nothing", "does not exist"}, {"lax 5", "Unknown instruction"}, {"stx 5,x", "does not work with that"},
                 {"lda #300", "too large"}, {"lda 5 5", "wrong at the end"}, {".byte 5+", "number is wrong"}, {"beq far", "too far"}};
         for (String[] each : wrong) {
-            c.type("cls\recho far = 5 >x.asm\recho " + each[0] + ">>x.asm\rasm65 x\r");
+            c.type("cls\recho far = 5 >x.asm\r");
+            c.run(60);
+            c.type("echo " + each[0] + ">>x.asm\rasm65 x\r");
             c.await("X.ASM, line 2: ", 60);
             c.run(20);
             assertTrue(c.screen().contains(each[1]), c.screen());

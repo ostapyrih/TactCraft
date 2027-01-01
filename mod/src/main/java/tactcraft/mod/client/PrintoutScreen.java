@@ -1,7 +1,9 @@
 package tactcraft.mod.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -15,6 +17,8 @@ import org.lwjgl.glfw.GLFW;
 import tactcraft.emulator.PrintedPage;
 import tactcraft.emulator.ScreenRenderer;
 import tactcraft.mod.TactCraft;
+import tactcraft.mod.console.Cartridges;
+import tactcraft.mod.network.PrintedPicturePayload;
 
 /** Reads printed sheets, in the letters that the computer itself shows. The wheel moves the sheet. */
 final class PrintoutScreen extends Screen {
@@ -25,16 +29,39 @@ final class PrintoutScreen extends Screen {
     private static final int PAPER = 0xFFEAF2F4, STRIPE = 0xFFDCEBD8, HOLE = 0xFF6A6E70, TEAR = 0xFFC3CCCF, INK = 0xFF4A3230;
     private static final int BUTTONS = 26;
 
-    private final List<String> pages;
+    private final List<String> pages, pictures;
+    /** What the server has sent so far, unpacked. */
+    private final Map<String, byte[]> received = new HashMap<>();
     private final ResourceLocation location = TactCraft.id("printout");
     private DynamicTexture texture;
     private Button previous, next;
     private int page, left, paperWidth, paperHeight;
     private double scroll;
 
-    PrintoutScreen(List<String> pages) {
+    PrintoutScreen(List<String> pages, List<String> pictures) {
         super(Component.translatable("item.tactcraft.printout"));
         this.pages = pages;
+        this.pictures = pictures;
+    }
+
+    static void receive(PrintedPicturePayload payload) {
+        if (Minecraft.getInstance().screen instanceof PrintoutScreen screen) {
+            byte[] picture = Cartridges.unpack(payload.packed());
+            if (picture != null && picture.length == PrintedPage.PICTURE_SIZE) {
+                screen.received.put(payload.id(), picture);
+                if (screen.picture() == picture) {
+                    screen.redraw();
+                }
+            }
+        }
+    }
+
+    private byte[] picture() { return page < pictures.size() ? received.get(pictures.get(page)) : null; }
+
+    private void redraw() {
+        draw(texture.getPixels(), pages.get(page), picture());
+        texture.upload();
+        texture.setFilter(true, false);
     }
 
     @Override
@@ -58,18 +85,26 @@ final class PrintoutScreen extends Screen {
         scroll = 0;
         previous.active = page > 0;
         next.active = page < pages.size() - 1;
-        draw(texture.getPixels(), pages.get(page));
-        texture.upload();
-        texture.setFilter(true, false);
+        redraw();
     }
 
-    private static void draw(NativeImage image, String text) {
+    private static void draw(NativeImage image, String text, byte[] picture) {
         for (int y = 0; y < HEIGHT; y++) {
             boolean stripe = (y - 14 + 42) / 42 % 2 == 1;
             for (int x = 0; x < WIDTH; x++) {
                 int side = Math.min(x, WIDTH - 1 - x), dx = side - 14, dy = y % 42 - 21;
                 image.setPixelRGBA(x, y, dx * dx + dy * dy < 30 ? HOLE : side == 27 && y % 4 < 2 ? TEAR
                         : stripe && side > 27 ? STRIPE : PAPER);
+            }
+        }
+        int printedWidth = PrintedPage.COLUMNS * CELL, printedHeight = PrintedPage.LINES * ScreenRenderer.GLYPH_HEIGHT;
+        for (int y = 0; picture != null && y < printedHeight; y++) {
+            int row = y * PrintedPage.HEIGHT / printedHeight * PrintedPage.WIDTH;
+            for (int x = 0; x < printedWidth; x++) {
+                int dot = row + x * PrintedPage.WIDTH / printedWidth, ink = picture[dot / 2] >> (dot % 2 == 0 ? 4 : 0) & PrintedPage.BLACK;
+                if (ink != 0) {
+                    image.setPixelRGBA(MARGIN + x, 14 + y, Stickers.ink(ink));
+                }
             }
         }
         List<String> lines = text.lines().toList();

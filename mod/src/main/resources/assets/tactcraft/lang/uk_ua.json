@@ -712,5 +712,14 @@
   "message.tactcraft.cartridge_colour": "Ця гра лише для «Покет Хлопа Барвистого»",
   "item.tactcraft.console_handheld_color": "Приставка «Покет Хлоп Барвистий»",
   "tooltip.tactcraft.pocket_color_cells": "Shift і клацнути: дві батарейки AA",
-  "tooltip.tactcraft.pocket_color": "Кольоровий екран. Старі ігри теж підходять"
+  "tooltip.tactcraft.pocket_color": "Кольоровий екран. Старі ігри теж підходять",
+  "item.tactcraft.printer_ribbon_color": "Кольорова стрічка для принтера",
+  "item.tactcraft.label_blank": "Чиста наліпка",
+  "item.tactcraft.label_printed": "Надрукована наліпка",
+  "tooltip.tactcraft.sticker": "«%s»",
+  "tooltip.tactcraft.sticker_use": "Поєднай із картриджем",
+  "message.tactcraft.printer_no_labels": "Наліпки закінчились",
+  "message.tactcraft.printer_ready_labels": "Готовий друкувати на наліпках: %s",
+  "message.tactcraft.printer_labels": "Тепер друкує на наліпках. Папір поверне все назад",
+  "message.tactcraft.printer_ribbon": "Стоїть кольорова стрічка"
 }

@@ -12,6 +12,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -39,6 +40,7 @@ import tactcraft.mod.power.MainsPower;
 import tactcraft.mod.tv.AvCables;
 import tactcraft.mod.tv.AvSource;
 import tactcraft.mod.tv.TvBlockEntity;
+import tactcraft.mod.printer.Sticker;
 import tactcraft.mod.tv.TvInput;
 
 /**
@@ -62,6 +64,8 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
     private final UUID[] hands = new UUID[GAMEPADS];
     private final byte[] buttons = new byte[GAMEPADS];
     private ItemStack cartridge = ItemStack.EMPTY;
+    /** Only for clients, which do not know the cartridge. */
+    private Sticker sticker;
     /** Of a cartridge for trying games out. */
     private final ParallelEnd cable = new ParallelEnd(this);
     private final ChipLink link = new ChipLink(ChipLink.CARTRIDGE, WrittenGame::judgeLarge);
@@ -583,11 +587,17 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
                 tag.putUUID("hand" + i, hands[i]);
             }
         }
+        if (Sticker.of(cartridge) != null) {
+            Sticker.CODEC.encodeStart(NbtOps.INSTANCE, Sticker.of(cartridge)).ifSuccess(data -> tag.put("sticker", data));
+        }
         return tag;
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+
+    /** On the cartridge, or null. */
+    public Sticker sticker() { return sticker; }
 
     private void saveSettings(CompoundTag tag) {
         tag.putBoolean("on", on);
@@ -635,6 +645,7 @@ public final class ConsoleBlockEntity extends BlockEntity implements MainsPower.
         }
         mains.load(tag);
         cartridge = ItemStack.parseOptional(registries, tag.getCompound("cartridge"));
+        sticker = tag.contains("sticker") ? Sticker.CODEC.parse(NbtOps.INSTANCE, tag.get("sticker")).result().orElse(null) : null;
         interrupted = tag.contains("game") ? tag.getCompound("game") : null;
     }
 }
