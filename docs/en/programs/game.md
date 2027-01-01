@@ -6,6 +6,8 @@ run: "game"
 guides: [gamedev]
 programs: [gbasic, tiles, tunes, try, burn, label, asm65]
 ---
+In Vikna it is the icon **Game kit**, which appears after `INSTALL`.
+
 Shows all games of the directory and calls the other programs with one key.
 
 | Key | What it does |

@@ -25,7 +25,7 @@ programs: [mouse, notepad, paint, workgrp, oc]
 | <kbd>F9</kbd> | read the disk again after changing a floppy |
 | <kbd>F10</kbd>, <kbd>Alt</kbd>+<kbd>X</kbd> | menu, exit to DOS |
 
-- It **only starts** other programs; they are sold separately. After `INSTALL` their icons appear by themselves.
+- It **only starts** other programs; they are sold separately. After `INSTALL` their icons appear by themselves: `BASIC` from the Programming floppy, `Game kit` from the game kit. No icon? Then Vikna is an old one: install it again from a new floppy.
 - `Add to desktop` in the File menu adds any other program.
 - One program runs at a time.
 - Put your own lines in `C:\FDAUTO.BAT`, such as `CALL NET`, **above** `vikna`, or they wait until you leave it.

@@ -2189,6 +2189,7 @@ find_program:               ; SI = its name, DI = room for the path. Looks next 
 known:
             db 'EDIT.COM', 0, 0, 0, 0, 0, ICON_EDIT, 'Editor', 0, 0, 0, 0, 0, 0, 0
             db 'BASIC.COM', 0, 0, 0, 0, ICON_PROGRAM, 'BASIC', 0, 0, 0, 0, 0, 0, 0, 0
+            db 'GAME.COM', 0, 0, 0, 0, 0, ICON_PROGRAM, 'Game kit', 0, 0, 0, 0, 0
             db 'TERM.COM', 0, 0, 0, 0, 0, ICON_TERMINAL, 'Terminal', 0, 0, 0, 0, 0
 %ifdef POINTER
             db 'VCOMM.COM', 0, 0, 0, 0, ICON_PHONE+80h, 'Modem calls', 0, 0
@@ -2392,7 +2393,7 @@ shell_path  resb 130
 real_source resb 130
 real_target resb 130
 %ifdef POINTER
-found       resb 24*PATH_SIZE+50   ; all of `known`, without the sisters of window programs
+found       resb 25*PATH_SIZE+50   ; all of `known`, without the sisters of window programs
 %else
 found       resb 14*PATH_SIZE+50
 %endif

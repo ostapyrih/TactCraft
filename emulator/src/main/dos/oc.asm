@@ -951,7 +951,7 @@ menu_now    resw 1
 menu_title  resw 1
 menu_line   resw 1
 menu_end    resw 1
-menu_made   resw 3*9
+menu_made   resw 3*16        ; all of `known` before `.networks`, the network and the end
 data_1      resw 1
 side        resb 1
 lit         resb 1

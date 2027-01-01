@@ -6,6 +6,8 @@ run: "game"
 guides: [gamedev]
 programs: [gbasic, tiles, tunes, try, burn, label, asm65]
 ---
+У Vikna це іконка **Game kit**, вона з'являється після `INSTALL`.
+
 Показує всі ігри в папці й викликає решту програм однією клавішею.
 
 | Клавіша | Що робить |

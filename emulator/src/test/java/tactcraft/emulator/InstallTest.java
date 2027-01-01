@@ -1,6 +1,7 @@
 package tactcraft.emulator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -68,6 +69,65 @@ class InstallTest {
         for (String icon : new String[] {"Modem calls", "BBS", "Mobile net"}) {
             c.await(icon, 20);
         }
+    }
+
+    /** Whoever makes programs and games finds their tools on the desktop as soon as the floppy is installed. */
+    @Test
+    void kitsAppearOnTheDesktop() throws Exception {
+        byte[] image = Files.readAllBytes(SOFTWARE.resolve("../freedos/palmtop.img"));
+        MemoryDisk hard = new MemoryDisk(DiskGeometry.PALMTOP_2MB, Arrays.copyOf(image, 122 * 2 * 17 * 512), false);
+        Console c = new Console(new Machine(new Machine.Config(Processor.I80286, Machine.AT_SPEED, 640, VideoCard.MDA,
+                List.of(FloppyType.F1200K, FloppyType.F360K), List.of(hard), List.of(IoPort.COM1), new byte[128],
+                () -> LocalDateTime.of(1992, 12, 24, 10, 30, 15))));
+        c.await("C:\\>", 90);
+        c.machine.insertFloppy(0, floppy(FloppyType.F1200K, "vikna2.img"));
+        command(c, "a:", "A:\\>");
+        command(c, "install", "Vikna is installed");
+        command(c, "c:", "C:\\>");
+        command(c, "vikna", "Terminal");
+        for (String[] kit : new String[][] {{"dev.img", "BASIC"}, {"gamedev.img", "Game kit"}}) {
+            assertFalse(c.screen().contains(kit[1]), c.screen());
+            c.machine.insertFloppy(1, floppy(FloppyType.F360K, kit[0]));
+            c.press(0x47);
+            c.run(10);
+            c.press(0x4D);
+            c.run(10);
+            c.press(0x1C);
+            c.await("INSTALL.BAT", 30);
+            c.type("i");
+            c.run(10);
+            c.press(0x1C);
+            c.await("Installed. Type C:", 90);
+            c.press(0x1C);
+            c.await("B:\\", 30);
+            c.press(0x01);
+            c.await("Terminal", 30);
+            c.await(kit[1], 30);
+        }
+        // With so many programs the menu of Otaman once wrote behind its end
+        c.machine.key(0x38);
+        c.press(0x2D);
+        c.machine.key(0xB8);
+        c.await("end your Vikna session", 20);
+        c.type("y");
+        c.await("B:\\>", 30);
+        for (String more : new String[] {"pbx.img", "comm.img", "bbs.img", "operator.img", "otaman.img"}) {
+            c.machine.insertFloppy(1, floppy(FloppyType.F360K, more));
+            command(c, "b:", "B:\\>");
+            command(c, "install", "nstalled");
+            command(c, "c:", "C:\\>");
+        }
+        command(c, "oc", "10Quit");
+        c.press(0x3C);
+        for (String program : new String[] {"Editor", "BASIC", "Game kit", "Modem calls", "BBS", "Exchange", "Mobile net", "Network"}) {
+            c.await(program, 20);
+        }
+        c.press(0x50);
+        c.run(20);
+        c.press(0x01);
+        c.run(20);
+        c.press(0x3C);
+        c.await("Game kit", 20);
     }
 
     /** Software comes on two kinds of floppies. Once the small ones were forgotten and lacked the programs for Vikna. */
